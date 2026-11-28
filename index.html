@@ -169,7 +169,7 @@ footer b{display:block;font:600 22px var(--serif);letter-spacing:.2em;background
 
 /* protección de muestras (28/11): sin descargar */img,video,canvas{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}/* sin marco de muestra (Sandra 28/11: ocupaba mucho espacio) */.wmk{position:relative;display:block;line-height:0}#viewer .wmk{display:inline-block;max-width:100%}.card .wmk{border-radius:14px}html:has(body.lock){overflow:hidden}body.lock{overscroll-behavior:none}
 #viewer{position:fixed;inset:0;z-index:300;overscroll-behavior:contain;touch-action:none;background:rgba(5,4,3,.9);display:none;align-items:center;justify-content:center;padding:20px;flex-direction:column;gap:14px}
-#viewer.on{display:flex}body.lock{overflow:hidden}body.lock #waFloat{display:none}#vX{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(11,10,9,.85);color:#f3d58c;font:400 28px/1 var(--serif);cursor:pointer}
+#viewer.on{display:flex}/* PDF en varias hojas (28/11): se pasan hacia abajo dentro del visor */#vBox.pdfv{flex:none;height:calc(100vh - 250px);height:calc(100dvh - 250px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;width:min(380px,100%);border-radius:16px;line-height:0}#vBox.pdfv img{max-height:none;width:100%;height:auto;border-radius:0}body.lock{overflow:hidden}body.lock #waFloat{display:none}#vX{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(11,10,9,.85);color:#f3d58c;font:400 28px/1 var(--serif);cursor:pointer}
 #viewer video{max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);width:auto;max-width:100%;aspect-ratio:9/16;border-radius:16px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 #viewer img{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);width:auto;object-fit:contain;max-width:100%;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 @media(hover:none){.card::before{animation:none}.kind{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(11,10,9,.9)}}
@@ -374,7 +374,7 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
     <div id="pick" hidden></div>
     <div id="fmtInfo"><div class="fmtGrid">
       <div class="fmt"><div class="media"><span class="num">1 · Imagen</span><img loading="lazy" src="img/t-xv-medianoche.jpg" alt="Ejemplo de invitación en imagen"></div><h3>Imagen JPG</h3><p>Lista para estados, chats y redes. Se ve nítida en cualquier celular.</p><div class="from" data-from="imagen"></div><button class="cta ghost" type="button" id="exImg">Ver ejemplo</button></div>
-      <div class="fmt"><div class="media top"><span class="num">2 · PDF</span><img loading="lazy" src="muestras/f/xv-pdf.jpg" alt="Ejemplo de invitación en PDF con botones"></div><h3>PDF interactivo</h3><p>Con botones que se tocan: Google Maps, Waze, agendar y confirmar por WhatsApp.</p><div class="from" data-from="pdf"></div><button class="cta ghost" type="button" id="exPdf">Ver ejemplo</button></div>
+      <div class="fmt"><div class="media top"><span class="num">2 · PDF</span><img loading="lazy" src="muestras/f/xv-pdf.jpg" alt="Ejemplo de invitación en PDF con botones"></div><h3>PDF interactivo</h3><p>Varias hojas que se pasan hacia abajo: portada, cuándo, programa, dónde y confirmá, con botones que se tocan (Maps, Waze, agendar y WhatsApp).</p><div class="from" data-from="pdf"></div><button class="cta ghost" type="button" id="exPdf">Ver ejemplo</button></div>
       <div class="fmt"><div class="media"><span class="num">3 · Video</span><video muted loop playsinline autoplay preload="none" poster="muestras/f/xv-poster.jpg" src="muestras/f/xv.mp4"></video></div><h3>Video animado</h3><p>Brillos y movimiento suave, ideal para estados y reels.</p><div class="from" data-from="video"></div><a class="cta ghost" href="muestras/d/xv-medianoche.mp4" target="_blank" rel="noopener">Ver ejemplo</a></div>
       <div class="fmt"><div class="media"><span class="num">4 · Web</span><img loading="lazy" src="img/xv-medianoche.jpg" alt="Ejemplo de invitación web"></div><h3>Invitación web</h3><p>Página completa: apertura animada, cuenta regresiva, ubicación, regalos y confirmación.</p><div class="from" data-from="web"></div><a class="cta ghost" href="demos/xv-medianoche/" target="_blank" rel="noopener">Ver ejemplo</a></div>
     </div></div>
@@ -471,7 +471,7 @@ var PREM_DEF={normal:PRECIOS.normal.premium,gala:PRECIOS.gala.premium};
 var GALA=['Bodas','15 años'];
 var FORMATOS=[
  {k:'imagen',n:'Imagen JPG',d:'Para estados, chats y redes'},
- {k:'pdf',n:'PDF interactivo',d:'Con botones de ubicación, calendario y confirmación'},
+ {k:'pdf',n:'PDF interactivo',d:'Varias hojas con botones: ubicación, agenda y confirmación'},
  {k:'video',n:'Video animado',d:'Para estados y reels'},
  {k:'web',n:'Invitación web',d:'Página completa con cuenta regresiva y confirmación'},
  {k:'premium',n:'Web Premium',d:'Web con sobre que se abre, la canción de ustedes y "Subí tus fotos"'}
@@ -589,7 +589,7 @@ function card(d){var i=list.push(d)-1;
 function showFmt(d,f){var t=tplOf(d);
  if(f==='web'){openW(d.demo||('muestras/d/'+t+'.html'),d);return}
  if(f==='premium'){openW('muestras/d/'+t+'-premium.html',d);return}
- var v=$('vVid'),im=$('vImg');$('vCap').textContent=d.n+(f==='video'?' · video':f==='pdf'?' · PDF interactivo':' · imagen JPG');
+ var v=$('vVid'),im=$('vImg');$('vCap').textContent=d.n+(f==='video'?' · video':f==='pdf'?' · PDF · deslizá ↓':' · imagen JPG');$('vBox').classList.toggle('pdfv',f==='pdf');$('vBox').scrollTop=0;
  if(f==='video'){im.hidden=true;v.hidden=false;v.src='muestras/d/'+t+'.mp4';v.play().catch(function(){})}
  else{v.pause();v.hidden=true;v.removeAttribute('src');im.hidden=false;im.src=t?'muestras/d/'+t+(f==='pdf'?'-pdf':'')+'.jpg':d.img;im.alt=d.n}
  $('vWant').onclick=function(e){e.preventDefault();closeV();pickAndGo(d)};$('vWant').href='#';$('vWant').textContent='Elegir este';openV()}
@@ -612,8 +612,8 @@ function shareP(){doShare('DIGI INVITACIONES','Mirá el catálogo de invitacione
 /* tabla de precios y "desde" de los formatos */
 $('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Bautismo, baby shower, infantiles y cumpleaños</span><span class="v">Bodas y 15 años</span></div>'+FORMATOS.map(function(f){var pm=f.k==='premium';return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(pm?' · solo bodas':'')+'</small></span><span class="v">'+(pm?'<span style="opacity:.55">—</span>':priceHTML(PRECIOS.normal[f.k]))+'</span><span class="v">'+priceHTML(PRECIOS.gala[f.k])+'</span></div>'}).join('');
 [].forEach.call(document.querySelectorAll('[data-from]'),function(e){var k=e.dataset.from,a=Math.min(PRECIOS.normal[k][1],PRECIOS.gala[k][1]);e.innerHTML='desde <b>'+money(a)+'</b>'});
-$('exPdf').onclick=function(){$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · PDF interactivo';$('vImg').src='muestras/d/xv-medianoche-pdf.jpg';$('vImg').alt='Ejemplo de PDF';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
-$('exImg').onclick=function(){$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · imagen JPG';$('vImg').src='muestras/d/xv-medianoche.jpg';$('vImg').alt='Ejemplo de imagen';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
+$('exPdf').onclick=function(){$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · PDF · deslizá ↓';$('vBox').classList.add('pdfv');$('vBox').scrollTop=0;$('vVid').hidden=true;$('vImg').hidden=false;$('vImg').src='muestras/d/xv-holo-pdf.jpg';$('vImg').alt='Ejemplo de PDF';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
+$('exImg').onclick=function(){$('vBox').classList.remove('pdfv');$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · imagen JPG';$('vImg').src='muestras/d/xv-medianoche.jpg';$('vImg').alt='Ejemplo de imagen';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
 /* hoja de pedido */
 var od=null,osel=[];
 function openO(d){od=d;osel=['imagen'];$('oImg').src=d.img;$('oName').textContent=d.n;$('oEv').textContent=d.ev+(d.demo?' · invitación web animada':'');renderO();$('order').classList.add('on');document.body.classList.add('lock');try{history.pushState({o:1},'')}catch(_){}}
@@ -627,10 +627,10 @@ function openW(u,d){$('wFr').src=u;$('webv').classList.add('on');document.body.c
 function closeW(fromPop){if(!$('webv').classList.contains('on'))return;$('webv').classList.remove('on');document.body.classList.remove('lock');$('wFr').src='about:blank';if(!fromPop){try{if(history.state&&history.state.w)history.back()}catch(_){}}}
 $('wBack').onclick=function(){closeW()};window.addEventListener('popstate',function(){closeW(true)});
 function openV(){$('viewer').classList.add('on');document.body.classList.add('lock');try{history.pushState({v:1},'')}catch(_){}}
-function closeV(fromPop){if(!$('viewer').classList.contains('on'))return;var v=$('vVid');v.pause();v.hidden=true;v.removeAttribute('src');$('vImg').hidden=false;$('viewer').classList.remove('on');document.body.classList.remove('lock');if(!fromPop){try{if(history.state&&history.state.v)history.back()}catch(_){}}}
-$('vClose').onclick=$('vX').onclick=function(){closeV()};$('viewer').addEventListener('click',function(e){if(e.target.id==='viewer'||e.target.id==='vImg')closeV()});window.addEventListener('popstate',function(){closeV(true)});document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeW();closeV();closeO()}});
+function closeV(fromPop){if(!$('viewer').classList.contains('on'))return;$('vBox').classList.remove('pdfv');var v=$('vVid');v.pause();v.hidden=true;v.removeAttribute('src');$('vImg').hidden=false;$('viewer').classList.remove('on');document.body.classList.remove('lock');if(!fromPop){try{if(history.state&&history.state.v)history.back()}catch(_){}}}
+$('vClose').onclick=$('vX').onclick=function(){closeV()};$('viewer').addEventListener('click',function(e){if(e.target.id==='viewer'||(e.target.id==='vImg'&&!$('vBox').classList.contains('pdfv')))closeV()});window.addEventListener('popstate',function(){closeV(true)});document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeW();closeV();closeO()}});
 var P=null,psel=[];
-var FDESC={imagen:'Para chats, estados y redes',pdf:'Con botones: Maps, Waze, agendar y confirmar',video:'Animado, para estados y reels',web:'Página completa con cuenta regresiva y confirmación'};
+var FDESC={imagen:'Para chats, estados y redes',pdf:'Varias hojas con botones: Maps, Waze, agendar y confirmar',video:'Animado, para estados y reels',web:'Página completa con cuenta regresiva y confirmación'};
 var FK={imagen:'jpg',pdf:'pdf',video:'video',web:'web'};
 function pick(d){P=d;psel=psel.filter(function(k){return k!=='premium'||d.ev==='Bodas'});psel=psel.length?psel:['imagen'];var t=tplOf(d);
  $('p3eb').textContent='Paso 3 de 4';$('p3t').textContent='¿En qué formato la querés?';$('p3s').textContent='Tocá "Ver" para mirar cada formato de este diseño y marcá los que querés. Podés elegir varios.';
@@ -794,6 +794,6 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
 setTimeout(function(){[].forEach.call(document.querySelectorAll('.rv'),function(el){var r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)el.classList.add('in')})},2500);
 })();
 </script>
-<script>/* protección de muestras: sin menú de guardar, arrastrar ni imprimir */(function(){['viewer','webv'].forEach(function(id){var v=document.getElementById(id);if(v)v.addEventListener('wheel',function(e){if(!e.target.closest('iframe,.sheet'))e.preventDefault()},{passive:false})});function m(e){var t=e.target;return t&&t.closest&&t.closest('img,video,canvas,.wmk,.media,#viewer')}document.addEventListener('contextmenu',function(e){if(m(e))e.preventDefault()},true);document.addEventListener('dragstart',function(e){if(m(e))e.preventDefault()},true);var b=document.getElementById('vBox');if(b)b.addEventListener('click',function(){var v=document.getElementById('vVid');if(v&&!v.hidden){v.paused?v.play():v.pause()}})})();</script><style>@media print{body{display:none!important}}</style>
+<script>/* protección de muestras: sin menú de guardar, arrastrar ni imprimir */(function(){['viewer','webv'].forEach(function(id){var v=document.getElementById(id);if(v)v.addEventListener('wheel',function(e){if(!e.target.closest('iframe,.sheet,.pdfv'))e.preventDefault()},{passive:false})});function m(e){var t=e.target;return t&&t.closest&&t.closest('img,video,canvas,.wmk,.media,#viewer')}document.addEventListener('contextmenu',function(e){if(m(e))e.preventDefault()},true);document.addEventListener('dragstart',function(e){if(m(e))e.preventDefault()},true);var b=document.getElementById('vBox');if(b)b.addEventListener('click',function(){var v=document.getElementById('vVid');if(v&&!v.hidden){v.paused?v.play():v.pause()}})})();</script><style>@media print{body{display:none!important}}</style>
 </body>
 </html>
