@@ -63,3 +63,4 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 - El JPG, el PDF y el video de cada diseño muestran fecha, hora, lugar y dirección completos.
 - Las webs infantiles usan carteles armados con `control/carteles-web/poster.js`: la portada de la web arriba y los datos abajo. Las plantillas llevan `datos:true`.
 - Direcciones de muestra: "Av. Libertador 1234, San Juan". Nunca de series ("Siempre Viva") ni de relleno ("Calle cualquiera").
+- Webs de clientes: botón "Publicar la web y copiar el link" en el panel (i/<carpeta>/, meta digi-vence = evento + 3 meses, noindex). GitHub Actions las borra solas cada día. Aclarado en condiciones, preguntas y mensaje de entrega.

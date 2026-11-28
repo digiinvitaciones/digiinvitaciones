@@ -84,6 +84,13 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(pe.length)mal(w,'error en la página: '+pe[0]);await p.close()}
  // ---------- pedidos de punta a punta: cada diseño y cada combinación de formatos, del catálogo al panel ----------
  {const f=await require('./webs-infantiles.js')(URL);f.forEach(x=>fallas.push(x))}
+ {const os=require('os'),{borrarVencidas}=require('./borrar-vencidas.js');const t=fs.mkdtempSync(path.join(os.tmpdir(),'digi-'));
+  const mk=(n,v)=>{fs.mkdirSync(path.join(t,n));fs.writeFileSync(path.join(t,n,'index.html'),'<html><head><meta name="digi-vence" content="'+v+'"></head></html>')};mk('vieja','2026-01-10');mk('nueva','2027-03-01');
+  const b=borrarVencidas(t,'2026-11-28');if(b.join()!=='vieja'||!fs.existsSync(path.join(t,'nueva')))fallas.push('Webs de clientes: el borrado automático a los 3 meses no funciona bien');fs.rmSync(t,{recursive:true,force:true});
+  const cat=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),pan=fs.readFileSync(path.join(__dirname,'..','panel','index.html'),'utf8');
+  if(!/hasta 3 meses después del evento/.test(cat))fallas.push('Catálogo: falta aclarar que la web queda online hasta 3 meses después del evento');
+  if(!/id="exPubWeb"/.test(pan)||!/digi-vence/.test(pan))fallas.push('Panel: falta el botón "Publicar la web y copiar el link" con fecha de vencimiento');
+  if(!fs.existsSync(path.join(__dirname,'..','.github','workflows','borrar-vencidas.yml')))fallas.push('Falta la tarea diaria que borra las webs vencidas')}
  {const r=await require('./pedidos.js')(URL);r.fallas.forEach(f=>fallas.push(f));console.log('Pedidos probados del catálogo al panel: '+r.total)}
  await b.close();
  console.log(fallas.length?fallas.join('\n')+`\n\n${fallas.length} cosa(s) para corregir.`:'✓ Todo cumple la lista de control.');
