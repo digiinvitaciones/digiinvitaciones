@@ -64,3 +64,13 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 - Las webs infantiles usan carteles armados con `control/carteles-web/poster.js`: la portada de la web arriba y los datos abajo. Las plantillas llevan `datos:true`.
 - Direcciones de muestra: "Av. Libertador 1234, San Juan". Nunca de series ("Siempre Viva") ni de relleno ("Calle cualquiera").
 - Webs de clientes: botón "Publicar la web y copiar el link" en el panel (i/<carpeta>/, meta digi-vence = evento + 3 meses, noindex). GitHub Actions las borra solas cada día. Aclarado en condiciones, preguntas y mensaje de entrega.
+
+## La web sigue a su tarjeta (28/11)
+- Al entrar a la web se ve la MISMA imagen de la tarjeta del catálogo (sin bebés ni personas), con la misma paleta y letras en toda la página. revisar.js compara colores (tarjeta vs web, límite 30).
+- Si la web tiene imágenes en su carpeta, van con nombre simple (ej. `portada.jpg`) para que el panel las meta adentro del archivo del cliente.
+
+## Aire entre secciones (28/11)
+- Una sección por pantalla (mínimo 80% del alto), partes que entran de a una, números y textos nunca desbordados (probar 260x560). Snippet: `control/aire.html`. revisar.js lo controla.
+
+## Sello de muestra
+- Nunca encima de un texto: etiquetas finas en los bordes y el logo al final de la página. revisar.js mide que no se toquen.
