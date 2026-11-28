@@ -56,7 +56,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   {await page.goto(URL);await page.waitForTimeout(1200);const fx=await page.evaluate(()=>({i:digiFmts('Infantiles').map(f=>f.k),b:digiFmts('Bodas').map(f=>f.k),q:digiFmts('15 años').map(f=>f.k)}));if(fx.i.includes('premium')||fx.q.includes('premium'))mal('Catálogo','ofrece Web Premium fuera de Bodas');if(!fx.b.includes('premium'))mal('Catálogo','Bodas no ofrece Web Premium');await page.goto(URL+'panel/');await page.waitForTimeout(2500);}
   if(JSON.stringify(pp.g)!==JSON.stringify(['web']))mal('Panel','al pegar un pedido de web común no marca "Invitación web"');}
  if(!/const card=false/.test(R('panel/index.html')))mal('Panel','los diseños vuelven a tener recuadro de vidrio esmerilado');
- {const c=R('index.html');if(!/addEventListener\('contextmenu'/.test(c)||!/class="wmk" id="vBox"/.test(c)||!/class="wmk" data-fmt/.test(c)||!/-webkit-touch-callout:none/.test(c)||!/\.wmk::after[^}]*sello-bot\.png/.test(c))mal('Catálogo','las muestras se pueden descargar o no tienen el sello de muestra')}
+ {const c=R('index.html');if(!/addEventListener\('contextmenu'/.test(c)||!/class="wmk" id="vBox"/.test(c)||!/class="wmk" data-fmt/.test(c)||!/-webkit-touch-callout:none/.test(c))mal('Catálogo','las muestras se pueden descargar');if(/sello-(top|bot|diam)\.png|\.wmk::(before|after)|\.media::before/.test(c))mal('Catálogo','volvió el marco de muestra (Sandra lo sacó el 28/11: ocupaba mucho espacio y tapaba botones)')}
  // ---------- archivos: dorado, Floot, padres ----------
  const html=['index.html','panel/index.html','panel/web-inv.js',...fs.readdirSync(path.join(ROOT,'demos')).map(d=>'demos/'+d+'/index.html'),...fs.readdirSync(path.join(ROOT,'muestras/d')).filter(f=>f.endsWith('.html')).map(f=>'muestras/d/'+f)];
  for(const f of html){const s=R(f).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g,'');
@@ -66,7 +66,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(PADRES.test(s))mal(f,'tiene nombres de padres');
   if(/class="rays"|#cover \.rays|repeating-conic-gradient\(from/.test(s))mal(f,'tiene el efecto de rayos que giran (a Sandra no le gusta)');
   if(/^(demos|muestras)/.test(f)&&!/<!--WM-->/.test(s))mal(f,'falta el bloqueo de botones de muestra (sello WM)');
-  if(/^(demos|muestras)/.test(f)&&!/id="digiProt">#digiMark\{[\s\S]*id="digiSeal"[\s\S]*sello-bot\.png[\s\S]*<!--\/WM-->/.test(s))mal(f,'la muestra no tiene el sello DIGI INVITACIONES · MUESTRA ni el bloqueo de descarga');
+  if(/^(demos|muestras)/.test(f)&&!/id="digiProt">[\s\S]*id="digiSeal"[\s\S]*sello-bot\.png[\s\S]*<!--\/WM-->/.test(s))mal(f,'la muestra no tiene el logo MUESTRA al final ni el bloqueo de descarga');if(/^(demos|muestras)/.test(f)&&/id="digiMark"|digiBand/.test(s))mal(f,'volvió el marco de muestra en la web (Sandra lo sacó el 28/11)');
   if(/^(demos|muestras)/.test(f)&&!/IntersectionObserver/.test(s))mal(f,'no tiene efectos al deslizar');
   if(/^muestras/.test(f)){if(!/class="reveal end"/.test(s))mal(f,'no tiene cierre/despedida');
    const ic=s.indexOf('class="cal"'),ia=s.indexOf('Agendar en mi calendario');if(ic>0&&ia>0&&ia<ic)mal(f,'el botón Agendar no está debajo del calendario')}
@@ -95,7 +95,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
    if(ai.des.length)mal(w,'texto o número que desborda: '+ai.des.slice(0,3).join(' / '))}
   // el sello no tapa ningún texto (se mira en 3 alturas de la página)
   for(const f of [.25,.55,.85]){await p.evaluate(f=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*f),f);await p.waitForTimeout(700);
-   const fnTap=()=>{const m=document.getElementById('digiMark');if(!m)return[];const R=[...m.querySelectorAll('i')].map(i=>i.getBoundingClientRect());const out=[];
+   const fnTap=()=>{const m=document.getElementById('digiSeal');if(!m)return[];const R=[m.getBoundingClientRect()];const out=[];
     const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('#digiMark,#digiSeal,script,style'))continue;const cs=getComputedStyle(n.parentElement);if(cs.visibility==='hidden')continue;{let a=n.parentElement,op=1;while(a&&a!==document.documentElement){op*=parseFloat(getComputedStyle(a).opacity);a=a.parentElement}if(op<.05)continue}
      const rg=document.createRange();rg.selectNodeContents(n);for(const q of rg.getClientRects()){if(q.width<2||q.bottom<0||q.top>innerHeight)continue;if(R.some(r=>q.left<r.right-1&&q.right>r.left+1&&q.top<r.bottom-1&&q.bottom>r.top+1))out.push(n.textContent.trim().slice(0,30))}}return out};const tap=await p.evaluate(fnTap);
    let tap2=[];if(tap.length){await p.waitForTimeout(1500);tap2=await p.evaluate(fnTap)}const tapF=tap.filter(t=>tap2.includes(t));

@@ -55,7 +55,7 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 
 **Protección de muestras**
 - Ninguna muestra del catálogo se puede guardar tocándola ni arrastrándola: tarjetas, JPG, PDF, video y webs.
-- Todas las muestras llevan el sello elegido por Sandra (28/11): marco dorado fino con diamantes en las esquinas, "DIGI INVITACIONES" arriba y su logo con "MUESTRA" abajo (img/sello-*.png). Así una captura de pantalla también sale sellada.
+- (28/11 noche, Sandra) SIN marco de muestra: ni en el catálogo ni en las webs (ocupaba mucho espacio y tapaba botones). En las webs solo el logo MUESTRA al final de la página (#digiSeal) y el aviso "es una muestra" al tocar botones. Las imágenes JPG/PDF/video de muestra llevan su firma chica impresa.
 - No se baja la calidad de las muestras.
 - Lo que se entrega al cliente desde el panel va sin sello: el bloque `<!--WM-->` se quita al entregar.
 
@@ -72,5 +72,5 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 ## Aire entre secciones (28/11)
 - Una sección por pantalla (mínimo 80% del alto), partes que entran de a una, números y textos nunca desbordados (probar 260x560). Snippet: `control/aire.html`. revisar.js lo controla.
 
-## Sello de muestra
-- Nunca encima de un texto: etiquetas finas en los bordes y el logo al final de la página. revisar.js mide que no se toquen.
+## Logo de muestra (sin marco)
+- Solo el logo al final de la página, nunca encima de un texto ni marco alrededor. revisar.js lo controla.
