@@ -399,11 +399,12 @@ const D_BODA={programa:'20:00 Ceremonia\n21:00 Recepción\n22:30 Cena y vals\n00
 const D_XV={programa:'21:30 Recepción\n22:30 Entrada y vals\n00:00 Brindis y torta\n01:00 Carnaval y fiesta',kicker:'Te invito a festejar',titulo:'Mis 15 años',nombre:'Valentina',numero:'XV',frase:'Una noche para recordar',fecha:'2027-05-22',hora:'21:30',lugar:'Salón Imperial',direccion:'Av. del Libertador 4500, CABA',wa:'5491155555555',limite:'2027-05-01',dress:'Elegante',alias:'vale.xv'};
 const D_INF={programa:'17:00 Llegada y juegos\n18:00 Show y animación\n18:45 Torta y velitas\n19:30 Sorpresas y despedida',alias:'mi.cumple.feliz',kicker:'Te invito a festejar',titulo:'Mis 5 años',frase:'¡Vení a jugar y divertirte conmigo!',fecha:'2027-04-10',hora:'17:00',lugar:'Salón Pelotero Mundo Mágico',direccion:'Av. Libertador 1234, San Juan',wa:'5491155555555',limite:'2027-04-01'};
 const D_PRIMER={programa:'17:00 Recepción\n17:30 Juegos y animación\n18:30 Torta y velitas\n19:30 Souvenirs y despedida',dress:'Cómodos para jugar',alias:'mi.primer.anito',kicker:'Festejamos',numero:'1',titulo:'Mi primer añito',fecha:'2027-04-10',hora:'17:00',lugar:'Salón Pequeños Sueños',direccion:'Belgrano 560',wa:'5491155555555',limite:'2027-04-01'};
-const D_BABY={programa:'16:00 Bienvenida\n16:30 Merienda\n17:15 Juegos del baby shower\n18:00 Apertura de regalos',alias:'nuestro.bebe.alias',kicker:'Baby shower',titulo:'Estamos esperando a',nombre:'Nombre',frase:'Vení a celebrar con nosotros la llegada de nuestro bebé',fecha:'2027-02-20',hora:'16:00',lugar:'Casa de la familia',direccion:'Los Aromos 345, Córdoba',wa:'5491155555555',limite:'2027-02-10'};
+const D_BABY={programa:'16:00 Bienvenida\n16:30 Merienda\n17:15 Juegos del baby shower\n18:00 Apertura de regalos',alias:'nuestro.bebe.alias',kicker:'Baby shower',titulo:'Estamos esperando a',nombre:'Nombre',frase:'Vení a celebrar con nosotros la llegada de nuestro bebé',fecha:'2027-02-20',hora:'17:00',lugar:'Quinta Los Aromos',direccion:'Camino Real 1450, Pilar',wa:'5491155555555',limite:'2027-02-10'};
 const D_CUMPLE={programa:'21:00 Recepción\n22:00 Cena\n00:00 Brindis y torta\n00:30 Fiesta',kicker:'Te invito a mi',titulo:'Cumpleaños',nombre:'Lucas',numero:'40',frase:'Brindemos juntos por una nueva década',fecha:'2027-06-12',hora:'21:00',lugar:'Terraza Palermo',direccion:'Honduras 5800, CABA',wa:'5491155555555',limite:'2027-06-01',dress:'Elegante sport'};
 
 const TEMPLATES=[
  {id:'bau-paloma-celeste',ev:'Bautismo',name:'Paloma · celeste',img:'paloma-celeste',zone:[.54,.955],maxW:.84,ink:'#1d3b57',soft:'#335a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.55)',page:'#e3f0f8',d:{...D_BAU,nombre:'Mateo'}},
+ {id:'bau-i-web',hidden:true,ev:'Bautismo',name:'Bautismo I (web)',img:'paloma-celeste',zone:[.54,.955],maxW:.84,ink:'#1d3b57',soft:'#335a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.55)',page:'#e3f0f8',d:{...D_BAU,nombre:'Nombre',fecha:'2027-01-16',hora:'15:00',lugar:'Parroquia Nuestra Señora',direccion:'Av. San Martín 1234, San Juan',hora2:'17:00',lugar2:'Salón Los Jardines',direccion2:'Calle Las Rosas 567, San Juan',alias:'nombre.bautismo'}},
  {id:'bau-paloma-rosa',ev:'Bautismo',name:'Paloma · rosa',img:'paloma-rosa',zone:[.54,.955],maxW:.84,ink:'#5a2430',soft:'#7a3a45',gold:GOLD_DEEP,glow:'rgba(255,255,255,.55)',page:'#fbe9e8',d:{...D_BAU,nombre:'Valentina',alias:'vale.bautismo'}},
  {id:'bau-cuna-celeste',ev:'Bautismo',name:'Cuna · celeste',img:'cuna-celeste',zone:[.045,.485],maxW:.64,ink:'#1d3b57',soft:'#335a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.6)',page:'#e3f0f8',d:{...D_BAU,nombre:'Mateo'}},
  {id:'bau-cuna-rosa',ev:'Bautismo',name:'Cuna · rosa',img:'cuna-rosa',zone:[.045,.485],maxW:.64,ink:'#5a2430',soft:'#7a3a45',gold:GOLD_DEEP,glow:'rgba(255,255,255,.6)',page:'#fbe9e8',d:{...D_BAU,nombre:'Valentina',alias:'vale.bautismo'}},
@@ -429,7 +430,7 @@ const TEMPLATES=[
  {id:'boda-foto',ev:'Bodas',name:'Champagne',kind:'gala',deco:true,light:true,bgA:'#fdf6ea',bgB:'#ecdcbf',zone:[.12,.93],maxW:.8,ink:'#3b2f24',soft:'#6b5845',gold:GOLD_DEEP,glow:'rgba(255,255,255,0)',page:'#f6eedf',d:{...D_BODA,numero:''}},
  {id:'boda-marfil',ev:'Bodas',name:'Marfil y oro',kind:'marfil',zone:[.505,.94],maxW:.78,ink:'#3b2f24',soft:'#6b5845',gold:GOLD_DEEP,glow:'rgba(255,255,255,.0)',page:'#f5efe4',d:{...D_BODA}},
  {id:'boda-anillos',ev:'Bodas',name:'Anillos · noche',kind:'fotoTop',zone:[.47,.95],maxW:.82,ink:'#f4ecdf',soft:'#d8cbb4',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.4)',page:'#101826',dark:true,bgA:'#16233a',bgB:'#0a111d',d:{...D_BODA,nombre:'Camila & Tomás'}},
- {id:'boda-saten',ev:'Bodas',name:'Satén',img:'saten',noCard:true,zone:[.16,.71],maxW:.6,ink:'#f4ecd6',soft:'#cfd9c4',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.35)',page:'#03170f',dark:true,d:{...D_BODA,nombre:'Sofía & Mateo',fecha:'2027-03-20',hora:'19:00',lugar:'Estancia Los Aromos',direccion:'Pilar, Buenos Aires',alias:'sofia.mateo.boda'}},
+ {id:'boda-saten-verde',ev:'Bodas',name:'Satén',img:'saten',noCard:true,zone:[.16,.71],maxW:.6,ink:'#f4ecd6',soft:'#cfd9c4',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.35)',page:'#03170f',dark:true,d:{...D_BODA,nombre:'Sofía & Mateo',fecha:'2027-03-20',hora:'19:00',lugar:'Estancia Los Aromos',direccion:'Pilar, Buenos Aires',alias:'sofia.mateo.boda'}},
  {id:'boda-esmeralda',ev:'Bodas',name:'Esmeralda',kind:'gala',deco:true,bgA:'#167a5a',bgB:'#03170f',zone:[.12,.93],maxW:.8,ink:'#f4ecd6',soft:'#cfd9c4',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.4)',page:'#03170f',dark:true,d:{...D_BODA,nombre:'Valentina & Joaquín',numero:'',fecha:'2027-10-09',hora:'20:30',lugar:'Finca Las Magnolias',direccion:'Ruta 40 km 8, San Juan',alias:'vale.joaco.boda'}},
  {id:'baby-globo',noCard:true,ev:'Baby shower',name:'Globo (Baby shower III)',img:'baby-globo',zone:[.33,.70],maxW:.48,ink:'#2f5a4c',soft:'#4a7566',gold:GOLD_DEEP,glow:'rgba(255,255,255,.8)',page:'#dcefe6',d:{...D_BABY,nombre:'Nombre'}},
  {id:'baby-telon',noCard:true,ev:'Baby shower',name:'Telón (Baby shower IV)',img:'baby-telon',zone:[.22,.72],maxW:.48,ink:'#f4ecd6',soft:'#d7e6dc',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.45)',page:'#0b3b33',dark:true,d:{...D_BABY,nombre:'Nombre'}},
@@ -445,7 +446,7 @@ const TEMPLATES=[
  {id:'xv-carruaje',coverY:26,ev:'15 años',name:'Carruaje de cristal',img:'xv-carruaje',noCard:true,zone:[.07,.5],maxW:.76,ink:'#f2f5ff',soft:'#cdd8f0',gold:GOLD_LIGHT,glow:'rgba(4,14,45,.85)',page:'#0a1d4a',dark:true,d:{...D_XV,nombre:'Isabella'}},
  {id:'xv-trono',coverY:22,ev:'15 años',name:'Trono de la quinceañera',img:'xv-trono',noCard:true,zone:[.05,.44],maxW:.76,ink:'#fff6e6',soft:'#f0dfc4',gold:GOLD_LIGHT,glow:'rgba(40,20,5,.8)',page:'#6f5137',dark:true,d:{...D_XV,nombre:'Sofía'}},
  {id:'xv-corona',coverY:23,ev:'15 años',name:'Corona de princesa',img:'xv-corona',noCard:true,zone:[.05,.44],maxW:.76,ink:'#fbf2ff',soft:'#e6d3f0',gold:GOLD_LIGHT,glow:'rgba(40,5,40,.85)',page:'#3a0d3a',dark:true,d:{...D_XV,nombre:'Emilia'}},
- {id:'xv-medianoche',ev:'15 años',name:'Medianoche',kind:'gala',bgA:'#1c2c5e',bgB:'#060b1e',zone:[.12,.93],maxW:.8,ink:'#f4ecdf',soft:'#c9bfae',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.4)',page:'#0a1128',dark:true,d:{...D_XV}},
+ {id:'xv-medianoche',ev:'15 años',name:'Medianoche',kind:'gala',bgA:'#1c2c5e',bgB:'#060b1e',zone:[.12,.93],maxW:.8,ink:'#f4ecdf',soft:'#c9bfae',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.4)',page:'#0a1128',dark:true,d:{...D_XV,nombre:'Camila',fecha:'2027-04-17',hora:'20:30',lugar:'Salón Los Robles',direccion:'Av. Libertador 1234, San Juan',alias:'camila.quince.xv'}},
  {id:'xv-bordo',ev:'15 años',name:'Bordó y oro',kind:'gala',bgA:'#5c1626',bgB:'#1e050b',zone:[.12,.93],maxW:.8,ink:'#f8ede4',soft:'#d9c3b6',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.4)',page:'#22060c',dark:true,d:{...D_XV,nombre:'Martina'}},
  {id:'cumple-negro',ev:'Cumpleaños',name:'Negro y dorado',kind:'gala',deco:true,bgA:'#24201a',bgB:'#080706',zone:[.12,.93],maxW:.8,ink:'#f4ecdf',soft:'#c9bfae',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.4)',page:'#0c0b0a',dark:true,d:{...D_CUMPLE}},
  {id:'cumple-marfil',ev:'Cumpleaños',name:'Marfil clásico',kind:'gala',deco:true,light:true,bgA:'#fbf7ef',bgB:'#efe4d0',zone:[.12,.93],maxW:.8,ink:'#3b2f24',soft:'#6b5845',gold:GOLD_DEEP,glow:'rgba(255,255,255,0)',page:'#f5efe4',d:{...D_CUMPLE,nombre:'Ana María',numero:'60',frase:'Celebremos juntos esta vida hermosa'}},
@@ -918,9 +919,12 @@ async function exportWeb(ret){
 <meta property="og:title" content="${title}"><meta property="og:description" content="${esc(fechaTxt)}${d.lugar?' · '+esc(d.lugar):''}">
 <link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(d.letra||'Great Vibes').replace(/%20/g,'+')}&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:${bg};--ink:${ink};--soft:${soft};--foil:linear-gradient(100deg,#f6dc94 0%,#d6ae5a 45%,#b38a3a 100%);--champ:${dark?'linear-gradient(110deg,#b8913f,#d6ae5a 45%,#f3d58c 60%,#b38a3a)':'linear-gradient(110deg,#86661f,#b8913f 45%,#d6ae5a 60%,#96762b)'};--panel:${dark?'rgba(255,255,255,.05)':'rgba(255,252,246,.78)'}}
+:root{--art:url('${bgImg}');--bg:${bg};--ink:${ink};--soft:${soft};--foil:linear-gradient(100deg,#f6dc94 0%,#d6ae5a 45%,#b38a3a 100%);--champ:${dark?'linear-gradient(110deg,#b8913f,#d6ae5a 45%,#f3d58c 60%,#b38a3a)':'linear-gradient(110deg,#86661f,#b8913f 45%,#d6ae5a 60%,#96762b)'};--panel:${dark?'rgba(255,255,255,.05)':'rgba(255,252,246,.78)'}}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,Arial,sans-serif}
 body{overflow-x:hidden}body.lock{overflow:hidden;height:100vh}
+/* la web sigue la portada: el mismo dibujo y los mismos colores de fondo en toda la página (pedido de Sandra 28/11) */
+body::before{content:"";position:fixed;inset:-60px;z-index:0;background:var(--art) center/cover no-repeat;filter:blur(26px) saturate(1.2);opacity:${dark?.55:.5};pointer-events:none}
+body::after{content:"";position:fixed;inset:0;z-index:1;background:linear-gradient(180deg,${halo2},transparent 30%,transparent 70%,${halo2});pointer-events:none}${tpl.nameColor?`h2{background:none!important;color:${tpl.nameColor}!important;-webkit-text-fill-color:${tpl.nameColor}}`:''}
 .wrap{max-width:520px;margin:0 auto;padding:0 0 40px;position:relative;z-index:6}
 .card{display:block;width:100%;height:auto;box-shadow:0 18px 50px rgba(0,0,0,.25)}
 @media(min-width:560px){.card{border-radius:18px;margin-top:24px}}
@@ -940,7 +944,7 @@ footer{text-align:center;padding:26px 0 10px;font-size:10.5px;letter-spacing:.3e
 footer a{display:inline-block;margin-top:6px;color:inherit;text-decoration:none;border-bottom:1px solid #cfa352;padding-bottom:2px;letter-spacing:.3em}
 /* portada */
 #cover{position:fixed;inset:0;z-index:20;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1.3s ease,visibility 1.3s}
-#cover .bgi{position:absolute;inset:0;background:url('${bgImg}') center/cover no-repeat;animation:kb 18s ease-in-out infinite alternate}
+#cover .bgi{position:absolute;inset:0;background:var(--art) center/cover no-repeat;animation:kb 18s ease-in-out infinite alternate}
 @media(min-aspect-ratio:3/4){#cover .bgi{background-size:contain;background-color:var(--bg)}}
 @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.12) translateY(-1.5%)}}
 #cover .bokeh{position:absolute;inset:0;overflow:hidden;pointer-events:none}#cover .bokeh i{position:absolute;bottom:-12%;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,rgba(255,240,200,.75),rgba(214,174,90,.25) 45%,transparent 70%);filter:blur(1px);opacity:0;animation:rise var(--d) ease-in var(--w) infinite}
@@ -1103,12 +1107,33 @@ function rs(){c.width=innerWidth*dpr;c.height=innerHeight*dpr}rs();addEventListe
 for(var i=0;i<38;i++)P.push({x:Math.random(),y:Math.random(),v:.00012+Math.random()*.00025,z:1+Math.random()*2.2,p:Math.random()*6});
 var trail=[];function add(e){var t=e.touches?e.touches[0]:e;for(var k=0;k<2;k++)trail.push({x:t.clientX,y:t.clientY,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2,l:1,z:1.6})}
 function burst(cx,cy){for(var k=0;k<46;k++){var a=Math.random()*6.28,v=2+Math.random()*5;trail.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.2,z:1.6+Math.random()*2})}}
-addEventListener('pointermove',add,{passive:true});addEventListener('touchmove',add,{passive:true});addEventListener('pointerdown',function(e){for(var k=0;k<10;k++)add(e)},{passive:true});
+
 function star(px,py,z,a,col){x.globalAlpha=Math.min(1,a);x.fillStyle=col;x.beginPath();x.moveTo(px,py-z*2.2);x.lineTo(px+z*.6,py);x.lineTo(px,py+z*2.2);x.lineTo(px-z*.6,py);x.closePath();x.fill();x.beginPath();x.moveTo(px-z*2.2,py);x.lineTo(px,py+z*.6);x.lineTo(px+z*2.2,py);x.lineTo(px,py-z*.6);x.closePath();x.fill()}
 (function fr(ts){x.clearRect(0,0,c.width,c.height);P.forEach(function(p){p.y+=p.v*16;if(p.y>1.05)p.y=-.05;star(p.x*c.width,p.y*c.height,p.z*dpr,.35+.35*Math.sin(ts/700+p.p),${dark?"'#f6dc94'":"'#d6ae5a'"})});
 trail=trail.filter(function(t){t.x+=t.vx;t.y+=t.vy;t.vx*=.97;t.vy*=.97;t.l-=.022;if(t.l>0)star(t.x*dpr,t.y*dpr,t.z*dpr,t.l,'#d6ae5a');return t.l>0});if(trail.length>160)trail.splice(0,trail.length-160);x.globalAlpha=1;requestAnimationFrame(fr)})(0);
 })();
-<\/script></body></html>`;
+<\/script><!--AIRE--><style id="digiAire">
+/* aire entre secciones (regla de Sandra 28/11): una idea por pantalla, centrada, que entra con un efecto distinto */
+body{overflow-x:clip}.aire{overflow-x:clip;min-height:86svh;display:flex!important;flex-direction:column;justify-content:center;padding-top:max(9vh,48px)!important;padding-bottom:max(9vh,48px)!important;box-sizing:border-box}
+html.aire-on .aire>*{opacity:0;transition:opacity .9s ease,translate .9s cubic-bezier(.2,.7,.2,1),scale .9s cubic-bezier(.2,.7,.2,1),filter .9s ease}
+html.aire-on .aire.fx0>*{translate:0 34px}html.aire-on .aire.fx1>*{scale:.9}html.aire-on .aire.fx2>*{translate:-44px 0}html.aire-on .aire.fx3>*{filter:blur(10px)}html.aire-on .aire.fx4>*{translate:44px 0}
+html.aire-on .aire.in>*{opacity:1;translate:0 0;scale:1;filter:none}
+body{font-variant-numeric:lining-nums}
+@media (prefers-reduced-motion:reduce){html.aire-on .aire>*{opacity:1!important;translate:none!important;scale:none!important;filter:none!important}}
+</style><script>(function(){
+function marca(){var ss=[].slice.call(document.querySelectorAll('section'));var k=0;
+ ss.forEach(function(s){if(s.classList.contains('aire'))return;if(s.parentElement&&s.parentElement.closest('section'))return;
+  var a=s;while(a&&a!==document.body){var p=getComputedStyle(a).position;if(p==='fixed')return;a=a.parentElement}
+  if(/(^|\\s)(cover|portada|intro)(\\s|$)/.test(s.className)||s.id==='cover')return;
+  s.classList.add('aire','fx'+(k++%5));[].forEach.call(s.children,function(c,i){c.style.transitionDelay=(i*.14).toFixed(2)+'s'})});
+ if('IntersectionObserver' in window){document.documentElement.classList.add('aire-on');var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.18});
+  [].forEach.call(document.querySelectorAll('section.aire'),function(s){io.observe(s)})}}
+/* números y textos nunca desbordan: achica la letra hasta que entra */
+function encaja(){[].forEach.call(document.querySelectorAll('section.aire *'),function(el){if(el.children.length||!el.textContent.trim())return;var cs=getComputedStyle(el);if(cs.display==='inline'||el.clientWidth===0)return;var o0=el.scrollWidth-el.clientWidth;if(o0<=1)return;var f0=parseFloat(cs.fontSize),f=f0,n=0,lim=Math.max(11,f0*.62);while(el.scrollWidth>el.clientWidth+1&&n<30&&f>lim){f*=.94;el.style.fontSize=f+'px';n++}if(el.scrollWidth-el.clientWidth>o0*.5){el.style.fontSize=''}})}
+function go(){marca();encaja()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+addEventListener('load',function(){setTimeout(encaja,400)});addEventListener('resize',function(){clearTimeout(window.__aT);window.__aT=setTimeout(encaja,200)});
+})();<\/script><!--/AIRE--></body></html>`;
   if(ret)return html;
   await download(new Blob([html],{type:'text/html'}),fileBase()+'.html');
   status('Página web descargada. Para darle el link al cliente, tocá "Publicar la web y copiar el link".');
@@ -1297,7 +1322,7 @@ function pTime(v){let m=v.match(/(\d{1,2})\s*[:.]\s*(\d{2})/);if(m)return String
 function pPhone(v){let d=(v||'').replace(/\D/g,'').replace(/^0+/,'');if(d.length===12&&!d.startsWith('54')){for(const i of [2,3,4]){if(d.substr(i,2)==='15'){d=d.slice(0,i)+d.slice(i+2);break}}}if(d.length===10)d='549'+d;if(d.length===12&&d.startsWith('54')&&!d.startsWith('549'))d='549'+d.slice(2);return d}
 function parsePedido(txt){const o={};let last=null;(txt||'').split(/\r?\n/).forEach(l=>{if(!l.trim()||/^\s*[*_—–-]+[^:]*[*_—–-]+\s*$/.test(l)){last=null;return}const m=l.match(/^[^A-Za-zÁÉÍÓÚáéíóúÑñ]*([A-Za-zÁÉÍÓÚáéíóúÑñ][^:]{0,60}?)\s*:\s*(.*)$/);if(m){last=nz(m[1]);o[last]=(o[last]?o[last]+'\n':'')+m[2].trim()}else if(last&&l.trim()){o[last]+='\n'+l.trim()}});return o}
 /* mismo DEMO_PAIR que el catálogo (index.html): invitación web -> plantilla de su JPG/PDF/video. revisar.js controla que coincidan */
-const DEMO_PAIR={'xv-holografica':'xv-holo','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','bautismo-i':'bau-paloma-verde','bodas-saten':'boda-saten','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-arcoiris','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};
+const DEMO_PAIR={'xv-holografica':'xv-holo','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','bautismo-i':'bau-i-web','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};
 /* código corto visible (codigos.js, fuente única) -> código interno */
 function codInt(c){c=String(c||'');const m=(window.DIGI_CODIGOS||{})[c.toUpperCase()];return (m||c).toLowerCase()}
 function findWeb(txt){const code=String(txt).match(/c[oó]digo\s*:?\s*([a-z0-9-]+)/i);if(code){const c=codInt(code[1]);const dir=c.replace(/^w-/,'');return WEBS.find(w=>w.id===c)||WEBS.find(w=>w.dir===dir&&w.pair===DEMO_PAIR[dir])||WEBS.find(w=>w.dir===dir)||null}
