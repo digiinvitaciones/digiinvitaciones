@@ -1,0 +1,22 @@
+<!--AIRE--><style id="digiAire">
+/* aire entre secciones (regla de Sandra 28/11): una idea por pantalla, centrada, que entra con un efecto distinto */
+.aire{min-height:86svh;display:flex!important;flex-direction:column;justify-content:center;padding-top:max(9vh,48px)!important;padding-bottom:max(9vh,48px)!important;box-sizing:border-box}
+html.aire-on .aire>*{opacity:0;transition:opacity .9s ease,translate .9s cubic-bezier(.2,.7,.2,1),scale .9s cubic-bezier(.2,.7,.2,1),filter .9s ease}
+html.aire-on .aire.fx0>*{translate:0 34px}html.aire-on .aire.fx1>*{scale:.9}html.aire-on .aire.fx2>*{translate:-44px 0}html.aire-on .aire.fx3>*{filter:blur(10px)}html.aire-on .aire.fx4>*{translate:44px 0}
+html.aire-on .aire.in>*{opacity:1;translate:0 0;scale:1;filter:none}
+body{font-variant-numeric:lining-nums}
+@media (prefers-reduced-motion:reduce){html.aire-on .aire>*{opacity:1!important;translate:none!important;scale:none!important;filter:none!important}}
+</style><script>(function(){
+function marca(){var ss=[].slice.call(document.querySelectorAll('section'));var k=0;
+ ss.forEach(function(s){if(s.classList.contains('aire'))return;if(s.parentElement&&s.parentElement.closest('section'))return;
+  var a=s;while(a&&a!==document.body){var p=getComputedStyle(a).position;if(p==='fixed')return;a=a.parentElement}
+  if(/(^|\s)(cover|portada|intro)(\s|$)/.test(s.className)||s.id==='cover')return;
+  s.classList.add('aire','fx'+(k++%5));[].forEach.call(s.children,function(c,i){c.style.transitionDelay=(i*.14).toFixed(2)+'s'})});
+ if('IntersectionObserver' in window){document.documentElement.classList.add('aire-on');var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.18});
+  [].forEach.call(document.querySelectorAll('section.aire'),function(s){io.observe(s)})}}
+/* números y textos nunca desbordan: achica la letra hasta que entra */
+function encaja(){[].forEach.call(document.querySelectorAll('section.aire *'),function(el){if(el.children.length||!el.textContent.trim())return;var cs=getComputedStyle(el);if(cs.display==='inline'||el.clientWidth===0)return;var o0=el.scrollWidth-el.clientWidth;if(o0<=1)return;var f0=parseFloat(cs.fontSize),f=f0,n=0,lim=Math.max(11,f0*.62);while(el.scrollWidth>el.clientWidth+1&&n<30&&f>lim){f*=.94;el.style.fontSize=f+'px';n++}if(el.scrollWidth-el.clientWidth>o0*.5){el.style.fontSize=''}})}
+function go(){marca();encaja()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+addEventListener('load',function(){setTimeout(encaja,400)});addEventListener('resize',function(){clearTimeout(window.__aT);window.__aT=setTimeout(encaja,200)});
+})();</script><!--/AIRE-->

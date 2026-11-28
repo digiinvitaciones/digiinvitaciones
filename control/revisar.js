@@ -6,6 +6,7 @@ const ROOT=path.resolve(__dirname,'..');const URL='http://localhost:8811/';
 const R=p=>fs.readFileSync(path.join(ROOT,p),'utf8');const EX=p=>fs.existsSync(path.join(ROOT,p));
 const fallas=[];const mal=(donde,que)=>fallas.push(`✗ ${donde}: ${que}`);
 const COBRE=/#(c98f48|e2b676|f7dcae|d9a354|a8742a|8a5a1c|c08a3e|e8c07c|93611f)\b/i;
+const LIM_COLOR=30;
 const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[ií]n/;
 (async()=>{
  const b=await chromium.launch();const page=await b.newPage({viewport:{width:390,height:800}});
@@ -65,13 +66,16 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(PADRES.test(s))mal(f,'tiene nombres de padres');
   if(/class="rays"|#cover \.rays|repeating-conic-gradient\(from/.test(s))mal(f,'tiene el efecto de rayos que giran (a Sandra no le gusta)');
   if(/^(demos|muestras)/.test(f)&&!/<!--WM-->/.test(s))mal(f,'falta el bloqueo de botones de muestra (sello WM)');
-  if(/^(demos|muestras)/.test(f)&&!/id="digiProt">#digiMark\{[^}]*sello-bot\.png[\s\S]*<!--\/WM-->/.test(s))mal(f,'la muestra no tiene el sello DIGI INVITACIONES · MUESTRA ni el bloqueo de descarga');
+  if(/^(demos|muestras)/.test(f)&&!/id="digiProt">#digiMark\{[\s\S]*id="digiSeal"[\s\S]*sello-bot\.png[\s\S]*<!--\/WM-->/.test(s))mal(f,'la muestra no tiene el sello DIGI INVITACIONES · MUESTRA ni el bloqueo de descarga');
   if(/^(demos|muestras)/.test(f)&&!/IntersectionObserver/.test(s))mal(f,'no tiene efectos al deslizar');
   if(/^muestras/.test(f)){if(!/class="reveal end"/.test(s))mal(f,'no tiene cierre/despedida');
    const ic=s.indexOf('class="cal"'),ia=s.indexOf('Agendar en mi calendario');if(ic>0&&ia>0&&ia<ic)mal(f,'el botón Agendar no está debajo del calendario')}
  }
  // ---------- páginas web en el navegador ----------
  const webs=[...fs.readdirSync(path.join(ROOT,'demos')).map(d=>'demos/'+d+'/'),...[...usados].map(t=>'muestras/d/'+t+'.html')];
+ // tarjeta de cada web (para comparar colores) y control de que el sello no tape textos
+ const cardOf={};for(const e of D){const im=/img:'([^']+)'/.exec(e)[1],dm=(/demo:'(demos\/[^']+)'/.exec(e)||[])[1];if(dm)cardOf[dm]=im}for(const t of usados)cardOf['muestras/d/'+t+'.html']='img/t-'+t+'.jpg';
+ const colores=[];const os=require('os');
  for(const w of webs){const p=await b.newPage({viewport:{width:360,height:740}});const pe=[];p.on('pageerror',e=>pe.push(e.message));
   await p.goto(URL+w);await p.waitForTimeout(2500);
   const nm=await p.evaluate(()=>{const n=document.getElementById('nm');return n?n.scrollWidth-n.parentNode.clientWidth:-1});
@@ -81,7 +85,29 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
    fotos:[...document.querySelectorAll('img')].filter(i=>v(i)&&i.naturalWidth>200&&!/card/.test(i.className)&&!i.closest('[data-ilustracion]')&&/jpe?g/.test(i.src.slice(0,30))).map(i=>i.alt||i.className||'img')}});
   if(r.open.length)mal(w,'pestañas abiertas al iniciar: '+r.open.join(' / '));
   const OK_ILU={'demos/baby-shower-ii/':1};if(r.fotos.length&&!OK_ILU[w])mal(w,'muestra '+r.fotos.length+' foto(s): revisar que no sean de personas ('+r.fotos.join(', ')+')');
+  // aire: cada sección ocupa casi una pantalla (una idea por pantalla) y nada desborda
+  {const ai=await p.evaluate(()=>{const ss=[...document.querySelectorAll('section')].filter(s=>!(s.parentElement&&s.parentElement.closest('section'))&&s.offsetParent!==null&&s.getBoundingClientRect().height>40);
+    const chicas=ss.filter(s=>s.offsetHeight<innerHeight*.8).map(s=>(s.className||s.id||'section')+'');
+    const des=[...document.querySelectorAll('section *')].filter(e=>!e.children.length&&e.textContent.trim()&&e.offsetParent!==null&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflow!=='hidden'&&(()=>{const r=document.createRange();r.selectNodeContents(e);const t=r.getBoundingClientRect(),b=e.getBoundingClientRect(),cs=getComputedStyle(e);return t.right>b.right-parseFloat(cs.paddingRight)+3||t.left<b.left+parseFloat(cs.paddingLeft)-3||t.right>innerWidth+1||t.left<-1})()).map(e=>e.textContent.trim().slice(0,20));
+    return{n:ss.length,chicas,des,aire:!!document.getElementById('digiAire')}});
+   if(!ai.aire&&ai.chicas.length)mal(w,'no tiene el aire entre secciones (control/aire.html)');
+   else if(ai.chicas.length)mal(w,ai.chicas.length+' sección(es) amontonadas, más bajas que una pantalla: '+ai.chicas.slice(0,2).join(', '));
+   if(ai.des.length)mal(w,'texto o número que desborda: '+ai.des.slice(0,3).join(' / '))}
+  // el sello no tapa ningún texto (se mira en 3 alturas de la página)
+  for(const f of [.25,.55,.85]){await p.evaluate(f=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*f),f);await p.waitForTimeout(700);
+   const fnTap=()=>{const m=document.getElementById('digiMark');if(!m)return[];const R=[...m.querySelectorAll('i')].map(i=>i.getBoundingClientRect());const out=[];
+    const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('#digiMark,#digiSeal,script,style'))continue;const cs=getComputedStyle(n.parentElement);if(cs.visibility==='hidden')continue;{let a=n.parentElement,op=1;while(a&&a!==document.documentElement){op*=parseFloat(getComputedStyle(a).opacity);a=a.parentElement}if(op<.05)continue}
+     const rg=document.createRange();rg.selectNodeContents(n);for(const q of rg.getClientRects()){if(q.width<2||q.bottom<0||q.top>innerHeight)continue;if(R.some(r=>q.left<r.right-1&&q.right>r.left+1&&q.top<r.bottom-1&&q.bottom>r.top+1))out.push(n.textContent.trim().slice(0,30))}}return out};const tap=await p.evaluate(fnTap);
+   let tap2=[];if(tap.length){await p.waitForTimeout(1500);tap2=await p.evaluate(fnTap)}const tapF=tap.filter(t=>tap2.includes(t));
+   if(tapF.length){mal(w,'el sello de muestra tapa el texto: '+tapF[0]);break}}
+  // colores de la web comparados con la tarjeta del catálogo
+  if(cardOf[w]&&EX(cardOf[w])){const sh=[];for(const f of [.2,.5,.8]){await p.evaluate(f=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*f),f);await p.waitForTimeout(900);const fp=path.join(os.tmpdir(),'rv-'+colores.length+'-'+f+'.png');await p.screenshot({path:fp});sh.push(fp)}colores.push({w,card:path.join(ROOT,cardOf[w]),sh})}
   if(pe.length)mal(w,'error en la página: '+pe[0]);await p.close()}
+ // colores: la web tiene que tener la misma paleta que su tarjeta (pedido de Sandra 28/11)
+ if(colores.length){const jf=path.join(os.tmpdir(),'rv-colores.json');fs.writeFileSync(jf,JSON.stringify(colores));
+  const out=require('child_process').execFileSync('python3',[path.join(__dirname,'colores.py'),jf]).toString().trim();
+  if(process.env.COLORES)console.log(out);
+  for(const l of out.split('\n').filter(Boolean)){const [w,de]=l.split('\t');if(+de>LIM_COLOR)mal(w,'la web tiene otros colores que su tarjeta del catálogo (diferencia '+(+de).toFixed(0)+', máximo '+LIM_COLOR+')')}}
  // ---------- pedidos de punta a punta: cada diseño y cada combinación de formatos, del catálogo al panel ----------
  {const f=await require('./webs-infantiles.js')(URL);f.forEach(x=>fallas.push(x))}
  {const os=require('os'),{borrarVencidas}=require('./borrar-vencidas.js');const t=fs.mkdtempSync(path.join(os.tmpdir(),'digi-'));
