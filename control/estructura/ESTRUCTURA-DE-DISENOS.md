@@ -107,8 +107,8 @@ Cada sección ocupa **una pantalla** (`min-height: 86svh`), centrada, con mucho 
 ## 6. Sello de muestra
 
 - Solo en lo que se ve en el catálogo (demos y `muestras/`). Lo que se entrega al cliente va **sin sello** (se borra el bloque `<!--WM--> ... <!--/WM-->`).
-- El sello **nunca tapa texto** ni la portada. Web: marco dorado finito al borde, etiquetas verticales chiquitas a los costados y el logo "MUESTRA" al final, dentro de la página (nada fijo encima del contenido).
-- JPG/PDF/video: sello oficial (`img/sello-*.png`), suave, sin bajar la calidad.
+- **Sin marco de muestra** (decisión de Sandra, 28/11 noche, como la competencia): ni marco, ni diamantes, ni etiquetas, ni bandas. En las webs solo va el logo "MUESTRA" al final de la página (`#digiSeal`) + aviso al tocar botones. En el catálogo, tarjetas y visor van limpios. `revisar.js` falla si vuelve el marco.
+- La Muestra que el panel le manda al cliente con sus datos reales **sí** lleva su sello de agua (no tocar).
 - Protección real: datos de ejemplo, botones de muestra que no salen de la página ("Esto es una muestra: en tu invitación funciona de verdad"), sin guardar/arrastrar/descargar.
 - Datos de ejemplo: nena Valentina, varón Mateo, neutro **"Nombre"**, dirección "Av. Libertador 1234, San Juan". Nunca direcciones de series ni de relleno, nunca marcas (Toy Story, Cars, Minecraft, Fortnite…).
 
@@ -147,5 +147,5 @@ Cada sección ocupa **una pantalla** (`min-height: 86svh`), centrada, con mucho 
 - Estrellitas al mover el mouse o tocar → eliminadas (28/11).
 - Pie con link a Floot → ahora link a GitHub Pages.
 - Recuadro de vidrio esmerilado detrás del texto → eliminado (texto directo sobre el fondo).
-- Bandas esmeriladas fijas arriba y abajo del sello → eliminadas (28/11, tapaban).
+- Bandas esmeriladas, marco dorado, diamantes y etiquetas del sello de muestra → eliminados (28/11): solo logo MUESTRA al final.
 - "Tienda 100% automática" y textos de Floot → por ahora se vende por WhatsApp (seña 50%).
