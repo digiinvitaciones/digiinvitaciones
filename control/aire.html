@@ -1,6 +1,6 @@
 <!--AIRE--><style id="digiAire">
 /* aire entre secciones (regla de Sandra 28/11): una idea por pantalla, centrada, que entra con un efecto distinto */
-.aire{min-height:86svh;display:flex!important;flex-direction:column;justify-content:center;padding-top:max(9vh,48px)!important;padding-bottom:max(9vh,48px)!important;box-sizing:border-box}
+body{overflow-x:clip}.aire{overflow-x:clip;min-height:86svh;display:flex!important;flex-direction:column;justify-content:center;padding-top:max(9vh,48px)!important;padding-bottom:max(9vh,48px)!important;box-sizing:border-box}
 html.aire-on .aire>*{opacity:0;transition:opacity .9s ease,translate .9s cubic-bezier(.2,.7,.2,1),scale .9s cubic-bezier(.2,.7,.2,1),filter .9s ease}
 html.aire-on .aire.fx0>*{translate:0 34px}html.aire-on .aire.fx1>*{scale:.9}html.aire-on .aire.fx2>*{translate:-44px 0}html.aire-on .aire.fx3>*{filter:blur(10px)}html.aire-on .aire.fx4>*{translate:44px 0}
 html.aire-on .aire.in>*{opacity:1;translate:0 0;scale:1;filter:none}
