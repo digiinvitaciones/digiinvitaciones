@@ -883,7 +883,7 @@ async function exportPdf(){
   const extra=[];if(d.dress)extra.push('Vestimenta: '+d.dress);if(d.alias)extra.push('Regalos · Alias: '+d.alias);
   const bandH=80+btns.length*130+(extra.length?extra.length*48+20:0)+40;
   const c=document.createElement('canvas');c.width=W;c.height=H+bandH;const x=c.getContext('2d');
-  const hits=[];render(x,tpl,d,null,{noConfirm:true,hits});
+  render(x,tpl,d,null,{noConfirm:true});
   // banda de botones
   x.fillStyle=tpl.page;x.fillRect(0,H,W,bandH);
   x.strokeStyle=goldGrad(x,0,W,H,tpl.gold);x.lineWidth=3;x.beginPath();x.moveTo(0,H+1.5);x.lineTo(W,H+1.5);x.stroke();
@@ -896,9 +896,7 @@ async function exportPdf(){
   const pdf=new jsPDF({orientation:'portrait',unit:'pt',format:[W*.5,(H+bandH)*.5],compress:true});
   pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,W*.5,(H+bandH)*.5);
   rects.forEach(([bx,by,bw,bh,url])=>pdf.link(bx*.5,by*.5,bw*.5,bh*.5,{url}));
-  /* filas con íconos (Primer añito): fecha y hora -> agendar, lugar -> Maps */
-  hits.forEach(h=>{const u=h.k==='pin'?L.maps:L.cal;if(u)pdf.link(h.x*.5,h.y*.5,h.w*.5,h.h*.5,{url:u})});
-  if(L.maps&&!hits.length)pdf.link(0,H*.5*.45,W*.5,H*.5*.5,{url:L.maps});
+  if(L.maps)pdf.link(0,H*.5*.45,W*.5,H*.5*.5,{url:L.maps});
   pdf.setProperties({title:L.evName});
   await download(pdf.output('blob'),fileBase()+'.pdf');status('PDF listo.');
 }
