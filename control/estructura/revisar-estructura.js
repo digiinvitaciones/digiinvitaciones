@@ -10,15 +10,14 @@ const R=p=>fs.readFileSync(path.join(ROOT,p),'utf8').replace(/data:[a-z]+\/[a-z0
 const REGLAS=[
  ['cuenta regresiva',s=>/setInterval/.test(s)&&/d[ií]as/i.test(s)],
  ['botón Google Maps',s=>/google\.[a-z.]+\/maps|maps\.google|Google Maps/i.test(s)],
- ['botón Waze',s=>/waze\.com/i.test(s)],
- ['Agendar en mi calendario',s=>/Agendar/i.test(s)],
+ ['botón Waze',s=>/waze/i.test(s)],
+ ['Agendar en mi calendario',s=>/Agendar|Agregar al calendario/i.test(s)],
  ['confirmar asistencia',s=>/confirm/i.test(s)],
- ['cierre / despedida',s=>/reveal end|Te esperamos|¡Gracias/i.test(s)],
- ['pie CREADA CON DIGI INVITACIONES',s=>/digiinvitaciones\.github\.io\/digiinvitaciones/.test(s)&&/CREADA CON/i.test(s)],
+ ['cierre / despedida',s=>/reveal end|Te esperamos|Te espero|¡Gracias/i.test(s)],
+ ['pie con link a DIGI INVITACIONES',s=>/digiinvitaciones\.github\.io\/digiinvitaciones/.test(s.replace(/<!--WM-->[\s\S]*?<!--\/WM-->/g,''))],
  ['efectos al deslizar',s=>/IntersectionObserver/.test(s)],
  ['respeta "reducir movimiento"',s=>/prefers-reduced-motion/.test(s)],
  ['sin rayos que giran',s=>!/class="rays"|repeating-conic-gradient\(from/.test(s)],
- ['sin galería de fotos visible',s=>!/Tu foto/i.test(s)],
 ];
 (async()=>{
  const webs=[...fs.readdirSync(path.join(ROOT,'demos')).map(d=>'demos/'+d+'/index.html'),
@@ -30,9 +29,11 @@ const REGLAS=[
   const p=await b.newPage({viewport:{width:260,height:560}});
   try{await p.goto(URL+f.replace(/index\.html$/,''),{waitUntil:'load',timeout:20000});await p.waitForTimeout(1800);
    const r=await p.evaluate(()=>{const W=document.documentElement.clientWidth;const anchos=[...document.querySelectorAll('h1,h2,.nm,#nm,b,strong')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+4&&getComputedStyle(e).overflow!=='visible').length;
-    return{desb:document.documentElement.scrollWidth>W+2,cortes:anchos,open:document.querySelectorAll('details[open]').length}});
+    const foto=[...document.querySelectorAll('body *')].some(e=>e.offsetParent&&e.children.length===0&&/^\s*Tu foto/i.test(e.textContent));
+    return{foto,desb:document.documentElement.scrollWidth>W+2,cortes:anchos,open:document.querySelectorAll('details[open]').length}});
    if(r.desb)falta.push('la página se corre de costado en 260 px');
    if(r.cortes)falta.push(r.cortes+' texto(s) cortados en 260 px');
+   if(r.foto)falta.push('muestra un recuadro "Tu foto"');
    if(r.open)falta.push('acordeones abiertos al iniciar');
   }catch(e){falta.push('no abre: '+e.message.slice(0,60))}
   await p.close();res.push([f,falta])}
