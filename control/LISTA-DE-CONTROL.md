@@ -76,3 +76,4 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 - Solo el logo al final de la página, nunca encima de un texto ni marco alrededor. revisar.js lo controla.
 - Programa del festejo: el formulario lo sugiere según el evento y la hora (editable) y tiene tilde "No quiero programa". El panel nunca deja el programa de ejemplo: usa el del cliente o esa parte no sale (PDF, web del panel y las 15 webs). Sin nombres de padres en ningún lado (control/programa.js).
 - El panel guarda solo el trabajo abierto (localStorage digi_borrador) y lo recupera al volver de WhatsApp o recargar.
+- Web Holográfica (5º formato 'holo' en catálogo / 'webh' en panel): reemplaza a la web común en los diseños holográficos (esHolo en catálogo, holo:1 en WEBS del panel). Precio 36.000 (antes 42.000) en todos los eventos.

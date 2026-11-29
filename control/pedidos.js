@@ -5,8 +5,8 @@ const {chromium}=require('playwright');
 async function pedidos(URL){
  const b=await chromium.launch();const page=await b.newPage({viewport:{width:390,height:800}});const fallas=[];const errs=[];page.on('pageerror',e=>errs.push(e.message));
  await page.goto(URL);await page.waitForTimeout(1500);
- const casos=await page.evaluate(()=>{const out=[];const K={imagen:'tarjeta',pdf:'pdf',video:'video',web:'web',premium:'webp'};
-  DISENOS.forEach(d=>{const fs=digiFmts(d.ev).map(f=>f.k);const n=fs.length;
+ const casos=await page.evaluate(()=>{const out=[];const K={imagen:'tarjeta',pdf:'pdf',video:'video',web:'web',premium:'webp',holo:'webh'};
+  DISENOS.forEach(d=>{const fs=digiFmts(d.ev,d).map(f=>f.k);const n=fs.length;
    for(let m=1;m<(1<<n);m++){const sel=fs.filter((k,i)=>m&(1<<i));if(sel.includes('web')&&sel.includes('premium'))continue;
     const url=digiWant(d,sel);const msg=decodeURIComponent(url.split('text=')[1]);
     const t=sel.reduce((a,k)=>a+digiPr(d.ev,k)[1],0);
@@ -14,7 +14,7 @@ async function pedidos(URL){
     out.push({dp:JSON.stringify(digiPair),n:d.n,ev:d.ev,code,msg,items:sel.map(k=>K[k]).sort(),t})}});return out});
  // formulario de la página: se completa para cada diseño (con todos sus formatos menos web común si hay premium)
  const forms=await page.evaluate(()=>{const out=[];const D=new Date();D.setDate(D.getDate()+40);const iso=D.toISOString().slice(0,10);
-  let ix=0;for(const d of DISENOS){const sinp=(ix++%3===2);const fs=digiFmts(d.ev).map(f=>f.k).filter((k,i,a)=>!(k==='web'&&a.includes('premium')));
+  let ix=0;for(const d of DISENOS){const sinp=(ix++%3===2);const fs=digiFmts(d.ev,d).map(f=>f.k).filter((k,i,a)=>!(k==='web'&&a.includes('premium')));
    digiForm.open(d,fs);const set=(k,v)=>{const i=document.querySelector('#pform [data-f="'+k+'"]');if(i.type==='checkbox')i.checked=v;else i.value=v};
    set('cnombre','María Gómez');set('ctel','0264 15 555-1234');set('ciudad','San Juan');set('origen','Instagram');set('nombre','Sofía Luna');set('edad','15');set('fecha',iso);set('hora','21:30');document.querySelector('#pform [data-f="hora"]').dispatchEvent(new Event('input',{bubbles:true}));if(sinp)set('sinprog',true);const prog=document.querySelector('#pform [data-f="programa"]').value;
    set('lugar','Salón Los Olivos');set('direccion','Av. Libertador 1200, San Juan');set('mismo',true);set('alias','sofia.fiesta.15');set('acepto',true);set('notas','Colores pastel');
