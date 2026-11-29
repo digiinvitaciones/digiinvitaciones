@@ -352,7 +352,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
 <button class="btn small" id="fab">Vista previa</button>
 <div class="toast" id="toast"></div>
 <div id="webPrev" role="dialog" aria-label="Vista previa de la invitación web"><div class="bar"><span>Vista previa · así la ve el cliente</span><span style="display:flex;gap:8px"><button class="btn small" id="webPrevDl">Descargar</button><button class="btn small ghost" id="webPrevClose">Cerrar</button></span></div><iframe sandbox="allow-scripts allow-popups allow-same-origin allow-forms" title="Invitación web"></iframe></div>
-<footer>Todo se guarda en este equipo. No se sube nada a internet.</footer>
+<button id="newVer" hidden style="position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;padding:14px;border-radius:14px;border:0;background:linear-gradient(100deg,#b8913f,#f6dc94,#d6ae5a);color:#1a1208;font:600 15px Montserrat,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)">Hay una versión nueva del panel. Tocá acá para actualizar</button>
+<footer>Todo se guarda en este equipo. No se sube nada a internet.<br><small id="panelVer" style="opacity:.6"></small></footer>
 
 <script src="jspdf.umd.min.js"></script>
 <script src="../codigos.js"></script>
@@ -1558,7 +1559,12 @@ document.querySelectorAll('details.acc').forEach(d=>d.addEventListener('toggle',
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+const PANEL_V='panel-v35';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
+  const hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl)return;const b=$('newVer');b.hidden=false;b.onclick=()=>{try{saveDraft()}catch(e){}location.reload()}});
+}
 
 /* ============ inicio ============ */
 (async function init(){
