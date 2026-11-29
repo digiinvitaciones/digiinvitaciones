@@ -36,6 +36,18 @@ function rep(h,a,b,all){if(!a)return h;return all?h.split(a).join(b):h.replace(a
 function hideCss(h,css){return h.replace('</head>','<style id="digi-fill">'+css+'</style></head>')}
 function sectionWith(h,txt){const i=h.indexOf(txt);if(i<0)return h;const s=h.lastIndexOf('<section',i);if(s<0)return h;return h.slice(0,s+8)+' hidden style="display:none!important"'+h.slice(s+8)}
 
+/* programa del cliente en cada web: nunca queda el de ejemplo; si no hay programa, esa parte no sale */
+function progItems(d){return String(d.programa||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,8).map(l=>{const m=l.match(/^(\d{1,2}[:.]\d{2})\s*(?:hs\.?)?\s*[-–·:]?\s*(.*)$/i);return m?{h:m[1].replace('.',':').padStart(5,'0'),t:m[2]||''}:{h:'',t:l}})}
+function evList(h,tag,P){const re=new RegExp('<div class="ev"><time>[^<]*</time><'+tag+'>[^<]*</'+tag+'><p>[^<]*</p></div>\\s*','g');const i=h.search(re);if(i<0)return h;
+  const nu=P.map(x=>'<div class="ev"><time>'+hesc(x.h)+'</time><'+tag+'>'+hesc(x.t)+'</'+tag+'><p></p></div>\n').join('');return h.slice(0,i)+nu+h.slice(i).replace(re,'')}
+function progWeb(h,d,w){const P=progItems(d);
+  if(w.fill==='saten'){if(!P.length)return sectionWith(h,'<section id="crono">');return evList(h,'h4',P)}
+  if(w.fill==='xv'){if(!P.length)return sectionWith(h,'Cómo será la noche');return evList(h,'h3',P)}
+  if(w.fill==='pixeles'){h=setC(h,{programa:P.map(x=>({h:x.h,t:x.t,d:''}))});if(!P.length)h=sectionWith(h,'Misiones de la fiesta');return h}
+  if(w.fill==='sheriff'){h=h.replace(/program:\[[\s\S]*?\n\s*\],/,()=>'program:'+J(P.map(x=>[x.h,x.t,'']))+',');if(!P.length)h=sectionWith(h,'<section id="programa"');return h}
+  if(w.fill==='bautismo'&&P.length){const i=h.indexOf('<div class="tl">');if(i>=0){const e=h.indexOf('</div>\n  </div>\n',i);if(e>0)h=h.slice(0,i)+'<div class="tl">'+P.map(x=>'<div class="it"><i class="dot"></i><div class="hr gd">'+hesc(x.h)+'</div><div class="tx">'+hesc(x.t)+'</div></div>').join('')+h.slice(e)}}
+  return h}
+
 const FILLS={
  bautismo(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'00:00';
   if(D){h=h.replace(/var CFG=\{[^\n]*\};/,()=>'var CFG={date:new Date('+jsq(d.fecha+'T'+hora+':00-03:00')+'),endH:5,title:'+jsq('Bautismo de '+nom)+',loc:'+jsq([d.lugar,d.direccion].filter(Boolean).join(', '))+',alias:'+jsq(d.alias||'')+'};');
@@ -121,7 +133,7 @@ async function buildWebInv(w,d){
   // imágenes de la carpeta del diseño: van adentro del archivo
   const imgs=[...new Set((h.match(/[a-z0-9-]+\.(?:jpg|png|webp)/gi)||[]).filter(f=>!/^data/.test(f)))];
   for(const f of imgs){if(!new RegExp('(["\'(])'+f.replace('.','\\.')).test(h))continue;try{const u=await toDataUrl(WEB_BASE+w.dir+'/'+f);h=h.split('"'+f+'"').join('"'+u+'"').split('('+f+')').join('('+u+')').split("'"+f+"'").join("'"+u+"'")}catch(e){}}
-  h=FILLS[w.fill](h,d,w);
+  h=FILLS[w.fill](h,d,w);h=progWeb(h,d,w);
   const title=(curTpl()?evTxt():'tu evento');
   h=h.replace(/<title>[^<]*<\/title>/,'<title>'+hesc(cap(title))+'</title>');
   h=h.replace(/<\/body>(?![\s\S]*<\/body>)/,rsvpHook(d,title)+'</body>');

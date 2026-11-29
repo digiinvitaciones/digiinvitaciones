@@ -110,6 +110,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   for(const l of out.split('\n').filter(Boolean)){const [w,de]=l.split('\t');if(+de>LIM_COLOR)mal(w,'la web tiene otros colores que su tarjeta del catálogo (diferencia '+(+de).toFixed(0)+', máximo '+LIM_COLOR+')')}}
  // ---------- pedidos de punta a punta: cada diseño y cada combinación de formatos, del catálogo al panel ----------
  {const f=await require('./webs-infantiles.js')(URL);f.forEach(x=>fallas.push(x))}
+ {const f=await require('./programa.js')(URL);f.forEach(x=>fallas.push(x))}
  {const os=require('os'),{borrarVencidas}=require('./borrar-vencidas.js');const t=fs.mkdtempSync(path.join(os.tmpdir(),'digi-'));
   const mk=(n,v)=>{fs.mkdirSync(path.join(t,n));fs.writeFileSync(path.join(t,n,'index.html'),'<html><head><meta name="digi-vence" content="'+v+'"></head></html>')};mk('vieja','2026-01-10');mk('nueva','2027-03-01');
   const b=borrarVencidas(t,'2026-11-28');if(b.join()!=='vieja'||!fs.existsSync(path.join(t,'nueva')))fallas.push('Webs de clientes: el borrado automático a los 3 meses no funciona bien');fs.rmSync(t,{recursive:true,force:true});
