@@ -231,10 +231,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div><label>Código de vestimenta <small>(opcional)</small></label><input id="f_dress"></div>
           <div><label>Alias o CBU para regalos <small>(opcional)</small></label><input id="f_alias"></div>
         </div>
-        <div class="fields" style="margin-top:12px"><div><label><input type="checkbox" id="f_premium" style="width:auto;margin-right:8px;vertical-align:middle">Web Premium <small>(sobre que se abre, canción de los novios y botón para subir fotos)</small></label></div></div>
+        <div class="fields" style="margin-top:12px"><div><label><input type="checkbox" id="f_premium" style="width:auto;margin-right:8px;vertical-align:middle">Web Premium <small>(sobre que se abre, la canción elegida y botón para subir fotos)</small></label></div></div>
         <div class="fields two" style="margin-top:12px;display:none" id="premBox">
           <div><label>Canción <small>(MP3 que te manda el cliente; si no hay, no aparece el botón de música)</small></label><input type="file" accept="audio/*" id="f_musica"><small id="musInfo" class="hint"></small></div>
-          <div><label>Link del álbum para subir fotos <small>(Google Fotos o Drive compartido)</small></label><input id="f_fotos" placeholder="https://photos.app.goo.gl/..."></div>
+          <div><label>Link del álbum para subir fotos <small>(Google Fotos o Drive compartido)</small></label><input id="f_fotos" placeholder="https://photos.app.goo.gl/..."><small class="hint" style="display:block;margin-top:6px">Lo crea el cliente gratis en Google Fotos: "Nuevo", "Álbum compartido", "Compartir" y copia el link. Las fotos de los invitados quedan en su álbum. Si no lo manda, pedíselo con el mensaje "Presupuesto".</small></div>
         </div>
         <div class="fields" style="margin-top:12px"><div><label><input type="checkbox" id="f_showConfirm" style="width:auto;margin-right:8px;vertical-align:middle">Mostrar el teléfono de confirmación en la imagen</label></div></div>
 
@@ -1490,6 +1490,7 @@ function armarPedido(auto){
   if(fiesta){const hh=pTime(fiesta);let rest=fiesta.replace(/(\d{1,2}\s*[:.]\s*\d{2}|\d{1,2}\s*(hs|h\b|horas))\s*(hs)?/i,'').replace(/[,\s·-]+$/,'').trim();const parts=rest.split(/\s*[,;]\s*/);d.lugar2=parts.shift()||'';d.direccion2=parts.join(', ');d.hora2=hh;ok.push('Fiesta')}
   const wak=keys.find(k=>k.includes('confirmar asistencia'))||keys.find(k=>/(whatsapp|telefono)/.test(k)&&!/^(mi|tu) /.test(k));const wa=pPhone(wak?o[wak]:'');if(wa){d.wa=wa;ok.push('WhatsApp de confirmación')}else no.push('WhatsApp de confirmación');
   const lim=get('antes','limite');if(lim){const l=pDate(lim);if(l)d.limite=l}
+  const alb=get('album');if(alb&&/^https?:/i.test(alb.trim()))d.fotos=alb.trim();
   const pg=get('programa','horarios');if(pg&&!/^(no\b|sin programa|-)/i.test(pg.trim())){d.programa=pg.split(/\s*(?:\n|\/|;)\s*/).filter(Boolean).slice(0,8).join('\n');ok.push('Programa')}
   const dr=get('vestimenta','dress');if(dr)d.dress=dr;
   const al=get('alias','cbu','regalo');if(al)d.alias=al;
@@ -1511,7 +1512,7 @@ let msgKind='presupuesto';
 function evTxt(){const t=curTpl();const n=state.data.nombre;const E={'Bodas':'el casamiento','15 años':'la fiesta de 15','18 años':'la fiesta de 18','Infantiles':'el cumpleaños','Primer año':'el primer añito','Cumpleaños':'el cumpleaños','Bautismo':'el bautismo','Baby shower':'el baby shower','Comunión':'la comunión','Navidad':'la Navidad','Año nuevo':'el Año Nuevo','Despedida':'la despedida','Graduación':'la graduación'};const ev=E[t.ev]||('el festejo');return ev+(n?' de '+n:'')}
 const senaDe=n=>Math.ceil((+n||0)/2/100)*100;
 function buildMsg(k){const c=state.client,hola='¡Hola'+(c.nombre?' '+c.nombre.split(' ')[0]:'')+'!';const firma='\n\n'+(SET.marca||'');const t=totals();
-  if(k==='presupuesto'){const lines=t.sel.map(p=>'• '+p.n+': '+(p.old>p.now?'~'+money(p.old)+'~ ':'')+'*'+money(p.now)+'*');return hola+' Te paso el presupuesto de la invitación para '+evTxt()+':\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\nTotal: '+(t.old>t.now?'~'+money(t.old)+'~ ':'')+'*'+money(t.now)+'*\n\nCuando me confirmes, te armo una muestra para que veas cómo queda y te aviso cuando esté lista.'+firma}
+  if(k==='presupuesto'){const lines=t.sel.map(p=>'• '+p.n+': '+(p.old>p.now?'~'+money(p.old)+'~ ':'')+'*'+money(p.now)+'*');return hola+' Te paso el presupuesto de la invitación para '+evTxt()+':\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\nTotal: '+(t.old>t.now?'~'+money(t.old)+'~ ':'')+'*'+money(t.now)+'*'+(t.sel.some(p=>p.id==='webp')?'\n\nPara la Web Premium necesito:\n• La canción (nombre y artista).\n• El link de un álbum compartido de Google Fotos, donde van a quedar las fotos que suban tus invitados. Se crea gratis: abrí Google Fotos, tocá "Nuevo" y "Álbum compartido", ponele un nombre, tocá "Compartir" y mandame el link.':'')+'\n\nCuando me confirmes, te armo una muestra para que veas cómo queda y te aviso cuando esté lista.'+firma}
   if(k==='muestra')return hola+' Te mando una muestra de tu invitación para '+evTxt()+'. Fijate que los datos estén bien (nombres, fecha, hora y dirección). Tenés 2 cambios sin cargo.\n\nSi te gusta, te paso los datos para el pago del resto y te envío la invitación final, sin la marca de agua.'+firma;
   const alias='\n\nPodés transferir a:\nAlias: *'+(SET.cobro||'[cargá tu alias en Precios y datos de cobro]')+'*'+(SET.cvu?'\nCVU: '+SET.cvu:'')+(SET.titular?'\nTitular: '+SET.titular:'');
   if(k==='sena')return hola+' Para empezar tu invitación te pido una seña del 50%: *'+money(senaDe(t.now))+'* (el total es '+money(t.now)+').'+alias+'\n\nCuando transfieras, mandame el comprobante por acá. Con la seña arranco y te mando la muestra dentro de las 48 horas hábiles.'+firma;
