@@ -122,7 +122,7 @@ section{padding:40px 0;scroll-margin-top:64px}
 .gsub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 16px}
 .group+.group{margin-top:34px}
 .ftags button{appearance:none;cursor:pointer;font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(226,182,118,.55);border-radius:12px;padding:9px 0;color:#f3d58c;background:rgba(226,182,118,.06);min-height:40px;transition:background .2s,box-shadow .2s}.ftags button:hover,.ftags button:focus-visible{background:rgba(226,182,118,.16);box-shadow:0 0 12px rgba(226,182,118,.35)}.ftags{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
-.ftags button.fprem{grid-column:1/-1;color:#2a1d0c;border-color:rgba(255,240,210,.9);background:linear-gradient(100deg,#f6dc94 0%,#d6ae5a 45%,#b38a3a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 12px rgba(214,174,90,.35)}.ftags small{grid-column:1/-1;flex-basis:100%;text-align:center;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}.ftags{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:10px 4px 8px}.ftags span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(226,182,118,.3);border-radius:10px;padding:4px 8px;color:var(--muted)}
+.ftags button.fprem{grid-column:1/-1;color:#2a1d0c;border-color:rgba(255,240,210,.9);background:linear-gradient(100deg,#f6dc94 0%,#d6ae5a 45%,#b38a3a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 12px rgba(214,174,90,.35)}.ftags .fsoonb{grid-column:1/-1;cursor:default;opacity:.7;border-style:dashed;background:transparent;font-size:10px}.ftags .fsoonb:hover{background:transparent;box-shadow:none}.fsoon{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:16px auto 0;padding:14px 18px;border:1px dashed rgba(226,182,118,.5);border-radius:16px;background:rgba(255,255,255,.03);text-align:center;color:var(--muted);font:400 14px var(--sans)}.fsoon b{font:500 20px var(--serif);color:#f3d58c}.fsoon .ftag{font:600 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#2a1d0c;background:linear-gradient(100deg,#f6dc94,#d6ae5a);border-radius:999px;padding:4px 10px}.ftags small{grid-column:1/-1;flex-basis:100%;text-align:center;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}.ftags{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:10px 4px 8px}.ftags span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(226,182,118,.3);border-radius:10px;padding:4px 8px;color:var(--muted)}
 .gtag{position:absolute;top:18px;right:18px;font:600 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border-radius:12px;background:rgba(255,255,255,.88);color:#3a2a14}
 details.group{border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.02);margin-bottom:12px}
 details.group>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;font:600 24px var(--serif);color:#f3d58c}
@@ -345,7 +345,7 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
       <span class="kick">Invitaciones digitales interactivas</span>
       <h1 class="h1"><span class="d">DIGI</span><span class="i">Invitaciones</span></h1>
       <div class="bt">Boutique digital de <em>alta gama</em></div>
-      <p class="lead">Te guiamos paso a paso: elegís el evento, el diseño y los formatos que querés (imagen, PDF interactivo, video o invitación web), y nos mandás el pedido por WhatsApp.</p>
+      <p class="lead">Te guiamos paso a paso: elegís el evento, el diseño y los formatos que querés (imagen, imagen animada, PDF interactivo o invitación web), y nos mandás el pedido por WhatsApp.</p>
       <div class="heroBtns"><a class="cta gold" href="#paso1">Empezar</a><a class="cta navy" href="#como">Cómo es</a></div><button class="pshare" type="button" id="pShare"></button>
     </div>
     <div class="heroPhone" aria-hidden="true"><div class="ph"><span class="k">Mis quince</span><span class="n">Camila</span><i></i><span class="b">Abrir invitación</span></div></div>
@@ -364,7 +364,7 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
   <section id="paso2" hidden>
     <span class="eyebrow">Paso 2 de 4</span>
     <h2>Elegí el diseño</h2>
-    <p class="sub">Tocá JPG, PDF, Video o Web para ver cada diseño en ese formato. Cuando te guste, tocá "Elegir este".</p>
+    <p class="sub">Tocá JPG, PDF, Animada o Web para ver cada diseño en ese formato. Cuando te guste, tocá "Elegir este".</p>
     <div id="grid"></div>
   </section>
 
@@ -376,9 +376,9 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
     <div id="fmtInfo"><div class="fmtGrid">
       <div class="fmt"><div class="media"><span class="num">1 · Imagen</span><img loading="lazy" src="img/t-xv-holo.jpg" alt="Ejemplo de invitación en imagen"></div><h3>Imagen JPG</h3><p>Lista para estados, chats y redes. Se ve nítida en cualquier celular.</p><div class="from" data-from="imagen"></div><button class="cta ghost" type="button" id="exImg">Ver ejemplo</button></div>
       <div class="fmt"><div class="media top"><span class="num">2 · PDF</span><img loading="lazy" src="muestras/f/xv-pdf.jpg" alt="Ejemplo de invitación en PDF con botones"></div><h3>PDF interactivo</h3><p>Varias hojas que se pasan hacia abajo: portada, cuándo, programa, dónde y confirmá, con botones que se tocan (Maps, Waze, agendar y WhatsApp).</p><div class="from" data-from="pdf"></div><button class="cta ghost" type="button" id="exPdf">Ver ejemplo</button></div>
-      <div class="fmt"><div class="media"><span class="num">3 · Video</span><video muted loop playsinline autoplay preload="none" poster="muestras/f/xv-holo-poster.jpg" src="muestras/f/xv-holo.mp4"></video></div><h3>Video animado</h3><p>Brillos y movimiento suave, ideal para estados y reels.</p><div class="from" data-from="video"></div><a class="cta ghost" href="muestras/d/xv-holo.mp4" target="_blank" rel="noopener">Ver ejemplo</a></div>
+      <div class="fmt"><div class="media"><span class="num">3 · Imagen animada</span><video muted loop playsinline autoplay preload="none" poster="muestras/f/xv-holo-poster.jpg" src="muestras/f/xv-holo.mp4"></video></div><h3>Imagen animada</h3><p>Tu invitación con brillos y movimiento suave, ideal para estados y reels.</p><div class="from" data-from="video"></div><a class="cta ghost" href="muestras/d/xv-holo.mp4" target="_blank" rel="noopener">Ver ejemplo</a></div>
       <div class="fmt"><div class="media"><span class="num">4 · Web</span><img loading="lazy" src="img/t-xv-holo.jpg" alt="Ejemplo de invitación web"></div><h3>Invitación web</h3><p>Página completa: apertura animada, cuenta regresiva, ubicación, regalos y confirmación.</p><div class="from" data-from="web"></div><a class="cta ghost" href="muestras/d/xv-holo.html" target="_blank" rel="noopener">Ver ejemplo</a></div>
-    </div>
+    </div><div class="fsoon"><span class="ftag">Próximamente</span><b>Video</b><span>Un video de tu invitación con música, escenas y transiciones. Muy pronto.</span></div>
     <h3 class="fmtLujo">Webs de lujo</h3>
     <div class="fmtGrid fmtGrid2">
       <div class="fmt"><div class="media"><span class="num">5 · Web Premium</span><img loading="lazy" src="img/t-boda-arco.jpg" alt="Ejemplo de invitación web premium"></div><h3>Web Premium <small>(bodas)</small></h3><p>Sobre que se abre, la canción de ustedes y un botón para que los invitados suban sus fotos.</p><div class="from" data-from="premium"></div><a class="cta ghost" href="muestras/d/boda-arco-premium.html" target="_blank" rel="noopener">Ver ejemplo</a></div>
@@ -397,13 +397,13 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
   <section id="como">
     <span class="eyebrow">Simple y por WhatsApp</span>
     <h2>Cómo pedir tu invitación</h2>
-    <div class="fwrap"><div class="frail" id="srail"><article class="fq st"><span class="num2">01</span><h3>Elegí tu diseño</h3><p>Mirá cada diseño en JPG, PDF, video y web, tocá "Elegir este" y marcá los formatos.</p></article><article class="fq st"><span class="num2">02</span><h3>Mandá tus datos</h3><p>Se abre WhatsApp con tu pedido y te pasamos un formulario corto para completar.</p></article><article class="fq st"><span class="num2">03</span><h3>Aprobá la muestra</h3><p>Te mandamos cómo queda, con marca de agua, para que la revises con calma.</p></article><article class="fq st"><span class="num2">04</span><h3>Pagá y recibila</h3><p>Pagás por transferencia o Mercado Pago y te la entregamos por WhatsApp, lista para compartir.</p></article></div><div class="fnav"><button type="button" class="fbtn" id="sprev" aria-label="Anterior">‹</button><span id="scount" class="fcnt"></span><button type="button" class="fbtn" id="snext" aria-label="Siguiente">›</button></div></div>
+    <div class="fwrap"><div class="frail" id="srail"><article class="fq st"><span class="num2">01</span><h3>Elegí tu diseño</h3><p>Mirá cada diseño en JPG, PDF, imagen animada y web, tocá "Elegir este" y marcá los formatos.</p></article><article class="fq st"><span class="num2">02</span><h3>Mandá tus datos</h3><p>Se abre WhatsApp con tu pedido y te pasamos un formulario corto para completar.</p></article><article class="fq st"><span class="num2">03</span><h3>Aprobá la muestra</h3><p>Te mandamos cómo queda, con marca de agua, para que la revises con calma.</p></article><article class="fq st"><span class="num2">04</span><h3>Pagá y recibila</h3><p>Pagás por transferencia o Mercado Pago y te la entregamos por WhatsApp, lista para compartir.</p></article></div><div class="fnav"><button type="button" class="fbtn" id="sprev" aria-label="Anterior">‹</button><span id="scount" class="fcnt"></span><button type="button" class="fbtn" id="snext" aria-label="Siguiente">›</button></div></div>
   </section>
 
   <section id="preguntas">
     <span class="eyebrow">Dudas</span>
     <h2>Preguntas frecuentes</h2>
-    <div class="fwrap"><div class="frail" id="frail"><article class="fq"><span class="fg">Pedido y pago</span><h3>¿Veo cómo queda antes de pagar?</h3><p>Sí. Con la seña del 50% armamos tu invitación y te mandamos una muestra con marca de agua por WhatsApp. Incluye 2 cambios sin cargo. Cuando te gusta, pagás el resto y te entregamos la versión final.</p></article><article class="fq"><span class="fg">Pedido y pago</span><h3>¿Cómo pago?</h3><p>Por transferencia o Mercado Pago al alias que te pasamos por WhatsApp. Una seña del 50% para empezar y el resto al aprobar la muestra. La seña no se devuelve si se cancela el pedido.</p></article><article class="fq"><span class="fg">Diseño y cambios</span><h3>¿Qué formato me conviene?</h3><p>Imagen para chats y estados. PDF con botones de ubicación y confirmación. Video para estados y reels. Web, la experiencia completa con cuenta regresiva y confirmación.</p></article><article class="fq"><span class="fg">Diseño y cambios</span><h3>¿Dónde quedan las fotos que suben los invitados?</h3><p>En la Web Premium, los invitados suben sus fotos a un álbum compartido de Google Fotos que es tuyo y gratis. Lo creás en Google Fotos con "Nuevo" y "Álbum compartido", nos pasás el link y lo ponemos en el botón "Subí tus fotos". Todas las fotos quedan en tu álbum para siempre.</p></article><article class="fq"><span class="fg">Diseño y cambios</span><h3>¿Puedo pedir cambios?</h3><p>Sí. La muestra incluye 2 cambios sin cargo; después, $2.000 cada uno. Si después de la entrega cambia la fecha, la hora o el lugar, te la actualizamos por $2.000 cada cambio.</p></article><article class="fq"><span class="fg">Entrega y uso</span><h3>¿Con cuánto tiempo la pido?</h3><p>Te la entregamos dentro de las 48 horas hábiles desde que recibimos la seña y tus datos completos. Lo ideal es pedirla una o dos semanas antes de querer enviarla.</p></article><article class="fq"><span class="fg">Entrega y uso</span><h3>¿Cómo la recibo y la comparto?</h3><p>Te llega por WhatsApp: archivos o un link. La reenviás donde quieras, y tus invitados confirman asistencia con un botón que te escribe por WhatsApp.</p></article><article class="fq"><span class="fg">Entrega y uso</span><h3>¿Cuánto tiempo queda online la invitación web?</h3><p>Hasta 3 meses después de tu evento. Después se borra sola, para cuidar tus datos. La imagen, el PDF y el video son tuyos para siempre.</p></article></div><div class="fnav"><button type="button" class="fbtn" id="fprev" aria-label="Anterior">‹</button><span id="fcount" class="fcnt"></span><button type="button" class="fbtn" id="fnext" aria-label="Siguiente">›</button></div><p class="pnote" style="margin-top:6px">Deslizá a la izquierda para ver la siguiente y a la derecha para volver</p></div>
+    <div class="fwrap"><div class="frail" id="frail"><article class="fq"><span class="fg">Pedido y pago</span><h3>¿Veo cómo queda antes de pagar?</h3><p>Sí. Con la seña del 50% armamos tu invitación y te mandamos una muestra con marca de agua por WhatsApp. Incluye 2 cambios sin cargo. Cuando te gusta, pagás el resto y te entregamos la versión final.</p></article><article class="fq"><span class="fg">Pedido y pago</span><h3>¿Cómo pago?</h3><p>Por transferencia o Mercado Pago al alias que te pasamos por WhatsApp. Una seña del 50% para empezar y el resto al aprobar la muestra. La seña no se devuelve si se cancela el pedido.</p></article><article class="fq"><span class="fg">Diseño y cambios</span><h3>¿Qué formato me conviene?</h3><p>Imagen para chats y estados. PDF con botones de ubicación y confirmación. Imagen animada para estados y reels. Web, la experiencia completa con cuenta regresiva y confirmación.</p></article><article class="fq"><span class="fg">Diseño y cambios</span><h3>¿Dónde quedan las fotos que suben los invitados?</h3><p>En la Web Premium, los invitados suben sus fotos a un álbum compartido de Google Fotos que es tuyo y gratis. Lo creás en Google Fotos con "Nuevo" y "Álbum compartido", nos pasás el link y lo ponemos en el botón "Subí tus fotos". Todas las fotos quedan en tu álbum para siempre.</p></article><article class="fq"><span class="fg">Diseño y cambios</span><h3>¿Puedo pedir cambios?</h3><p>Sí. La muestra incluye 2 cambios sin cargo; después, $2.000 cada uno. Si después de la entrega cambia la fecha, la hora o el lugar, te la actualizamos por $2.000 cada cambio.</p></article><article class="fq"><span class="fg">Entrega y uso</span><h3>¿Con cuánto tiempo la pido?</h3><p>Te la entregamos dentro de las 48 horas hábiles desde que recibimos la seña y tus datos completos. Lo ideal es pedirla una o dos semanas antes de querer enviarla.</p></article><article class="fq"><span class="fg">Entrega y uso</span><h3>¿Cómo la recibo y la comparto?</h3><p>Te llega por WhatsApp: archivos o un link. La reenviás donde quieras, y tus invitados confirman asistencia con un botón que te escribe por WhatsApp.</p></article><article class="fq"><span class="fg">Entrega y uso</span><h3>¿Cuánto tiempo queda online la invitación web?</h3><p>Hasta 3 meses después de tu evento. Después se borra sola, para cuidar tus datos. La imagen, el PDF y la imagen animada son tuyos para siempre.</p></article></div><div class="fnav"><button type="button" class="fbtn" id="fprev" aria-label="Anterior">‹</button><span id="fcount" class="fcnt"></span><button type="button" class="fbtn" id="fnext" aria-label="Siguiente">›</button></div><p class="pnote" style="margin-top:6px">Deslizá a la izquierda para ver la siguiente y a la derecha para volver</p></div>
   </section>
 
   <section id="precios">
@@ -480,7 +480,7 @@ var GALA=['Bodas','15 años'];
 var FORMATOS=[
  {k:'imagen',n:'Imagen JPG',d:'Para estados, chats y redes'},
  {k:'pdf',n:'PDF interactivo',d:'Varias hojas con botones: ubicación, agenda y confirmación'},
- {k:'video',n:'Video animado',d:'Para estados y reels'},
+ {k:'video',n:'Imagen animada',d:'Tu invitación con movimiento, para estados y reels'},
  {k:'web',n:'Invitación web',d:'Página completa con cuenta regresiva y confirmación'},
  {k:'premium',n:'Web Premium',d:'Web con sobre que se abre, la canción de ustedes y "Subí tus fotos"'},
  {k:'holo',n:'Web Holográfica',d:'Web de vanguardia: brillo tornasol que cambia al mover el celu y efectos especiales'}
@@ -492,14 +492,14 @@ var EVENTOS=['15 años','Bodas','Baby shower','Bautismo','Infantiles','Cumpleañ
 var GRUPOS=[{k:'nena',n:'Nena'},{k:'varon',n:'Nene'},{k:'todos',n:'Neutro'},{k:'bebe',n:'Bebés · primer añito'}];
 var DISENOS=[
  {g:'todos',ev:'Bautismo',tipo:'web',n:'Bautismo I',d:'Paloma y luz, en 4 paletas',img:'img/t-bau-i-web.jpg',demo:'demos/bautismo-i/'},
- {g:'varon',ev:'Bautismo',tipo:'tarjeta',n:'Paloma celeste',d:'Imagen, video, PDF y web',img:'img/t-bau-paloma-celeste.jpg'},
- {g:'nena',ev:'Bautismo',tipo:'tarjeta',n:'Paloma rosa',d:'Imagen, video, PDF y web',img:'img/t-bau-paloma-rosa.jpg'},
- {g:'varon',ev:'Bautismo',tipo:'tarjeta',n:'Cuna celeste',d:'Imagen, video, PDF y web',img:'img/t-bau-cuna-celeste.jpg'},
- {g:'nena',ev:'Bautismo',tipo:'tarjeta',n:'Cuna rosa',d:'Imagen, video, PDF y web',img:'img/t-bau-cuna-rosa.jpg'},
- {g:'todos',ev:'Bautismo',tipo:'tarjeta',n:'Paloma verde',d:'Imagen, video, PDF y web',img:'img/t-bau-paloma-verde.jpg'},
- {g:'nena',ev:'Bautismo',tipo:'tarjeta',n:'Paloma lila',d:'Imagen, video, PDF y web',img:'img/t-bau-paloma-lila.jpg'},
- {g:'todos',ev:'Bautismo',tipo:'tarjeta',n:'Cuna verde',d:'Imagen, video, PDF y web',img:'img/t-bau-cuna-verde.jpg'},
- {g:'nena',ev:'Bautismo',tipo:'tarjeta',n:'Cuna lila',d:'Imagen, video, PDF y web',img:'img/t-bau-cuna-lila.jpg'},
+ {g:'varon',ev:'Bautismo',tipo:'tarjeta',n:'Paloma celeste',d:'JPG, imagen animada, PDF y web',img:'img/t-bau-paloma-celeste.jpg'},
+ {g:'nena',ev:'Bautismo',tipo:'tarjeta',n:'Paloma rosa',d:'JPG, imagen animada, PDF y web',img:'img/t-bau-paloma-rosa.jpg'},
+ {g:'varon',ev:'Bautismo',tipo:'tarjeta',n:'Cuna celeste',d:'JPG, imagen animada, PDF y web',img:'img/t-bau-cuna-celeste.jpg'},
+ {g:'nena',ev:'Bautismo',tipo:'tarjeta',n:'Cuna rosa',d:'JPG, imagen animada, PDF y web',img:'img/t-bau-cuna-rosa.jpg'},
+ {g:'todos',ev:'Bautismo',tipo:'tarjeta',n:'Paloma verde',d:'JPG, imagen animada, PDF y web',img:'img/t-bau-paloma-verde.jpg'},
+ {g:'nena',ev:'Bautismo',tipo:'tarjeta',n:'Paloma lila',d:'JPG, imagen animada, PDF y web',img:'img/t-bau-paloma-lila.jpg'},
+ {g:'todos',ev:'Bautismo',tipo:'tarjeta',n:'Cuna verde',d:'JPG, imagen animada, PDF y web',img:'img/t-bau-cuna-verde.jpg'},
+ {g:'nena',ev:'Bautismo',tipo:'tarjeta',n:'Cuna lila',d:'JPG, imagen animada, PDF y web',img:'img/t-bau-cuna-lila.jpg'},
  {ev:'Bodas',tipo:'tarjeta',n:'Alianzas de oro',d:'Alianzas doradas sobre satén con pétalos y destellos',img:'img/t-boda-saten.jpg',prem:1},
  {ev:'Bodas',tipo:'tarjeta',n:'Torta de los novios',d:'Torta de tres pisos con muñequitos de los novios',img:'img/t-boda-torta2.jpg',prem:1},
  {ev:'Bodas',tipo:'tarjeta',n:'Vestido y traje',d:'Vestido de novia y smoking bajo un arco de flores blancas',img:'img/t-boda-vestido.jpg',prem:1},
@@ -526,44 +526,44 @@ var DISENOS=[
  {ev:'15 años',tipo:'tarjeta',n:'Trono de la quinceañera',d:'Sillón dorado con rosas y luces',img:'img/t-xv-trono.jpg'},
  {ev:'15 años',tipo:'tarjeta',n:'Corona de princesa',d:'Violeta y dorado con corona de diamantes',img:'img/t-xv-corona.jpg'},
  {ev:'15 años',tipo:'web',last:true,n:'XV Medianoche',d:'Tarjeta holográfica y reloj de las 00:00',img:'img/t-xv-medianoche.jpg',demo:'demos/xv-medianoche/'},
- {ev:'15 años',tipo:'tarjeta',n:'Noche azul',d:'Imagen, video, PDF y web',img:'img/t-xv-medianoche.jpg'},
- {ev:'15 años',tipo:'tarjeta',n:'Bordó y oro',d:'Imagen, video, PDF y web',img:'img/t-xv-bordo.jpg'},
- {ev:'Cumpleaños',tipo:'tarjeta',n:'Negro y dorado',d:'Imagen, video, PDF y web',img:'img/t-cumple-negro.jpg'},
- {ev:'Cumpleaños',tipo:'tarjeta',n:'Marfil clásico',d:'Imagen, video, PDF y web',img:'img/t-cumple-marfil.jpg'},
+ {ev:'15 años',tipo:'tarjeta',n:'Noche azul',d:'JPG, imagen animada, PDF y web',img:'img/t-xv-medianoche.jpg'},
+ {ev:'15 años',tipo:'tarjeta',n:'Bordó y oro',d:'JPG, imagen animada, PDF y web',img:'img/t-xv-bordo.jpg'},
+ {ev:'Cumpleaños',tipo:'tarjeta',n:'Negro y dorado',d:'JPG, imagen animada, PDF y web',img:'img/t-cumple-negro.jpg'},
+ {ev:'Cumpleaños',tipo:'tarjeta',n:'Marfil clásico',d:'JPG, imagen animada, PDF y web',img:'img/t-cumple-marfil.jpg'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles I · Bloques',d:'Bloques de colores y mini juego',img:'img/infantiles-i-bloques.jpg',demo:'demos/infantiles-i-bloques/'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles II · Pixeles',d:'Aventura en bloques de pixeles',img:'img/infantiles-ii-pixeles.jpg',demo:'demos/infantiles-ii-pixeles/'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles III · Autos de carrera',d:'Velocímetro y largada con semáforo',img:'img/infantiles-iii-autos.jpg',demo:'demos/infantiles-iii-autos/'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles IV · Sheriff',d:'Estrella de sheriff y juegos del oeste',img:'img/infantiles-iv-sheriff.jpg',demo:'demos/infantiles-iv-sheriff/'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles VI · Batalla gamer',d:'Bus volador, cofres y mini juego',img:'img/infantiles-vi-gamer.jpg',demo:'demos/infantiles-vi-gamer/'},
  {g:'nena',ev:'Infantiles',tipo:'web',n:'Infantiles V · Estrellas',d:'Estrellas mágicas y mini juego',img:'img/infantiles-v-estrellas.jpg',demo:'demos/infantiles-v-estrellas/'},
- {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Mariposas',d:'Imagen, video, PDF y web',img:'img/t-inf-mariposas.jpg'},
- {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Bailarina',d:'Imagen, video, PDF y web',img:'img/t-inf-ballet.jpg'},
- {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Pastelería',d:'Imagen, video, PDF y web',img:'img/t-inf-pasteleria.jpg'},
- {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Autos de carrera',d:'Imagen, video, PDF y web',img:'img/t-inf-autos.jpg'},
- {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Helados',d:'Imagen, video, PDF y web',img:'img/t-inf-helados.jpg'},
- {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Espacial',d:'Imagen, video, PDF y web',img:'img/t-inf-espacio.jpg'},
- {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Fútbol',d:'Imagen, video, PDF y web',img:'img/t-inf-futbol.jpg'},
- {g:'todos',ev:'Infantiles',tipo:'tarjeta',n:'Granja',d:'Imagen, video, PDF y web',img:'img/t-inf-granja.jpg'},
- {g:'todos',ev:'Infantiles',tipo:'tarjeta',n:'Osito de cumple',d:'Imagen, video, PDF y web',img:'img/t-inf-osito-cumple.jpg'},
- {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Dinosaurios',d:'Imagen, video, PDF y web',img:'img/t-inf-dinosaurios.jpg'},
- {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Piratas',d:'Imagen, video, PDF y web',img:'img/t-inf-piratas.jpg'},
- {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Bloques',d:'Imagen, video, PDF y web',img:'img/t-inf-bloques.jpg'},
- {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Princesa',d:'Imagen, video, PDF y web',img:'img/t-inf-princesa.jpg'},
- {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Sirenas',d:'Imagen, video, PDF y web',img:'img/t-inf-sirenas.jpg'},
- {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Superhéroe',d:'Imagen, video, PDF y web',img:'img/t-inf-superheroe.jpg'},
- {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Unicornio',d:'Imagen, video, PDF y web',img:'img/t-inf-unicornio.jpg'},
- {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Invierno mágico',d:'Imagen, video, PDF y web',img:'img/t-inf-invierno.jpg'},
- {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Luna y conejito',d:'Imagen, video, PDF y web',img:'img/t-inf-primer-luna.jpg'},
- {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Ciervo y flores',d:'Imagen, video, PDF y web',img:'img/t-inf-primer-ciervo.jpg'},
- {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Ovejita y arcoíris',d:'Imagen, video, PDF y web',img:'img/t-inf-primer-ovejita.jpg'},
- {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Osito y globos',d:'Imagen, video, PDF y web',img:'img/t-inf-osito.jpg'},
- {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Osita y conejita',d:'Imagen, video, PDF y web',img:'img/t-inf-primer-ositos.jpg'},
- {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Safari',d:'Imagen, video, PDF y web',img:'img/t-inf-safari.jpg'},
+ {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Mariposas',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-mariposas.jpg'},
+ {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Bailarina',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-ballet.jpg'},
+ {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Pastelería',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-pasteleria.jpg'},
+ {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Autos de carrera',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-autos.jpg'},
+ {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Helados',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-helados.jpg'},
+ {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Espacial',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-espacio.jpg'},
+ {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Fútbol',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-futbol.jpg'},
+ {g:'todos',ev:'Infantiles',tipo:'tarjeta',n:'Granja',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-granja.jpg'},
+ {g:'todos',ev:'Infantiles',tipo:'tarjeta',n:'Osito de cumple',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-osito-cumple.jpg'},
+ {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Dinosaurios',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-dinosaurios.jpg'},
+ {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Piratas',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-piratas.jpg'},
+ {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Bloques',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-bloques.jpg'},
+ {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Princesa',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-princesa.jpg'},
+ {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Sirenas',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-sirenas.jpg'},
+ {g:'varon',ev:'Infantiles',tipo:'tarjeta',n:'Superhéroe',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-superheroe.jpg'},
+ {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Unicornio',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-unicornio.jpg'},
+ {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Invierno mágico',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-invierno.jpg'},
+ {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Luna y conejito',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-primer-luna.jpg'},
+ {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Ciervo y flores',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-primer-ciervo.jpg'},
+ {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Ovejita y arcoíris',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-primer-ovejita.jpg'},
+ {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Osito y globos',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-osito.jpg'},
+ {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Osita y conejita',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-primer-ositos.jpg'},
+ {g:'bebe',ev:'Infantiles',tipo:'tarjeta',n:'Safari',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-safari.jpg'},
  {g:'todos',ev:'Baby shower',tipo:'web',n:'Baby shower II',d:'Papel recortado con cigüeña',img:'img/t-baby-ciguena.jpg',demo:'demos/baby-shower-ii/'},
  {g:'todos',ev:'Baby shower',tipo:'web',n:'Baby shower III',d:'Globo aerostático',img:'img/t-baby-globo.jpg',demo:'demos/baby-shower-iii/'},
  {g:'todos',ev:'Baby shower',tipo:'web',n:'Baby shower IV',d:'Telón que se abre',img:'img/t-baby-telon.jpg',demo:'demos/baby-shower-iv/'},
- {g:'todos',ev:'Baby shower',tipo:'tarjeta',n:'Arcoíris',d:'Imagen, video, PDF y web',img:'img/t-baby-arcoiris.jpg'},
- {g:'todos',ev:'Baby shower',tipo:'tarjeta',n:'Cigüeña',d:'Imagen, video, PDF y web',img:'img/t-baby-ciguena.jpg'}
+ {g:'todos',ev:'Baby shower',tipo:'tarjeta',n:'Arcoíris',d:'JPG, imagen animada, PDF y web',img:'img/t-baby-arcoiris.jpg'},
+ {g:'todos',ev:'Baby shower',tipo:'tarjeta',n:'Cigüeña',d:'JPG, imagen animada, PDF y web',img:'img/t-baby-ciguena.jpg'}
 ];
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -587,7 +587,7 @@ function dByCod(c){c=String(c||'').toUpperCase();var i=(window.DIGI_CODIGOS||{})
 window.digiCod=codDe;window.digiByCod=dByCod;
 function want(d,sel){var code=codDe(d)||intCod(d);
  var t=0;var names=FORMATOS.filter(function(f){return sel&&sel.indexOf(f.k)>=0}).map(function(f){t+=pr(d.ev,f.k)[1];return f.n});
- return wa('¡Hola! Me gusta el diseño "'+d.n+'" de '+d.ev+(code?' (código '+code+')':'')+'.\nLo quiero en: '+(names.length?names.join(', ')+'\nTotal: '+money(t):'(imagen / video / PDF / web)')+'\n¿Me pasás el formulario?')}
+ return wa('¡Hola! Me gusta el diseño "'+d.n+'" de '+d.ev+(code?' (código '+code+')':'')+'.\nLo quiero en: '+(names.length?names.join(', ')+'\nTotal: '+money(t):'(imagen / animada / PDF / web)')+'\n¿Me pasás el formulario?')}
 var list=[];
 var DEMO_PAIR={'xv-holografica':'xv-holo','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','infantiles-vi-gamer':'web-gamer','bautismo-i':'bau-i-web','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};window.digiPair=DEMO_PAIR;
 function tplOf(d){var m=/img\/t-([a-z0-9-]+)\.jpg/.exec(d.img);if(m)return m[1];m=d.demo&&/demos\/([a-z0-9-]+)/.exec(d.demo);return m?DEMO_PAIR[m[1]]:''}
@@ -595,13 +595,13 @@ function card(d){var i=list.push(d)-1;
   return '<article class="card">'+
    '<div class="wmk" data-fmt="jpg" data-i="'+i+'" style="cursor:zoom-in"><img class="shot" loading="lazy" draggable="false" src="'+d.img+'" alt="Portada del diseño '+esc(d.n)+'"></div>'+
    '<h3>'+esc(d.n)+'</h3>'+(codDe(d)?'<div class="dcode">Código <b>'+codDe(d)+'</b></div>':'')+'<p>'+esc(d.demo?d.d:'Elegante y lista para compartir')+'</p>'+
-   '<div class="ftags"><small>Tocá para verla en cada formato</small><button type="button" data-fmt="jpg" data-i="'+i+'">JPG</button><button type="button" data-fmt="pdf" data-i="'+i+'">PDF</button><button type="button" data-fmt="video" data-i="'+i+'">Video</button><button type="button" data-fmt="web" data-i="'+i+'">Web</button>'+(d.prem?'<button type="button" class="fprem" data-fmt="premium" data-i="'+i+'">✦ Web Premium: sobre, música y fotos</button>':'')+'</div>'+
+   '<div class="ftags"><small>Tocá para verla en cada formato</small><button type="button" data-fmt="jpg" data-i="'+i+'">JPG</button><button type="button" data-fmt="pdf" data-i="'+i+'">PDF</button><button type="button" data-fmt="video" data-i="'+i+'">Animada</button><button type="button" data-fmt="web" data-i="'+i+'">Web</button><button type="button" class="fsoonb" disabled aria-disabled="true">Video · Próximamente</button>'+(d.prem?'<button type="button" class="fprem" data-fmt="premium" data-i="'+i+'">✦ Web Premium: sobre, música y fotos</button>':'')+'</div>'+
    '<div class="price"><small>desde </small><b>'+money(pr(d.ev,'imagen')[1])+'</b></div>'+
    '<div class="acts"><button class="cta" type="button" data-pick="'+i+'">Elegir este</button><button class="dshare" type="button" data-share="'+i+'">'+SHARE_ICO+' Compartir este diseño</button></div></article>'}
 function showFmt(d,f){var t=tplOf(d);
  if(f==='web'){openW(d.demo||('muestras/d/'+t+'.html'),d);return}
  if(f==='premium'){openW('muestras/d/'+t+'-premium.html',d);return}
- var v=$('vVid'),im=$('vImg');$('vCap').textContent=d.n+(f==='video'?' · video':f==='pdf'?' · PDF · deslizá ↓':' · imagen JPG');$('vBox').classList.toggle('pdfv',f==='pdf');$('vBox').scrollTop=0;
+ var v=$('vVid'),im=$('vImg');$('vCap').textContent=d.n+(f==='video'?' · imagen animada':f==='pdf'?' · PDF · deslizá ↓':' · imagen JPG');$('vBox').classList.toggle('pdfv',f==='pdf');$('vBox').scrollTop=0;
  if(f==='video'){im.hidden=true;v.hidden=false;v.src='muestras/d/'+t+'.mp4';v.play().catch(function(){})}
  else{v.pause();v.hidden=true;v.removeAttribute('src');im.hidden=false;im.src=t?'muestras/d/'+t+(f==='pdf'?'-pdf':'')+'.jpg':d.img;im.alt=d.n}
  $('vWant').onclick=function(e){e.preventDefault();closeV();pickAndGo(d)};$('vWant').href='#';$('vWant').textContent='Elegir este';openV()}
@@ -620,7 +620,7 @@ var SHARE_ICO='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true
 function baseUrl(){return location.origin+location.pathname}
 function doShare(title,text,url){if(navigator.share){navigator.share({title:title,text:text,url:url}).catch(function(){});return}var u='https://wa.me/?text='+encodeURIComponent(text+'\n'+url);var w=window.open(u,'_blank','noopener');if(!w)location.href=u}
 function shareD(d){var c=codDe(d);doShare('DIGI INVITACIONES · '+d.n,'Mirá esta invitación de '+d.ev+': "'+d.n+'"'+(c?' (código '+c+')':'')+'. Está en el catálogo de DIGI INVITACIONES:',baseUrl()+'#'+(c||encodeURIComponent(d.ev)))}
-function shareP(){doShare('DIGI INVITACIONES','Mirá el catálogo de invitaciones digitales de DIGI INVITACIONES: bodas, 15 años, infantiles, bautismos y más. Imagen, PDF, video y web.',baseUrl())}
+function shareP(){doShare('DIGI INVITACIONES','Mirá el catálogo de invitaciones digitales de DIGI INVITACIONES: bodas, 15 años, infantiles, bautismos y más. Imagen, PDF, imagen animada y web.',baseUrl())}
 /* tabla de precios y "desde" de los formatos */
 $('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Bautismo, baby shower, infantiles y cumpleaños</span><span class="v">Bodas y 15 años</span></div>'+FORMATOS.map(function(f){var pm=f.k==='premium';return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(pm?' · solo bodas':f.k==='holo'?' · en los diseños holográficos':'')+'</small></span><span class="v">'+(pm?'<span style="opacity:.55">—</span>':priceHTML(PRECIOS.normal[f.k]))+'</span><span class="v">'+priceHTML(PRECIOS.gala[f.k])+'</span></div>'}).join('');
 [].forEach.call(document.querySelectorAll('[data-from]'),function(e){var k=e.dataset.from,a=k==='premium'?PRECIOS.gala[k][1]:Math.min(PRECIOS.normal[k][1],PRECIOS.gala[k][1]);e.innerHTML='desde <b>'+money(a)+'</b>'});
@@ -642,13 +642,13 @@ function openV(){$('viewer').classList.add('on');document.body.classList.add('lo
 function closeV(fromPop){if(!$('viewer').classList.contains('on'))return;$('vBox').classList.remove('pdfv');var v=$('vVid');v.pause();v.hidden=true;v.removeAttribute('src');$('vImg').hidden=false;$('viewer').classList.remove('on');document.body.classList.remove('lock');if(!fromPop){try{if(history.state&&history.state.v)history.back()}catch(_){}}}
 $('vClose').onclick=$('vX').onclick=function(){closeV()};$('viewer').addEventListener('click',function(e){if(e.target.id==='viewer'||(e.target.id==='vImg'&&!$('vBox').classList.contains('pdfv')))closeV()});window.addEventListener('popstate',function(){closeV(true)});document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeW();closeV();closeO()}});
 var P=null,psel=[];
-var FDESC={imagen:'Para chats, estados y redes',pdf:'Varias hojas con botones: Maps, Waze, agendar y confirmar',video:'Animado, para estados y reels',web:'Página completa con cuenta regresiva y confirmación'};
+var FDESC={imagen:'Para chats, estados y redes',pdf:'Varias hojas con botones: Maps, Waze, agendar y confirmar',video:'Tu invitación con movimiento, para estados y reels',web:'Página completa con cuenta regresiva y confirmación'};
 var FK={imagen:'jpg',pdf:'pdf',video:'video',web:'web'};
 function pick(d){P=d;var okK=fmts(d.ev,d).map(function(f){return f.k});psel=psel.map(function(k){return k==='web'&&esHolo(d)?'holo':k==='holo'&&!esHolo(d)?'web':k}).filter(function(k){return okK.indexOf(k)>=0});psel=psel.length?psel:['imagen'];var t=tplOf(d);
  $('p3eb').textContent='Paso 3 de 4';$('p3t').textContent='¿En qué formato la querés?';$('p3s').textContent='Tocá "Ver" para mirar cada formato de este diseño y marcá los que querés. Podés elegir varios.';
  $('fmtInfo').hidden=true;var k=$('pick');k.hidden=false;
  k.innerHTML='<div class="pickHead"><img src="'+d.img+'" alt=""><div><b>'+esc(d.n)+'</b><small>'+esc(d.ev)+'</small></div></div><div class="fmtGrid">'+fmts(d.ev,d).map(function(f){var a=pr(d.ev,f.k),on=psel.indexOf(f.k)>=0;
-  return '<div class="fmt'+(on?' on':'')+'" data-k="'+f.k+'"><div class="media"><img loading="lazy" src="img/t-'+t+'.jpg" alt=""><span class="num">'+esc(f.n)+'</span></div><h3>'+esc(f.n)+'</h3><p>'+esc(FDESC[f.k])+'</p><div class="pr2">'+priceHTML(a)+'</div><div class="row"><button class="cta ghost" type="button" data-see="'+f.k+'">Ver</button><button class="cta'+(on?' gold':' ghost')+'" type="button" data-tog="'+f.k+'">'+(on?'✓ Lo quiero':'Lo quiero')+'</button></div></div>'}).join('')+'</div>';
+  return '<div class="fmt'+(on?' on':'')+'" data-k="'+f.k+'"><div class="media"><img loading="lazy" src="img/t-'+t+'.jpg" alt=""><span class="num">'+esc(f.n)+'</span></div><h3>'+esc(f.n)+'</h3><p>'+esc(FDESC[f.k])+'</p><div class="pr2">'+priceHTML(a)+'</div><div class="row"><button class="cta ghost" type="button" data-see="'+f.k+'">Ver</button><button class="cta'+(on?' gold':' ghost')+'" type="button" data-tog="'+f.k+'">'+(on?'✓ Lo quiero':'Lo quiero')+'</button></div></div>'}).join('')+'</div><div class="fsoon"><span class="ftag">Próximamente</span><b>Video</b><span>Un video de tu invitación con música, escenas y transiciones. Muy pronto.</span></div>';
  [].forEach.call(k.querySelectorAll('[data-see]'),function(b){b.onclick=function(){showFmt(P,FK[b.dataset.see])}});
  [].forEach.call(k.querySelectorAll('[data-tog]'),function(b){b.onclick=function(){var x=b.dataset.tog;psel=psel.indexOf(x)>=0?psel.filter(function(y){return y!==x}):psel.concat(x);pick(P);}});
  sum();$('pedido').hidden=false;}
