@@ -427,7 +427,6 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
 <label>Tu nombre y apellido *<input data-f="cnombre" autocomplete="name" maxlength="60"></label>
 <label>Tu WhatsApp *<small>Con código de área, sin 0 ni 15. Ej: 264 555 1234</small><input data-f="ctel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></label>
 <label>Ciudad<input data-f="ciudad" autocomplete="address-level2" maxlength="40"></label>
-<label>Email <small>(opcional)</small><input data-f="email" type="email" inputmode="email" autocomplete="email" maxlength="60"></label>
 <label>¿Cómo nos conociste?<select data-f="origen"><option value="">Elegí una opción</option><option>Instagram</option><option>Facebook</option><option>Estado de WhatsApp</option><option>Me lo recomendaron</option><option>Ya compré antes</option><option>Otro</option></select></label>
 </fieldset>
 <fieldset><legend>2 · Tu invitación</legend>
@@ -436,7 +435,9 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
 <div class="f2"><label>Fecha *<input data-f="fecha" type="date"></label><label>Hora *<input data-f="hora" type="time"></label></div>
 <label>Lugar *<small>Nombre del salón, quinta o casa.</small><input data-f="lugar" maxlength="60"></label>
 <label>Dirección *<small>Calle, número y ciudad, para el mapa.</small><input data-f="direccion" maxlength="90"></label>
+<label>Link de ubicación <small>(opcional, recomendado) Buscá el lugar en Google Maps o en Waze, tocá "Compartir", copiá el link y pegalo acá. Así el botón de ubicación lleva al lugar exacto.</small><input data-f="mapa" inputmode="url" autocomplete="off" maxlength="300" placeholder="Link de Google Maps o Waze"></label>
 <label id="fFiestaW">Después festejamos en <small>(opcional: lugar, dirección y hora)</small><input data-f="fiesta" maxlength="120"></label>
+<label id="fMapa2W">Link de ubicación de la fiesta <small>(opcional, de Google Maps o Waze)</small><input data-f="mapa2" inputmode="url" autocomplete="off" maxlength="300" placeholder="Link de Google Maps o Waze"></label>
 <div class="fProg"><label id="fProgL">Programa del festejo <small>(opcional) Te sugerimos uno según la hora. Cambialo como quieras: un horario por renglón.</small><textarea data-f="programa" rows="4" maxlength="320" placeholder="Primero elegí la hora"></textarea></label><label class="fChk"><input type="checkbox" data-f="sinprog"> No quiero programa en la invitación</label></div>
 <label class="fChk"><input type="checkbox" data-f="mismo" checked> Los invitados confirman asistencia a mi WhatsApp</label>
 <label id="fWaConfW" hidden>WhatsApp para confirmar asistencia *<input data-f="waconf" type="tel" inputmode="tel" maxlength="20"></label>
@@ -673,7 +674,7 @@ function openF(d,sel){if(!sel||!sel.length)return;var m=d.demo?/demos\/([a-z0-9-
  var names=FORMATOS.filter(function(f){return sel.indexOf(f.k)>=0}).map(function(f){var a=pr(ev,f.k);t+=a[1];o+=Math.max(a[0],a[1]);return f.n});FQ.names=names;FQ.t=t;
  $('fImg').src=d.img;$('fName').textContent=d.n;$('fEv').textContent=ev+(codDe(d)?' · Código '+codDe(d):'');$('fFmts').textContent=names.join(' + ');$('fTot').textContent=money(t);$('fOld').textContent=o>t?money(o):'';
  $('fNomL').textContent=fLabelNom(ev)+' *';$('fEdadW').hidden=F_SIN_EDAD.indexOf(ev)>=0;$('fCancW').hidden=sel.indexOf('premium')<0;$('fAlbW').hidden=sel.indexOf('premium')<0;
- $('fFiestaW').hidden=!(ev==='Bautismo'||ev==='Bodas');
+ $('fFiestaW').hidden=$('fMapa2W').hidden=!(ev==='Bautismo'||ev==='Bodas');
  var min=fHoy();min.setDate(min.getDate()+2);$('pform').querySelector('[data-f="fecha"]').min=fIso(min);
  var saved=null;try{saved=JSON.parse(localStorage.getItem(fKey())||'null')}catch(_){}
  [].forEach.call($('pform').querySelectorAll('[data-f]'),function(i){var v=saved?saved[i.dataset.f]:undefined;if(i.type==='checkbox')i.checked=v===undefined?i.defaultChecked:!!v;else i.value=v||''});
@@ -696,7 +697,7 @@ function fCheck(){var err=[],warn=[],ev=FQ.d.ev;[].forEach.call($('pform').query
  function bad(k,msg){var i=$('pform').querySelector('[data-f="'+k+'"]');if(i)i.classList.add('bad');err.push(msg)}
  if(fVal('cnombre').length<3)bad('cnombre','Escribí tu nombre y apellido.');
  var tel=fTel(fVal('ctel'));if(tel.length!==10)bad('ctel','Tu WhatsApp tiene que tener 10 números con el código de área, sin 0 ni 15 (ej: 264 555 1234).');
- if(fVal('email')&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fVal('email')))bad('email','Revisá el email (o dejalo vacío).');
+ var MAPA=/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|(www\.)?waze\.com\/|ul\.waze\.com)\S*$/i;if(fVal('mapa')&&!MAPA.test(fVal('mapa')))bad('mapa','El link de ubicación no es válido: copialo con "Compartir" en Google Maps o Waze (o dejalo vacío).');if(!$('fMapa2W').hidden&&fVal('mapa2')&&!MAPA.test(fVal('mapa2')))bad('mapa2','El link de ubicación de la fiesta no es válido (o dejalo vacío).');
  var nom=fVal('nombre');if(!nom)bad('nombre','Falta: '+fLabelNom(ev).toLowerCase()+'.');else if(nom.length>32)warn.push('El nombre es largo ('+nom.length+' letras). Si hace falta, lo acomodamos para que se lea bien.');
  if(!$('fEdadW').hidden){var e=fVal('edad');if(e&&!/^\d{1,3}$/.test(e))bad('edad','La edad va solo con números (ej: 5).')}
  var f=fVal('fecha');if(!f)bad('fecha','Falta la fecha del evento.');else{var fd=new Date(f+'T00:00:00');if(fd<fHoy())bad('fecha','La fecha del evento ya pasó. Revisala.');else{var lim=fHoy();lim.setDate(lim.getDate()+2);if(fd<lim)warn.push('Tu evento es muy pronto: escribinos por WhatsApp para ver si llegamos.');if(fd.getFullYear()>fHoy().getFullYear()+2)bad('fecha','Revisá el año de la fecha.')}}
@@ -713,10 +714,10 @@ function fSena(t){return Math.ceil((+t||0)/2/100)*100}
 function fMsgTxt(){var d=FQ.d,ev=d.ev,L=[];var add=function(k,v){if(v)L.push(k+': '+v)};
  L.push('¡Hola! Quiero el diseño "'+d.n+'" de '+ev+' (código '+FQ.code+').');
  L.push('Lo quiero en: '+FQ.names.join(', '));L.push('Total: '+money(FQ.t));L.push('Seña (50%): '+money(fSena(FQ.t)));L.push('');
- L.push('*MIS DATOS*');add('Mi nombre',fVal('cnombre'));add('Mi WhatsApp',fTel(fVal('ctel')));add('Ciudad',fVal('ciudad'));add('Email',fVal('email'));add('Cómo los conocí',fVal('origen'));L.push('');
+ L.push('*MIS DATOS*');add('Mi nombre',fVal('cnombre'));add('Mi WhatsApp',fTel(fVal('ctel')));add('Ciudad',fVal('ciudad'));add('Cómo los conocí',fVal('origen'));L.push('');
  L.push('*LA INVITACIÓN*');add('Evento',ev);add('Nombre del festejado/a o de los novios',fVal('nombre'));if(!$('fEdadW').hidden)add('Edad que cumple',fVal('edad'));
- add('Fecha (día/mes/año)',fDMY(fVal('fecha')));add('Hora',fVal('hora'));add('Lugar',fVal('lugar'));add('Dirección',fVal('direccion'));
- if(!$('fFiestaW').hidden)add('Después festejamos en',fVal('fiesta'));
+ add('Fecha (día/mes/año)',fDMY(fVal('fecha')));add('Hora',fVal('hora'));add('Lugar',fVal('lugar'));add('Dirección',fVal('direccion'));add('Link de ubicación',fVal('mapa'));
+ if(!$('fFiestaW').hidden){add('Después festejamos en',fVal('fiesta'));add('Link de ubicación de la fiesta',fVal('mapa2'))}
  add('Programa',fVal('sinprog')?'no quiero programa':fVal('programa').split('\n').map(function(x){return x.trim()}).filter(Boolean).join(' / '));
  add('WhatsApp para confirmar asistencia',fVal('mismo')?fTel(fVal('ctel')):fTel(fVal('waconf')));add('Confirmar antes del',fDMY(fVal('limite')));
  add('Vestimenta',fVal('dress'));add('Alias para regalos',fVal('alias'));add('Frase',fVal('frase'));if(!$('fCancW').hidden){add('Canción',fVal('cancion'));add('Álbum de fotos',fVal('album'))}add('Comentarios',fVal('notas'));
