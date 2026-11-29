@@ -375,7 +375,7 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
     <div id="pick" hidden></div>
     <div id="fmtInfo"><div class="fmtGrid">
       <div class="fmt"><div class="media"><span class="num">1 · Imagen</span><img loading="lazy" src="img/t-xv-holo.jpg" alt="Ejemplo de invitación en imagen"></div><h3>Imagen JPG</h3><p>Lista para estados, chats y redes. Se ve nítida en cualquier celular.</p><div class="from" data-from="imagen"></div><button class="cta ghost" type="button" id="exImg">Ver ejemplo</button></div>
-      <div class="fmt"><div class="media top"><span class="num">2 · PDF</span><img loading="lazy" src="muestras/f/xv-pdf.jpg" alt="Ejemplo de invitación en PDF con botones"></div><h3>PDF interactivo</h3><p>Varias hojas que se pasan hacia abajo: portada, cuándo, programa, dónde y confirmá, con botones que se tocan (Maps, Waze, agendar y WhatsApp).</p><div class="from" data-from="pdf"></div><button class="cta ghost" type="button" id="exPdf">Ver ejemplo</button></div>
+      <div class="fmt"><div class="media top"><span class="num">2 · PDF</span><img loading="lazy" src="muestras/f/xv-pdf.jpg" alt="Ejemplo de invitación en PDF con botones"></div><h3>PDF interactivo <small>(con botones)</small></h3><p><b>Interactivo:</b> varias hojas que se pasan hacia abajo: portada, cuándo, programa, dónde y confirmá, con botones que se tocan (Maps, Waze, agendar y WhatsApp).</p><div class="from" data-from="pdf"></div><button class="cta ghost" type="button" id="exPdf">Ver ejemplo</button></div>
       <div class="fmt"><div class="media"><span class="num">3 · Imagen animada</span><video muted loop playsinline autoplay preload="none" poster="muestras/f/xv-holo-poster.jpg" src="muestras/f/xv-holo.mp4"></video></div><h3>Imagen animada</h3><p>Tu invitación con brillos y movimiento suave, ideal para estados y reels.</p><div class="from" data-from="video"></div><a class="cta ghost" href="muestras/d/xv-holo.mp4" target="_blank" rel="noopener">Ver ejemplo</a></div>
       <div class="fmt"><div class="media"><span class="num">4 · Web</span><img loading="lazy" src="img/t-xv-holo.jpg" alt="Ejemplo de invitación web"></div><h3>Invitación web</h3><p>Página completa: apertura animada, cuenta regresiva, ubicación, regalos y confirmación.</p><div class="from" data-from="web"></div><a class="cta ghost" href="muestras/d/xv-holo.html" target="_blank" rel="noopener">Ver ejemplo</a></div>
     </div><div class="fsoon"><span class="ftag">Próximamente</span><b>Video</b><span>Un video de tu invitación con música, escenas y transiciones. Muy pronto.</span></div>
@@ -469,8 +469,8 @@ var COBRO={alias:'digi.invita.79',cvu:'0000003100092801018557',titular:'Sandra V
 (function(o){if(o&&o.cobro&&o.cobro.alias)COBRO={alias:String(o.cobro.alias),cvu:String(o.cobro.cvu||''),titular:String(o.cobro.titular||''),banco:String(o.cobro.banco||'')}})(window.DIGI_PRECIOS);
 /* PRECIOS por formato: [antes (tachado), ahora]. "gala" = Bodas y 15 años. */
 var PRECIOS={
- normal:{imagen:[7000,6000],pdf:[10000,8000],video:[12000,10000],web:[26000,22000],premium:[42000,36000],holo:[42000,36000]},
- gala:  {imagen:[7000,6000],pdf:[10000,8000],video:[12000,10000],web:[33000,28000],premium:[42000,36000],holo:[42000,36000]}
+ normal:{imagen:[7000,6000],pdf:[21000,18000],video:[12000,10000],web:[30000,26000],premium:[42000,36000],holo:[42000,36000]},
+ gala:  {imagen:[7000,6000],pdf:[21000,18000],video:[12000,10000],web:[37000,32000],premium:[42000,36000],holo:[42000,36000]}
 };
 var PREM_DEF={normal:PRECIOS.normal.premium,gala:PRECIOS.gala.premium},HOLO_DEF={normal:PRECIOS.normal.holo,gala:PRECIOS.gala.holo};
 /* si el panel publicó precios (precios.js), se usan esos */
@@ -642,7 +642,7 @@ function openV(){$('viewer').classList.add('on');document.body.classList.add('lo
 function closeV(fromPop){if(!$('viewer').classList.contains('on'))return;$('vBox').classList.remove('pdfv');var v=$('vVid');v.pause();v.hidden=true;v.removeAttribute('src');$('vImg').hidden=false;$('viewer').classList.remove('on');document.body.classList.remove('lock');if(!fromPop){try{if(history.state&&history.state.v)history.back()}catch(_){}}}
 $('vClose').onclick=$('vX').onclick=function(){closeV()};$('viewer').addEventListener('click',function(e){if(e.target.id==='viewer'||(e.target.id==='vImg'&&!$('vBox').classList.contains('pdfv')))closeV()});window.addEventListener('popstate',function(){closeV(true)});document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeW();closeV();closeO()}});
 var P=null,psel=[];
-var FDESC={imagen:'Para chats, estados y redes',pdf:'Varias hojas con botones: Maps, Waze, agendar y confirmar',video:'Tu invitación con movimiento, para estados y reels',web:'Página completa con cuenta regresiva y confirmación'};
+var FDESC={imagen:'Para chats, estados y redes',pdf:'Interactivo: se toca y abre Maps o Waze, agenda la fecha y confirma por WhatsApp. Varias hojas con todo el detalle',video:'Tu invitación con movimiento, para estados y reels',web:'Página completa con cuenta regresiva y confirmación'};
 var FK={imagen:'jpg',pdf:'pdf',video:'video',web:'web'};
 function pick(d){P=d;var okK=fmts(d.ev,d).map(function(f){return f.k});psel=psel.map(function(k){return k==='web'&&esHolo(d)?'holo':k==='holo'&&!esHolo(d)?'web':k}).filter(function(k){return okK.indexOf(k)>=0});psel=psel.length?psel:['imagen'];var t=tplOf(d);
  $('p3eb').textContent='Paso 3 de 4';$('p3t').textContent='¿En qué formato la querés?';$('p3s').textContent='Tocá "Ver" para mirar cada formato de este diseño y marcá los que querés. Podés elegir varios.';
