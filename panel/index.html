@@ -44,7 +44,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;max-
 .acc{border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--panel2),var(--panel));margin-bottom:14px;overflow:hidden}
 .acc>summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;align-items:center;gap:12px;font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;font-weight:600;color:#f3d58c}
 .acc>summary::-webkit-details-marker{display:none}
-.acc>summary .stx{display:flex;flex-direction:column;gap:3px;min-width:0}.acc>summary .stx small{font:500 12px Montserrat;color:rgba(243,230,196,.7);letter-spacing:0}.acc>summary .stx small.ok{color:#9fe0b0}
+.acc>summary .stx{display:flex;flex-direction:column;gap:3px;min-width:0}.acc>summary .stx small{font:500 12px Montserrat;color:rgba(243,230,196,.7);letter-spacing:0}.acc>summary .stx small.ok{color:#9fe0b0}.acc>summary .stx small.bad{color:#ff9a9a}.acc>summary.done .n{background:linear-gradient(135deg,#5fc77a,#9fe0b0);color:#0d2a15}
 .acc>summary .n{font:600 13px Montserrat;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--goldfoil);color:#2a1d0c;flex:none}
 .acc>summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);transition:.25s}
 .acc[open]>summary::after{transform:rotate(-135deg)}
@@ -165,7 +165,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
   <section>
     <div class="zoneTitle"><b>Pedido nuevo · paso a paso</b><span>Seguí los pasos en orden, del 1 al 6. Cada paso trae su mensaje de WhatsApp.</span></div>
     <details class="acc" id="accClient">
-      <summary><span class="n">1</span><span class="stx">Cargar el pedido<small>Datos del cliente, qué compra y presupuesto</small></span></summary>
+      <summary><span class="n">1</span><span class="stx">Cargar el pedido<small id="st1" data-def="Datos del cliente, qué compra y presupuesto">Datos del cliente, qué compra y presupuesto</small></span></summary>
       <div class="accBody">
         <div class="row" style="margin-bottom:12px"><button class="btn small" id="newClient">Limpiar todo y empezar cliente nuevo</button></div>
         <div class="fields two">
@@ -192,7 +192,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
         <div class="chips msgTabs"><button class="chip" data-msg="presupuesto">Presupuesto</button><button class="chip" data-msg="sena">Pedir la seña</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
         <div class="msgSpot"><div id="msgWrap"><textarea id="msgBox" style="min-height:170px;margin-top:10px"></textarea>
-        <div class="row" style="margin-top:10px"><button class="btn" id="msgCopy">Copiar mensaje</button><a class="btn ghost" id="msgOpen" target="_blank" rel="noopener" href="#">Abrir chat del cliente</a></div></div></div>
+        <div class="row" style="margin-top:10px"><a class="btn" id="msgOpen" target="_blank" rel="noopener" href="#">Enviar por WhatsApp al cliente</a><button class="btn ghost" id="msgCopy">Copiar mensaje</button></div></div></div>
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando te llega la seña, tocá "Señado".</p>
         <div class="chips estados"><button class="chip" data-estado="pedido">Pedido</button><button class="chip" data-estado="senado">Señado</button></div>
@@ -206,7 +206,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     </details>
 
     <details class="acc" id="accData">
-      <summary><span class="n">3</span><span class="stx">Completar la invitación<small>Nombre, fecha, lugar y detalles</small></span></summary>
+      <summary><span class="n">3</span><span class="stx">Completar la invitación<small id="st3" data-def="Nombre, fecha, lugar y detalles">Nombre, fecha, lugar y detalles</small></span></summary>
       <div class="accBody">
         <p class="hint">Si pegaste el pedido, ya está casi todo. Revisá y corregí acá: la vista previa cambia sola. Lo que dejes vacío no aparece.</p>
         <div class="fields two">
@@ -263,9 +263,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     </details>
 
     <details class="acc" id="accSample">
-      <summary><span class="n">4</span><span class="stx">Mandar la muestra<small>Con marca de agua, antes del pago final</small></span></summary>
+      <summary><span class="n">4</span><span class="stx">Mandar la muestra<small id="st4" data-def="Con marca de agua, antes del pago final">Con marca de agua, antes del pago final</small></span></summary>
       <div class="accBody">
-        <div class="exports"><button class="btn wide" id="exMuestra">Muestra con marca de agua<small>para que el cliente vea cómo queda antes de pagar</small></button><button class="btn wide" id="webPrevBtn3" style="display:none">Ver la invitación web<small>así la va a ver el cliente</small></button></div>
+        <div class="exports"><button class="btn wide" id="exMuestra">Enviar la muestra por WhatsApp<small>con marca de agua y el mensaje ya escrito. En el celu se abre directo, sin buscar en la galería</small></button><button class="btn wide" id="webPrevBtn3" style="display:none">Ver la invitación web<small>así la va a ver el cliente</small></button></div>
         <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
         <div class="chips msgTabs"><button class="chip" data-msg="muestra">Muestra</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
         <div class="msgSpot"></div>
@@ -275,7 +275,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     </details>
 
     <details class="acc" id="accPay">
-      <summary><span class="n">5</span><span class="stx">Cobrar el resto<small>Cuando el cliente aprueba la muestra</small></span></summary>
+      <summary><span class="n">5</span><span class="stx">Cobrar el resto<small id="st5" data-def="Cuando el cliente aprueba la muestra">Cuando el cliente aprueba la muestra</small></span></summary>
       <div class="accBody">
         <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
         <div class="chips msgTabs"><button class="chip" data-msg="pago">Pago del resto</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
@@ -287,7 +287,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     </details>
 
     <details class="acc" id="accExport">
-      <summary><span class="n">6</span><span class="stx">Producir y entregar<small>Archivos finales sin marca de agua</small></span></summary>
+      <summary><span class="n">6</span><span class="stx">Producir y entregar<small id="st6" data-def="Archivos finales sin marca de agua">Archivos finales sin marca de agua</small></span></summary>
       <div class="accBody">
         <div class="groupTitle" style="margin-top:0;border:0;padding-top:0">Archivos finales, sin marca</div>
         <div class="exports">
@@ -787,8 +787,22 @@ function sparkles(ctx,t,tpl){const r=rand(5);for(let i=0;i<46;i++){const x=r()*W
 const pv=$('preview'),pctx=pv.getContext('2d');
 let anim=null;
 function curTpl(){const t=tplById(state.tpl);if(t)return t;try{return customTpls.find(x=>x.id===state.tpl)}catch(e){}}
+/* estado de cada paso: verde con tilde cuando está completo, rojo con lo que falta */
+function stepUI(){try{const c=state.client||{},d=state.data||{},e=c.estado||'pedido';const act=!state.blank||!!(c.nombre||c.tel);
+  const faltan1=[!c.nombre&&'nombre del cliente',!c.tel&&'WhatsApp del cliente',!(c.items&&c.items.length)&&'qué compra'].filter(Boolean);
+  const faltan3=state.blank?['elegir el diseño primero']:(()=>{const T=(curTpl()||{}).d||{},m=k=>!d[k]||d[k]===T[k];/* lo que quedó igual al ejemplo del diseño cuenta como que falta */return [m('nombre')&&'nombre',m('fecha')&&'fecha',m('hora')&&'hora',m('lugar')&&'lugar',m('direccion')&&'dirección'].filter(Boolean)})();
+  const pag=e==='pagado'||e==='entregado';
+  const S={1:faltan1.length?(act?'Falta: '+faltan1.join(', '):null):'Listo: '+c.nombre.split(' ')[0]+' · '+money(totals().now),
+    2:state.blank?(act?'no':null):'ok',
+    3:faltan3.length?(act?'Falta: '+faltan3.join(', '):null):'Listo: '+d.nombre+' · '+(fiso(d.fecha)||''),
+    4:(c.muestraEl||(+c.cambios>0)||pag)?'Listo: muestra enviada':null,5:pag?'Listo: pagado':null,6:e==='entregado'?'Listo: entregado':null};
+  for(let i=1;i<=6;i++){const acc=['accClient','accDesign','accData','accSample','accPay','accExport'][i-1],sm=$(acc).querySelector('summary'),n=sm.querySelector('.n'),v=S[i],ok=!!v&&v!=='no'&&!/^Falta/.test(v);
+    sm.classList.toggle('done',ok);n.textContent=ok?'✓':String(i);
+    if(i===2){const x=$('dsgState');if(v==='no'){x.className='bad';x.textContent='Falta elegir el diseño'}continue}
+    const st=$('st'+i);st.className=ok?'ok':v?'bad':'';st.textContent=ok?'✓ '+v:v||st.dataset.def}}catch(err){}}
+let stepT=0;document.addEventListener('input',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});document.addEventListener('change',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});
 function dsgState(){const e=$('dsgState');if(!e)return;const w=state.web&&typeof webById==='function'&&webById(state.web);const t=curTpl();if(state.blank||!t){e.className='';e.textContent='Si pegaste el pedido del cliente, ya queda elegido solo'}else{e.className='ok';const ci=w?'w-'+w.dir:t.id;const cc=Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]===ci)||Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]==='w-'+Object.keys(DEMO_PAIR).find(x=>DEMO_PAIR[x]===t.id));e.textContent='✓ Ya elegido: '+(w?'invitación web '+w.name:t.name)+(cc?' · '+cc:'')+'. Tocá solo si querés cambiarlo.'}}
-function draw(){dsgState();if(anim)return;pctx.setTransform(1,0,0,1,0,0);pctx.clearRect(0,0,W,H);if(state.blank)return drawEmpty(pctx);render(pctx,curTpl(),state.data)}
+function draw(){dsgState();stepUI();if(anim)return;pctx.setTransform(1,0,0,1,0,0);pctx.clearRect(0,0,W,H);if(state.blank)return drawEmpty(pctx);render(pctx,curTpl(),state.data)}
 /* vista previa vacía: el panel no arranca con un diseño fijo; aparece el que pide el cliente */
 let LOGO=null;function drawEmpty(ctx){
   const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0d0a18');g.addColorStop(.55,'#160f28');g.addColorStop(1,'#0a0812');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -885,7 +899,9 @@ function toBlob(c,type='image/png',q){return new Promise(ok=>c.toBlob(ok,type,q)
 async function getDL(){try{return (window.claude&&window.claude.use)?await window.claude.use('downloads'):null}catch(e){return null}}
 async function download(blob,name){const dl=await getDL();if(dl){try{await dl.save({filename:name,data:blob})}catch(e){if(e&&e.code!=='declined')toast('No se pudo guardar el archivo ('+(e.code||e.message)+').')}return}plainDownload(blob,name)}
 function plainDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-async function shareOrDownload(blob,name,text){const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return 'share'}catch(e){if(e.name==='AbortError')return 'abort'}}await download(blob,name);return 'download'}
+/* en el celu se abre "Compartir" con el archivo de ESTE cliente (sin pasar por la galería): se elige WhatsApp y el chat del cliente */
+function listoTxt(r,que){const n=(state.client.nombre||'').split(' ')[0];return r==='share'?'¡Listo! En WhatsApp elegí el chat de '+(n||'tu cliente')+'.':(que||'El archivo')+' se descargó.'}
+async function shareOrDownload(blob,name,text){toast('Se abre Compartir: elegí WhatsApp y después el chat de '+((state.client.nombre||'').split(' ')[0]||'tu cliente')+'.');const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return 'share'}catch(e){if(e.name==='AbortError')return 'abort'}}await download(blob,name);return 'download'}
 
 function links(d){
   const q=[d.lugar,d.direccion].filter(Boolean).join(', ');
@@ -902,7 +918,7 @@ function links(d){
   return {maps,waze,maps2,waze2,cal,wa,evName};
 }
 
-async function exportPng(){status('Preparando imagen…');const b=await toBlob(fullCanvas());await download(b,fileBase()+'.png');status('Imagen lista.')}
+async function exportPng(){status('Preparando imagen…');const b=await toBlob(fullCanvas());const r=await shareOrDownload(b,fileBase()+'.png','');status(listoTxt(r,'La imagen'))}
 async function exportShare(){status('Preparando…');const b=await toBlob(fullCanvas(),'image/jpeg',.92);const r=await shareOrDownload(b,fileBase()+'.jpg','');status(r==='share'?'¡Listo!':r==='download'?'Se descargó la imagen: adjuntala en WhatsApp.':'')}
 
 /* ============ PDF interactivo en varias hojas (Sandra eligió la opción B, 28/11) ============
@@ -1010,7 +1026,7 @@ async function exportPdf(){
   const pdf=new jsPDF({orientation:'portrait',unit:'pt',format:[fw,fh],compress:true});
   hojas.forEach((h,i)=>{if(i)pdf.addPage([fw,fh],'portrait');pdf.addImage(h.c.toDataURL('image/jpeg',.9),'JPEG',0,0,fw,fh);h.links.forEach(([bx,by,bw,bh,url])=>{if(url)pdf.link(bx*.5,by*.5,bw*.5,bh*.5,{url})})});
   pdf.setProperties({title:L.evName});
-  await download(pdf.output('blob'),fileBase()+'.pdf');status('PDF listo: '+hojas.length+' hojas que se pasan hacia abajo.');
+  const r=await shareOrDownload(pdf.output('blob'),fileBase()+'.pdf','');status(r==='share'?listoTxt(r):'PDF listo: '+hojas.length+' hojas que se pasan hacia abajo.');
 }
 function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 
@@ -1030,7 +1046,7 @@ async function exportVideo(){
   await new Promise(ok=>{const step=now=>{const t=(now-t0)/1000;x.setTransform(S,0,0,S,0,0);render(x,tpl,d,t);sparkles(x,t,tpl);status('Grabando video… '+Math.min(100,Math.round(t/dur*100))+'%');if(t<dur)requestAnimationFrame(step);else ok()};requestAnimationFrame(step)});
   rec.stop();await done;btn.disabled=false;
   const blob=new Blob(chunks,{type:mime.split(';')[0]});
-  await download(blob,fileBase()+(isMp4?'.mp4':'.webm'));
+  {const r=await shareOrDownload(blob,fileBase()+(isMp4?'.mp4':'.webm'),'');if(r==='share')status(listoTxt(r))}
   status(isMp4?'Video MP4 listo.':'Video descargado en formato WEBM (este navegador no graba MP4). WhatsApp en Android lo acepta; si hace falta MP4, hacelo desde el celular o con Safari/Chrome actualizado.');
 }
 
@@ -1429,7 +1445,7 @@ const SOLO={webp:'Web Premium: por ahora solo en los diseños de Bodas',webh:'We
 function faltan(){const ids=priced().map(p=>p.id);return SET.products.filter(p=>SOLO[p.id]&&!ids.includes(p.id)).map(p=>SOLO[p.id]+' ('+money(p.nowG||p.now)+').')}
 function renderItems(){const c=state.client;const fl=faltan();$('itemsNote').innerHTML=fl.length?'No aparecen en este diseño:<br>'+fl.map(esc).join('<br>'):'';$('items').innerHTML=priced().map(p=>`<label class="item"><input type="checkbox" data-id="${p.id}" ${c.items.includes(p.id)?'checked':''}><span>${esc(p.n)}</span><span class="pr">${p.old&&p.old>p.now?`<s>${money(p.old)}</s>`:''}<b>${money(p.now)}</b></span></label>`).join('');renderTotal()}
 function totals(){const sel=priced().filter(p=>state.client.items.includes(p.id));return {sel,now:sel.reduce((a,p)=>a+(+p.now||0),0),old:sel.reduce((a,p)=>a+(+(p.old>p.now?p.old:p.now)||0),0)}}
-function renderTotal(){const t=totals();$('total').innerHTML=`<span>Total</span><span style="text-align:right">${t.old>t.now?`<s>${money(t.old)}</s>`:''}<b>${money(t.now)}</b></span>`}
+function renderTotal(){setTimeout(stepUI,0);const t=totals();$('total').innerHTML=`<span>Total</span><span style="text-align:right">${t.old>t.now?`<s>${money(t.old)}</s>`:''}<b>${money(t.now)}</b></span>`}
 $('items').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const it=state.client.items;if(e.target.checked){if(!it.includes(id))it.push(id)}else state.client.items=it.filter(x=>x!==id);renderTotal();renderMsg()});
 
 /* ============ cliente ============ */
@@ -1439,7 +1455,7 @@ CFIELDS.forEach(([id,k])=>$(id).addEventListener('input',e=>{state.client[k]=e.t
 $('c_pedido').addEventListener('input',draftSoon);
 function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+n+'</b> de 2 sin cargo'+(n>2?' · <span class="warn">'+(n-2)+' con cargo ($'+((n-2)*2000).toLocaleString('es-AR')+')</span>':n===2?' · <span class="warn">el próximo cuesta $2.000</span>':'')}
 $('cambMas').onclick=()=>{state.client.cambios=(+state.client.cambios||0)+1;cambUI();if(state.jobId)saveJob(true)};$('cambMenos').onclick=()=>{state.client.cambios=Math.max(0,(+state.client.cambios||0)-1);cambUI();if(state.jobId)saveJob(true)};
-function setEstadoUI(){cambUI();document.querySelectorAll('.estados .chip').forEach(b=>b.classList.toggle('sel',b.dataset.estado===state.client.estado))}
+function setEstadoUI(){cambUI();stepUI();document.querySelectorAll('.estados .chip').forEach(b=>b.classList.toggle('sel',b.dataset.estado===state.client.estado))}
 document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl){state.client.senadoEl=hoy;state.client.sena=senaDe(totals().now)}if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.')}));
 $('newClient').onclick=()=>{state.jobId=null;state.blank=true;state.web=null;state.client=NEW_CLIENT();state.foto=null;state.fotoBlob=null;state.musicaBlob=null;state.touched=false;const t=curTpl();state.data={...BASE,...t.d};$('c_pedido').value='';$('pedidoRes').innerHTML='';fillForm();fillClient();updatePhotoUI();buildPicker();updateWebUI();redraw();try{localStorage.removeItem(DRAFT_K)}catch(e){}toast('Listo: panel limpio para un cliente nuevo.')};
 
@@ -1553,7 +1569,7 @@ function buildMsg(k){const c=state.client,hola='¡Hola'+(c.nombre?' '+c.nombre.s
   if(k==='entrega'){const has=id=>c.items.includes(id);const parts=[];if(has('tarjeta')||!c.items.length)parts.push('• La imagen, para mandar por WhatsApp o subir a estados.');if(has('pdf'))parts.push('• El PDF: tocando los botones se abre la ubicación en Google Maps o Waze, se agenda en el calendario y se confirma la asistencia por WhatsApp.');if(has('video'))parts.push('• El video animado, ideal para estados.');if(c.link)parts.push('• Tu página web: '+c.link+(c.webVence?'\n  (queda online hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''));else if(has('web')||has('webh')||has('webp')||has('esencial')||has('plus')||has('exclusiva'))parts.push('• Tu página web (te paso el link cuando esté online).');
     return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+firma}
   return ''}
-function renderMsg(){$('msgBox').value=buildMsg(msgKind);document.querySelectorAll('.msgTabs .chip').forEach(b=>b.classList.toggle('sel',b.dataset.msg===msgKind&&b.parentNode.nextElementSibling.contains($('msgWrap'))));const tel=pPhone(state.client.tel);const a=$('msgOpen');if(tel){a.href='https://wa.me/'+tel+'?text='+encodeURIComponent($('msgBox').value);a.style.opacity='';a.removeAttribute('aria-disabled')}else{a.href='https://wa.me/?text='+encodeURIComponent($('msgBox').value);a.style.opacity='.7'}}
+function renderMsg(){$('msgBox').value=buildMsg(msgKind);document.querySelectorAll('.msgTabs .chip').forEach(b=>b.classList.toggle('sel',b.dataset.msg===msgKind&&b.parentNode.nextElementSibling.contains($('msgWrap'))));const tel=pPhone(state.client.tel);const a=$('msgOpen');const nm=(state.client.nombre||'').split(' ')[0];if(tel){a.href='https://wa.me/'+tel+'?text='+encodeURIComponent($('msgBox').value);a.style.opacity='';a.removeAttribute('aria-disabled');a.textContent='Enviar por WhatsApp a '+(nm||'el cliente')}else{a.href='https://wa.me/?text='+encodeURIComponent($('msgBox').value);a.style.opacity='.7';a.textContent='Enviar por WhatsApp (falta el número del cliente en el paso 1)'}}
 /* cada paso tiene sus mensajes: el cuadro del mensaje se mueve al paso donde estás */
 function showMsg(k,tabs){if(!tabs){const op=document.querySelector('details.acc[open] .msgTabs [data-msg="'+k+'"]');tabs=op?op.parentNode:document.querySelector('.msgTabs [data-msg="'+k+'"]').parentNode}tabs.nextElementSibling.appendChild($('msgWrap'));msgKind=k;renderMsg()}
 document.querySelectorAll('.msgTabs').forEach(tb=>tb.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;showMsg(b.dataset.msg,tb)}));
@@ -1575,7 +1591,7 @@ function drawSello(x){x.save();
   [[.016,.009],[.984,.009],[.016,.994],[.984,.994]].forEach(([a,b])=>put(SELLO.diam,.07,a,b));
   x.restore()}
 async function exportMuestra(){status('Armando la muestra…');await loadSello();const c=fullCanvas();const x=c.getContext('2d');drawSello(x);
-  const b=await toBlob(c,'image/jpeg',.82);const r=await shareOrDownload(b,'muestra-'+fileBase().replace('invitacion-','')+'.jpg','');showMsg('muestra');status(r==='share'?'¡Listo!':'Muestra lista. Mandala con el mensaje "Muestra".')}
+  const b=await toBlob(c,'image/jpeg',.82);const r=await shareOrDownload(b,'muestra-'+fileBase().replace('invitacion-','')+'.jpg',buildMsg('muestra'));state.client.muestraEl=state.client.muestraEl||new Date().toISOString().slice(0,10);if(state.jobId)saveJob(true);stepUI();showMsg('muestra');status(r==='share'?listoTxt(r):'Muestra lista. Mandala con el mensaje "Muestra".')}
 
 /* ============ diseños propios ============ */
 async function loadCustom(){const list=await DB.all('fondos');customTpls=[];for(const f of list){try{const img=await loadImg(URL.createObjectURL(f.blob));customTpls.push(makeCustom(f,img))}catch(e){}}}
@@ -1589,12 +1605,12 @@ function guard(fn){return async()=>{try{await fn()}catch(e){console.error(e);sta
 $('exPng').onclick=needDesign(guard(exportPng));$('exPdf').onclick=needDesign(guard(exportPdf));$('exVid').onclick=needDesign(guard(exportVideo));$('exWeb').onclick=needDesign(guard(()=>state.web?exportWebPremium():exportWeb()));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevBtn3').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
 $('exMuestra').onclick=needDesign(guard(exportMuestra));$('exPubWeb').onclick=needDesign(guard(publicarWeb));$('exShare').onclick=needDesign(guard(exportShare));$('shareQuick').onclick=needDesign(guard(exportShare));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
 $('fab').onclick=()=>scrollTo({top:0,behavior:'smooth'});
-document.querySelectorAll('details.acc').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('details.acc').forEach(o=>{if(o!==d)o.open=false})}));
+document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').addEventListener('click',()=>{d._user=true});d.addEventListener('toggle',()=>{if(!d.open)return;document.querySelectorAll('details.acc').forEach(o=>{if(o!==d)o.open=false});if(d._user){d._user=false;/* al cerrarse el paso de arriba la página se achica: llevar la vista al paso que se abrió */requestAnimationFrame(()=>{const hd=document.querySelector('header');const y=d.getBoundingClientRect().top+scrollY-((hd&&hd.offsetHeight)||0)-10;scrollTo({top:Math.max(0,y),behavior:'smooth'})})}})});
 
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v39';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v40';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
