@@ -49,7 +49,7 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 - El panel cobra lo mismo que el catálogo en todos los formatos y eventos (también Web Premium), y al pegar el pedido "Quiero este" marca los mismos formatos. revisar.js lo controla.
 - Formulario del pedido (#pform en el catálogo): datos del cliente + invitación, borrador guardado, avisos de errores (fecha pasada, teléfono sin 10 números, alias o CBU mal escrito, nombres largos). Sus claves "Clave: valor" son las que lee el panel; control/pedidos.js completa el formulario en cada diseño y verifica que el panel cargue todo.
 - Condiciones (página, formulario y mensajes del panel iguales): seña 50%, 2 cambios sin cargo y después $2.000 c/u, entrega 48 hs hábiles desde seña + datos, cambio de fecha/hora/lugar post entrega $2.000 c/u, seña no reembolsable.
-- Webs infantiles I a V: el panel las completa con los datos del cliente (FILLS bloques, pixeles, autos, sheriff, estrellas) y no les puede quedar ningún dato de ejemplo (control/webs-infantiles.js).
+- Webs infantiles I a VI: el panel las completa con los datos del cliente (FILLS bloques, pixeles, autos, sheriff, estrellas, gamer) y no les puede quedar ningún dato de ejemplo (control/webs-infantiles.js).
 - Códigos cortos de diseño (BO-01, IN-07…) en codigos.js: fuente única para página, formulario, WhatsApp y panel. Nunca cambiar ni reutilizar un código; los nuevos van al final.
 - El panel arranca con la vista previa vacía (logo de DIGI); arriba aparece el diseño que pidió el cliente. El paso 2 avisa "Ya elegido".
 
@@ -79,3 +79,6 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 - Web Holográfica (5º formato 'holo' en catálogo / 'webh' en panel): reemplaza a la web común en los diseños holográficos (esHolo en catálogo, holo:1 en WEBS del panel). Precio 36.000 (antes 42.000) en todos los eventos.
 - Versión del panel: const PANEL_V en panel/index.html = const V en panel/sw.js (al subir una, subir la otra). El panel se actualiza solo y muestra el aviso 'Hay una versión nueva'.
 - Web Premium: el formulario pide canción y link del álbum compartido de Google Fotos (con 3 pasos); el panel lo carga en el campo del álbum y el presupuesto lo explica. Textos generales (sirven para cualquier evento).
+
+**Excepción**
+- Infantiles VI · Batalla gamer se subió tal cual la armó Sandra (28/11): conserva sus rayos del premio, no lleva efectos al deslizar ni el aire entre secciones. No cambiarle el diseño sin que ella lo pida.
