@@ -1369,13 +1369,13 @@ $('jobFilter').addEventListener('click',e=>{const b=e.target.closest('.chip');if
 /* ============ precios y ajustes ============ */
 const PRODUCTS_DEF=[
  {id:'tarjeta',n:'Imagen JPG',old:7000,now:6000,oldG:7000,nowG:6000},
- {id:'pdf',n:'PDF interactivo con botones',old:10000,now:8000,oldG:10000,nowG:8000},
+ {id:'pdf',n:'PDF interactivo con botones',old:21000,now:18000,oldG:21000,nowG:18000},
  {id:'video',n:'Imagen animada',old:12000,now:10000,oldG:12000,nowG:10000},
- {id:'web',n:'Invitación web',old:26000,now:22000,oldG:33000,nowG:28000},
+ {id:'web',n:'Invitación web',old:30000,now:26000,oldG:37000,nowG:32000},
  {id:'webp',n:'Invitación web Premium (sobre, música y fotos)',old:42000,now:36000,oldG:42000,nowG:36000},
  {id:'webh',n:'Web Holográfica',old:42000,now:36000,oldG:42000,nowG:36000},
 ];
-const PRICE_V=4;
+const PRICE_V=5;
 let SET={products:JSON.parse(JSON.stringify(PRODUCTS_DEF)),cobro:'digi.invita.79',cvu:'0000003100092801018557',titular:'Sandra Viviana Rojas',marca:'DIGI INVITACIONES',pv:PRICE_V};
 try{const v=JSON.parse(localStorage.getItem('panel_settings')||'null');if(v){SET={...SET,...v};if(v.pv!==PRICE_V){SET.products=JSON.parse(JSON.stringify(PRODUCTS_DEF));SET.pv=PRICE_V}}}catch(e){}
 if(!(SET.cobro||'').trim()){SET.cobro='digi.invita.79';SET.cvu=SET.cvu||'0000003100092801018557';SET.titular=SET.titular||'Sandra Viviana Rojas'}
