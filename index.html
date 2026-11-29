@@ -313,6 +313,7 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
 #pform input:focus,#pform select:focus,#pform textarea:focus{outline:2px solid #d6ae5a;outline-offset:1px}
 #pform .bad{border-color:#ff6b8a!important;box-shadow:0 0 0 3px rgba(255,107,138,.3)}
 #pform .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pform .fProg{display:grid;gap:10px}
 #pform .fChk{display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.35}
 #pform .fChk input{width:22px;height:22px;flex:none;accent-color:#d6ae5a;margin:0}
 #pform .fChk input.bad{outline:3px solid #ff6b8a}
@@ -431,6 +432,7 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
 <label>Lugar *<small>Nombre del salón, quinta o casa.</small><input data-f="lugar" maxlength="60"></label>
 <label>Dirección *<small>Calle, número y ciudad, para el mapa.</small><input data-f="direccion" maxlength="90"></label>
 <label id="fFiestaW">Después festejamos en <small>(opcional: lugar, dirección y hora)</small><input data-f="fiesta" maxlength="120"></label>
+<div class="fProg"><label id="fProgL">Programa del festejo <small>(opcional) Te sugerimos uno según la hora. Cambialo como quieras: un horario por renglón.</small><textarea data-f="programa" rows="4" maxlength="320" placeholder="Primero elegí la hora"></textarea></label><label class="fChk"><input type="checkbox" data-f="sinprog"> No quiero programa en la invitación</label></div>
 <label class="fChk"><input type="checkbox" data-f="mismo" checked> Los invitados confirman asistencia a mi WhatsApp</label>
 <label id="fWaConfW" hidden>WhatsApp para confirmar asistencia *<input data-f="waconf" type="tel" inputmode="tel" maxlength="20"></label>
 <label>Confirmar asistencia antes del <small>(opcional)</small><input data-f="limite" type="date"></label>
@@ -663,12 +665,20 @@ function openF(d,sel){if(!sel||!sel.length)return;var m=d.demo?/demos\/([a-z0-9-
  var min=fHoy();min.setDate(min.getDate()+2);$('pform').querySelector('[data-f="fecha"]').min=fIso(min);
  var saved=null;try{saved=JSON.parse(localStorage.getItem(fKey())||'null')}catch(_){}
  [].forEach.call($('pform').querySelectorAll('[data-f]'),function(i){var v=saved?saved[i.dataset.f]:undefined;if(i.type==='checkbox')i.checked=v===undefined?i.defaultChecked:!!v;else i.value=v||''});
- $('fMsg').innerHTML='';$('fSend').textContent='Enviar mi pedido por WhatsApp';$('fDraft').hidden=!saved;fSync();
+ $('fMsg').innerHTML='';$('fSend').textContent='Enviar mi pedido por WhatsApp';$('fDraft').hidden=!saved;FQ.sug=saved&&saved.programa||'';fProgAuto();fSync();
  $('pform').classList.add('on');document.body.classList.add('lock');$('pform').querySelector('.sheet').scrollTop=0;try{history.pushState({f:1},'')}catch(_){}}
 function closeF(fromPop){if(!$('pform').classList.contains('on'))return;$('pform').classList.remove('on');document.body.classList.remove('lock');if(!fromPop){try{if(history.state&&history.state.f)history.back()}catch(_){}}}
 function fVal(k){var i=$('pform').querySelector('[data-f="'+k+'"]');return i?(i.type==='checkbox'?i.checked:String(i.value||'').trim()):''}
 function fSave(){var o={};[].forEach.call($('pform').querySelectorAll('[data-f]'),function(i){o[i.dataset.f]=i.type==='checkbox'?i.checked:i.value});try{localStorage.setItem(fKey(),JSON.stringify(o))}catch(_){}}
-function fSync(){$('fWaConfW').hidden=fVal('mismo')}
+function fSync(){$('fWaConfW').hidden=fVal('mismo');$('fProgL').hidden=!!fVal('sinprog')}
+/* programa sugerido según el evento y la hora de inicio */
+var F_PROG={'Bodas':[[0,'Ceremonia'],[60,'Recepción'],[150,'@ y vals'],[270,'Fiesta']],'15 años':[[0,'Recepción'],[60,'Entrada y vals'],[120,'@'],[210,'Brindis y torta'],[240,'Fiesta']],'18 años':[[0,'Recepción'],[60,'Entrada'],[120,'@'],[210,'Brindis y torta'],[240,'Fiesta']],
+ 'Infantiles':[[0,'Llegada y juegos'],[60,'Show y animación'],[105,'Torta y velitas'],[150,'Sorpresas y despedida']],'Primer año':[[0,'Recepción'],[30,'Juegos y animación'],[90,'Torta y velitas'],[150,'Souvenirs y despedida']],
+ 'Bautismo':[[0,'Ceremonia'],[90,'@'],[210,'Torta'],[270,'Despedida']],'Baby shower':[[0,'Bienvenida'],[30,'@'],[75,'Juegos del baby shower'],[120,'Apertura de regalos']],'Cumpleaños':[[0,'Recepción'],[60,'@'],[180,'Brindis y torta'],[210,'Fiesta']]};
+function fComida(m){var h=Math.floor(m/60)%24;return h>=7&&h<11?'Desayuno':h>=11&&h<16?'Almuerzo':h>=16&&h<20?'Merienda':'Cena'}
+function fSug(ev,hora){var mm=/^(\d{1,2}):(\d{2})/.exec(hora||'');if(!mm)return '';var st=(+mm[1])*60+(+mm[2]),pl=F_PROG[ev]||[[0,'Recepción'],[60,'@'],[150,'Torta'],[210,'Despedida']];
+ return pl.map(function(p){var m=st+p[0],t=((Math.floor(m/60)%24)+100+'').slice(1)+':'+((m%60)+100+'').slice(1);return t+' '+p[1].replace('@',fComida(m))}).join('\n')}
+function fProgAuto(){var ta=$('pform').querySelector('[data-f="programa"]'),cur=ta.value.trim();if(cur&&cur!==FQ.sug)return;var sg=fSug(FQ.d.ev,fVal('hora'));FQ.sug=sg;ta.value=sg}
 /* revisa todo y devuelve la lista de problemas; marca los campos */
 function fCheck(){var err=[],warn=[],ev=FQ.d.ev;[].forEach.call($('pform').querySelectorAll('.bad'),function(x){x.classList.remove('bad')});
  function bad(k,msg){var i=$('pform').querySelector('[data-f="'+k+'"]');if(i)i.classList.add('bad');err.push(msg)}
@@ -695,6 +705,7 @@ function fMsgTxt(){var d=FQ.d,ev=d.ev,L=[];var add=function(k,v){if(v)L.push(k+'
  L.push('*LA INVITACIÓN*');add('Evento',ev);add('Nombre del festejado/a o de los novios',fVal('nombre'));if(!$('fEdadW').hidden)add('Edad que cumple',fVal('edad'));
  add('Fecha (día/mes/año)',fDMY(fVal('fecha')));add('Hora',fVal('hora'));add('Lugar',fVal('lugar'));add('Dirección',fVal('direccion'));
  if(!$('fFiestaW').hidden)add('Después festejamos en',fVal('fiesta'));
+ add('Programa',fVal('sinprog')?'no quiero programa':fVal('programa').split('\n').map(function(x){return x.trim()}).filter(Boolean).join(' / '));
  add('WhatsApp para confirmar asistencia',fVal('mismo')?fTel(fVal('ctel')):fTel(fVal('waconf')));add('Confirmar antes del',fDMY(fVal('limite')));
  add('Vestimenta',fVal('dress'));add('Alias para regalos',fVal('alias'));add('Frase',fVal('frase'));if(!$('fCancW').hidden)add('Canción',fVal('cancion'));add('Comentarios',fVal('notas'));
  L.push('');L.push('Acepto las condiciones: seña del 50% para empezar, 2 cambios sin cargo y entrega en 48 horas hábiles.');
@@ -715,8 +726,8 @@ function fPayHTML(){var s=fSena(FQ.t);
 function fPayBind(){[].forEach.call(document.querySelectorAll('#fPay .fpCp'),function(c){c.onclick=function(){var a=c.getAttribute('data-cp'),ok=function(){c.textContent='✓ Copiado'};try{navigator.clipboard.writeText(a).then(ok,function(){fCopyOld(a);ok()})}catch(_){fCopyOld(a);ok()}}});
  var m=$('fpComp');if(m)m.onclick=function(e){e.preventDefault();var t='¡Hola! Ya transferí la seña de '+money(fSena(FQ.t))+' para la invitación de '+(fVal('nombre')||'')+' ("'+FQ.d.n+'"). Te mando el comprobante:';var w=window.open(wa(t),'_blank','noopener');if(!w)location.href=wa(t)}}
 function fCopyOld(t){var x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(_){}x.remove()}
-$('pform').addEventListener('input',function(e){if(e.target.dataset&&e.target.dataset.f){if(e.target.classList.contains('bad'))e.target.classList.remove('bad');fSave();if(e.target.dataset.f==='mismo')fSync()}});
-$('pform').addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.f==='mismo')fSync()});
+$('pform').addEventListener('input',function(e){if(e.target.dataset&&e.target.dataset.f){if(e.target.classList.contains('bad'))e.target.classList.remove('bad');fSave();if(e.target.dataset.f==='mismo'||e.target.dataset.f==='sinprog')fSync();if(e.target.dataset.f==='hora'){fProgAuto();fSave()}}});
+$('pform').addEventListener('change',function(e){if(e.target.dataset&&(e.target.dataset.f==='mismo'||e.target.dataset.f==='sinprog'))fSync();if(e.target.dataset&&e.target.dataset.f==='hora'){fProgAuto();fSave()}});
 $('fForm').addEventListener('submit',fSend);
 $('fClose').onclick=function(){closeF()};$('fAsk').onclick=function(e){e.preventDefault();var w=window.open(wa('¡Hola! Tengo una consulta sobre el diseño "'+FQ.d.n+'" de '+FQ.d.ev+'.'),'_blank','noopener')};
 $('fClear').onclick=function(){try{localStorage.removeItem(fKey())}catch(_){}openF(FQ.d,FQ.sel);closeF(true);$('pform').classList.add('on');document.body.classList.add('lock')};
