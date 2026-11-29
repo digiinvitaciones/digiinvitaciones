@@ -950,21 +950,30 @@ function pdfHojas(tpl,d){
       lugarBloque(1290,'',null,d.lugar,d.direccion,L.maps,L.waze)}}
   // 5 · confirmá
   {const {x,links:lk}=nueva(.35);const plural=/&|\sy\s/i.test(d.nombre||'')||/Bodas|Baby|Bautismo/.test(tpl.ev);
-    const fin=plural?'¡Te esperamos!':'¡Te espero!';x.textAlign='center';const sz=fitSize(x,fin,T.scrW,150,T.scr,W*.8);x.save();if(T.dark){x.shadowColor=T.acc;x.shadowBlur=26;x.fillStyle='#fff'}else x.fillStyle=tpl.nameColor||goldGrad(x,200,W-200,640,T.gold);x.fillText(fin,W/2,640);x.restore();
-    let y=800;if(L.wa){pdfLabel(x,T,'CONFIRMÁ TU ASISTENCIA',y,32);if(d.limite){pdfTexto(x,T,'antes del '+fmtCorta(d.limite),y+80,50)}lk.push([...pdfBoton(x,T,'Confirmar por WhatsApp',150,y+160,W-300,116),L.wa]);y+=420}
+    let y=620;if(L.wa){pdfLabel(x,T,'CONFIRMÁ TU ASISTENCIA',y,32);if(d.limite){pdfTexto(x,T,'antes del '+fmtCorta(d.limite),y+80,50)}lk.push([...pdfBoton(x,T,'Confirmar por WhatsApp',150,y+160,W-300,116),L.wa]);y+=420}
     if(d.alias){pdfRaya(x,T,y,360);pdfLabel(x,T,'REGALOS',y+100,28,T.soft);pdfTexto(x,T,(plural?'Su presencia es nuestro mejor regalo.':'Tu presencia es mi mejor regalo.'),y+180,46);pdfTexto(x,T,'Si querés hacer un obsequio:',y+242,46);
       const t='Alias: '+d.alias;setFont(x,'600',40,SANS);const bw=Math.min(W-240,x.measureText(t).width+120);roundRect(x,W/2-bw/2,y+290,bw,96,48);x.fillStyle=T.dark?'rgba(255,255,255,.07)':'rgba(255,255,255,.6)';x.fill();x.strokeStyle=rgba(T.gold[2],.8);x.lineWidth=2;x.stroke();fitSize(x,t,'600',40,SANS,bw-40);x.fillStyle=T.dark?'#f3d58c':T.ink;x.fillText(t,W/2,y+352)}
   }
-  // 6 · despedida (regla: toda invitación cierra con una despedida)
+  // 6 · despedida, como el cierre de la web: la imagen de la portada, "¡Te espero!", una frase cálida y el nombre grande, con fuegos finos
   {const ev=tpl.ev||'';const plural=/&|\sy\s/i.test(d.nombre||'')||/Bodas|Baby|Bautismo/.test(ev);
-    const frase=/Bodas/.test(ev)?'Gracias por ser parte de nuestra historia.':/15|18/.test(ev)?'Gracias por acompañarme en una noche tan especial.':/Infantiles|Primer/.test(ev)?'¡Qué lindo va a ser festejar juntos!':/Baby/.test(ev)?'Gracias por celebrar con nosotros esta dulce espera.':/Bautismo/.test(ev)?'Gracias por acompañarnos en este día tan especial.':plural?'Gracias por compartir este día con nosotros.':'Gracias por ser parte de mi celebración.';
+    const fin=plural?'¡Los esperamos!':'¡Te espero!';
+    const frase=/Bodas/.test(ev)?'para celebrar juntos el comienzo de nuestra historia':/15/.test(ev)?'para vivir juntos una noche inolvidable':/Primer/.test(ev)?'para festejar juntos mi primer añito':/Infantiles/.test(ev)?'¡No faltes, va a ser una fiesta genial!':/Baby/.test(ev)?'para celebrar juntos esta dulce espera':/Bautismo/.test(ev)?'para compartir juntos este día tan especial':'para brindar y celebrar juntos';
     const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');hojas.push({c,x,links:[]});
-    const escena=tpl.coverY&&tpl.img&&!tpl.noText&&IMGS[tpl.img];let y0=700;
-    if(escena){drawBackground(x,tpl,{...d,numero:''},null);const g=x.createLinearGradient(0,0,0,H*.62);g.addColorStop(0,rgba(tpl.page,.82));g.addColorStop(.7,rgba(tpl.page,.55));g.addColorStop(1,rgba(tpl.page,0));x.fillStyle=g;x.fillRect(0,0,W,H*.62);x.strokeStyle=goldGrad(x,0,W,40,T.gold);x.lineWidth=2.4;roundRect(x,36,36,W-72,H-72,40);x.stroke();y0=300}
-    else pdfFondo(x,tpl,d,T,.6);
-    x.textAlign='center';const fin='¡Gracias!';fitSize(x,fin,T.scrW,180,T.scr,W*.8);x.save();if(T.dark){x.shadowColor=T.acc;x.shadowBlur=28;x.fillStyle='#fff'}else x.fillStyle=tpl.nameColor||goldGrad(x,200,W-200,y0,T.gold);x.fillText(fin,W/2,y0);x.restore();
-    x.font='italic 500 52px '+SERIF;const ls=wrap(x,frase,W*.74).slice(0,3);ls.forEach((l,i)=>pdfTexto(x,T,l,y0+130+i*64,52,null,T.ink));
-    let y=y0+130+ls.length*64+40;pdfRaya(x,T,y,360);pdfLabel(x,T,plural?'CON CARIÑO':'CON CARIÑO,',y+90,26,T.soft);pdfNombre(x,T,tpl,d,y+230,110)}
+    let z=tpl.zone;if(tpl.noText){pdfFondo(x,tpl,d,T,.5);z=[.25,.75]}else z=drawBackground(x,tpl,{...d,numero:''},null)||z;
+    const top=z[0]*H,bot=z[1]*H,cxp=W*(tpl.cx||.5),mw=W*Math.min(.84,(tpl.maxW||.8)+.04);
+    if(!tpl.noText){const g=x.createLinearGradient(0,top-80,0,bot+80);const k=T.dark?.45:.5;g.addColorStop(0,rgba(tpl.page,0));g.addColorStop(.2,rgba(tpl.page,k));g.addColorStop(.8,rgba(tpl.page,k));g.addColorStop(1,rgba(tpl.page,0));x.fillStyle=g;x.fillRect(0,top-80,W,bot-top+160)}
+    // fuegos finos: chiquitos, transparentes, por detrás del texto
+    const fu=(fx,fy,r,col)=>{x.save();x.globalAlpha=.55;x.strokeStyle=col;x.lineCap='round';for(let i=0;i<18;i++){const an=i/18*Math.PI*2;x.lineWidth=2.2;x.beginPath();x.moveTo(fx+Math.cos(an)*r*.35,fy+Math.sin(an)*r*.35);x.lineTo(fx+Math.cos(an)*r,fy+Math.sin(an)*r);x.stroke();x.fillStyle=col;x.beginPath();x.arc(fx+Math.cos(an)*r*1.08,fy+Math.sin(an)*r*1.08,2.6,0,7);x.fill()}x.restore();glint(x,fx,fy,r*.22,.9,'#fff8e6')};
+    const fc=T.dark?'#f3d58c':T.gold[1];fu(W*.2,top+60,80,fc);fu(W*.82,top+20,64,fc);fu(W*.86,top+(bot-top)*.55,46,fc);
+    // bloque de texto centrado en la zona libre del diseño
+    const glow=()=>{x.shadowColor=tpl.glow||'rgba(0,0,0,.4)';x.shadowBlur=T.dark?14:16};
+    x.textAlign='center';const s1=fitSize(x,fin,T.scrW,170,T.scr,mw);x.font='italic 500 54px '+SERIF;const ls=wrap(x,frase,mw*.9).slice(0,3);
+    const sN=Math.min(200,fitSize(x,d.nombre||'',T.scrW,200,T.scr,mw));
+    const hBlock=s1+30+ls.length*64+60+40+sN*.95;let y=top+(bot-top-hBlock)/2+s1*.85;
+    x.save();setFont(x,T.scrW,s1,T.scr);if(T.dark){x.shadowColor=T.acc;x.shadowBlur=30;x.fillStyle='#fff'}else{glow();x.fillStyle=tpl.nameColor||goldGrad(x,cxp-300,cxp+300,y,T.gold)}x.fillText(fin,cxp,y);x.restore();
+    y+=40;ls.forEach(l=>{y+=60;x.save();glow();x.font='italic 500 54px '+SERIF;x.fillStyle=T.ink;x.fillText(l,cxp,y);x.restore()});
+    y+=60;const g2=x.createLinearGradient(cxp-180,0,cxp+180,0);g2.addColorStop(0,rgba(T.gold[1],0));g2.addColorStop(.5,T.gold[2]);g2.addColorStop(1,rgba(T.gold[1],0));x.fillStyle=g2;x.fillRect(cxp-180,y,360,2);glint(x,cxp,y+1,14,1,T.dark?'#fff4cf':T.gold[2]);
+    y+=40+sN*.85;x.save();setFont(x,T.scrW,sN,T.scr);const w=x.measureText(d.nombre||'').width;if(T.dark){x.shadowColor=T.acc;x.shadowBlur=30;const gn=x.createLinearGradient(cxp-w/2,0,cxp+w/2,0);gn.addColorStop(0,'#fff');gn.addColorStop(.5,shadeHex(T.acc,.55));gn.addColorStop(1,'#fff');x.fillStyle=gn}else{glow();x.fillStyle=tpl.nameColor||goldGrad(x,cxp-w/2,cxp+w/2,y,T.gold)}x.fillText(d.nombre||'',cxp,y);x.restore()}
   return hojas;
 }
 async function exportPdf(){

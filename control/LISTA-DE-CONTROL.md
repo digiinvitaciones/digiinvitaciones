@@ -17,7 +17,7 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 **Coherencia**
 - La tarjeta del catálogo, el JPG, el PDF, el video y la web de un mismo diseño muestran la misma invitación.
 - Las webs del catálogo toman su JPG, PDF y video de una plantilla del panel (`DEMO_PAIR`), nunca de capturas de la página.
-- El PDF va en VARIAS HOJAS que se pasan hacia abajo (Sandra eligió la opción B, 28/11): 1 portada del diseño SIN fecha/hora/lugar, 2 Cuándo + "Agendar" + vestimenta, 3 Programa, 4 Dónde + Google Maps y Waze, 5 Confirmá por WhatsApp + regalos, 6 Despedida (¡Gracias! + frase según el evento + nombre). Nada se repite entre hojas. Usa solo los datos que ya se cargan; si falta un dato, esa parte u hoja no sale. Código: `pdfHojas()` en panel/index.html. En el catálogo, `<id>-pdf.jpg` muestra las hojas una debajo de la otra y el visor las deja deslizar.
+- El PDF va en VARIAS HOJAS que se pasan hacia abajo (Sandra eligió la opción B, 28/11): 1 portada del diseño SIN fecha/hora/lugar, 2 Cuándo + "Agendar" + vestimenta, 3 Programa, 4 Dónde + Google Maps y Waze, 5 Confirmá por WhatsApp + regalos, 6 Despedida como el cierre de la web (imagen de la portada, "¡Te espero!"/"¡Los esperamos!", frase cálida según el evento, nombre grande y fuegos finos; aprobada por Sandra 29/11). La hoja 5 ya no lleva "¡Te espero!". Nada se repite entre hojas. Usa solo los datos que ya se cargan; si falta un dato, esa parte u hoja no sale. Código: `pdfHojas()` en panel/index.html. En el catálogo, `<id>-pdf.jpg` muestra las hojas una debajo de la otra y el visor las deja deslizar.
 - El video es el animado: el texto aparece de a poco, con brillos.
 
 **Contenido de muestra**
