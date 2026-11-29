@@ -377,8 +377,10 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
       <div class="fmt"><div class="media"><span class="num">1 · Imagen</span><img loading="lazy" src="img/t-xv-holo.jpg" alt="Ejemplo de invitación en imagen"></div><h3>Imagen JPG</h3><p>Lista para estados, chats y redes. Se ve nítida en cualquier celular.</p><div class="from" data-from="imagen"></div><button class="cta ghost" type="button" id="exImg">Ver ejemplo</button></div>
       <div class="fmt"><div class="media top"><span class="num">2 · PDF</span><img loading="lazy" src="muestras/f/xv-pdf.jpg" alt="Ejemplo de invitación en PDF con botones"></div><h3>PDF interactivo</h3><p>Varias hojas que se pasan hacia abajo: portada, cuándo, programa, dónde y confirmá, con botones que se tocan (Maps, Waze, agendar y WhatsApp).</p><div class="from" data-from="pdf"></div><button class="cta ghost" type="button" id="exPdf">Ver ejemplo</button></div>
       <div class="fmt"><div class="media"><span class="num">3 · Video</span><video muted loop playsinline autoplay preload="none" poster="muestras/f/xv-holo-poster.jpg" src="muestras/f/xv-holo.mp4"></video></div><h3>Video animado</h3><p>Brillos y movimiento suave, ideal para estados y reels.</p><div class="from" data-from="video"></div><a class="cta ghost" href="muestras/d/xv-holo.mp4" target="_blank" rel="noopener">Ver ejemplo</a></div>
-      <div class="fmt"><div class="media"><span class="num">4 · Web</span><img loading="lazy" src="demos/xv-holografica/cover.jpg" alt="Ejemplo de invitación web"></div><h3>Invitación web</h3><p>Página completa: apertura animada, cuenta regresiva, ubicación, regalos y confirmación.</p><div class="from" data-from="web"></div><a class="cta ghost" href="demos/xv-holografica/" target="_blank" rel="noopener">Ver ejemplo</a></div>
-    </div></div>
+      <div class="fmt"><div class="media"><span class="num">4 · Web</span><img loading="lazy" src="img/xv-medianoche.jpg" alt="Ejemplo de invitación web"></div><h3>Invitación web</h3><p>Página completa: apertura animada, cuenta regresiva, ubicación, regalos y confirmación.</p><div class="from" data-from="web"></div><a class="cta ghost" href="demos/xv-medianoche/" target="_blank" rel="noopener">Ver ejemplo</a></div>
+    </div>
+      <div class="fmt"><div class="media"><span class="num">5 · Web Premium</span><img loading="lazy" src="img/bodas-saten.jpg" alt="Ejemplo de invitación web premium"></div><h3>Web Premium <small>(bodas)</small></h3><p>Sobre que se abre, la canción de ustedes y un botón para que los invitados suban sus fotos.</p><div class="from" data-from="premium"></div><a class="cta ghost" href="muestras/d/boda-arco-premium.html" target="_blank" rel="noopener">Ver ejemplo</a></div>
+      <div class="fmt"><div class="media"><span class="num">6 · Holográfica</span><img loading="lazy" src="demos/xv-holografica/cover.jpg" alt="Ejemplo de invitación web holográfica"></div><h3>Web Holográfica</h3><p>Brillo tornasol que cambia al mover el celu, sello que se rompe y efectos especiales.</p><div class="from" data-from="holo"></div><a class="cta ghost" href="demos/xv-holografica/" target="_blank" rel="noopener">Ver ejemplo</a></div></div>
   </section>
 
   <section id="pedido" hidden>
@@ -463,21 +465,24 @@ var COBRO={alias:'digi.invita.79',cvu:'0000003100092801018557',titular:'Sandra V
 (function(o){if(o&&o.cobro&&o.cobro.alias)COBRO={alias:String(o.cobro.alias),cvu:String(o.cobro.cvu||''),titular:String(o.cobro.titular||''),banco:String(o.cobro.banco||'')}})(window.DIGI_PRECIOS);
 /* PRECIOS por formato: [antes (tachado), ahora]. "gala" = Bodas y 15 años. */
 var PRECIOS={
- normal:{imagen:[7000,6000],pdf:[10000,8000],video:[12000,10000],web:[26000,22000],premium:[33000,28000]},
- gala:  {imagen:[7000,6000],pdf:[10000,8000],video:[12000,10000],web:[33000,28000],premium:[42000,36000]}
+ normal:{imagen:[7000,6000],pdf:[10000,8000],video:[12000,10000],web:[26000,22000],premium:[33000,28000],holo:[42000,36000]},
+ gala:  {imagen:[7000,6000],pdf:[10000,8000],video:[12000,10000],web:[33000,28000],premium:[42000,36000],holo:[42000,36000]}
 };
-var PREM_DEF={normal:PRECIOS.normal.premium,gala:PRECIOS.gala.premium};
+var PREM_DEF={normal:PRECIOS.normal.premium,gala:PRECIOS.gala.premium},HOLO_DEF={normal:PRECIOS.normal.holo,gala:PRECIOS.gala.holo};
 /* si el panel publicó precios (precios.js), se usan esos */
 (function(o){function ok(g){return g&&['imagen','pdf','video','web'].every(function(k){return g[k]&&g[k].length===2&&+g[k][1]>0})}if(o&&ok(o.normal)&&ok(o.gala))PRECIOS={normal:o.normal,gala:o.gala}})(window.DIGI_PRECIOS);
-['normal','gala'].forEach(function(g){var v=PRECIOS[g].premium;if(!(v&&v.length===2&&+v[1]>0))PRECIOS[g].premium=PREM_DEF[g]});
+['normal','gala'].forEach(function(g){var v=PRECIOS[g].premium;if(!(v&&v.length===2&&+v[1]>0))PRECIOS[g].premium=PREM_DEF[g];v=PRECIOS[g].holo;if(!(v&&v.length===2&&+v[1]>0))PRECIOS[g].holo=HOLO_DEF[g]});
 var GALA=['Bodas','15 años'];
 var FORMATOS=[
  {k:'imagen',n:'Imagen JPG',d:'Para estados, chats y redes'},
  {k:'pdf',n:'PDF interactivo',d:'Varias hojas con botones: ubicación, agenda y confirmación'},
  {k:'video',n:'Video animado',d:'Para estados y reels'},
  {k:'web',n:'Invitación web',d:'Página completa con cuenta regresiva y confirmación'},
- {k:'premium',n:'Web Premium',d:'Web con sobre que se abre, la canción de ustedes y "Subí tus fotos"'}
+ {k:'premium',n:'Web Premium',d:'Web con sobre que se abre, la canción de ustedes y "Subí tus fotos"'},
+ {k:'holo',n:'Web Holográfica',d:'Web de vanguardia: brillo tornasol que cambia al mover el celu y efectos especiales'}
 ];
+/* diseños con versión holográfica: su web es la Web Holográfica */
+function esHolo(d){return !!(d&&(d.holo||/holografic/.test(d.demo||'')))}
 var EVENTOS=['15 años','Bodas','Baby shower','Bautismo','Infantiles','Cumpleaños'];
 /* grupos dentro de cada evento (pestañas desplegables) */
 var GRUPOS=[{k:'nena',n:'Nena'},{k:'varon',n:'Nene'},{k:'todos',n:'Neutro'},{k:'bebe',n:'Bebés · primer añito'}];
@@ -565,7 +570,7 @@ var cur=null;try{var h=decodeURIComponent(location.hash.slice(1));if(EVENTOS.ind
 function grp(ev){return GALA.indexOf(ev)>=0?'gala':'normal'}
 function pr(ev,k){return PRECIOS[grp(ev)][k]}
 /* Web Premium (sobre, música y fotos) es solo para Bodas */
-function fmts(ev){return FORMATOS.filter(function(f){return f.k!=='premium'||ev==='Bodas'})}window.digiFmts=fmts;window.digiPr=pr;window.digiWant=function(d,sel){return want(d,sel)};
+function fmts(ev,d){var h=esHolo(d);return FORMATOS.filter(function(f){if(f.k==='holo')return h;if(f.k==='web')return !h;return f.k!=='premium'||(ev==='Bodas'&&!h)})}window.digiFmts=fmts;window.digiPr=pr;window.digiWant=function(d,sel){return want(d,sel)};
 function priceHTML(a){return (a[0]>a[1]?'<s>'+money(a[0])+'</s>':'')+'<b>'+money(a[1])+'</b>'}
 function cnt(e){return DISENOS.filter(function(d){return d.ev===e}).length}
 function tabs(){$('tabs').innerHTML=EVENTOS.map(function(e){return '<button class="tab" role="tab" aria-selected="'+(e===cur)+'" data-ev="'+esc(e)+'">'+esc(e)+' <small style="opacity:.7">'+cnt(e)+'</small></button>'}).join('')}
@@ -612,14 +617,14 @@ function doShare(title,text,url){if(navigator.share){navigator.share({title:titl
 function shareD(d){var c=codDe(d);doShare('DIGI INVITACIONES · '+d.n,'Mirá esta invitación de '+d.ev+': "'+d.n+'"'+(c?' (código '+c+')':'')+'. Está en el catálogo de DIGI INVITACIONES:',baseUrl()+'#'+(c||encodeURIComponent(d.ev)))}
 function shareP(){doShare('DIGI INVITACIONES','Mirá el catálogo de invitaciones digitales de DIGI INVITACIONES: bodas, 15 años, infantiles, bautismos y más. Imagen, PDF, video y web.',baseUrl())}
 /* tabla de precios y "desde" de los formatos */
-$('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Bautismo, baby shower, infantiles y cumpleaños</span><span class="v">Bodas y 15 años</span></div>'+FORMATOS.map(function(f){var pm=f.k==='premium';return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(pm?' · solo bodas':'')+'</small></span><span class="v">'+(pm?'<span style="opacity:.55">—</span>':priceHTML(PRECIOS.normal[f.k]))+'</span><span class="v">'+priceHTML(PRECIOS.gala[f.k])+'</span></div>'}).join('');
-[].forEach.call(document.querySelectorAll('[data-from]'),function(e){var k=e.dataset.from,a=Math.min(PRECIOS.normal[k][1],PRECIOS.gala[k][1]);e.innerHTML='desde <b>'+money(a)+'</b>'});
+$('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Bautismo, baby shower, infantiles y cumpleaños</span><span class="v">Bodas y 15 años</span></div>'+FORMATOS.map(function(f){var pm=f.k==='premium';return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(pm?' · solo bodas':f.k==='holo'?' · en los diseños holográficos':'')+'</small></span><span class="v">'+(pm?'<span style="opacity:.55">—</span>':priceHTML(PRECIOS.normal[f.k]))+'</span><span class="v">'+priceHTML(PRECIOS.gala[f.k])+'</span></div>'}).join('');
+[].forEach.call(document.querySelectorAll('[data-from]'),function(e){var k=e.dataset.from,a=k==='premium'?PRECIOS.gala[k][1]:Math.min(PRECIOS.normal[k][1],PRECIOS.gala[k][1]);e.innerHTML='desde <b>'+money(a)+'</b>'});
 $('exPdf').onclick=function(){$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · PDF · deslizá ↓';$('vBox').classList.add('pdfv');$('vBox').scrollTop=0;$('vVid').hidden=true;$('vImg').hidden=false;$('vImg').src='muestras/d/xv-holo-pdf.jpg';$('vImg').alt='Ejemplo de PDF';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
 $('exImg').onclick=function(){$('vBox').classList.remove('pdfv');$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · imagen JPG';$('vImg').src='muestras/d/xv-holo.jpg';$('vImg').alt='Ejemplo de imagen';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
 /* hoja de pedido */
 var od=null,osel=[];
 function openO(d){od=d;osel=['imagen'];$('oImg').src=d.img;$('oName').textContent=d.n;$('oEv').textContent=d.ev+(d.demo?' · invitación web animada':'');renderO();$('order').classList.add('on');document.body.classList.add('lock');try{history.pushState({o:1},'')}catch(_){}}
-function renderO(){var t=0,o=0;$('oItems').innerHTML=fmts(od.ev).map(function(f){var a=pr(od.ev,f.k),on=osel.indexOf(f.k)>=0;if(on){t+=a[1];o+=Math.max(a[0],a[1])}return '<label class="oItem"><input type="checkbox" data-k="'+f.k+'"'+(on?' checked':'')+'><span><b>'+esc(f.n)+'</b><small>'+esc(f.d)+'</small></span><span class="v">'+priceHTML(a)+'</span></label>'}).join('');
+function renderO(){var t=0,o=0;$('oItems').innerHTML=fmts(od.ev,od).map(function(f){var a=pr(od.ev,f.k),on=osel.indexOf(f.k)>=0;if(on){t+=a[1];o+=Math.max(a[0],a[1])}return '<label class="oItem"><input type="checkbox" data-k="'+f.k+'"'+(on?' checked':'')+'><span><b>'+esc(f.n)+'</b><small>'+esc(f.d)+'</small></span><span class="v">'+priceHTML(a)+'</span></label>'}).join('');
  $('oTot').textContent=money(t);$('oOld').textContent=o>t?money(o):'';var s=$('oSend');s.href=want(od,osel);s.setAttribute('aria-disabled',osel.length?'false':'true')}
 $('oItems').addEventListener('change',function(e){var k=e.target.dataset.k;if(!k)return;osel=e.target.checked?osel.concat(k):osel.filter(function(x){return x!==k});renderO()});
 function closeO(fromPop){if(!$('order').classList.contains('on'))return;$('order').classList.remove('on');document.body.classList.remove('lock');if(!fromPop){try{if(history.state&&history.state.o)history.back()}catch(_){}}}
@@ -634,10 +639,10 @@ $('vClose').onclick=$('vX').onclick=function(){closeV()};$('viewer').addEventLis
 var P=null,psel=[];
 var FDESC={imagen:'Para chats, estados y redes',pdf:'Varias hojas con botones: Maps, Waze, agendar y confirmar',video:'Animado, para estados y reels',web:'Página completa con cuenta regresiva y confirmación'};
 var FK={imagen:'jpg',pdf:'pdf',video:'video',web:'web'};
-function pick(d){P=d;psel=psel.filter(function(k){return k!=='premium'||d.ev==='Bodas'});psel=psel.length?psel:['imagen'];var t=tplOf(d);
+function pick(d){P=d;var okK=fmts(d.ev,d).map(function(f){return f.k});psel=psel.map(function(k){return k==='web'&&esHolo(d)?'holo':k==='holo'&&!esHolo(d)?'web':k}).filter(function(k){return okK.indexOf(k)>=0});psel=psel.length?psel:['imagen'];var t=tplOf(d);
  $('p3eb').textContent='Paso 3 de 4';$('p3t').textContent='¿En qué formato la querés?';$('p3s').textContent='Tocá "Ver" para mirar cada formato de este diseño y marcá los que querés. Podés elegir varios.';
  $('fmtInfo').hidden=true;var k=$('pick');k.hidden=false;
- k.innerHTML='<div class="pickHead"><img src="'+d.img+'" alt=""><div><b>'+esc(d.n)+'</b><small>'+esc(d.ev)+'</small></div></div><div class="fmtGrid">'+fmts(d.ev).map(function(f){var a=pr(d.ev,f.k),on=psel.indexOf(f.k)>=0;
+ k.innerHTML='<div class="pickHead"><img src="'+d.img+'" alt=""><div><b>'+esc(d.n)+'</b><small>'+esc(d.ev)+'</small></div></div><div class="fmtGrid">'+fmts(d.ev,d).map(function(f){var a=pr(d.ev,f.k),on=psel.indexOf(f.k)>=0;
   return '<div class="fmt'+(on?' on':'')+'" data-k="'+f.k+'"><div class="media"><img loading="lazy" src="img/t-'+t+'.jpg" alt=""><span class="num">'+esc(f.n)+'</span></div><h3>'+esc(f.n)+'</h3><p>'+esc(FDESC[f.k])+'</p><div class="pr2">'+priceHTML(a)+'</div><div class="row"><button class="cta ghost" type="button" data-see="'+f.k+'">Ver</button><button class="cta'+(on?' gold':' ghost')+'" type="button" data-tog="'+f.k+'">'+(on?'✓ Lo quiero':'Lo quiero')+'</button></div></div>'}).join('')+'</div>';
  [].forEach.call(k.querySelectorAll('[data-see]'),function(b){b.onclick=function(){showFmt(P,FK[b.dataset.see])}});
  [].forEach.call(k.querySelectorAll('[data-tog]'),function(b){b.onclick=function(){var x=b.dataset.tog;psel=psel.indexOf(x)>=0?psel.filter(function(y){return y!==x}):psel.concat(x);pick(P);}});
