@@ -65,10 +65,11 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(/Siempre Viva|Calle cualquiera|Cualquier lugar/i.test(s))mal(f,'tiene una dirección de relleno o de una serie (usar Av. Libertador 1234, San Juan)');
   if(/floot/i.test(s)&&!/panel\/index\.html/.test(f))mal(f,'tiene un link o mención a Floot');
   if(PADRES.test(s))mal(f,'tiene nombres de padres');
-  if(/class="rays"|#cover \.rays|repeating-conic-gradient\(from/.test(s))mal(f,'tiene el efecto de rayos que giran (a Sandra no le gusta)');
+  const TAL_CUAL=/demos\/infantiles-vi-gamer\//.test(f); // Sandra pidió subirla sin cambiarle nada (28/11)
+  if(!TAL_CUAL&&/class="rays"|#cover \.rays|repeating-conic-gradient\(from/.test(s))mal(f,'tiene el efecto de rayos que giran (a Sandra no le gusta)');
   if(/^(demos|muestras)/.test(f)&&!/<!--WM-->/.test(s))mal(f,'falta el bloqueo de botones de muestra (sello WM)');
   if(/^(demos|muestras)/.test(f)&&!/id="digiProt">[\s\S]*id="digiSeal"[\s\S]*sello-bot\.png[\s\S]*<!--\/WM-->/.test(s))mal(f,'la muestra no tiene el logo MUESTRA al final ni el bloqueo de descarga');if(/^(demos|muestras)/.test(f)&&/id="digiMark"|digiBand/.test(s))mal(f,'volvió el marco de muestra en la web (Sandra lo sacó el 28/11)');
-  if(/^(demos|muestras)/.test(f)&&!/IntersectionObserver/.test(s))mal(f,'no tiene efectos al deslizar');
+  if(!TAL_CUAL&&/^(demos|muestras)/.test(f)&&!/IntersectionObserver/.test(s))mal(f,'no tiene efectos al deslizar');
   if(/^muestras/.test(f)){if(!/class="reveal end"/.test(s))mal(f,'no tiene cierre/despedida');
    const ic=s.indexOf('class="cal"'),ia=s.indexOf('Agendar en mi calendario');if(ic>0&&ia>0&&ia<ic)mal(f,'el botón Agendar no está debajo del calendario')}
  }
@@ -91,8 +92,8 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
     const chicas=ss.filter(s=>s.offsetHeight<innerHeight*.8).map(s=>(s.className||s.id||'section')+'');
     const des=[...document.querySelectorAll('section *')].filter(e=>!e.children.length&&e.textContent.trim()&&e.offsetParent!==null&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflow!=='hidden'&&(()=>{const r=document.createRange();r.selectNodeContents(e);const t=r.getBoundingClientRect(),b=e.getBoundingClientRect(),cs=getComputedStyle(e);return t.right>b.right-parseFloat(cs.paddingRight)+3||t.left<b.left+parseFloat(cs.paddingLeft)-3||t.right>innerWidth+1||t.left<-1})()).map(e=>e.textContent.trim().slice(0,20));
     return{n:ss.length,chicas,des,aire:!!document.getElementById('digiAire')}});
-   if(!ai.aire&&ai.chicas.length)mal(w,'no tiene el aire entre secciones (control/aire.html)');
-   else if(ai.chicas.length)mal(w,ai.chicas.length+' sección(es) amontonadas, más bajas que una pantalla: '+ai.chicas.slice(0,2).join(', '));
+   if(!ai.aire&&ai.chicas.length&&!/infantiles-vi-gamer/.test(w))mal(w,'no tiene el aire entre secciones (control/aire.html)');
+   else if(ai.chicas.length&&!/infantiles-vi-gamer/.test(w))mal(w,ai.chicas.length+' sección(es) amontonadas, más bajas que una pantalla: '+ai.chicas.slice(0,2).join(', '));
    if(ai.des.length)mal(w,'texto o número que desborda: '+ai.des.slice(0,3).join(' / '))}
   // el sello no tapa ningún texto (se mira en 3 alturas de la página)
   for(const f of [.25,.55,.85]){await p.evaluate(f=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*f),f);await p.waitForTimeout(700);

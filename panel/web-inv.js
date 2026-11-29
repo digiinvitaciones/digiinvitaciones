@@ -15,6 +15,7 @@ const WEBS=[
  {id:'w-inf-autos',ev:'Infantiles',name:'Infantiles III · Autos de carrera',dir:'infantiles-iii-autos',pair:'web-autos',cover:'infantiles-iii-autos.jpg',fill:'autos'},
  {id:'w-inf-sheriff',ev:'Infantiles',name:'Infantiles IV · Sheriff',dir:'infantiles-iv-sheriff',pair:'web-sheriff',cover:'infantiles-iv-sheriff.jpg',fill:'sheriff'},
  {id:'w-inf-estrellas',ev:'Infantiles',name:'Infantiles V · Estrellas',dir:'infantiles-v-estrellas',pair:'web-estrellas',cover:'infantiles-v-estrellas.jpg',fill:'estrellas'},
+ {id:'w-inf-gamer',ev:'Infantiles',name:'Infantiles VI · Batalla gamer',dir:'infantiles-vi-gamer',pair:'web-gamer',cover:'infantiles-vi-gamer.jpg',fill:'gamer'},
 ];
 const WEB_BASE='../demos/',WEB_IMG='../img/';
 const webById=id=>WEBS.find(w=>w.id===id);
@@ -95,6 +96,8 @@ const FILLS={
  pixeles(h,d){const I=infD(d);const o={nombre:I.nom,fecha:d.fecha||'',horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa,whatsappAnfitrion:I.wa,alias:I.alias,aliasTitular:''};if(I.edad)o.edad=+I.edad;if(I.dress)o.vestimenta=I.dress;
   return setC(h,o)},
  autos(h,d){const I=infD(d);const o={nombre:I.nom,fecha:d.fecha||'',horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa};if(I.edad)o.edad=+I.edad;
+  return setC(h,o)},
+ gamer(h,d){const I=infD(d);const t=new Date(),hoy=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');const o={nombre:I.nom,fecha:d.fecha||'',inicio:(d.fecha&&d.fecha<hoy)?d.fecha:hoy,horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa,whatsappAnfitrion:I.wa};if(I.edad)o.edad=+I.edad;
   return setC(h,o)},
  estrellas(h,d){const I=infD(d);const o={nombre:I.nom,fecha:d.fecha||'',horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa,whatsappAnfitrion:I.wa};if(I.edad)o.edad=+I.edad;
   return setC(h,o)},
