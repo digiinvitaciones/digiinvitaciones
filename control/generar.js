@@ -29,7 +29,7 @@ for(const id of ids){
  const WM=fs.readFileSync(__dirname+'/wm.html','utf8').trim();
  html=html.replace(/<\/body>\s*<\/html>\s*$/i,WM+'</body></html>');
  if(!html.includes('digiWM'))html+=WM;
- fs.writeFileSync(`${repo}/muestras/d/${id}.html`,html);
+ fs.writeFileSync(`${repo}/muestras/d/${id}.html`,html);if(SOLO==="web"){console.log("ok web",id);continue}
  // video: cuadros fijos a 30 fps
  const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-pix_fmt','yuv420p','-preset','medium','-crf','24','-movflags','+faststart',`${repo}/muestras/d/${id}.mp4`]);
  const fin=new Promise(ok=>ff.on('close',ok));
