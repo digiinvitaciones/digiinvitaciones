@@ -294,7 +294,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <button class="btn wide" id="exShare">Enviar imagen por WhatsApp<small>en el celu abre la lista para compartir</small></button>
           <button class="btn" id="exPng">Imagen PNG<small>para estados y chats</small></button>
           <button class="btn" id="exPdf">PDF interactivo<small>varias hojas con botones</small></button>
-          <button class="btn" id="exVid">Video animado<small>tarda unos 10 segundos</small></button>
+          <button class="btn" id="exVid">Imagen animada<small>MP4 · tarda unos 10 segundos</small></button>
           <button class="btn" id="exWeb">Página web<small id="exWebSub">archivo listo para subir</small></button>
           <button class="btn wide" id="webPrevBtn2" style="display:none">Ver la invitación web<small>así la va a ver el cliente</small></button>
           <button class="btn wide" id="exPubWeb">Publicar la web y copiar el link<small>queda online hasta 3 meses después del evento y se borra sola</small></button>
@@ -358,7 +358,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     <details class="acc tool" id="accMine">
       <summary><span class="n">+</span><span class="stx">Subir un diseño mío<small>Usar un fondo propio que no está en el catálogo</small></span></summary>
       <div class="accBody">
-        <p class="hint"><b>Para qué sirve:</b> si un cliente pide algo que no está en el catálogo, armás el fondo (por ejemplo en Canva, vertical 1080 × 1920, dejando lugar libre para el texto) y lo subís acá. El panel le escribe encima los datos del cliente y te arma la imagen JPG, el PDF y el video, igual que con los otros diseños.</p>
+        <p class="hint"><b>Para qué sirve:</b> si un cliente pide algo que no está en el catálogo, armás el fondo (por ejemplo en Canva, vertical 1080 × 1920, dejando lugar libre para el texto) y lo subís acá. El panel le escribe encima los datos del cliente y te arma la imagen JPG, el PDF y la imagen animada, igual que con los otros diseños.</p>
         <p class="hint">Queda guardado solo en este equipo (no aparece en la página del catálogo). Después lo encontrás en el paso 2, dentro del evento que elijas. Para borrarlo, tocalo dos veces en el paso 2.</p>
         <div class="fields two">
           <div><label>Nombre del diseño</label><input id="m_nombre" placeholder="Ej: Comunión dorada"></div>
@@ -1048,11 +1048,11 @@ async function exportVideo(){
   const done=new Promise(ok=>rec.onstop=ok);
   const tpl=curTpl(),d=state.data;const dur=10;
   rec.start(250);const t0=performance.now();
-  await new Promise(ok=>{const step=now=>{const t=(now-t0)/1000;x.setTransform(S,0,0,S,0,0);render(x,tpl,d,t);sparkles(x,t,tpl);status('Grabando video… '+Math.min(100,Math.round(t/dur*100))+'%');if(t<dur)requestAnimationFrame(step);else ok()};requestAnimationFrame(step)});
+  await new Promise(ok=>{const step=now=>{const t=(now-t0)/1000;x.setTransform(S,0,0,S,0,0);render(x,tpl,d,t);sparkles(x,t,tpl);status('Grabando la imagen animada… '+Math.min(100,Math.round(t/dur*100))+'%');if(t<dur)requestAnimationFrame(step);else ok()};requestAnimationFrame(step)});
   rec.stop();await done;btn.disabled=false;
   const blob=new Blob(chunks,{type:mime.split(';')[0]});
   {const r=await shareOrDownload(blob,fileBase()+(isMp4?'.mp4':'.webm'),'');if(r==='share')status(listoTxt(r))}
-  status(isMp4?'Video MP4 listo.':'Video descargado en formato WEBM (este navegador no graba MP4). WhatsApp en Android lo acepta; si hace falta MP4, hacelo desde el celular o con Safari/Chrome actualizado.');
+  status(isMp4?'Imagen animada (MP4) lista.':'Video descargado en formato WEBM (este navegador no graba MP4). WhatsApp en Android lo acepta; si hace falta MP4, hacelo desde el celular o con Safari/Chrome actualizado.');
 }
 
 /* ============ página web ============ */
@@ -1365,12 +1365,12 @@ $('jobFilter').addEventListener('click',e=>{const b=e.target.closest('.chip');if
 const PRODUCTS_DEF=[
  {id:'tarjeta',n:'Imagen JPG',old:7000,now:6000,oldG:7000,nowG:6000},
  {id:'pdf',n:'PDF interactivo con botones',old:10000,now:8000,oldG:10000,nowG:8000},
- {id:'video',n:'Video animado',old:12000,now:10000,oldG:12000,nowG:10000},
+ {id:'video',n:'Imagen animada',old:12000,now:10000,oldG:12000,nowG:10000},
  {id:'web',n:'Invitación web',old:26000,now:22000,oldG:33000,nowG:28000},
  {id:'webp',n:'Invitación web Premium (sobre, música y fotos)',old:42000,now:36000,oldG:42000,nowG:36000},
  {id:'webh',n:'Web Holográfica',old:42000,now:36000,oldG:42000,nowG:36000},
 ];
-const PRICE_V=3;
+const PRICE_V=4;
 let SET={products:JSON.parse(JSON.stringify(PRODUCTS_DEF)),cobro:'digi.invita.79',cvu:'0000003100092801018557',titular:'Sandra Viviana Rojas',marca:'DIGI INVITACIONES',pv:PRICE_V};
 try{const v=JSON.parse(localStorage.getItem('panel_settings')||'null');if(v){SET={...SET,...v};if(v.pv!==PRICE_V){SET.products=JSON.parse(JSON.stringify(PRODUCTS_DEF));SET.pv=PRICE_V}}}catch(e){}
 if(!(SET.cobro||'').trim()){SET.cobro='digi.invita.79';SET.cvu=SET.cvu||'0000003100092801018557';SET.titular=SET.titular||'Sandra Viviana Rojas'}
@@ -1506,7 +1506,7 @@ const nn=s=>nz(s).replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
 function findTpl(txt){const T=nn(txt);if(!T)return null;
   const code=String(txt).match(/c[oó]digo\s*:?\s*([a-z0-9-]+)/i);if(code){const c=codInt(code[1]);const t=allTpls().find(x=>x.id===c)||tplById(DEMO_PAIR[c.replace(/^w-/,'')]);if(t)return t}
   let best=null,bl=0;allTpls().forEach(t=>{const names=[t.name,t.name.replace(/\(.*\)/,'')].map(nn).filter(Boolean);names.forEach(n=>{if(n.length>bl&&T.includes(n)){best=t;bl=n.length}})});return best}
-function formatosDe(txt){const m=String(txt).match(/(lo quiero en)\s*:\s*([^\n]*)/i)||String(txt).match(/(lo quiero en|formatos?|quiero)\s*:?\s*([^\n]*)/i);if(!m)return null;const t=nz(m[2]);if(/\(imagen \/ video/.test(t))return null;const ids=[];if(/imagen|jpg|foto|tarjeta/.test(t))ids.push('tarjeta');if(/video/.test(t))ids.push('video');if(/pdf/.test(t))ids.push('pdf');if(/holograf/.test(t))ids.push('webh');else if(/premium/.test(t))ids.push('webp');else if(/web|pagina/.test(t))ids.push('web');return ids.length?ids:null}
+function formatosDe(txt){const m=String(txt).match(/(lo quiero en)\s*:\s*([^\n]*)/i)||String(txt).match(/(lo quiero en|formatos?|quiero)\s*:?\s*([^\n]*)/i);if(!m)return null;const t=nz(m[2]);if(/\(imagen \/ (video|animada)/.test(t))return null;const ids=[];const t2=t.replace(/imagen(es)? animadas?/g,' animada ');if(/imagen|jpg|foto|tarjeta/.test(t2))ids.push('tarjeta');if(/video|animada/.test(t2))ids.push('video');if(/pdf/.test(t))ids.push('pdf');if(/holograf/.test(t))ids.push('webh');else if(/premium/.test(t))ids.push('webp');else if(/web|pagina/.test(t))ids.push('web');return ids.length?ids:null}
 function armarPedido(auto){
   const raw=$('c_pedido').value;const o=parsePedido(raw);const keys=Object.keys(o).filter(k=>o[k]&&o[k].trim());
   const src=(o['diseno que te gusto']||'')+'\n'+raw;const fw=findWeb(src);const ft=fw?tplById(fw.pair):findTpl(src);const fm=formatosDe(raw);if(fm)state.client.items=fm.filter(id=>SET.products.find(p=>p.id===id));const wantPrem=!!(fm&&fm.includes('webp'));if(ft&&ft.ev!=='Bodas')state.client.items=state.client.items.map(i=>i==='webp'?'web':i);{const hh=!!(fw&&fw.holo)||WEBS.some(x=>x.holo&&ft&&x.pair===ft.id);if(ft)state.client.items=state.client.items.map(i=>hh&&(i==='web'||i==='webp')?'webh':!hh&&i==='webh'?'web':i)}
@@ -1573,7 +1573,7 @@ function buildMsg(k){const c=state.client,hola='¡Hola'+(c.nombre?' '+c.nombre.s
   if(k==='recordar')return msgRecordar(c,state.data,curTpl());
   if(k==='pago'&&(c.estado==='senado'||c.sena)){const sena=c.sena||senaDe(t.now);return '¡Qué alegría que te haya gustado'+nom+'! 🎉 Para recibir la invitación final, el saldo es *'+money(Math.max(0,t.now-sena))+'*.'+datos+'\n\nCon el comprobante te entrego todo.'+firma}
   if(k==='pago')return hola+' Para confirmar tu invitación, el total es *'+money(t.now)+'*.'+datos+'\n\nCon el comprobante te entrego todo.'+firma;
-  if(k==='entrega'){const has=id=>c.items.includes(id);const parts=[];if(has('tarjeta')||!c.items.length)parts.push('• La imagen, para mandar por WhatsApp o subir a estados.');if(has('pdf'))parts.push('• El PDF: tocando los botones se abre la ubicación en Google Maps o Waze, se agenda en el calendario y se confirma la asistencia por WhatsApp.');if(has('video'))parts.push('• El video animado, ideal para estados.');if(c.link)parts.push('• Tu página web: '+c.link+(c.webVence?'\n  (queda online hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''));else if(has('web')||has('webh')||has('webp')||has('esencial')||has('plus')||has('exclusiva'))parts.push('• Tu página web (te paso el link cuando esté online).');
+  if(k==='entrega'){const has=id=>c.items.includes(id);const parts=[];if(has('tarjeta')||!c.items.length)parts.push('• La imagen, para mandar por WhatsApp o subir a estados.');if(has('pdf'))parts.push('• El PDF: tocando los botones se abre la ubicación en Google Maps o Waze, se agenda en el calendario y se confirma la asistencia por WhatsApp.');if(has('video'))parts.push('• La imagen animada, ideal para estados.');if(c.link)parts.push('• Tu página web: '+c.link+(c.webVence?'\n  (queda online hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''));else if(has('web')||has('webh')||has('webp')||has('esencial')||has('plus')||has('exclusiva'))parts.push('• Tu página web (te paso el link cuando esté online).');
     return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+firma}
   return ''}
 function renderMsg(){$('msgBox').value=buildMsg(msgKind);document.querySelectorAll('.msgTabs .chip').forEach(b=>b.classList.toggle('sel',b.dataset.msg===msgKind&&b.parentNode.nextElementSibling.contains($('msgWrap'))));const tel=pPhone(state.client.tel);const a=$('msgOpen');const nm=(state.client.nombre||'').split(' ')[0];if(tel){a.href='https://wa.me/'+tel+'?text='+encodeURIComponent($('msgBox').value);a.style.opacity='';a.removeAttribute('aria-disabled');a.textContent='Enviar por WhatsApp a '+(nm||'el cliente')}else{a.href='https://wa.me/?text='+encodeURIComponent($('msgBox').value);a.style.opacity='.7';a.textContent='Enviar por WhatsApp (falta el número del cliente en el paso 1)'}}
@@ -1617,7 +1617,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v40';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v41';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});

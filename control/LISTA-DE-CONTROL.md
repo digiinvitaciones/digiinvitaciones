@@ -1,6 +1,6 @@
 # Lista de control de DIGI INVITACIONES
 
-Antes de publicar, recorrer esta lista **en todos los eventos, diseños y formatos**: tarjeta del catálogo, JPG, PDF, video, web y panel. Cuando Sandra marca un error en un diseño, la corrección se aplica en todos, no solo en el que nombró.
+Antes de publicar, recorrer esta lista **en todos los eventos, diseños y formatos**: tarjeta del catálogo, JPG, PDF, imagen animada, web y panel. Cuando Sandra marca un error en un diseño, la corrección se aplica en todos, no solo en el que nombró.
 
 ## Cómo revisar
 
