@@ -39,7 +39,8 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
    await tap('#sSend');if(!await m.evaluate(()=>{const a=document.querySelector('.selAviso');return !!a&&!a.hidden}))mal('Recorrido','"Completar mis datos" sin formato no avisa qué hacer');
    await tap('[data-tog]');await tap('#sSend');
    if(!await m.evaluate(()=>document.querySelector('#pform').classList.contains('on')))mal('Recorrido','"Completar mis datos" no abre el formulario');
-   else{if(await m.evaluate(()=>[...document.querySelectorAll('#pform [data-f]')].filter(i=>i.type!=='checkbox'&&i.value).length))mal('Recorrido','el formulario no arranca vacío');
+   else{if(await m.evaluate(()=>[...document.querySelectorAll('#pform [data-f]')].filter(i=>i.type!=='checkbox'&&i.value&&!/^(frase|dress|programa)$/.test(i.dataset.f)).length))mal('Recorrido','el formulario no arranca vacío');
+    if(!await m.evaluate(()=>{const v=k=>document.querySelector('#pform [data-f="'+k+'"]').value;return v('frase')&&v('dress')&&document.querySelector('[data-f=alias]').closest('.fOptB').hidden}))mal('Recorrido','el formulario no sugiere frase/vestimenta o el alias no arranca oculto');
     const f=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
     await m.evaluate(f=>{const set=(k,v)=>{const i=document.querySelector('#pform [data-f="'+k+'"]');if(!i||i.offsetParent===null&&i.type!=='checkbox')return;if(i.type==='checkbox')i.checked=v;else if(i.tagName==='SELECT'){i.selectedIndex=Math.max(1,i.selectedIndex)}else i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))};
      set('cnombre','Prueba Robot');set('ctel','2645551234');set('ciudad','San Juan');set('origen','x');set('nombre','Francesco');set('edad','8');set('fecha',f);set('hora','18:00');set('lugar','Salón Prueba');set('direccion','Calle 123');set('acepto',true)},f);

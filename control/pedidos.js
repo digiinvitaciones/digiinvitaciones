@@ -17,14 +17,14 @@ async function pedidos(URL){
   let ix=0;for(const d of DISENOS){const sinp=(ix++%3===2);const fs=digiFmts(d.ev,d).map(f=>f.k).filter((k,i,a)=>!(k==='web'&&a.includes('premium')));
    digiForm.open(d,fs);const set=(k,v)=>{const i=document.querySelector('#pform [data-f="'+k+'"]');if(i.type==='checkbox')i.checked=v;else i.value=v};
    set('cnombre','María Gómez');set('ctel','0264 15 555-1234');set('ciudad','San Juan');set('origen','Instagram');set('nombre','Sofía Luna');set('edad','15');set('fecha',iso);set('hora','21:30');document.querySelector('#pform [data-f="hora"]').dispatchEvent(new Event('input',{bubbles:true}));if(sinp)set('sinprog',true);const prog=document.querySelector('#pform [data-f="programa"]').value;
-   set('lugar','Salón Los Olivos');set('direccion','Av. Libertador 1200, San Juan');set('mismo',true);set('alias','sofia.fiesta.15');set('acepto',true);set('notas','Colores pastel');set('album','https://photos.app.goo.gl/AbC123');
+   set('lugar','Salón Los Olivos');set('direccion','Av. Libertador 1200, San Juan');set('mismo',true);set('usaAlias',true);set('alias','sofia.fiesta.15');set('acepto',true);set('notas','Colores pastel');set('album','https://photos.app.goo.gl/AbC123');
    const ch=digiForm.check();const t=fs.reduce((a,k)=>a+digiPr(d.ev,k)[1],0);
    out.push({prem:fs.includes('premium'),sinp,prog,n:d.n,ev:d.ev,err:ch.err,msg:digiForm.msg(),sena:digiForm.sena(),t,iso,edad:!document.getElementById('fEdadW').hidden});
    document.getElementById('fClear').click();}
   document.getElementById('fClose').click();return out});
  // casos con errores: el formulario tiene que frenarlos
  const malos=await page.evaluate(()=>{const d=DISENOS[0];digiForm.open(d,['imagen']);const set=(k,v)=>{const i=document.querySelector('#pform [data-f="'+k+'"]');if(i.type==='checkbox')i.checked=v;else i.value=v};
-  const r=[];set('cnombre','Ana');set('ctel','12345');set('nombre','X');set('fecha','2020-01-01');set('hora','20:00');set('lugar','L');set('direccion','D');set('alias','mi alias con espacios');set('acepto',false);
+  const r=[];set('cnombre','Ana');set('ctel','12345');set('nombre','X');set('fecha','2020-01-01');set('hora','20:00');set('lugar','L');set('direccion','D');set('usaAlias',true);set('alias','mi alias con espacios');set('acepto',false);
   const c=digiForm.check();if(c.err.length<4)r.push('el formulario deja pasar datos mal escritos ('+c.err.length+' avisos)');document.getElementById('fClear').click();document.getElementById('fClose').click();return r});
  malos.forEach(m=>fallas.push('✗ Formulario: '+m));
  forms.filter(f=>f.err.length).forEach(f=>fallas.push('✗ Formulario '+f.n+': no deja enviar datos correctos: '+f.err.join(' / ')));
