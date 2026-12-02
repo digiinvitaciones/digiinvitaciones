@@ -226,6 +226,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div><label>Hora</label><input type="time" id="f_hora"></div>
           <div><label>Lugar</label><input id="f_lugar" placeholder="Parroquia, salón, quinta…"></div>
           <div><label>Dirección</label><input id="f_direccion" placeholder="Calle 123, Ciudad"></div>
+          <div style="grid-column:1/-1"><label>Link de ubicación <small>(Google Maps o Waze; si el cliente lo mandó, el botón lleva al lugar exacto)</small></label><input id="f_mapa" inputmode="url" placeholder="Link de Google Maps o Waze"></div>
         </div>
         <details class="sub" style="margin-top:12px">
           <summary>Después festejamos en… <span>opcional</span></summary>
@@ -233,6 +234,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
             <div><label>Lugar de la fiesta</label><input id="f_lugar2"></div>
             <div><label>Hora</label><input type="time" id="f_hora2"></div>
             <div style="grid-column:1/-1"><label>Dirección</label><input id="f_direccion2"></div>
+            <div style="grid-column:1/-1"><label>Link de ubicación de la fiesta</label><input id="f_mapa2" inputmode="url" placeholder="Link de Google Maps o Waze"></div>
           </div>
         </details>
 
@@ -265,7 +267,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     <details class="acc" id="accSample">
       <summary><span class="n">4</span><span class="stx">Mandar la muestra<small id="st4" data-def="Con marca de agua, antes del pago final">Con marca de agua, antes del pago final</small></span></summary>
       <div class="accBody">
-        <div class="exports"><button class="btn wide" id="exMuestra">Enviar la muestra por WhatsApp<small>con marca de agua y el mensaje ya escrito. En el celu se abre directo, sin buscar en la galería</small></button><button class="btn wide" id="webPrevBtn3" style="display:none">Ver la invitación web<small>así la va a ver el cliente</small></button></div>
+        <div class="exports"><button class="btn wide" id="exMuestraWeb" style="display:none">Enviar la muestra de la web<small>la sube con marca de agua y pone el link en el mensaje, que se envía directo al chat del cliente</small></button><button class="btn wide" id="exMuestraPdf" style="display:none">Enviar la muestra del PDF<small>el PDF interactivo con marca de agua en todas las hojas y el mensaje ya escrito</small></button><button class="btn wide" id="exMuestraVid" style="display:none">Enviar la muestra de la imagen animada<small>con marca de agua y el mensaje ya escrito · tarda unos 10 segundos</small></button><button class="btn wide" id="exMuestra">Enviar la muestra en imagen (JPG)<small>con marca de agua y el mensaje ya escrito. En el celu se abre directo, sin buscar en la galería</small></button><button class="btn wide" id="webPrevBtn3" style="display:none">Ver la invitación web<small>con marca de agua, así la ve el cliente</small></button></div>
+        <p class="hint" id="muestraWebRes" style="margin-top:10px"></p>
         <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
         <div class="chips msgTabs"><button class="chip" data-msg="muestra">Muestra</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
         <div class="msgSpot"></div>
@@ -417,7 +420,7 @@ function fmtCorta(s){const d=parseDate(s);return d?d.getDate()+'/'+(d.getMonth()
 const IMG_SRC={'web-autos-portada':'img/web-autos-portada.jpg','web-estrellas-portada':'img/web-estrellas-portada.jpg','web-bloques-portada':'img/web-bloques-portada.jpg','web-pixeles-portada':'img/web-pixeles-portada.jpg','web-sheriff-portada':'img/web-sheriff-portada.jpg','web-gamer-portada':'img/web-gamer-portada.jpg','inf-osito-cumple':'img/inf-osito-cumple.jpg','web-estrellas':'img/web-estrellas.jpg','web-gamer':'img/web-gamer.jpg','paloma-celeste':'img/paloma-celeste.jpg','paloma-rosa':'img/paloma-rosa.jpg','cuna-celeste':'img/cuna-celeste.jpg','cuna-rosa':'img/cuna-rosa.jpg',boda1:'img/boda1.jpg',boda2:'img/boda2.jpg',boda3:'img/boda3.jpg','paloma-verde':'img/paloma-verde.jpg','paloma-lila':'img/paloma-lila.jpg','cuna-verde':'img/cuna-verde.jpg','cuna-lila':'img/cuna-lila.jpg','baby-arcoiris':'img/baby-arcoiris.jpg','baby-ciguena':'img/baby-ciguena.jpg','inf-mariposas':'img/inf-mariposas.jpg','inf-ballet':'img/inf-ballet.jpg','inf-pasteleria':'img/inf-pasteleria.jpg','inf-autos':'img/inf-autos.jpg','inf-helados':'img/inf-helados.jpg','inf-espacio':'img/inf-espacio.jpg','inf-futbol':'img/inf-futbol.jpg','inf-granja':'img/inf-granja.jpg','inf-dinosaurios':'img/inf-dinosaurios.jpg','inf-piratas':'img/inf-piratas.jpg','inf-bloques':'img/inf-bloques.jpg','inf-princesa':'img/inf-princesa.jpg','inf-sirenas':'img/inf-sirenas.jpg','inf-superheroe':'img/inf-superheroe.jpg','inf-unicornio':'img/inf-unicornio.jpg','inf-invierno':'img/inf-invierno.jpg','inf-primer-luna':'img/inf-primer-luna.jpg','inf-primer-ciervo':'img/inf-primer-ciervo.jpg','inf-primer-ovejita':'img/inf-primer-ovejita.jpg','inf-osito':'img/inf-osito.jpg','inf-primer-ositos':'img/inf-primer-ositos.jpg','inf-safari':'img/inf-safari.jpg','baby-globo':'img/baby-globo.jpg','baby-telon':'img/baby-telon.jpg','web-bloques':'img/web-bloques.jpg','web-pixeles':'img/web-pixeles.jpg','web-autos':'img/web-autos.jpg','web-sheriff':'img/web-sheriff.jpg','saten':'img/saten.jpg','xv-vestido':'img/xv-vestido.jpg','xv-zapato':'img/xv-zapato.jpg','xv-cajita':'img/xv-cajita.jpg','xv-carruaje':'img/xv-carruaje.jpg','xv-trono':'img/xv-trono.jpg','xv-corona':'img/xv-corona.jpg','boda-saten':'img/boda-saten.jpg','boda-torta2':'img/boda-torta2.jpg','boda-vestido':'img/boda-vestido.jpg','boda-ramo':'img/boda-ramo.jpg','boda-anillos2':'img/boda-anillos2.jpg','boda-arco':'img/boda-arco.jpg','boda-torta':'img/boda-torta.jpg','boda-sobre':'img/boda-sobre.jpg','boda-glorieta':'img/boda-glorieta.jpg','boda-vinedo':'img/boda-vinedo.jpg','boda-playa':'img/boda-playa.jpg','boda-lavanda':'img/boda-lavanda.jpg','boda-peonias':'img/boda-peonias.jpg'};
 const IMGS={};
 
-const BASE={programa:'',kicker:'',titulo:'',nombre:'',letra:'Great Vibes',numero:'',frase:'',fecha:'2027-03-13',hora:'11:00',lugar:'',direccion:'',lugar2:'',hora2:'',direccion2:'',padres:'',wa:'',limite:'',dress:'',alias:'',showConfirm:false};
+const BASE={mapa:'',mapa2:'',programa:'',kicker:'',titulo:'',nombre:'',letra:'Great Vibes',numero:'',frase:'',fecha:'2027-03-13',hora:'11:00',lugar:'',direccion:'',lugar2:'',hora2:'',direccion2:'',padres:'',wa:'',limite:'',dress:'',alias:'',showConfirm:false};
 const D_BAU={programa:'11:00 Ceremonia\n13:00 Almuerzo\n15:00 Torta\n16:30 Despedida',kicker:'Te invito a mi',titulo:'Bautismo',frase:'Con la bendición de Dios y el amor de mi familia',fecha:'2027-03-13',hora:'11:00',lugar:'Parroquia San José',direccion:'Av. Rivadavia 1234, CABA',lugar2:'Salón Las Acacias',hora2:'13:00',direccion2:'Belgrano 560, CABA',wa:'5491155555555',limite:'2027-03-01',alias:'mateo.bautismo'};
 const D_BODA={programa:'20:00 Ceremonia\n21:00 Recepción\n22:30 Cena y vals\n00:30 Fiesta',kicker:'Nos casamos',titulo:'',nombre:'Sofía & Martín',frase:'Queremos compartir con vos el comienzo de nuestra historia',fecha:'2027-04-17',hora:'20:00',lugar:'Estancia La Candelaria',direccion:'Ruta 6 km 12, Lobos',padres:'',wa:'5491155555555',limite:'2027-03-20',dress:'Elegante',alias:'sofiaymartin.boda'};
 const D_XV={programa:'21:30 Recepción\n22:30 Entrada y vals\n00:00 Brindis y torta\n01:00 Carnaval y fiesta',kicker:'Te invito a festejar',titulo:'Mis 15 años',nombre:'Valentina',numero:'XV',frase:'Una noche para recordar',fecha:'2027-05-22',hora:'21:30',lugar:'Salón Imperial',direccion:'Av. del Libertador 4500, CABA',wa:'5491155555555',limite:'2027-05-01',dress:'Elegante',alias:'vale.xv'};
@@ -788,7 +791,7 @@ const pv=$('preview'),pctx=pv.getContext('2d');
 let anim=null;
 function curTpl(){const t=tplById(state.tpl);if(t)return t;try{return customTpls.find(x=>x.id===state.tpl)}catch(e){}}
 /* estado de cada paso: verde con tilde cuando está completo, rojo con lo que falta */
-function stepUI(){try{const c=state.client||{},d=state.data||{},e=c.estado||'pedido';const act=!state.blank||!!(c.nombre||c.tel);
+function stepUI(){try{const c=state.client||{},d=state.data||{},e=c.estado||'pedido';{const it=c.items||[],w=it.some(i=>/^web/.test(i)),p=it.includes('pdf'),v=it.includes('video'),j=it.includes('tarjeta')||!(w||p||v),sh=(id,on)=>{const b=$(id);if(b)b.style.display=on?'':'none'};sh('exMuestraWeb',w);sh('exMuestraPdf',p);sh('exMuestraVid',v);sh('exMuestra',j)}const act=!state.blank||!!(c.nombre||c.tel);
   const faltan1=[!c.nombre&&'nombre del cliente',!c.tel&&'WhatsApp del cliente',!(c.items&&c.items.length)&&'qué compra'].filter(Boolean);
   const faltan3=state.blank?['elegir el diseño primero']:(()=>{const T=(curTpl()||{}).d||{},m=k=>!d[k]||d[k]===T[k];/* lo que quedó igual al ejemplo del diseño cuenta como que falta */return [m('nombre')&&'nombre',m('fecha')&&'fecha',m('hora')&&'hora',m('lugar')&&'lugar',m('direccion')&&'dirección'].filter(Boolean)})();
   const pag=e==='pagado'||e==='entregado';
@@ -880,7 +883,7 @@ function selectTpl(id){
 }
 
 /* ============ formulario ============ */
-const FIELDS=['kicker','titulo','nombre','letra','numero','frase','fecha','hora','lugar','direccion','lugar2','hora2','direccion2','padres','programa','wa','limite','dress','alias','fotos'];
+const FIELDS=['kicker','titulo','nombre','letra','numero','frase','fecha','hora','lugar','direccion','mapa','lugar2','hora2','direccion2','mapa2','padres','programa','wa','limite','dress','alias','fotos'];
 function fillForm(){FIELDS.forEach(k=>{$('f_'+k).value=state.data[k]||''});$('f_showConfirm').checked=!!state.data.showConfirm;$('f_premium').checked=!!state.data.premium;$('premBox').style.display=state.data.premium?'':'none';$('musInfo').textContent=state.musicaBlob?'Canción cargada ✓':'';const t=curTpl();$('edadWrap').style.display=(t.kind==='gala')?'':'none';const pw=$('f_premium').closest('.fields');if(pw)pw.style.display=t.ev==='Bodas'?'':'none';if(t.ev!=='Bodas'&&state.data.premium){state.data.premium=false;$('f_premium').checked=false;$('premBox').style.display='none'}}
 FIELDS.forEach(k=>$('f_'+k).addEventListener('input',e=>{state.data[k]=e.target.value;state.touched=true;redraw()}));
 $('f_showConfirm').addEventListener('change',e=>{state.data.showConfirm=e.target.checked;redraw()});
@@ -906,10 +909,13 @@ async function shareOrDownload(blob,name,text){toast('Se abre Compartir: elegí 
 function links(d){
   const q=[d.lugar,d.direccion].filter(Boolean).join(', ');
   const q2=[d.lugar2,d.direccion2].filter(Boolean).join(', ');
-  const maps=q?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q):'';
-  const waze=q?'https://waze.com/ul?q='+encodeURIComponent(d.direccion||q)+'&navigate=yes':'';
-  const maps2=q2?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q2):'';
-  const waze2=q2?'https://waze.com/ul?q='+encodeURIComponent(d.direccion2||q2)+'&navigate=yes':'';
+  /* si el cliente mandó el link de ubicación (Google Maps o Waze), el botón que corresponde lleva al lugar exacto */
+  const okM=u=>{u=String(u||'').trim();return /^https?:\/\/\S+$/i.test(u)?u:''},esW=u=>/waze\.com/i.test(u);
+  const m1=okM(d.mapa),m2=okM(d.mapa2);
+  const maps=(m1&&!esW(m1))?m1:q?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q):'';
+  const waze=(m1&&esW(m1))?m1:q?'https://waze.com/ul?q='+encodeURIComponent(d.direccion||q)+'&navigate=yes':'';
+  const maps2=(m2&&!esW(m2))?m2:q2?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q2):'';
+  const waze2=(m2&&esW(m2))?m2:q2?'https://waze.com/ul?q='+encodeURIComponent(d.direccion2||q2)+'&navigate=yes':'';
   const evName=[d.titulo,d.nombre].filter(Boolean).join(' de ')||'Evento';
   let cal='';
   if(d.fecha){const t=(d.hora||'12:00').replace(':','');const ds=d.fecha.replace(/-/g,'');const start=new Date(d.fecha+'T'+(d.hora||'12:00'));const end=new Date(start.getTime()+5*3600e3);const p=n=>String(n).padStart(2,'0');const e=end.getFullYear()+p(end.getMonth()+1)+p(end.getDate())+'T'+p(end.getHours())+p(end.getMinutes())+'00';cal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(evName)+'&dates='+ds+'T'+t+'00/'+e+'&location='+encodeURIComponent(q)+'&details='+encodeURIComponent('¡Te esperamos!')}
@@ -1027,11 +1033,12 @@ async function exportPdf(){
   status('Armando el PDF…');
   const tpl=curTpl(),d=state.data,L=links(d);const hojas=pdfHojas(tpl,d);
   if(window.__WM)hojas.slice(1).forEach(h=>drawWM(h.x));
+  const mu=MUESTRA;if(mu){await loadSello();hojas.forEach(h=>drawSello(h.x))}
   const {jsPDF}=window.jspdf;const fw=W*.5,fh=H*.5;
   const pdf=new jsPDF({orientation:'portrait',unit:'pt',format:[fw,fh],compress:true});
   hojas.forEach((h,i)=>{if(i)pdf.addPage([fw,fh],'portrait');pdf.addImage(h.c.toDataURL('image/jpeg',.9),'JPEG',0,0,fw,fh);h.links.forEach(([bx,by,bw,bh,url])=>{if(url)pdf.link(bx*.5,by*.5,bw*.5,bh*.5,{url})})});
   pdf.setProperties({title:L.evName});
-  const r=await shareOrDownload(pdf.output('blob'),fileBase()+'.pdf','');status(r==='share'?listoTxt(r):'PDF listo: '+hojas.length+' hojas que se pasan hacia abajo.');
+  const r=await shareOrDownload(pdf.output('blob'),(mu?'muestra-'+fileBase().replace('invitacion-',''):fileBase())+'.pdf',mu?buildMsg('muestra'):'');if(mu)muestraHecha();status(r==='share'?listoTxt(r):'PDF listo: '+hojas.length+' hojas que se pasan hacia abajo.');
 }
 function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 
@@ -1047,11 +1054,12 @@ async function exportVideo(){
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   const done=new Promise(ok=>rec.onstop=ok);
   const tpl=curTpl(),d=state.data;const dur=10;
+  const mu=MUESTRA;let sello=null;if(mu){await loadSello();sello=document.createElement('canvas');sello.width=W;sello.height=H;drawSello(sello.getContext('2d'))}
   rec.start(250);const t0=performance.now();
-  await new Promise(ok=>{const step=now=>{const t=(now-t0)/1000;x.setTransform(S,0,0,S,0,0);render(x,tpl,d,t);sparkles(x,t,tpl);status('Grabando la imagen animada… '+Math.min(100,Math.round(t/dur*100))+'%');if(t<dur)requestAnimationFrame(step);else ok()};requestAnimationFrame(step)});
+  await new Promise(ok=>{const step=now=>{const t=(now-t0)/1000;x.setTransform(S,0,0,S,0,0);render(x,tpl,d,t);sparkles(x,t,tpl);if(sello)x.drawImage(sello,0,0);status('Grabando la imagen animada… '+Math.min(100,Math.round(t/dur*100))+'%');if(t<dur)requestAnimationFrame(step);else ok()};requestAnimationFrame(step)});
   rec.stop();await done;btn.disabled=false;
   const blob=new Blob(chunks,{type:mime.split(';')[0]});
-  {const r=await shareOrDownload(blob,fileBase()+(isMp4?'.mp4':'.webm'),'');if(r==='share')status(listoTxt(r))}
+  {const r=await shareOrDownload(blob,(mu?'muestra-'+fileBase().replace('invitacion-',''):fileBase())+(isMp4?'.mp4':'.webm'),mu?buildMsg('muestra'):'');if(mu)muestraHecha();if(r==='share')status(listoTxt(r))}
   status(isMp4?'Imagen animada (MP4) lista.':'Video descargado en formato WEBM (este navegador no graba MP4). WhatsApp en Android lo acepta; si hace falta MP4, hacelo desde el celular o con Safari/Chrome actualizado.');
 }
 
@@ -1301,7 +1309,7 @@ function encaja(){[].forEach.call(document.querySelectorAll('section.aire *'),fu
 function go(){marca();encaja()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 addEventListener('load',function(){setTimeout(encaja,400)});addEventListener('resize',function(){clearTimeout(window.__aT);window.__aT=setTimeout(encaja,200)});
-})();<\/script><!--/AIRE--></body></html>`;
+})();<\/script><!--/AIRE-->`+FIT_JS+`</body></html>`;
   if(ret)return html;
   await download(new Blob([html],{type:'text/html'}),fileBase()+'.html');
   status('Página web descargada. Para darle el link al cliente, tocá "Publicar la web y copiar el link".');
@@ -1391,24 +1399,32 @@ const SITE='https://digiinvitaciones.github.io/digiinvitaciones/';
 function venceDe(fecha){const hoy=new Date();let d=/^\d{4}-\d{2}-\d{2}$/.test(fecha||'')?new Date(fecha+'T12:00:00'):new Date(hoy);d.setMonth(d.getMonth()+3);const min=new Date(hoy);min.setDate(min.getDate()+30);if(d<min)d=min;return d.toISOString().slice(0,10)}
 const fechaTxt=iso=>iso?iso.split('-').reverse().join('/'):'';
 function webMsg(h,cls){$('pubWebRes').innerHTML=`<span class="${cls||''}">${h}</span>`}
-async function publicarWeb(){
+/* muestra web: capa fija con MUESTRA grande y filas en diagonal, que no deja copiar la invitación para usarla sin pagar */
+function marcaWeb(html){const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='420' height='300'><g transform='rotate(-30 210 150)' font-family='Montserrat,Arial,sans-serif' text-anchor='middle'><text x='210' y='120' font-size='22' font-weight='600' fill='rgba(50,35,15,.22)' stroke='rgba(255,255,255,.35)' stroke-width='.8'>MUESTRA · DIGI INVITACIONES</text><text x='210' y='200' font-size='54' font-weight='800' fill='rgba(50,35,15,.20)' stroke='rgba(255,255,255,.4)' stroke-width='1.2'>MUESTRA</text></g></svg>`;
+  const capa=`<div aria-hidden="true" style="position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:url(&quot;data:image/svg+xml,${encodeURIComponent(svg)}&quot;) repeat"></div><div style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;text-align:center;font:600 12px Montserrat,Arial,sans-serif;letter-spacing:.14em;color:#fff;background:rgba(20,14,6,.72);padding:8px">MUESTRA · DIGI INVITACIONES</div><script>document.addEventListener('contextmenu',function(e){e.preventDefault()})<\/script>`;
+  return /<\/body>/i.test(html)?html.replace(/<\/body>(?![\s\S]*<\/body>)/i,capa+'</body>'):html+capa}
+async function publicarWeb(muestra){
+  muestra=muestra===true;const msgEl=muestra?'muestraWebRes':'pubWebRes';const webMsg=(t,c)=>{const e=$(msgEl);e.innerHTML=t;e.className='hint '+(c||'')};
   const tok=ghTok();if(!tok){webMsg('Primero cargá la clave para publicar: está en "Mis precios y datos de cobro", abajo de todo. Se hace una sola vez.','no');return}
-  const b=$('exPubWeb');b.disabled=true;webMsg('Armando la web y subiéndola… (puede tardar un minuto)');
+  const b=$(muestra?'exMuestraWeb':'exPubWeb');b.disabled=true;webMsg('Armando la web y subiéndola… (puede tardar un minuto)');
   try{
     let html=state.web?await buildWebInv(webById(state.web),state.data):await exportWeb(true);
-    const vence=venceDe(state.data.fecha);
-    const carpeta=state.client.webDir||(fileBase().replace(/^invitacion-/,'')+'-'+Math.random().toString(36).slice(2,6));
+    if(muestra)html=marcaWeb(html);
+    /* la muestra web vive 20 días en su propia carpeta; la final, hasta 3 meses después del evento */
+    const vence=muestra?(()=>{const d=new Date();d.setDate(d.getDate()+20);return d.toISOString().slice(0,10)})():venceDe(state.data.fecha);
+    const carpeta=muestra?(state.client.muestraDir||(fileBase().replace(/^invitacion-/,'')+'-muestra-'+Math.random().toString(36).slice(2,6))):state.client.webDir||(fileBase().replace(/^invitacion-/,'')+'-'+Math.random().toString(36).slice(2,6));
     const meta=`<meta name="robots" content="noindex,nofollow"><meta name="digi-vence" content="${vence}">`;
     html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+meta):meta+html;
     const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};const url=`https://api.github.com/repos/${GH_REPO}/contents/i/${carpeta}/index.html`;
     let sha;const g=await fetch(url+'?ref=main',{headers:H,cache:'no-store'});
     if(g.status===401)throw new Error('La clave no es correcta o venció. Creá una nueva y pegala de nuevo en "Mis precios y datos de cobro".');
     if(g.ok)sha=(await g.json()).sha;
-    const body={message:'Invitación web de cliente (vence '+vence+')',content:b64(html),branch:'main'};if(sha)body.sha=sha;
+    const body={message:(muestra?'Muestra web':'Invitación web')+' de cliente (vence '+vence+')',content:b64(html),branch:'main'};if(sha)body.sha=sha;
     const r=await fetch(url,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(r.status===401)throw new Error('La clave no es correcta o venció. Creá una nueva y pegala de nuevo en "Mis precios y datos de cobro".');
     if(!r.ok)throw new Error('GitHub no dejó guardar la web ('+r.status+'). Revisá que la clave tenga permiso de "Contents: Read and write".');
     const link=SITE+'i/'+carpeta+'/';
+    if(muestra){state.client.muestraDir=carpeta;state.client.muestraLink=link;state.client.muestraEl=state.client.muestraEl||new Date().toISOString().slice(0,10);await saveJob(true);showMsg('muestra');stepUI();webMsg(`¡Listo! La muestra web con marca de agua está en <a href="${link}" target="_blank" rel="noopener">${link}</a> (online en 1 o 2 minutos). El link ya está en el mensaje: tocá <b>Enviar por WhatsApp</b> y se abre el chat del cliente.`,'ok');return}
     state.client.webDir=carpeta;state.client.webVence=vence;state.client.link=link;$('c_link').value=link;
     try{await navigator.clipboard.writeText(link)}catch(e){}
     await saveJob(true);renderMsg();
@@ -1522,7 +1538,7 @@ function armarPedido(auto){
   if(ft){t=ft;state.tpl=ft.id;state.web=fw?fw.id:null;evMatch=evMatch||ft.ev;ok.push('Diseño: '+(fw?'invitación web '+fw.name:ft.name))}
   else if(evMatch&&t.ev!==evMatch){state.web=null;const nt=allTpls().find(x=>x.ev===evMatch);if(nt){t=nt;state.tpl=nt.id}else no.push('No tengo tarjetas de '+evMatch+' todavía: elegí un diseño')}
   if(evMatch)ok.push('Evento: '+evMatch);else no.push('Evento');
-  const d={...BASE,...t.d,programa:'',nombre:'',fecha:'',hora:'',lugar:'',direccion:'',lugar2:'',hora2:'',direccion2:'',padres:'',wa:'',limite:'',dress:'',alias:'',letra:state.data.letra||'Great Vibes'};
+  const d={...BASE,...t.d,programa:'',nombre:'',fecha:'',hora:'',lugar:'',direccion:'',mapa:'',lugar2:'',hora2:'',direccion2:'',mapa2:'',padres:'',wa:'',limite:'',dress:'',alias:'',letra:state.data.letra||'Great Vibes'};
   const cliente=get('mi nombre','tu nombre','cliente','quien');if(cliente&&(!state.client.nombre||get('mi nombre'))){state.client.nombre=cliente}
   /* datos personales del formulario de la página */
   const ctel=pPhone(get('mi whatsapp','tu whatsapp'));const fromForm=!!(get('mi nombre')&&ctel);
@@ -1537,6 +1553,7 @@ function armarPedido(auto){
   const fiesta=get('despues','fiesta','festejamos');
   const lk=keys.find(k=>k.includes('lugar')&&!/(despues|fiesta|festej)/.test(k));if(lk){d.lugar=o[lk].trim();ok.push('Lugar')}else no.push('Lugar');
   const dk=keys.find(k=>k.includes('direcc')&&!/(despues|fiesta|festej)/.test(k));if(dk){d.direccion=o[dk].trim();ok.push('Dirección')}else no.push('Dirección');
+  {const m1=keys.find(k=>/link de (ubicacion|google maps)/.test(k)&&!/fiesta/.test(k)),m2=keys.find(k=>/link de (ubicacion|google maps)/.test(k)&&/fiesta/.test(k));if(m1){d.mapa=o[m1].trim();ok.push('Link de ubicación')}if(m2)d.mapa2=o[m2].trim()}
   if(fiesta){const hh=pTime(fiesta);let rest=fiesta.replace(/(\d{1,2}\s*[:.]\s*\d{2}|\d{1,2}\s*(hs|h\b|horas))\s*(hs)?/i,'').replace(/[,\s·-]+$/,'').trim();const parts=rest.split(/\s*[,;]\s*/);d.lugar2=parts.shift()||'';d.direccion2=parts.join(', ');d.hora2=hh;ok.push('Fiesta')}
   const wak=keys.find(k=>k.includes('confirmar asistencia'))||keys.find(k=>/(whatsapp|telefono)/.test(k)&&!/^(mi|tu) /.test(k));const wa=pPhone(wak?o[wak]:'');if(wa){d.wa=wa;ok.push('WhatsApp de confirmación')}else no.push('WhatsApp de confirmación');
   const lim=get('antes','limite');if(lim){const l=pDate(lim);if(l)d.limite=l}
@@ -1568,11 +1585,10 @@ function buildMsg(k){const c=state.client,hola='¡Hola'+(c.nombre?' '+c.nombre.s
     return hola+' Te paso el presupuesto para '+quien+' ✨\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\n'+(desc?'Total: '+money(t.old)+'\n🎉 *Con descuento de lanzamiento: '+money(t.now)+'*':'Total: *'+money(t.now)+'*')
     +(t.sel.some(p=>p.id==='webp')?'\n\nPara la Web Premium voy a necesitar:\n• La canción (nombre y artista).\n• El link de un álbum compartido de Google Fotos, donde van a quedar las fotos que suban tus invitados. Se crea gratis: abrí Google Fotos, tocá "Nuevo" y "Álbum compartido", ponele un nombre, tocá "Compartir" y mandame el link.':'')
     +'\n\nIncluye muestra previa y 2 cambios sin cargo.'+(desc?' El descuento es por tiempo limitado.':'')+'\n¿Reservamos tu lugar? 😊'+firma}
-  if(k==='muestra')return hola+' ¡Ya está lista tu muestra! ✨\nRevisá nombres, fecha, hora y dirección. Tenés 2 cambios sin cargo.\nCuando la apruebes, te entrego la versión final sin marca de agua.'+firma;
+  if(k==='muestra')return hola+' ¡Ya está lista tu muestra! ✨'+(c.muestraLink?'\nMirala acá: '+c.muestraLink:'')+'\nRevisá nombres, fecha, hora y dirección. Tenés 2 cambios sin cargo.\nCuando la apruebes, te entrego la versión final sin marca de agua.'+firma;
   if(k==='sena')return '¡Perfecto'+nom+'! 🙌 Para reservar tu lugar se abona una seña del 50%: *'+money(senaDe(t.now))+'*.'+datos+'\n\nEnviame el comprobante y en 48 hs hábiles te mando la muestra.'+firma;
   if(k==='recordar')return msgRecordar(c,state.data,curTpl());
-  if(k==='pago'&&(c.estado==='senado'||c.sena)){const sena=c.sena||senaDe(t.now);return '¡Qué alegría que te haya gustado'+nom+'! 🎉 Para recibir la invitación final, el saldo es *'+money(Math.max(0,t.now-sena))+'*.'+datos+'\n\nCon el comprobante te entrego todo.'+firma}
-  if(k==='pago')return hola+' Para confirmar tu invitación, el total es *'+money(t.now)+'*.'+datos+'\n\nCon el comprobante te entrego todo.'+firma;
+  if(k==='pago'){const sena=c.sena||senaDe(t.now);return '¡Qué alegría que te haya gustado'+nom+'! 🎉 Ya recibimos la seña de *'+money(sena)+'*. Para recibir la invitación final sin marca de agua, falta el otro 50%: *'+money(Math.max(0,t.now-sena))+'*.'+datos+'\n\nCon el comprobante te entrego todo al instante.'+firma}
   if(k==='entrega'){const has=id=>c.items.includes(id);const parts=[];if(has('tarjeta')||!c.items.length)parts.push('• La imagen, para mandar por WhatsApp o subir a estados.');if(has('pdf'))parts.push('• El PDF: tocando los botones se abre la ubicación en Google Maps o Waze, se agenda en el calendario y se confirma la asistencia por WhatsApp.');if(has('video'))parts.push('• La imagen animada, ideal para estados.');if(c.link)parts.push('• Tu página web: '+c.link+(c.webVence?'\n  (queda online hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''));else if(has('web')||has('webh')||has('webp')||has('esencial')||has('plus')||has('exclusiva'))parts.push('• Tu página web (te paso el link cuando esté online).');
     return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+firma}
   return ''}
@@ -1597,6 +1613,8 @@ function drawSello(x){x.save();
   put(SELLO.top,.56,.5,.012);put(SELLO.bot,.50,.5,.992);
   [[.016,.009],[.984,.009],[.016,.994],[.984,.994]].forEach(([a,b])=>put(SELLO.diam,.07,a,b));
   x.restore()}
+let MUESTRA=false;function muestraHecha(){state.client.muestraEl=state.client.muestraEl||new Date().toISOString().slice(0,10);if(state.jobId)saveJob(true);stepUI();showMsg('muestra')}
+const muestraDe=fn=>async()=>{MUESTRA=true;try{await fn()}finally{MUESTRA=false}};
 async function exportMuestra(){status('Armando la muestra…');await loadSello();const c=fullCanvas();const x=c.getContext('2d');drawSello(x);
   const b=await toBlob(c,'image/jpeg',.82);const r=await shareOrDownload(b,'muestra-'+fileBase().replace('invitacion-','')+'.jpg',buildMsg('muestra'));state.client.muestraEl=state.client.muestraEl||new Date().toISOString().slice(0,10);if(state.jobId)saveJob(true);stepUI();showMsg('muestra');status(r==='share'?listoTxt(r):'Muestra lista. Mandala con el mensaje "Muestra".')}
 
@@ -1610,14 +1628,14 @@ $('m_add').onclick=async()=>{const file=$('m_file').files[0];if(!file)return toa
 /* ============ botones ============ */
 function guard(fn){return async()=>{try{await fn()}catch(e){console.error(e);status('');toast('Algo falló: '+(e.message||e))}}}
 $('exPng').onclick=needDesign(guard(exportPng));$('exPdf').onclick=needDesign(guard(exportPdf));$('exVid').onclick=needDesign(guard(exportVideo));$('exWeb').onclick=needDesign(guard(()=>state.web?exportWebPremium():exportWeb()));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevBtn3').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
-$('exMuestra').onclick=needDesign(guard(exportMuestra));$('exPubWeb').onclick=needDesign(guard(publicarWeb));$('exShare').onclick=needDesign(guard(exportShare));$('shareQuick').onclick=needDesign(guard(exportShare));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
+$('exMuestra').onclick=needDesign(guard(exportMuestra));$('exMuestraPdf').onclick=needDesign(guard(muestraDe(exportPdf)));$('exMuestraVid').onclick=needDesign(guard(muestraDe(exportVideo)));$('exMuestraWeb').onclick=needDesign(guard(()=>publicarWeb(true)));$('exPubWeb').onclick=needDesign(guard(()=>publicarWeb(false)));$('exShare').onclick=needDesign(guard(exportShare));$('shareQuick').onclick=needDesign(guard(exportShare));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
 $('fab').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').addEventListener('click',()=>{d._user=true});d.addEventListener('toggle',()=>{if(!d.open)return;document.querySelectorAll('details.acc').forEach(o=>{if(o!==d)o.open=false});if(d._user){d._user=false;/* al cerrarse el paso de arriba la página se achica: llevar la vista al paso que se abrió */requestAnimationFrame(()=>{const hd=document.querySelector('header');const y=d.getBoundingClientRect().top+scrollY-((hd&&hd.offsetHeight)||0)-10;scrollTo({top:Math.max(0,y),behavior:'smooth'})})}})});
 
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v43';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v45';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
