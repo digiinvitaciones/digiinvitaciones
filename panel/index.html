@@ -1581,7 +1581,7 @@ function evTxt(){const t=curTpl();const n=state.data.nombre;const E={'Bodas':'el
 const senaDe=n=>Math.ceil((+n||0)/2/100)*100;
 function buildMsg(k){const c=state.client,hola='¡Hola'+(c.nombre?' '+c.nombre.split(' ')[0]:'')+'!';const firma='\n\n'+(SET.marca||'');const t=totals();
   const quien=evTxt();const nom=c.nombre?', '+c.nombre.split(' ')[0]:'';
-  const datos='\n\n*Datos para transferir*\nAlias: *'+(SET.cobro||'[cargá tu alias en Mis precios y datos de cobro]')+'*'+(SET.cvu?'\nCVU: '+SET.cvu:'')+(SET.titular?'\nTitular: '+SET.titular:'');
+  const datos='\n\n*Datos para transferir*\nAlias: '+(SET.cobro||'[cargá tu alias en Mis precios y datos de cobro]')+(SET.cvu?'\nCVU: '+SET.cvu:'')+(SET.titular?'\nTitular: '+SET.titular:'');
   if(k==='presupuesto'){const uno=t.sel.length===1;const lines=t.sel.map(p=>'• '+p.n+(uno?'':': '+money(p.now)));const desc=t.old>t.now;
     return hola+' Te paso el presupuesto para '+quien+' ✨\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\n'+(desc?'Precio normal: '+money(t.old)+'\n🎉 *Precio de lanzamiento: '+money(t.now)+'*':'Total: *'+money(t.now)+'*')
     +(t.sel.some(p=>p.id==='webp')?'\n\nPara la Web Premium voy a necesitar:\n• La canción (nombre y artista).\n• El link de un álbum compartido de Google Fotos, donde van a quedar las fotos que suban tus invitados. Se crea gratis: abrí Google Fotos, tocá "Nuevo" y "Álbum compartido", ponele un nombre, tocá "Compartir" y mandame el link.':'')
@@ -1636,7 +1636,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v46';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v47';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
