@@ -215,6 +215,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         </div>
         <div class="fields two" style="margin-top:12px">
           <div><label>Nombre / novios</label><input id="f_nombre"></div>
+          <div><label>Tamaño del nombre <small id="tamNombreV"></small></label><input id="f_tamNombre" type="range" min="60" max="140" step="5"><small class="hint">si el nombre se ve grande o choca con el borde, achicalo acá (sirve para la imagen, el PDF, la animada y la web)</small></div>
           <div><label>Letra del nombre</label><select id="f_letra"><option>Great Vibes</option><option>Allura</option><option>Pinyon Script</option><option>Parisienne</option><option>Fredoka</option></select></div>
         </div>
         <div class="fields" style="margin-top:12px" id="edadWrap"><div><label>Número grande de fondo <small>(ej: XV, 40, 1)</small></label><input id="f_numero"></div></div>
@@ -505,7 +506,7 @@ const TEMPLATES=[
 const tplById=id=>TEMPLATES.find(t=>t.id===id);
 
 /* ============ estado ============ */
-const NEW_CLIENT=()=>({nombre:'',tel:'',items:['tarjeta'],estado:'pedido',link:''});
+const NEW_CLIENT=()=>({nombre:'',tel:'',items:[],estado:'pedido',link:''});
 let state={tpl:TEMPLATES[0].id,data:{...BASE,...TEMPLATES[0].d},foto:null,fotoBlob:null,jobId:null,client:NEW_CLIENT(),blank:true};
 
 /* ============ dibujo de texto ============ */
@@ -513,7 +514,7 @@ function setFont(ctx,style,size,fam){ctx.font=`${style} ${Math.round(size)}px ${
 function spacedWidth(ctx,txt,sp){let w=0;for(const ch of txt)w+=ctx.measureText(ch).width;return w+sp*Math.max(0,[...txt].length-1)}
 function drawSpaced(ctx,txt,cx,y,sp){const w=spacedWidth(ctx,txt,sp);let x=cx-w/2;const al=ctx.textAlign;ctx.textAlign='left';for(const ch of txt){ctx.fillText(ch,x,y);x+=ctx.measureText(ch).width+sp}ctx.textAlign=al;return w}
 function goldGrad(ctx,x0,x1,y,stops){const g=ctx.createLinearGradient(x0,y-40,x1,y+40);stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c));return g}
-function fitSize(ctx,txt,style,size,fam,maxW,sp=0){let s=size;for(let i=0;i<40;i++){setFont(ctx,style,s,fam);const w=sp?spacedWidth(ctx,txt,sp*s/size):ctx.measureText(txt).width;if(w<=maxW)break;s*=.95}return s}
+function fitSize(ctx,txt,style,size,fam,maxW,sp=0){if(txt&&state.data&&txt===state.data.nombre)size*=(+state.data.tamNombre||100)/100;let s=size;for(let i=0;i<40;i++){setFont(ctx,style,s,fam);const w=sp?spacedWidth(ctx,txt,sp*s/size):ctx.measureText(txt).width;if(w<=maxW)break;s*=.95}return s}
 function wrap(ctx,txt,maxW){const words=txt.split(/\s+/);const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
 
 /* ============ estilos con personalidad (look) ============ */
@@ -883,9 +884,9 @@ function selectTpl(id){
 }
 
 /* ============ formulario ============ */
-const FIELDS=['kicker','titulo','nombre','letra','numero','frase','fecha','hora','lugar','direccion','mapa','lugar2','hora2','direccion2','mapa2','padres','programa','wa','limite','dress','alias','fotos'];
+const FIELDS=['kicker','titulo','nombre','letra','numero','frase','fecha','hora','lugar','direccion','mapa','lugar2','hora2','direccion2','mapa2','padres','programa','wa','limite','dress','alias','fotos','tamNombre'];
 function fillForm(){FIELDS.forEach(k=>{$('f_'+k).value=state.data[k]||''});$('f_showConfirm').checked=!!state.data.showConfirm;$('f_premium').checked=!!state.data.premium;$('premBox').style.display=state.data.premium?'':'none';$('musInfo').textContent=state.musicaBlob?'Canción cargada ✓':'';const t=curTpl();$('edadWrap').style.display=(t.kind==='gala')?'':'none';const pw=$('f_premium').closest('.fields');if(pw)pw.style.display=t.ev==='Bodas'?'':'none';if(t.ev!=='Bodas'&&state.data.premium){state.data.premium=false;$('f_premium').checked=false;$('premBox').style.display='none'}}
-FIELDS.forEach(k=>$('f_'+k).addEventListener('input',e=>{state.data[k]=e.target.value;state.touched=true;redraw()}));
+FIELDS.forEach(k=>$('f_'+k).addEventListener('input',e=>{state.data[k]=e.target.value;if(k==='tamNombre')$('tamNombreV').textContent=e.target.value+'%';state.touched=true;redraw()}));
 $('f_showConfirm').addEventListener('change',e=>{state.data.showConfirm=e.target.checked;redraw()});
 $('f_premium').addEventListener('change',e=>{state.data.premium=e.target.checked;state.touched=true;$('premBox').style.display=e.target.checked?'':'none';if(e.target.checked){const w=SET.products.find(p=>p.id==='webp');if(w&&!state.client.items.includes('webp')){state.client.items=state.client.items.filter(i=>i!=='web');state.client.items.push('webp');renderItems();renderMsg()}}});
 $('f_musica').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>9e6){toast('La canción pesa mucho (más de 9 MB). Pedí una versión más liviana.');e.target.value='';return}state.musicaBlob=f;$('musInfo').textContent='Canción cargada ✓ ('+(f.size/1e6).toFixed(1)+' MB)';e.target.value=''});
@@ -1309,7 +1310,7 @@ function encaja(){[].forEach.call(document.querySelectorAll('section.aire *'),fu
 function go(){marca();encaja()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 addEventListener('load',function(){setTimeout(encaja,400)});addEventListener('resize',function(){clearTimeout(window.__aT);window.__aT=setTimeout(encaja,200)});
-})();<\/script><!--/AIRE-->`+FIT_JS+`</body></html>`;
+})();<\/script><!--/AIRE-->`+fitJs(d.tamNombre)+`</body></html>`;
   if(ret)return html;
   await download(new Blob([html],{type:'text/html'}),fileBase()+'.html');
   status('Página web descargada. Para darle el link al cliente, tocá "Publicar la web y copiar el link".');
@@ -1581,8 +1582,8 @@ const senaDe=n=>Math.ceil((+n||0)/2/100)*100;
 function buildMsg(k){const c=state.client,hola='¡Hola'+(c.nombre?' '+c.nombre.split(' ')[0]:'')+'!';const firma='\n\n'+(SET.marca||'');const t=totals();
   const quien=evTxt();const nom=c.nombre?', '+c.nombre.split(' ')[0]:'';
   const datos='\n\n*Datos para transferir*\nAlias: *'+(SET.cobro||'[cargá tu alias en Mis precios y datos de cobro]')+'*'+(SET.cvu?'\nCVU: '+SET.cvu:'')+(SET.titular?'\nTitular: '+SET.titular:'');
-  if(k==='presupuesto'){const lines=t.sel.map(p=>'• '+p.n+': '+(p.old>p.now?money(p.old)+'\n   Con descuento de lanzamiento: *'+money(p.now)+'*':'*'+money(p.now)+'*'));const desc=t.old>t.now;
-    return hola+' Te paso el presupuesto para '+quien+' ✨\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\n'+(desc?'Total: '+money(t.old)+'\n🎉 *Con descuento de lanzamiento: '+money(t.now)+'*':'Total: *'+money(t.now)+'*')
+  if(k==='presupuesto'){const uno=t.sel.length===1;const lines=t.sel.map(p=>'• '+p.n+(uno?'':': '+money(p.now)));const desc=t.old>t.now;
+    return hola+' Te paso el presupuesto para '+quien+' ✨\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\n'+(desc?'Precio normal: '+money(t.old)+'\n🎉 *Precio de lanzamiento: '+money(t.now)+'*':'Total: *'+money(t.now)+'*')
     +(t.sel.some(p=>p.id==='webp')?'\n\nPara la Web Premium voy a necesitar:\n• La canción (nombre y artista).\n• El link de un álbum compartido de Google Fotos, donde van a quedar las fotos que suban tus invitados. Se crea gratis: abrí Google Fotos, tocá "Nuevo" y "Álbum compartido", ponele un nombre, tocá "Compartir" y mandame el link.':'')
     +'\n\nIncluye muestra previa y 2 cambios sin cargo.'+(desc?' El descuento es por tiempo limitado.':'')+'\n¿Reservamos tu lugar? 😊'+firma}
   if(k==='muestra')return hola+' ¡Ya está lista tu muestra! ✨'+(c.muestraLink?'\nMirala acá: '+c.muestraLink:'')+'\nRevisá nombres, fecha, hora y dirección. Tenés 2 cambios sin cargo.\nCuando la apruebes, te entrego la versión final sin marca de agua.'+firma;
@@ -1635,7 +1636,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v45';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v46';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
