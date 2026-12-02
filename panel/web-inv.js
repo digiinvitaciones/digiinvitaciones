@@ -16,6 +16,9 @@ const WEBS=[
  {id:'w-inf-sheriff',ev:'Infantiles',name:'Infantiles IV · Sheriff',dir:'infantiles-iv-sheriff',pair:'web-sheriff',cover:'infantiles-iv-sheriff.jpg',fill:'sheriff'},
  {id:'w-inf-estrellas',ev:'Infantiles',name:'Infantiles V · Estrellas',dir:'infantiles-v-estrellas',pair:'web-estrellas',cover:'infantiles-v-estrellas.jpg',fill:'estrellas'},
  {id:'w-inf-gamer',ev:'Infantiles',name:'Infantiles VI · Batalla gamer',dir:'infantiles-vi-gamer',pair:'web-gamer',cover:'infantiles-vi-gamer.jpg',fill:'gamer'},
+ {id:'w-comunion-celeste',ev:'Comunión',name:'Comunión I · celeste',dir:'comunion',pal:'varon',pair:'web-comunion',cover:'comunion.jpg',fill:'comunion'},
+ {id:'w-comunion-rosa',ev:'Comunión',name:'Comunión I · rosa',dir:'comunion',pal:'nena',pair:'com-rosa',cover:'comunion-nena.jpg',fill:'comunion'},
+ {id:'w-comunion-marfil',ev:'Comunión',name:'Comunión I · marfil y salvia',dir:'comunion',pal:'neutro',pair:'com-marfil',cover:'comunion-neutro.jpg',fill:'comunion'},
 ];
 const WEB_BASE='../demos/',WEB_IMG='../img/';
 const webById=id=>WEBS.find(w=>w.id===id);
@@ -46,6 +49,7 @@ function progWeb(h,d,w){const P=progItems(d);
   if(w.fill==='xv'){if(!P.length)return sectionWith(h,'Cómo será la noche');return evList(h,'h3',P)}
   if(w.fill==='pixeles'){h=setC(h,{programa:P.map(x=>({h:x.h,t:x.t,d:''}))});if(!P.length)h=sectionWith(h,'Misiones de la fiesta');return h}
   if(w.fill==='sheriff'){h=h.replace(/program:\[[\s\S]*?\n\s*\],/,()=>'program:'+J(P.map(x=>[x.h,x.t,'']))+',');if(!P.length)h=sectionWith(h,'<section id="programa"');return h}
+  if(w.fill==='comunion'){if(!P.length)return sectionWith(h,'<h2>El programa</h2>');const i=h.indexOf('<div class="tl">');if(i>=0){const e=h.indexOf('</div>\n  </div>\n',i);if(e>0)h=h.slice(0,i)+'<div class="tl">'+P.map(x=>'<div class="it"><i class="dot"></i><div class="hr gd">'+hesc(x.h)+'</div><div class="tx">'+hesc(x.t)+'</div></div>').join('')+h.slice(e)}return h}
   if(w.fill==='bautismo'&&P.length){const i=h.indexOf('<div class="tl">');if(i>=0){const e=h.indexOf('</div>\n  </div>\n',i);if(e>0)h=h.slice(0,i)+'<div class="tl">'+P.map(x=>'<div class="it"><i class="dot"></i><div class="hr gd">'+hesc(x.h)+'</div><div class="tx">'+hesc(x.t)+'</div></div>').join('')+h.slice(e)}}
   return h}
 
@@ -69,6 +73,23 @@ const FILLS={
   if(d.alias)h=rep(h,'id="alias">nombre.bautismo<','id="alias">'+hesc(d.alias)+'<');else{const a=h.indexOf('<!-- REGALOS -->'),b=h.indexOf('<!-- CONFIRMACIÓN -->');if(a>0&&b>a)h=h.slice(0,a)+h.slice(b)}
   const L=parseDate(d.limite);h=rep(h,'<p class="lead">Respondé antes del 2 de enero de 2027</p>',L?'<p class="lead">Respondé antes del '+L.getDate()+' de '+MESES[L.getMonth()]+' de '+L.getFullYear()+'</p>':'');
   h=rep(h,'#BautismoDeNombre','#BautismoDe'+hesc(nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'')));
+  return hideCss(h,css)},
+comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';const fecha=D?cap(D.dia)+' '+D.n+' de '+D.mes:'';
+  if(D){h=h.replace(/var CFG=\{[^\n]*\};/,()=>'var CFG={date:new Date('+jsq(d.fecha+'T'+(hora||'00:00')+':00-03:00')+'),endH:7,title:'+jsq('Primera Comunión de ')+',loc:'+jsq([d.lugar,d.direccion].filter(Boolean).join(', '))+',alias:'+jsq(d.alias||'')+'};');
+   h=rep(h,'id="dsmall">Sábado 6 de noviembre de 2027 · 10:00 hs<','id="dsmall">'+hesc(D.dia[0].toUpperCase()+D.dia.slice(1)+' '+D.n+' de '+D.mes+' de '+D.y+(hora?' · '+hora+' hs':''))+'<');}
+  h=h.replace(/var NAMES=\{[^\n]*\};/,()=>'var NAMES={varon:'+jsq(nom)+',nena:'+jsq(nom)+',neutro:'+jsq(nom)+'};');
+  h=rep(h,'>Nombre<','>'+hesc(nom)+'<',true);
+  h=h.replace('<html lang="es" data-pal="varon">','<html lang="es" data-pal="'+w.pal+'">');
+  h=rep(h,'#PrimeraComuniónDeNombre','#PrimeraComuniónDe'+hesc(nom.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]/g,'')));
+  let css='#proto{display:none!important}';
+  h=rep(h,'<div class="t">Sábado 6 de noviembre · 10:00 hs</div>','<div class="t">'+hesc(fecha+(hora?' · '+hora+' hs':''))+'</div>');
+  h=rep(h,'<h3>Parroquia San José</h3>','<h3>'+hesc(d.lugar)+'</h3>');h=rep(h,'<p>Av. Libertador 2450, San Juan</p>','<p>'+hesc(d.direccion)+'</p>');
+  h=rep(h,'Parroquia San José, Av. Libertador 2450, San Juan',hesc([d.lugar,d.direccion].filter(Boolean).join(', ')),true);
+  if(d.lugar2){h=rep(h,'<div class="t">Sábado 6 de noviembre · 12:30 hs</div>','<div class="t">'+hesc(fecha+(d.hora2?' · '+d.hora2+' hs':''))+'</div>');h=rep(h,'<h3>Salón Jardín de Luz</h3>','<h3>'+hesc(d.lugar2)+'</h3>');h=rep(h,'<p>Calle Las Acacias 780, San Juan</p>','<p>'+hesc(d.direccion2)+'</p>');h=rep(h,'Salón Jardín de Luz, Calle Las Acacias 780, San Juan',hesc([d.lugar2,d.direccion2].filter(Boolean).join(', ')),true)}
+  else{const a=h.indexOf('<div class="rev" style="margin-top:46px"><h2>La celebración</h2>'),b=h.indexOf('<div class="rev" style="margin-top:20px">');if(a>0&&b>a)h=h.slice(0,a)+h.slice(b)}
+  if(d.frase)h=h.replace(/(<p class="q">)[^<]*(<\/p>)/,(m,a,b)=>a+'“'+hesc(d.frase)+'”'+b);
+  if(d.alias)h=rep(h,'id="alias">nombre.comunion<','id="alias">'+hesc(d.alias)+'<');else{const a=h.indexOf('<!-- REGALOS -->'),b=h.indexOf('<!-- CONFIRMACIÓN -->');if(a>0&&b>a)h=h.slice(0,a)+h.slice(b)}
+  const L=parseDate(d.limite);h=rep(h,'<p class="lead">Respondé antes del 25 de octubre de 2027</p>',L?'<p class="lead">Respondé antes del '+L.getDate()+' de '+MESES[L.getMonth()]+' de '+L.getFullYear()+'</p>':'');
   return hideCss(h,css)},
  saten(h,d){const ns=String(d.nombre||'').split(/\s*(?:&|\by\b)\s*/i).filter(Boolean);const n1=ns[0]||'',n2=ns[1]||'';const D=wDate(d);const t=(d.hora||'19:00').split(':').map(Number);
   if(D)h=h.replace(/var CFG=\{[^\n]*\};/,()=>'var CFG={n1:'+jsq(n1)+',n2:'+jsq(n2)+',date:new Date('+D.y+','+(+D.mm-1)+','+D.n+','+t[0]+','+(t[1]||0)+',0),place:'+jsq([d.lugar,d.direccion].filter(Boolean).join(', '))+',title:'+jsq('Boda de '+n1+' y '+n2)+'};');
