@@ -333,7 +333,7 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
 .fpH{font-size:13px;color:#efe3c6}.fpH b{color:#f6dc94}.fpN{font-size:12px!important;color:var(--muted)!important}
 #pform .oBtns{display:grid;gap:10px;margin-top:16px}
 .fAsk{text-align:center;font-size:13px;color:var(--muted);margin:14px 0 0}.fAsk a{color:#f3d58c}
-#oSend[aria-disabled=true],#sSend[aria-disabled=true]{opacity:.6;pointer-events:auto}.selAviso{margin:10px 4px 0;padding:10px 14px;border-radius:12px;border:1px solid rgba(246,220,148,.6);background:rgba(20,14,6,.85);color:#f6dc94;font-size:14px;text-align:center}</style>
+#pform .fTips{margin:4px 0 14px;padding:12px 16px;border:1px solid rgba(214,174,90,.45);border-radius:14px;background:rgba(214,174,90,.07);font-size:14px;line-height:1.45}#pform .fTips b{color:#d6ae5a;font-weight:600}#pform .fTips ul{margin:6px 0 6px;padding-left:18px}#pform .fTips small{opacity:.8}#pform .fOpt{margin:6px 0 10px}#pform .fOptB{padding-left:28px}#pform .fOtra{background:none;border:1px solid rgba(214,174,90,.6);color:#d6ae5a;border-radius:999px;padding:6px 14px;font-size:13px;margin:-4px 0 6px;cursor:pointer}#oSend[aria-disabled=true],#sSend[aria-disabled=true]{opacity:.6;pointer-events:auto}.selAviso{margin:10px 4px 0;padding:10px 14px;border-radius:12px;border:1px solid rgba(246,220,148,.6);background:rgba(20,14,6,.85);color:#f6dc94;font-size:14px;text-align:center}</style>
 </head>
 <body>
 <div id="holo"></div>
@@ -421,7 +421,7 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
 <div id="pform" role="dialog" aria-label="Tus datos para la invitación"><div class="sheet"><form id="fForm" novalidate>
 <div class="oHead"><img id="fImg" alt=""><div><h3 id="fName"></h3><p><span id="fEv"></span> · <span id="fFmts"></span></p></div></div>
 <div class="oTotal"><span>Total</span><span><s id="fOld"></s><b id="fTot"></b></span></div>
-<p class="fIntro">Completá tus datos y los de la invitación. Se guarda solo mientras escribís: si te vas, cuando vuelvas sigue acá.</p>
+<div class="fTips"><b>✦ Antes de empezar, tené a mano</b><ul><li>Nombre completo del festejado o de los novios, tal cual querés que aparezca.</li><li>Fecha, hora y dirección del evento (y de la fiesta, si es en otro lugar).</li><li>El link del lugar en Google Maps o Waze: buscalo, tocá "Compartir" y copialo.</li><li>Si querés recibir regalos, tu alias o CBU.</li><li id="fTipPrem" hidden>Para la Web Premium: la canción (nombre y artista) y el link de un álbum compartido de Google Fotos.</li></ul><small>Te lleva unos 3 minutos. La frase, la vestimenta y el programa te los sugerimos nosotros.</small></div>
 <p class="fDraft" id="fDraft" hidden>Recuperamos lo que habías escrito. <button type="button" id="fClear">Empezar de cero</button></p>
 <fieldset><legend>1 · Tus datos</legend>
 <label>Tu nombre y apellido *<input data-f="cnombre" autocomplete="name" maxlength="60"></label>
@@ -441,10 +441,10 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
 <div class="fProg"><label id="fProgL">Programa del festejo <small>(opcional) Te sugerimos uno según la hora. Cambialo como quieras: un horario por renglón.</small><textarea data-f="programa" rows="4" maxlength="320" placeholder="Primero elegí la hora"></textarea></label><label class="fChk"><input type="checkbox" data-f="sinprog"> No quiero programa en la invitación</label></div>
 <label class="fChk"><input type="checkbox" data-f="mismo" checked> Los invitados confirman asistencia a mi WhatsApp</label>
 <label id="fWaConfW" hidden>WhatsApp para confirmar asistencia *<input data-f="waconf" type="tel" inputmode="tel" maxlength="20"></label>
-<label>Confirmar asistencia antes del <small>(opcional)</small><input data-f="limite" type="date"></label>
-<label>Vestimenta <small>(opcional)</small><input data-f="dress" maxlength="60"></label>
-<label>Alias o CBU para regalos <small>(opcional)</small><input data-f="alias" maxlength="30" autocapitalize="off"></label>
-<label>Frase <small>(opcional)</small><input data-f="frase" maxlength="120"></label>
+<div class="fOpt"><label class="fChk"><input type="checkbox" data-f="usaFrase" checked> Incluir una frase</label><div class="fOptB"><label>Frase <small>Te sugerimos una según el evento. Cambiala como quieras o tocá "Otra frase".</small><input data-f="frase" maxlength="120"></label><button type="button" class="fOtra" id="fOtra">↻ Otra frase</button></div></div>
+<div class="fOpt"><label class="fChk"><input type="checkbox" data-f="usaDress" checked> Indicar vestimenta</label><div class="fOptB"><label>Vestimenta <small>Sugerida según el evento, cambiala si querés.</small><input data-f="dress" maxlength="60"></label></div></div>
+<div class="fOpt"><label class="fChk"><input type="checkbox" data-f="usaAlias"> Agregar alias o CBU para regalos</label><div class="fOptB" hidden><label>Alias o CBU para regalos<input data-f="alias" maxlength="30" autocapitalize="off"></label></div></div>
+<div class="fOpt"><label class="fChk"><input type="checkbox" data-f="usaLimite"> Pedir que confirmen antes de una fecha</label><div class="fOptB" hidden><label>Confirmar asistencia antes del<input data-f="limite" type="date"></label></div></div>
 <label id="fCancW">Canción para la web <small>(nombre y artista)</small><input data-f="cancion" maxlength="80"></label>
 <label id="fAlbW">Link del álbum para las fotos de los invitados <small>(opcional, lo podés mandar después). Ahí quedan todas las fotos que suban. Cómo crearlo, gratis: 1) Abrí Google Fotos y tocá "Nuevo" y después "Álbum compartido". 2) Ponele un nombre y tocá "Compartir". 3) Copiá el link y pegalo acá.</small><input data-f="album" type="url" inputmode="url" maxlength="200" placeholder="https://photos.app.goo.gl/..."></label>
 <label>¿Algo más que tengamos que saber? <small>(opcional)</small><textarea data-f="notas" maxlength="400" rows="3"></textarea></label>
@@ -673,21 +673,34 @@ function openF(d,sel){if(!sel||!sel.length)return;var m=d.demo?/demos\/([a-z0-9-
  FQ={d:d,sel:sel.slice(),code:codDe(d)||intCod(d)};var ev=d.ev,t=0,o=0;
  var names=FORMATOS.filter(function(f){return sel.indexOf(f.k)>=0}).map(function(f){var a=pr(ev,f.k);t+=a[1];o+=Math.max(a[0],a[1]);return f.n});FQ.names=names;FQ.t=t;
  $('fImg').src=d.img;$('fName').textContent=d.n;$('fEv').textContent=ev+(codDe(d)?' · Código '+codDe(d):'');$('fFmts').textContent=names.join(' + ');$('fTot').textContent=money(t);$('fOld').textContent=o>t?money(o):'';
- $('fNomL').textContent=fLabelNom(ev)+' *';$('fEdadW').hidden=F_SIN_EDAD.indexOf(ev)>=0;$('fCancW').hidden=sel.indexOf('premium')<0;$('fAlbW').hidden=sel.indexOf('premium')<0;
+ $('fNomL').textContent=fLabelNom(ev)+' *';$('fEdadW').hidden=F_SIN_EDAD.indexOf(ev)>=0;$('fCancW').hidden=sel.indexOf('premium')<0;$('fTipPrem').hidden=sel.indexOf('premium')<0;$('fAlbW').hidden=sel.indexOf('premium')<0;
  $('fFiestaW').hidden=$('fMapa2W').hidden=!(ev==='Bautismo'||ev==='Bodas');
  var min=fHoy();min.setDate(min.getDate()+2);$('pform').querySelector('[data-f="fecha"]').min=fIso(min);
  var saved=null;/* Sandra 2/12: cada pedido empieza vacío (no se recuperan datos de pruebas anteriores) */try{localStorage.removeItem(fKey())}catch(_){}
  [].forEach.call($('pform').querySelectorAll('[data-f]'),function(i){var v=saved?saved[i.dataset.f]:undefined;if(i.type==='checkbox')i.checked=v===undefined?i.defaultChecked:!!v;else i.value=v||''});
- $('fMsg').innerHTML='';$('fSend').textContent='Enviar mi pedido por WhatsApp';$('fDraft').hidden=!saved;FQ.sug=saved&&saved.programa||'';fProgAuto();fSync();
+ $('fMsg').innerHTML='';$('fSend').textContent='Enviar mi pedido por WhatsApp';$('fDraft').hidden=!saved;FQ.sug=saved&&saved.programa||'';fProgAuto();fSugerir(ev);fOptSync();fSync();
  $('pform').classList.add('on');document.body.classList.add('lock');$('pform').querySelector('.sheet').scrollTop=0;try{history.pushState({f:1},'')}catch(_){}}
 function closeF(fromPop){if(!$('pform').classList.contains('on'))return;$('pform').classList.remove('on');document.body.classList.remove('lock');if(!fromPop){try{if(history.state&&history.state.f)history.back()}catch(_){}}}
-function fVal(k){var i=$('pform').querySelector('[data-f="'+k+'"]');return i?(i.type==='checkbox'?i.checked:String(i.value||'').trim()):''}
+function fVal(k){var i=$('pform').querySelector('[data-f="'+k+'"]');if(i&&i.closest('.fOptB[hidden]'))return '';return i?(i.type==='checkbox'?i.checked:String(i.value||'').trim()):''}
 function fSave(){var o={};[].forEach.call($('pform').querySelectorAll('[data-f]'),function(i){o[i.dataset.f]=i.type==='checkbox'?i.checked:i.value});try{localStorage.setItem(fKey(),JSON.stringify(o))}catch(_){}}
 function fSync(){$('fWaConfW').hidden=fVal('mismo');$('fProgL').hidden=!!fVal('sinprog')}
 /* programa sugerido según el evento y la hora de inicio */
 var F_PROG={'Bodas':[[0,'Ceremonia'],[60,'Recepción'],[150,'@ y vals'],[270,'Fiesta']],'15 años':[[0,'Recepción'],[60,'Entrada y vals'],[120,'@'],[210,'Brindis y torta'],[240,'Fiesta']],'18 años':[[0,'Recepción'],[60,'Entrada'],[120,'@'],[210,'Brindis y torta'],[240,'Fiesta']],
  'Infantiles':[[0,'Llegada y juegos'],[60,'Show y animación'],[105,'Torta y velitas'],[150,'Sorpresas y despedida']],'Primer año':[[0,'Recepción'],[30,'Juegos y animación'],[90,'Torta y velitas'],[150,'Souvenirs y despedida']],
  'Bautismo':[[0,'Ceremonia'],[90,'@'],[210,'Torta'],[270,'Despedida']],'Baby shower':[[0,'Bienvenida'],[30,'@'],[75,'Juegos del baby shower'],[120,'Apertura de regalos']],'Cumpleaños':[[0,'Recepción'],[60,'@'],[180,'Brindis y torta'],[210,'Fiesta']]};
+/* frases y vestimenta sugeridas según el evento (Sandra 2/12: la gente no siempre es creativa). Todo editable */
+var F_FRASE={'Bodas':['Elegimos compartir la vida juntos y queremos que seas parte de este día.','El amor no se explica, se celebra. ¡Te esperamos!','Dos caminos se unen en uno. Nos encantaría compartirlo con vos.'],
+ '15 años':['Hay momentos que se viven una sola vez y quiero compartir el mío con vos.','Mis 15 no serían lo mismo sin vos. ¡Te espero!','Una noche soñada para celebrar mis 15. ¡No faltes!'],
+ '18 años':['18 años, una sola noche. ¡No te la podés perder!','Llegó el momento de festejar mis 18. ¡Te espero!','Una noche para celebrar, brindar y bailar. ¡Sumate!'],
+ 'Infantiles':['¡Vení a jugar y festejar conmigo!','¡Se viene una fiesta llena de diversión y sorpresas!','¡Mi cumple no es lo mismo sin vos!'],
+ 'Primer año':['Mi primer añito es una gran aventura y quiero festejarlo con vos.','Un año lleno de amor y sonrisas. ¡Vení a celebrarlo!','¡Cumplo mi primer añito y te espero para festejar!'],
+ 'Bautismo':['Con alegría y fe, queremos compartir este día tan especial.','Una bendición llegó a nuestras vidas y queremos celebrarla con vos.','Un nuevo comienzo lleno de luz. ¡Te esperamos!'],
+ 'Baby shower':['Una dulce espera se convierte en celebración. ¡Te esperamos!','Estamos por conocer a alguien muy especial. ¡Festejemos juntos!','Pronto seremos uno más. ¡Vení a celebrarlo con nosotros!'],
+ 'Cumpleaños':['Un año más para celebrar la vida. ¡Te espero!','Hay motivos para festejar y vos sos uno de ellos.','Brindemos juntos por un nuevo año. ¡No faltes!']};
+var F_FRASE0=['¡Te esperamos para celebrar juntos este día tan especial!','Tu presencia hará este día todavía más especial.','¡Vení a celebrar con nosotros!'];
+var F_DRESS={'Bodas':'Elegante','15 años':'Elegante','18 años':'Elegante sport','Infantiles':'Ropa cómoda para jugar','Primer año':'Cómoda','Bautismo':'Elegante sport','Baby shower':'Casual','Cumpleaños':'Elegante sport'};
+function fOptSync(){[].forEach.call($('pform').querySelectorAll('.fOpt'),function(o){var c=o.querySelector('.fChk input'),b=o.querySelector('.fOptB');if(c&&b)b.hidden=!c.checked})}
+function fSugerir(ev){var L=F_FRASE[ev]||F_FRASE0,fr=$('pform').querySelector('[data-f="frase"]'),dr=$('pform').querySelector('[data-f="dress"]');FQ.fi=0;if(!fr.value)fr.value=L[0];if(!dr.value)dr.value=F_DRESS[ev]||'Elegante sport'}
 function fComida(m){var h=Math.floor(m/60)%24;return h>=7&&h<11?'Desayuno':h>=11&&h<16?'Almuerzo':h>=16&&h<20?'Merienda':'Cena'}
 function fSug(ev,hora){var mm=/^(\d{1,2}):(\d{2})/.exec(hora||'');if(!mm)return '';var st=(+mm[1])*60+(+mm[2]),pl=F_PROG[ev]||[[0,'Recepción'],[60,'@'],[150,'Torta'],[210,'Despedida']];
  return pl.map(function(p){var m=st+p[0],t=((Math.floor(m/60)%24)+100+'').slice(1)+':'+((m%60)+100+'').slice(1);return t+' '+p[1].replace('@',fComida(m))}).join('\n')}
@@ -741,7 +754,7 @@ function fPayBind(){[].forEach.call(document.querySelectorAll('#fPay .fpCp'),fun
 function fCopyOld(t){var x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(_){}x.remove()}
 $('pform').addEventListener('input',function(e){if(e.target.dataset&&e.target.dataset.f){if(e.target.classList.contains('bad'))e.target.classList.remove('bad');fSave();if(e.target.dataset.f==='mismo'||e.target.dataset.f==='sinprog')fSync();if(e.target.dataset.f==='hora'){fProgAuto();fSave()}}});
 $('pform').addEventListener('change',function(e){if(e.target.dataset&&(e.target.dataset.f==='mismo'||e.target.dataset.f==='sinprog'))fSync();if(e.target.dataset&&e.target.dataset.f==='hora'){fProgAuto();fSave()}});
-$('fForm').addEventListener('submit',fSend);
+$('fForm').addEventListener('submit',fSend);$('pform').addEventListener('change',function(e){if(e.target.closest('.fOpt .fChk')){fOptSync();if(e.target.checked){var i=e.target.closest('.fOpt').querySelector('.fOptB input');if(i&&!i.value)try{i.focus()}catch(_){}}}});$('fOtra').onclick=function(){var L=F_FRASE[FQ.d.ev]||F_FRASE0;FQ.fi=((FQ.fi||0)+1)%L.length;$('pform').querySelector('[data-f="frase"]').value=L[FQ.fi]};
 $('fClose').onclick=function(){closeF()};$('fAsk').onclick=function(e){e.preventDefault();var w=window.open(wa('¡Hola! Tengo una consulta sobre el diseño "'+FQ.d.n+'" de '+FQ.d.ev+'.'),'_blank','noopener')};
 $('fClear').onclick=function(){try{localStorage.removeItem(fKey())}catch(_){}openF(FQ.d,FQ.sel);closeF(true);$('pform').classList.add('on');document.body.classList.add('lock')};
 window.addEventListener('popstate',function(){closeF(true)});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeF()});
