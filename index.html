@@ -341,7 +341,7 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
 .h1 .i,.bt em{background:linear-gradient(100deg,#f6dc94 0%,#f3a6d6 18%,#c9b3ff 34%,#8fd3ff 50%,#9fe8de 64%,#f6dc94 80%,#f3a6d6 100%)!important;background-size:300% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;animation:holoTxt 7s linear infinite!important;filter:drop-shadow(0 0 10px rgba(201,179,255,.28))}
 .bt em{display:inline-block;padding:0 .2em .1em}
 @media(prefers-reduced-motion:reduce){.hero .cta.gold,#waFloat{animation:none}}
-#oSend[aria-disabled=true],#sSend[aria-disabled=true]{opacity:.45;pointer-events:none}</style>
+#oSend[aria-disabled=true],#sSend[aria-disabled=true]{opacity:.6;pointer-events:auto}.selAviso{margin:10px 4px 0;padding:10px 14px;border-radius:12px;border:1px solid rgba(246,220,148,.6);background:rgba(20,14,6,.85);color:#f6dc94;font-size:14px;text-align:center}</style>
 </head>
 <body>
 <div id="holo"></div>
@@ -641,7 +641,7 @@ $('exImg').onclick=function(){$('vBox').classList.remove('pdfv');$('vWant').text
 var od=null,osel=[];
 function openO(d){od=d;osel=[];$('oImg').src=d.img;$('oName').textContent=d.n;$('oEv').textContent=d.ev+(d.demo?' · invitación web animada':'');renderO();$('order').classList.add('on');document.body.classList.add('lock');try{history.pushState({o:1},'')}catch(_){}}
 function renderO(){var t=0,o=0;$('oItems').innerHTML=fmts(od.ev,od).map(function(f){var a=pr(od.ev,f.k),on=osel.indexOf(f.k)>=0;if(on){t+=a[1];o+=Math.max(a[0],a[1])}return '<label class="oItem"><input type="checkbox" data-k="'+f.k+'"'+(on?' checked':'')+'><span><b>'+esc(f.n)+'</b><small>'+esc(f.d)+'</small></span><span class="v">'+priceHTML(a)+'</span></label>'}).join('');
- $('oTot').textContent=money(t);$('oOld').textContent=o>t?money(o):'';var s=$('oSend');s.href=want(od,osel);s.setAttribute('aria-disabled',osel.length?'false':'true')}
+ $('oTot').textContent=money(t);$('oOld').textContent=o>t?money(o):'';var s=$('oSend');s.href=want(od,osel);s.setAttribute('aria-disabled',osel.length?'false':'true');[].forEach.call(document.querySelectorAll('.selAviso'),function(x){x.hidden=true});}
 $('oItems').addEventListener('change',function(e){var k=e.target.dataset.k;if(!k)return;osel=e.target.checked?osel.concat(k):osel.filter(function(x){return x!==k});renderO()});
 function closeO(fromPop){if(!$('order').classList.contains('on'))return;$('order').classList.remove('on');document.body.classList.remove('lock');if(!fromPop){try{if(history.state&&history.state.o)history.back()}catch(_){}}}
 $('oClose').onclick=function(){closeO()};$('order').addEventListener('click',function(e){if(e.target.id==='order')closeO()});window.addEventListener('popstate',function(){closeO(true)});
@@ -665,7 +665,7 @@ function pick(d){P=d;var okK=fmts(d.ev,d).map(function(f){return f.k});psel=psel
  sum();$('pedido').hidden=false;}
 function pickAndGo(d){psel=[];pick(d);setTimeout(function(){$('formatos').scrollIntoView({behavior:'smooth'})},60)}
 function sum(){var t=0,o=0;$('sum').innerHTML='<div class="sumRow"><b>'+esc(P.n)+'</b><span style="font:500 13px var(--sans);color:var(--muted)">'+esc(P.ev)+'</span></div>'+FORMATOS.filter(function(f){return psel.indexOf(f.k)>=0}).map(function(f){var a=pr(P.ev,f.k);t+=a[1];o+=Math.max(a[0],a[1]);return '<div class="sumRow"><span>'+esc(f.n)+'</span><span>'+money(a[1])+'</span></div>'}).join('')+(psel.length?'':'<p class="gsub" style="margin:12px 0">Marcá al menos un formato en el paso 3.</p>');
- $('sTot').textContent=money(t);$('sOld').textContent=o>t?money(o):'';$('sSend').href=want(P,psel);$('sSend').setAttribute('aria-disabled',psel.length?'false':'true');$('sSend').classList.add('gold')}
+ $('sTot').textContent=money(t);$('sOld').textContent=o>t?money(o):'';$('sSend').href=want(P,psel);$('sSend').setAttribute('aria-disabled',psel.length?'false':'true');;[].forEach.call(document.querySelectorAll('.selAviso'),function(x){x.hidden=true});$('sSend').classList.add('gold')}
 /* ===== Formulario único del pedido (28/11): datos del cliente + datos de la invitación.
    Manda UN mensaje de WhatsApp que el panel lee entero. Las claves "Clave: valor" tienen que coincidir con las que lee el panel
    (armarPedido). control/pedidos.js prueba el viaje formulario -> panel. ===== */
@@ -754,7 +754,7 @@ $('fClose').onclick=function(){closeF()};$('fAsk').onclick=function(e){e.prevent
 $('fClear').onclick=function(){try{localStorage.removeItem(fKey())}catch(_){}openF(FQ.d,FQ.sel);closeF(true);$('pform').classList.add('on');document.body.classList.add('lock')};
 window.addEventListener('popstate',function(){closeF(true)});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeF()});
 /* los dos botones de pedido abren el formulario */
-['oSend','sSend'].forEach(function(id){$(id).addEventListener('click',function(e){e.preventDefault();if(this.getAttribute('aria-disabled')==='true')return;if(id==='oSend'){var d=od,s=osel;closeO();setTimeout(function(){openF(d,s)},30)}else openF(P,psel)})});
+['oSend','sSend'].forEach(function(id){$(id).addEventListener('click',function(e){e.preventDefault();if(this.getAttribute('aria-disabled')==='true'){var bx=this.parentNode,av=bx.parentNode.querySelector('.selAviso');if(!av){av=document.createElement('div');av.className='selAviso';bx.parentNode.insertBefore(av,bx)}av.textContent='Primero elegí al menos un formato: tocá "Lo quiero" en el que quieras.';av.hidden=false;var fm=id==='sSend'?$('pick'):$('oItems');if(fm)fm.scrollIntoView({behavior:'smooth',block:'start'});return}var av2=this.parentNode.parentNode.querySelector('.selAviso');if(av2)av2.hidden=true;if(id==='oSend'){var d=od,s=osel;closeO();setTimeout(function(){openF(d,s)},30)}else openF(P,psel)})});
 window.digiForm={open:openF,msg:fMsgTxt,check:fCheck,sena:function(){return fSena(FQ.t)},pay:fPayHTML,cobro:function(){return COBRO}};
 
 [].forEach.call(document.querySelectorAll('h2'),function(h){if(h.id==='p3t')return;var t=h.textContent.trim(),i=t.lastIndexOf(' ');if(i>0)h.innerHTML=esc(t.slice(0,i+1))+'<span class="g">'+esc(t.slice(i+1))+'</span>'});

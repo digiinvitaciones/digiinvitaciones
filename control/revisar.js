@@ -27,6 +27,26 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(demo&&/^w-/.test(t))mal(n,'usa capturas de la web en vez de plantilla del panel');
  }
  if(await page.evaluate(()=>document.querySelectorAll('details[open]').length))mal('Catálogo','hay pestañas abiertas al iniciar');
+ // ---------- recorrido completo en celular (Sandra 2/12: que nunca deje de funcionar un botón) ----------
+ {const {devices}=require('playwright');const cx=await b.newContext({...devices['Pixel 7']});const m=await cx.newPage();const me=[];m.on('pageerror',x=>me.push(x.message));
+  await m.addInitScript(()=>{window.__abierto=[];window.open=function(u){window.__abierto.push(String(u));return {}}});
+  await m.goto(URL);await m.waitForTimeout(2000);
+  const tap=async s=>{const l=m.locator(s).first();await l.scrollIntoViewIfNeeded();await m.waitForTimeout(300);const ok=await l.evaluate(el=>{const r=el.getBoundingClientRect();const h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!h&&(h===el||el.contains(h))});if(!ok)mal('Recorrido',s+' no se puede tocar (algo lo tapa o está deshabilitado)');await l.tap({force:true});await m.waitForTimeout(600)};
+  try{
+   const pe=await m.evaluate(()=>[...document.querySelectorAll('.cta,[data-pick],[data-want],#waFloat')].filter(e=>e.offsetParent&&getComputedStyle(e).pointerEvents==='none'&&e.getAttribute('aria-disabled')!=='true').length);if(pe)mal('Catálogo',pe+' botones dorados no se pueden tocar');
+   await tap('.tab');await tap('[data-pick]');
+   if(await m.evaluate(()=>document.querySelector('#sSend').getAttribute('aria-disabled')!=='true'))mal('Recorrido','queda un formato elegido de entrada');
+   await tap('#sSend');if(!await m.evaluate(()=>{const a=document.querySelector('.selAviso');return !!a&&!a.hidden}))mal('Recorrido','"Completar mis datos" sin formato no avisa qué hacer');
+   await tap('[data-tog]');await tap('#sSend');
+   if(!await m.evaluate(()=>document.querySelector('#pform').classList.contains('on')))mal('Recorrido','"Completar mis datos" no abre el formulario');
+   else{if(await m.evaluate(()=>[...document.querySelectorAll('#pform [data-f]')].filter(i=>i.type!=='checkbox'&&i.value).length))mal('Recorrido','el formulario no arranca vacío');
+    const f=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+    await m.evaluate(f=>{const set=(k,v)=>{const i=document.querySelector('#pform [data-f="'+k+'"]');if(!i||i.offsetParent===null&&i.type!=='checkbox')return;if(i.type==='checkbox')i.checked=v;else if(i.tagName==='SELECT'){i.selectedIndex=Math.max(1,i.selectedIndex)}else i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))};
+     set('cnombre','Prueba Robot');set('ctel','2645551234');set('ciudad','San Juan');set('origen','x');set('nombre','Francesco');set('edad','8');set('fecha',f);set('hora','18:00');set('lugar','Salón Prueba');set('direccion','Calle 123');set('acepto',true)},f);
+    await tap('#fSend');const ab=await m.evaluate(()=>window.__abierto);
+    if(!ab.length||!/wa\.me/.test(ab[0])){const msg=await m.evaluate(()=>document.querySelector('#fMsg').innerText);mal('Recorrido','"Enviar mi pedido por WhatsApp" no abre WhatsApp: '+msg.slice(0,200))}}
+  }catch(x){mal('Recorrido','se cortó: '+x.message.split('\n')[0])}
+  if(me.length)mal('Recorrido','errores en la página: '+me.join(' | ').slice(0,300));await cx.close()}
  // ---------- panel ----------
  await page.goto(URL+'panel/');await page.waitForTimeout(3000);
  const P=await page.evaluate(()=>({t:TEMPLATES.map(t=>({id:t.id,ev:t.ev,photo:!!t.photo,kind:t.kind,d:t.d,noText:!!t.noText,datos:!!t.datos})),g:typeof TPL_G!=='undefined'?TPL_G:{},open:[...document.querySelectorAll('details[open]')].map(d=>d.id||d.className)}));
