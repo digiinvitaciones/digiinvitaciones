@@ -147,4 +147,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 addEventListener('load',function(){setTimeout(encaja,400)});addEventListener('resize',function(){clearTimeout(window.__aT);window.__aT=setTimeout(encaja,200)});
 })();</script><!--/AIRE-->
 <!--WM--><style>#digiWM{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;pointer-events:none;font:600 10px/1 Montserrat,Arial,sans-serif;letter-spacing:.18em;color:rgba(255,246,228,.9);background:rgba(20,16,10,.34);padding:7px 14px;border-radius:20px;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}#digiNote{position:fixed;left:50%;bottom:46px;transform:translate(-50%,20px);z-index:2147483001;max-width:min(92vw,360px);font:600 13px/1.4 Montserrat,Arial,sans-serif;text-align:center;color:#2a1d0c;background:linear-gradient(100deg,#f6dc94,#d6ae5a 45%,#b38a3a);padding:12px 16px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}#digiNote.on{opacity:1;transform:translate(-50%,0)}@media print{body{display:none!important}}</style><div id="digiWM" aria-hidden="true">MUESTRA · DIGI INVITACIONES</div><script>(function(){var OK=/wa\.me\/5492646280242/;function note(){var t=document.getElementById('digiNote');if(!t){t=document.createElement('div');t.id='digiNote';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent='Esto es una muestra: en tu invitación este botón funciona de verdad.';t.className='on';clearTimeout(t._x);t._x=setTimeout(function(){t.className=''},3500)}var wo=window.open;window.open=function(u){if(u&&!OK.test(String(u))&&/^(https?:|data:|blob:)/i.test(String(u))){note();return null}return wo.apply(window,arguments)};document.addEventListener('click',function(e){var el=e.target&&e.target.closest&&e.target.closest('a,button');if(!el)return;var h=el.getAttribute('href')||'',x=(el.textContent||'').trim();var ext=/^(https?:|webcal:|data:|blob:|mailto:|tel:)/i.test(h)||el.hasAttribute('download');if((ext&&!OK.test(h))||/^(enviar|pagar)/i.test(x)||/enviar por whatsapp|pagar y recibir|descarg/i.test(x)){e.preventDefault();e.stopImmediatePropagation();note()}},true);document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();note()},true)})();</script><style id="digiProt">#digiSeal{position:relative;z-index:5;display:block;width:min(56vw,230px);margin:18px auto 22px;line-height:0}#digiSeal img{width:100%;height:auto;filter:drop-shadow(0 2px 4px rgba(40,25,5,.35))}#digiWM{display:none!important}img,video,canvas,svg{-webkit-touch-callout:none;-webkit-user-drag:none}</style><div id="digiSeal" aria-hidden="true"><img src="../../img/sello-bot.png" alt=""></div><script>(function(){function m(e){var t=e.target;return !(t&&t.closest&&t.closest('input,textarea,select'))}document.addEventListener('contextmenu',function(e){if(m(e))e.preventDefault()},true);document.addEventListener('dragstart',function(e){e.preventDefault()},true);var s=document.getElementById('digiSeal');if(s&&s.parentNode===document.body){var f=document.querySelector('footer');if(f&&f.parentNode)f.parentNode.insertBefore(s,f)}})();</script><!--/WM-->
-</body></html>
+<script id="digi-nombres-fit">/* DIGI-NOMBRES-FIT v1: el nombre de la portada SIEMPRE entra completo (sin cortarse), en celular y compu.
+   Corre despues de los ajustes propios de cada diseno y solo achica si todavia no entra. Sin piso de tamano fijo. */
+(function(){if(window.__digiFit)return;window.__digiFit=1;
+var SEL='h1,#nm,.nm,.nm2,.cname,.h-name,.nameh,.name,.nombre,.names,.nombres,.bn,.std-top,.js-first,[data-fit]';
+function clipBox(e){var vw=document.documentElement.clientWidth||innerWidth,L=6,R=vw-6,a=e.parentElement;
+ while(a&&a!==document.documentElement){var c=getComputedStyle(a);if(/hidden|clip|auto|scroll/.test(c.overflowX)){var r=a.getBoundingClientRect();if(r.width>0){L=Math.max(L,r.left+2);R=Math.min(R,r.right-2)}}a=a.parentElement}
+ return [L,R]}
+function fitOne(e){if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')return;var t=(e.textContent||'').trim();if(t.length<2)return;
+ var cs=getComputedStyle(e);if(cs.display==='inline'){}
+ var n=0,box=clipBox(e);
+ function bad(){var r=e.getBoundingClientRect();if(!r.width)return false;var ow=e.scrollWidth>e.clientWidth+1&&cs.display!=='inline';
+  /* el texto real (puede ser mas ancho que la caja si es nowrap) */
+  var rg=document.createRange();rg.selectNodeContents(e);var tr=rg.getBoundingClientRect();
+  return ow||tr.left<box[0]-1||tr.right>box[1]+1}
+ while(bad()&&n<60){var fs=parseFloat(getComputedStyle(e).fontSize);if(fs<=9)break;e.style.fontSize=(fs*.94)+'px';n++}}
+function go(){try{var L=document.querySelectorAll(SEL);for(var i=0;i<L.length;i++)fitOne(L[i])}catch(x){}}
+function later(){go();setTimeout(go,400);setTimeout(go,1200);setTimeout(go,2600)}
+if(document.readyState==='complete')later();else addEventListener('load',later);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(go,60)});
+var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(go,350)});
+addEventListener('orientationchange',function(){setTimeout(go,400)});
+window.digiFit=go})();</script></body></html>
