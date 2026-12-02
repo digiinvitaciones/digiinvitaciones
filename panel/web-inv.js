@@ -128,7 +128,8 @@ function rsvpHook(d,title){if(!d.wa)return '';return '<script>(function(){var WA
  +'if(!txt)return;window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("¡Hola! Confirmo para "+EV+":\\n"+L.join("\\n")),"_blank")},true)})();<\/script>'}
 
 /* nombres largos (ej. Francesco) siempre en una línea: nunca se cortan palabras; si no entra, achica la letra */
-const FIT_JS='<script>(function(){function fit(){var L=document.querySelectorAll("h1,h2,.name,.nombre,.names,.nombres,[class*=hero] b,[data-fit]");for(var i=0;i<L.length;i++){var e=L[i];if(!e.clientWidth)continue;if(e.dataset.fs0==null)e.dataset.fs0=e.style.fontSize||"";else e.style.fontSize=e.dataset.fs0;e.style.wordBreak="keep-all";e.style.overflowWrap="normal";e.style.hyphens="none";var n=0;while(e.scrollWidth>e.clientWidth+1&&n<40){e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*.94)+"px";n++}}}function go(){try{fit()}catch(x){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();addEventListener("load",function(){go();setTimeout(go,500);setTimeout(go,1500)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);var t;addEventListener("resize",function(){clearTimeout(t);t=setTimeout(go,200)})})();<\/script>';
+function fitJs(k){k=(+k||100)/100;return FIT_JS.replace('var S=1','var S='+k)}
+const FIT_JS='<script>(function(){var S=1;function fit(){var L=document.querySelectorAll("h1,h2,.name,.nombre,.names,.nombres,[class*=hero] b,[data-fit]");for(var i=0;i<L.length;i++){var e=L[i];if(!e.clientWidth)continue;if(e.dataset.fs0==null)e.dataset.fs0=e.style.fontSize||"";else e.style.fontSize=e.dataset.fs0;if(S!==1&&e.tagName==="H1")e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*S)+"px";e.style.wordBreak="keep-all";e.style.overflowWrap="normal";e.style.hyphens="none";var n=0;while(e.scrollWidth>e.clientWidth+1&&n<40){e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*.94)+"px";n++}}}function go(){try{fit()}catch(x){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();addEventListener("load",function(){go();setTimeout(go,500);setTimeout(go,1500)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);var t;addEventListener("resize",function(){clearTimeout(t);t=setTimeout(go,200)})})();<\/script>';
 async function toDataUrl(url){const r=await fetch(url);if(!r.ok)throw new Error('falta '+url);const b=await r.blob();return await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)})}
 const webCache={};
 async function buildWebInv(w,d){
@@ -141,7 +142,7 @@ async function buildWebInv(w,d){
   h=FILLS[w.fill](h,d,w);h=progWeb(h,d,w);
   const title=(curTpl()?evTxt():'tu evento');
   h=h.replace(/<title>[^<]*<\/title>/,'<title>'+hesc(cap(title))+'</title>');
-  h=h.replace(/<\/body>(?![\s\S]*<\/body>)/,rsvpHook(d,title)+FIT_JS+'</body>');
+  h=h.replace(/<\/body>(?![\s\S]*<\/body>)/,rsvpHook(d,title)+fitJs(d.tamNombre)+'</body>');
   return h}
 function webFileName(){return fileBase().replace('invitacion-','invitacion-web-')+'.html'}
 async function exportWebPremium(){const w=webById(state.web);status('Armando la invitación web…');const h=await buildWebInv(w,state.data);status('');await download(new Blob([h],{type:'text/html'}),webFileName());toast('Invitación web lista. Mandala o pedime que la suba con un link.')}
