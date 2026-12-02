@@ -341,7 +341,7 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
 .h1 .i,.bt em{background:linear-gradient(100deg,#f6dc94 0%,#f3a6d6 18%,#c9b3ff 34%,#8fd3ff 50%,#9fe8de 64%,#f6dc94 80%,#f3a6d6 100%)!important;background-size:300% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;animation:holoTxt 7s linear infinite!important;filter:drop-shadow(0 0 10px rgba(201,179,255,.28))}
 .bt em{display:inline-block;padding:0 .2em .1em}
 @media(prefers-reduced-motion:reduce){.hero .cta.gold,#waFloat{animation:none}}
-#oSend[aria-disabled=true]{opacity:.45;pointer-events:none}</style>
+#oSend[aria-disabled=true],#sSend[aria-disabled=true]{opacity:.45;pointer-events:none}</style>
 </head>
 <body>
 <div id="holo"></div>
@@ -655,7 +655,7 @@ $('vClose').onclick=$('vX').onclick=function(){closeV()};$('viewer').addEventLis
 var P=null,psel=[];
 var FDESC={imagen:'Para chats, estados y redes',pdf:'Interactivo: se toca y abre Maps o Waze, agenda la fecha y confirma por WhatsApp. Varias hojas con todo el detalle',video:'Tu invitación con movimiento, para estados y reels',web:'Página completa con cuenta regresiva y confirmación'};
 var FK={imagen:'jpg',pdf:'pdf',video:'video',web:'web'};
-function pick(d){P=d;var okK=fmts(d.ev,d).map(function(f){return f.k});psel=psel.map(function(k){return k==='web'&&esHolo(d)?'holo':k==='holo'&&!esHolo(d)?'web':k}).filter(function(k){return okK.indexOf(k)>=0});psel=psel.length?psel:['imagen'];var t=tplOf(d);
+function pick(d){P=d;var okK=fmts(d.ev,d).map(function(f){return f.k});psel=psel.map(function(k){return k==='web'&&esHolo(d)?'holo':k==='holo'&&!esHolo(d)?'web':k}).filter(function(k){return okK.indexOf(k)>=0});var t=tplOf(d);
  $('p3eb').textContent='Paso 3 de 4';$('p3t').textContent='¿En qué formato la querés?';$('p3s').textContent='Tocá "Ver" para mirar cada formato de este diseño y marcá los que querés. Podés elegir varios.';
  $('fmtInfo').hidden=true;var k=$('pick');k.hidden=false;
  k.innerHTML='<div class="pickHead"><img src="'+d.img+'" alt=""><div><b>'+esc(d.n)+'</b><small>'+esc(d.ev)+'</small></div></div><div class="fmtGrid">'+fmts(d.ev,d).map(function(f){var a=pr(d.ev,f.k),on=psel.indexOf(f.k)>=0;
@@ -663,7 +663,7 @@ function pick(d){P=d;var okK=fmts(d.ev,d).map(function(f){return f.k});psel=psel
  [].forEach.call(k.querySelectorAll('[data-see]'),function(b){b.onclick=function(){showFmt(P,FK[b.dataset.see])}});
  [].forEach.call(k.querySelectorAll('[data-tog]'),function(b){b.onclick=function(){var x=b.dataset.tog;psel=psel.indexOf(x)>=0?psel.filter(function(y){return y!==x}):psel.concat(x);pick(P);}});
  sum();$('pedido').hidden=false;}
-function pickAndGo(d){pick(d);setTimeout(function(){$('formatos').scrollIntoView({behavior:'smooth'})},60)}
+function pickAndGo(d){psel=[];pick(d);setTimeout(function(){$('formatos').scrollIntoView({behavior:'smooth'})},60)}
 function sum(){var t=0,o=0;$('sum').innerHTML='<div class="sumRow"><b>'+esc(P.n)+'</b><span style="font:500 13px var(--sans);color:var(--muted)">'+esc(P.ev)+'</span></div>'+FORMATOS.filter(function(f){return psel.indexOf(f.k)>=0}).map(function(f){var a=pr(P.ev,f.k);t+=a[1];o+=Math.max(a[0],a[1]);return '<div class="sumRow"><span>'+esc(f.n)+'</span><span>'+money(a[1])+'</span></div>'}).join('')+(psel.length?'':'<p class="gsub" style="margin:12px 0">Marcá al menos un formato en el paso 3.</p>');
  $('sTot').textContent=money(t);$('sOld').textContent=o>t?money(o):'';$('sSend').href=want(P,psel);$('sSend').setAttribute('aria-disabled',psel.length?'false':'true');$('sSend').classList.add('gold')}
 /* ===== Formulario único del pedido (28/11): datos del cliente + datos de la invitación.
@@ -684,7 +684,7 @@ function openF(d,sel){if(!sel||!sel.length)return;var m=d.demo?/demos\/([a-z0-9-
  $('fNomL').textContent=fLabelNom(ev)+' *';$('fEdadW').hidden=F_SIN_EDAD.indexOf(ev)>=0;$('fCancW').hidden=sel.indexOf('premium')<0;$('fAlbW').hidden=sel.indexOf('premium')<0;
  $('fFiestaW').hidden=$('fMapa2W').hidden=!(ev==='Bautismo'||ev==='Bodas');
  var min=fHoy();min.setDate(min.getDate()+2);$('pform').querySelector('[data-f="fecha"]').min=fIso(min);
- var saved=null;try{saved=JSON.parse(localStorage.getItem(fKey())||'null')}catch(_){}
+ var saved=null;/* Sandra 2/12: cada pedido empieza vacío (no se recuperan datos de pruebas anteriores) */try{localStorage.removeItem(fKey())}catch(_){}
  [].forEach.call($('pform').querySelectorAll('[data-f]'),function(i){var v=saved?saved[i.dataset.f]:undefined;if(i.type==='checkbox')i.checked=v===undefined?i.defaultChecked:!!v;else i.value=v||''});
  $('fMsg').innerHTML='';$('fSend').textContent='Enviar mi pedido por WhatsApp';$('fDraft').hidden=!saved;FQ.sug=saved&&saved.programa||'';fProgAuto();fSync();
  $('pform').classList.add('on');document.body.classList.add('lock');$('pform').querySelector('.sheet').scrollTop=0;try{history.pushState({f:1},'')}catch(_){}}
