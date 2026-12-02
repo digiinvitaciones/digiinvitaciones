@@ -105,6 +105,13 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   await p.goto(URL+w);await p.waitForTimeout(2500);
   const nm=await p.evaluate(()=>{const n=document.getElementById('nm');return n?n.scrollWidth-n.parentNode.clientWidth:-1});
   if(nm>4)mal(w,'el nombre de la portada se corta');
+  // nombres LARGOS (Sandra 2/12): en celular de 360 px el nombre completo tiene que entrar, sin cortarse ni salirse de la pantalla
+  {const ln=await p.evaluate(async()=>{const el=document.getElementById('nm')||document.querySelector('.nameh')||document.querySelector('.nm')||document.querySelector('.names')||document.querySelector('.name')||document.querySelector('h1');if(!el)return{sin:1};
+    for(const N of ['Maximiliano Alejandro','Ana Paula y Juan Sebastián Fernández']){document.querySelectorAll('#nm,.js-first,.nm,.nm2,.nameh,.name,.names,h1.name').forEach(e=>{if(!e.children.length)e.textContent=N});if(!el.children.length)el.textContent=N;dispatchEvent(new Event('resize'));await new Promise(r=>setTimeout(r,1800));
+     const rg=document.createRange();rg.selectNodeContents(el);const t=rg.getBoundingClientRect();let clip=false,a=el.parentElement;while(a&&a!==document.documentElement){if(/hidden|clip/.test(getComputedStyle(a).overflowX)){const r=a.getBoundingClientRect();if(r.width&&(t.left<r.left-1||t.right>r.right+1))clip=true}a=a.parentElement}
+     if(t.left<0||t.right>innerWidth||clip)return{N,l:Math.round(t.left),r:Math.round(t.right),clip}}return{}});
+   if(ln.N)mal(w,'con un nombre largo ("'+ln.N+'") la portada lo corta o lo saca de la pantalla ('+ln.l+'–'+ln.r+(ln.clip?', recortado':'')+')')}
+  if(!/digi-nombres-fit/.test(await p.content()))mal(w,'falta el ajuste de nombres largos (correr node control/aplicar-nombres.js)');
   await p.evaluate(()=>{const o=[...document.querySelectorAll('button,a')].find(x=>x.offsetParent&&/abrir|tocá|ver invitación/i.test(x.textContent));if(o)o.click()});await p.waitForTimeout(3500);
   const r=await p.evaluate(()=>{const v=e=>e.offsetParent!==null;return{open:[...document.querySelectorAll('details[open],.acc.open,[aria-expanded="true"]')].filter(v).map(e=>e.textContent.trim().slice(0,25)),
    fotos:[...document.querySelectorAll('img')].filter(i=>v(i)&&i.naturalWidth>200&&!/card/.test(i.className)&&!i.closest('[data-ilustracion]')&&/jpe?g/.test(i.src.slice(0,30))).map(i=>i.alt||i.className||'img')}});
