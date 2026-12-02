@@ -689,7 +689,7 @@ function openF(d,sel){if(!sel||!sel.length)return;var m=d.demo?/demos\/([a-z0-9-
  $('fMsg').innerHTML='';$('fSend').textContent='Enviar mi pedido por WhatsApp';$('fDraft').hidden=!saved;FQ.sug=saved&&saved.programa||'';fProgAuto();fSugerir(ev);fOptSync();fSync();
  $('pform').classList.add('on');document.body.classList.add('lock');$('pform').querySelector('.sheet').scrollTop=0;try{history.pushState({f:1},'')}catch(_){}}
 function closeF(fromPop){if(!$('pform').classList.contains('on'))return;$('pform').classList.remove('on');document.body.classList.remove('lock');if(!fromPop){try{if(history.state&&history.state.f)history.back()}catch(_){}}}
-function fVal(k){var i=$('pform').querySelector('[data-f="'+k+'"]');if(i&&i.closest('.fOptB[hidden]'))return '';return i?(i.type==='checkbox'?i.checked:String(i.value||'').trim()):''}
+function fVal(k){var i=$('pform').querySelector('[data-f="'+k+'"]');var ob=i&&i.closest('.fOptB');if(ob){var oc=ob.parentNode.querySelector('.fChk input');if(oc&&!oc.checked)return ''}return i?(i.type==='checkbox'?i.checked:String(i.value||'').trim()):''}
 function fSave(){var o={};[].forEach.call($('pform').querySelectorAll('[data-f]'),function(i){o[i.dataset.f]=i.type==='checkbox'?i.checked:i.value});try{localStorage.setItem(fKey(),JSON.stringify(o))}catch(_){}}
 function fSync(){$('fWaConfW').hidden=fVal('mismo');$('fProgL').hidden=!!fVal('sinprog')}
 /* programa sugerido según el evento y la hora de inicio */
