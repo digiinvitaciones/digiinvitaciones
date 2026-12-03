@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 async function pedidos(URL){
  const b=await chromium.launch();const page=await b.newPage({viewport:{width:390,height:800}});const fallas=[];const errs=[];page.on('pageerror',e=>errs.push(e.message));
  await page.goto(URL);await page.waitForTimeout(1500);
- const casos=await page.evaluate(()=>{const out=[];const K={imagen:'tarjeta',pdf:'pdf',video:'video',web:'web',premium:'webp',holo:'webh'};
+ const casos=await page.evaluate(()=>{const out=[];const K={imagen:'tarjeta',pdf:'pdf',video:'video',videol:'videol',web:'web',premium:'webp',holo:'webh'};
   DISENOS.forEach(d=>{const fs=digiFmts(d.ev,d).map(f=>f.k);const n=fs.length;
    for(let m=1;m<(1<<n);m++){const sel=fs.filter((k,i)=>m&(1<<i));if(sel.includes('web')&&sel.includes('premium'))continue;
     const url=digiWant(d,sel);const msg=decodeURIComponent(url.split('text=')[1]);

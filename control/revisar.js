@@ -70,7 +70,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
  {const cp=await (async()=>{await page.goto(URL);await page.waitForTimeout(1500);return page.evaluate(()=>PRECIOS)})();
   await page.goto(URL+'panel/');await page.waitForTimeout(2500);
   const pp=await page.evaluate(()=>({p:PRODUCTS_DEF,f:formatosDe('Lo quiero en: Imagen JPG, PDF interactivo, Imagen animada, Web Premium'),a:formatosDe('Lo quiero en: Imagen animada'),g:formatosDe('Lo quiero en: Invitación web')}));
-  const MAPA={tarjeta:'imagen',pdf:'pdf',video:'video',web:'web',webp:'premium'};
+  const MAPA={tarjeta:'imagen',pdf:'pdf',video:'video',videol:'videol',web:'web',webp:'premium'};
   for(const x of pp.p){const k=MAPA[x.id];if(!k)continue;
    if(!cp.normal[k]||cp.normal[k][1]!==x.now||cp.normal[k][0]!==x.old)mal('Precios',x.n+' (resto de eventos): panel '+x.now+'/'+x.old+' y catálogo '+(cp.normal[k]||[]).slice().reverse().join('/'));
    if(!cp.gala[k]||cp.gala[k][1]!==x.nowG||cp.gala[k][0]!==x.oldG)mal('Precios',x.n+' (bodas y 15): panel '+x.nowG+'/'+x.oldG+' y catálogo '+(cp.gala[k]||[]).slice().reverse().join('/'))}
