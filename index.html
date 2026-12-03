@@ -551,9 +551,9 @@ var DISENOS=[
  {ev:'Cumpleaños',tipo:'tarjeta',n:'Marfil clásico',d:'JPG, imagen animada, PDF y web',img:'img/t-cumple-marfil.jpg'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles I · Bloques',d:'Bloques de colores y mini juego',img:'img/t-web-bloques.jpg',demo:'demos/infantiles-i-bloques/'},
  {g:'todos',ev:'Comunión',tipo:'web',n:'Comunión I',d:'Cáliz y luz, en 3 paletas',img:'img/t-web-comunion.jpg',demo:'demos/comunion/'},
- {g:'varon',ev:'Comunión',tipo:'tarjeta',n:'Cáliz celeste',d:'JPG, imagen animada, PDF y web',img:'img/t-com-celeste.jpg'},
- {g:'nena',ev:'Comunión',tipo:'tarjeta',n:'Cáliz rosa',d:'JPG, imagen animada, PDF y web',img:'img/t-com-rosa.jpg'},
- {g:'todos',ev:'Comunión',tipo:'tarjeta',n:'Cáliz marfil y salvia',d:'JPG, imagen animada, PDF y web',img:'img/t-com-marfil.jpg'},
+ {g:'varon',ev:'Comunión',tipo:'tarjeta',n:'Cáliz celeste',d:'JPG, imagen animada, PDF y web',img:'img/t-com-celeste.jpg',pal:'varon'},
+ {g:'nena',ev:'Comunión',tipo:'tarjeta',n:'Cáliz rosa',d:'JPG, imagen animada, PDF y web',img:'img/t-com-rosa.jpg',pal:'nena'},
+ {g:'todos',ev:'Comunión',tipo:'tarjeta',n:'Cáliz marfil y salvia',d:'JPG, imagen animada, PDF y web',img:'img/t-com-marfil.jpg',pal:'neutro'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles II · Pixeles',d:'Aventura en bloques de pixeles',img:'img/t-web-pixeles.jpg',demo:'demos/infantiles-ii-pixeles/'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles III · Autos de carrera',d:'Velocímetro y largada con semáforo',img:'img/t-web-autos.jpg',demo:'demos/infantiles-iii-autos/'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles IV · Sheriff',d:'Estrella de sheriff y juegos del oeste',img:'img/t-web-sheriff.jpg',demo:'demos/infantiles-iv-sheriff/'},
@@ -624,6 +624,7 @@ function card(d){var i=list.push(d)-1;
    '<div class="price"><small>desde </small><b>'+money(pr(d.ev,'imagen')[1])+'</b></div>'+
    '<div class="acts"><button class="cta" type="button" data-pick="'+i+'">Elegir este</button><button class="dshare" type="button" data-share="'+i+'">'+SHARE_ICO+' Compartir este diseño</button></div></article>'}
 function showFmt(d,f){var t=tplOf(d);
+ if(f==='web'&&d.pal){openW('demos/comunion/',d,d.pal);return}
  if(f==='web'){openW(d.demo||('muestras/d/'+t+'.html'),d);return}
  if(f==='premium'){openW('muestras/d/'+t+'-premium.html',d);return}
  var v=$('vVid'),im=$('vImg');$('vCap').textContent=d.n+(f==='video'?' · imagen animada':f==='pdf'?' · PDF · deslizá ↓':' · imagen JPG');$('vBox').classList.toggle('pdfv',f==='pdf');$('vBox').scrollTop=0;
@@ -660,7 +661,7 @@ $('oItems').addEventListener('change',function(e){var k=e.target.dataset.k;if(!k
 function closeO(fromPop){if(!$('order').classList.contains('on'))return;$('order').classList.remove('on');document.body.classList.remove('lock');if(!fromPop){try{if(history.state&&history.state.o)history.back()}catch(_){}}}
 $('oClose').onclick=function(){closeO()};$('order').addEventListener('click',function(e){if(e.target.id==='order')closeO()});window.addEventListener('popstate',function(){closeO(true)});
 $('tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;cur=b.dataset.ev;tabs();grid();$('paso2').hidden=false;setTimeout(function(){$('paso2').scrollIntoView({behavior:'smooth'})},60)});
-function openW(u,d){$('wFr').src=u;$('webv').classList.add('on');document.body.classList.add('lock');$('wWant').onclick=function(e){e.preventDefault();closeW();pickAndGo(d)};try{history.pushState({w:1},'')}catch(_){}}
+function openW(u,d,pal){var fr=$('wFr');fr.onload=null;if(pal||/demos\/comunion\//.test(u))fr.onload=function(){try{var st=fr.contentDocument.createElement('style');st.textContent='#proto{display:none!important}';fr.contentDocument.head.appendChild(st)}catch(_){}if(!pal)return;try{var x=fr.contentDocument.querySelector('#proto .dot[data-pal="'+pal+'"]');if(x)x.click()}catch(_){}};fr.src=u;$('webv').classList.add('on');document.body.classList.add('lock');$('wWant').onclick=function(e){e.preventDefault();closeW();pickAndGo(d)};try{history.pushState({w:1},'')}catch(_){}}
 function closeW(fromPop){if(!$('webv').classList.contains('on'))return;$('webv').classList.remove('on');document.body.classList.remove('lock');$('wFr').src='about:blank';if(!fromPop){try{if(history.state&&history.state.w)history.back()}catch(_){}}}
 $('wBack').onclick=function(){closeW()};window.addEventListener('popstate',function(){closeW(true)});
 function openV(){$('viewer').classList.add('on');document.body.classList.add('lock');try{history.pushState({v:1},'')}catch(_){}}
