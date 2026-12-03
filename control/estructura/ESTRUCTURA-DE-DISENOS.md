@@ -42,7 +42,7 @@ Si la portada es violeta con corona, la web no puede ser azul. Si no, Sandra se 
 | **JPG** | Lo esencial: título del evento, nombre grande, fecha, hora, lugar y dirección con **íconos** | Sin frase, sin padres. Look según evento (abajo). |
 | **PDF** | Igual que el JPG + botones que funcionan | Maps, Waze, confirmar por WhatsApp y agendar. En el catálogo se ve como imagen (`-pdf.jpg`), nunca abrir el PDF. |
 | **Video** | El JPG animado | Texto que aparece de a poco con brillos. Sin música. |
-| **Web** | La invitación completa (`base.html`) | Ver punto 3. |
+| **Web** | La invitación completa, con diseño propio | Ver punto 3. |
 
 **Look de JPG/PDF/video por evento** (`look` en TEMPLATES): `premium` 15 y 18 años (MIS + número gigante metalizado, nombre con brillo, barra de íconos); `editorial` bodas (nombres apilados, & dorado grande, fecha 17·04·27, tres íconos en círculo); `fiesta` infantiles ("¡Mi cumple!" gordo, número 3D, nombre en pincelada, "¡Te espero!").
 
