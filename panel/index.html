@@ -44,7 +44,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;max-
 .acc{border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--panel2),var(--panel));margin-bottom:14px;overflow:hidden}
 .acc>summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;align-items:center;gap:12px;font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;font-weight:600;color:#f3d58c}
 .acc>summary::-webkit-details-marker{display:none}
-.acc>summary .stx{display:flex;flex-direction:column;gap:3px;min-width:0}.acc>summary .stx small{font:500 12px Montserrat;color:rgba(243,230,196,.7);letter-spacing:0}.acc>summary .stx small.ok{color:#9fe0b0}
+.acc>summary .stx{display:flex;flex-direction:column;gap:3px;min-width:0}.acc>summary .stx small{font:500 12px Montserrat;color:rgba(243,230,196,.7);letter-spacing:0}.acc>summary .stx small.ok{color:#9fe0b0}.acc>summary .stx small.bad{color:#ff9a9a}.acc>summary.done .n{background:linear-gradient(135deg,#5fc77a,#9fe0b0);color:#0d2a15}
 .acc>summary .n{font:600 13px Montserrat;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--goldfoil);color:#2a1d0c;flex:none}
 .acc>summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);transition:.25s}
 .acc[open]>summary::after{transform:rotate(-135deg)}
@@ -127,6 +127,11 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(214,174,90,.35
 .webItem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid rgba(214,174,90,.25);border-radius:14px;color:var(--ink);text-decoration:none;font-size:14px}
 .webItem small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .webItem::after{content:"Abrir";font:600 12px Montserrat;color:#2a1d0c;background:var(--goldfoil);padding:8px 12px;border-radius:12px;flex:none}
+
+.zoneTitle{margin:6px 4px 14px;display:flex;flex-direction:column;gap:4px}.zoneTitle b{font:600 12px Montserrat;letter-spacing:.16em;text-transform:uppercase;color:#f3d58c}.zoneTitle span{font-size:13px;color:var(--muted);line-height:1.4}
+.zoneTitle.mine{margin-top:34px;padding-top:22px;border-top:1px solid rgba(214,174,90,.3)}
+.acc.tool>summary .n{background:transparent;border:1.5px solid #d6ae5a;color:#f3d58c}
+.priceRow .pn small.solo{display:block;font-size:11px;color:#f6dc94;margin-top:4px;line-height:1.3}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90px}
 /* vidrio esmerilado como la tabla de precios del catálogo */
 .acc{background:rgba(12,9,22,.55)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(214,174,90,.38)!important;box-shadow:0 14px 34px rgba(0,0,0,.35)}
@@ -158,10 +163,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
   </section>
 
   <section>
+    <div class="zoneTitle"><b>Pedido nuevo · paso a paso</b><span>Seguí los pasos en orden, del 1 al 6. Cada paso trae su mensaje de WhatsApp.</span></div>
     <details class="acc" id="accClient">
-      <summary><span class="n">1</span>Cliente y pedido</summary>
+      <summary><span class="n">1</span><span class="stx">Cargar el pedido<small id="st1" data-def="Datos del cliente, qué compra y presupuesto">Datos del cliente, qué compra y presupuesto</small></span></summary>
       <div class="accBody">
-        <div class="row" style="margin-bottom:12px"><button class="btn small ghost" id="newClient">Empezar cliente nuevo</button></div>
+        <div class="row" style="margin-bottom:12px"><button class="btn small" id="newClient">Limpiar todo y empezar cliente nuevo</button></div>
         <div class="fields two">
           <div><label>Nombre del cliente</label><input id="c_nombre" placeholder="Quién te compra"></div>
           <div><label>WhatsApp del cliente</label><input id="c_tel" inputmode="tel" placeholder="11 5555 5555"></div>
@@ -181,17 +187,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div id="pedidoRes" class="pedidoRes"></div>
         <div class="groupTitle">Qué compra</div>
         <div id="items" class="items"></div>
+        <p class="hint" id="itemsNote" style="margin-top:8px"></p>
         <div id="total" class="quote"></div>
+        <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
+        <div class="chips msgTabs"><button class="chip" data-msg="presupuesto">Presupuesto</button><button class="chip" data-msg="sena">Pedir la seña</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
+        <div class="msgSpot"><div id="msgWrap"><textarea id="msgBox" style="min-height:170px;margin-top:10px"></textarea>
+        <div class="row" style="margin-top:10px"><a class="btn" id="msgOpen" target="_blank" rel="noopener" href="#">Enviar por WhatsApp al cliente</a><button class="btn ghost" id="msgCopy">Copiar mensaje</button></div></div></div>
+        <div class="groupTitle">Estado del pedido</div>
+        <p class="hint">Cuando te llega la seña, tocá "Señado".</p>
+        <div class="chips estados"><button class="chip" data-estado="pedido">Pedido</button><button class="chip" data-estado="senado">Señado</button></div>
+        <div class="row" style="margin-top:14px"><button class="btn ghost" id="saveJob2">Guardar cliente</button></div>
       </div>
     </details>
 
     <details class="acc" id="accDesign">
-      <summary><span class="n">2</span><span class="stx">Elegí el diseño<small id="dsgState">Si pegaste el pedido del cliente, ya queda elegido solo</small></span></summary>
+      <summary><span class="n">2</span><span class="stx">Elegir el diseño<small id="dsgState">Si pegaste el pedido del cliente, ya queda elegido solo</small></span></summary>
       <div class="accBody" id="designBody"></div>
     </details>
 
     <details class="acc" id="accData">
-      <summary><span class="n">3</span>Datos de la invitación</summary>
+      <summary><span class="n">3</span><span class="stx">Completar la invitación<small id="st3" data-def="Nombre, fecha, lugar y detalles">Nombre, fecha, lugar y detalles</small></span></summary>
       <div class="accBody">
         <p class="hint">Si pegaste el pedido, ya está casi todo. Revisá y corregí acá: la vista previa cambia sola. Lo que dejes vacío no aparece.</p>
         <div class="fields two">
@@ -200,6 +215,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         </div>
         <div class="fields two" style="margin-top:12px">
           <div><label>Nombre / novios</label><input id="f_nombre"></div>
+          <div><label>Tamaño del nombre <small id="tamNombreV"></small></label><input id="f_tamNombre" type="range" min="60" max="140" step="5"><small class="hint">si el nombre se ve grande o choca con el borde, achicalo acá (sirve para la imagen, el PDF, la animada y la web)</small></div>
           <div><label>Letra del nombre</label><select id="f_letra"><option>Great Vibes</option><option>Allura</option><option>Pinyon Script</option><option>Parisienne</option><option>Fredoka</option></select></div>
         </div>
         <div class="fields" style="margin-top:12px" id="edadWrap"><div><label>Número grande de fondo <small>(ej: XV, 40, 1)</small></label><input id="f_numero"></div></div>
@@ -211,6 +227,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div><label>Hora</label><input type="time" id="f_hora"></div>
           <div><label>Lugar</label><input id="f_lugar" placeholder="Parroquia, salón, quinta…"></div>
           <div><label>Dirección</label><input id="f_direccion" placeholder="Calle 123, Ciudad"></div>
+          <div style="grid-column:1/-1"><label>Link de ubicación <small>(Google Maps o Waze; si el cliente lo mandó, el botón lleva al lugar exacto)</small></label><input id="f_mapa" inputmode="url" placeholder="Link de Google Maps o Waze"></div>
         </div>
         <details class="sub" style="margin-top:12px">
           <summary>Después festejamos en… <span>opcional</span></summary>
@@ -218,12 +235,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
             <div><label>Lugar de la fiesta</label><input id="f_lugar2"></div>
             <div><label>Hora</label><input type="time" id="f_hora2"></div>
             <div style="grid-column:1/-1"><label>Dirección</label><input id="f_direccion2"></div>
+            <div style="grid-column:1/-1"><label>Link de ubicación de la fiesta</label><input id="f_mapa2" inputmode="url" placeholder="Link de Google Maps o Waze"></div>
           </div>
         </details>
 
-        <div class="groupTitle">Familia y detalles</div>
-        <div class="fields"><div><label>Padres, padrinos, etc. <small>(un renglón por línea)</small></label><textarea id="f_padres"></textarea></div></div>
-        <div class="fields" style="margin-top:12px"><div><label>Programa del festejo <small>(para la web: un renglón por momento, ej: 17:00 Recepción)</small></label><textarea id="f_programa"></textarea></div></div>
+        <div class="groupTitle">Detalles</div>
+        <textarea id="f_padres" hidden></textarea>
+        <div class="fields" style="margin-top:12px"><div><label>Programa del festejo <small>(un renglón por momento, ej: 11:00 Recepción. Si el cliente no quiere, dejalo vacío)</small></label><textarea id="f_programa"></textarea></div></div>
         <div class="fields" style="margin-top:12px;display:none" id="galField"><div><label>Fotos para la galería de la web <small>(hasta 3, opcional)</small></label><input type="file" accept="image/*" multiple id="f_gal"><small id="galInfo" class="hint"></small></div></div>
         <div class="fields two" style="margin-top:12px">
           <div><label>WhatsApp para confirmar <small>(con código, ej: 5491155555555)</small></label><input id="f_wa" inputmode="tel"></div>
@@ -231,10 +249,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div><label>Código de vestimenta <small>(opcional)</small></label><input id="f_dress"></div>
           <div><label>Alias o CBU para regalos <small>(opcional)</small></label><input id="f_alias"></div>
         </div>
-        <div class="fields" style="margin-top:12px"><div><label><input type="checkbox" id="f_premium" style="width:auto;margin-right:8px;vertical-align:middle">Web Premium <small>(sobre que se abre, canción de los novios y botón para subir fotos)</small></label></div></div>
+        <div class="fields" style="margin-top:12px"><div><label><input type="checkbox" id="f_premium" style="width:auto;margin-right:8px;vertical-align:middle">Web Premium <small>(sobre que se abre, la canción elegida y botón para subir fotos)</small></label></div></div>
         <div class="fields two" style="margin-top:12px;display:none" id="premBox">
           <div><label>Canción <small>(MP3 que te manda el cliente; si no hay, no aparece el botón de música)</small></label><input type="file" accept="audio/*" id="f_musica"><small id="musInfo" class="hint"></small></div>
-          <div><label>Link del álbum para subir fotos <small>(Google Fotos o Drive compartido)</small></label><input id="f_fotos" placeholder="https://photos.app.goo.gl/..."></div>
+          <div><label>Link del álbum para subir fotos <small>(Google Fotos o Drive compartido)</small></label><input id="f_fotos" placeholder="https://photos.app.goo.gl/..."><small class="hint" style="display:block;margin-top:6px">Lo crea el cliente gratis en Google Fotos: "Nuevo", "Álbum compartido", "Compartir" y copia el link. Las fotos de los invitados quedan en su álbum. Si no lo manda, pedíselo con el mensaje "Presupuesto".</small></div>
         </div>
         <div class="fields" style="margin-top:12px"><div><label><input type="checkbox" id="f_showConfirm" style="width:auto;margin-right:8px;vertical-align:middle">Mostrar el teléfono de confirmación en la imagen</label></div></div>
 
@@ -247,17 +265,40 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
       </div>
     </details>
 
-    <details class="acc" id="accExport">
-      <summary><span class="n">4</span>Muestra y entrega</summary>
+    <details class="acc" id="accSample">
+      <summary><span class="n">4</span><span class="stx">Mandar la muestra<small id="st4" data-def="Con marca de agua, antes del pago final">Con marca de agua, antes del pago final</small></span></summary>
       <div class="accBody">
-        <div class="groupTitle" style="margin-top:0;border:0;padding-top:0">Antes del pago</div>
-        <div class="exports"><button class="btn wide" id="exMuestra">Muestra con marca de agua<small>para que el cliente vea cómo queda antes de pagar</small></button></div>
-        <div class="groupTitle">Entrega final, sin marca</div>
+        <div class="exports"><button class="btn wide" id="exMuestraWeb" style="display:none">Enviar la muestra de la web<small>la sube con marca de agua y pone el link en el mensaje, que se envía directo al chat del cliente</small></button><button class="btn wide" id="exMuestraPdf" style="display:none">Enviar la muestra del PDF<small>el PDF interactivo con marca de agua en todas las hojas y el mensaje ya escrito</small></button><button class="btn wide" id="exMuestraVid" style="display:none">Enviar la muestra de la imagen animada<small>con marca de agua y el mensaje ya escrito · tarda unos 45 segundos</small></button><button class="btn wide" id="exMuestra">Enviar la muestra en imagen (JPG)<small>con marca de agua y el mensaje ya escrito. En el celu se abre directo, sin buscar en la galería</small></button><button class="btn wide" id="webPrevBtn3" style="display:none">Ver la invitación web<small>con marca de agua, así la ve el cliente</small></button></div>
+        <p class="hint" id="muestraWebRes" style="margin-top:10px"></p>
+        <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
+        <div class="chips msgTabs"><button class="chip" data-msg="muestra">Muestra</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
+        <div class="msgSpot"></div>
+        <div class="groupTitle">Cambios de la muestra</div>
+        <div class="camb"><span id="cambTxt"></span><button class="btn small ghost" id="cambMas" type="button">+1 cambio</button><button class="btn small ghost" id="cambMenos" type="button">−1</button></div>
+      </div>
+    </details>
+
+    <details class="acc" id="accPay">
+      <summary><span class="n">5</span><span class="stx">Cobrar el resto<small id="st5" data-def="Cuando el cliente aprueba la muestra">Cuando el cliente aprueba la muestra</small></span></summary>
+      <div class="accBody">
+        <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
+        <div class="chips msgTabs"><button class="chip" data-msg="pago">Pago del resto</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
+        <div class="msgSpot"></div>
+        <div class="groupTitle">Estado del pedido</div>
+        <p class="hint">Cuando te llega el pago, tocá "Pagado".</p>
+        <div class="chips estados"><button class="chip" data-estado="pagado">Pagado</button></div>
+      </div>
+    </details>
+
+    <details class="acc" id="accExport">
+      <summary><span class="n">6</span><span class="stx">Producir y entregar<small id="st6" data-def="Archivos finales sin marca de agua">Archivos finales sin marca de agua</small></span></summary>
+      <div class="accBody">
+        <div class="groupTitle" style="margin-top:0;border:0;padding-top:0">Archivos finales, sin marca</div>
         <div class="exports">
           <button class="btn wide" id="exShare">Enviar imagen por WhatsApp<small>en el celu abre la lista para compartir</small></button>
           <button class="btn" id="exPng">Imagen PNG<small>para estados y chats</small></button>
           <button class="btn" id="exPdf">PDF interactivo<small>varias hojas con botones</small></button>
-          <button class="btn" id="exVid">Video animado<small>tarda unos 10 segundos</small></button>
+          <button class="btn" id="exVid">Imagen animada<small>MP4 con música · tarda unos 45 segundos</small></button>
           <button class="btn" id="exWeb">Página web<small id="exWebSub">archivo listo para subir</small></button>
           <button class="btn wide" id="webPrevBtn2" style="display:none">Ver la invitación web<small>así la va a ver el cliente</small></button>
           <button class="btn wide" id="exPubWeb">Publicar la web y copiar el link<small>queda online hasta 3 meses después del evento y se borra sola</small></button>
@@ -266,34 +307,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <p class="hint" style="margin-top:14px">El PDF y la página web traen los botones <b>Google Maps</b>, <b>Waze</b>, <b>Agendar en mi calendario</b> y <b>Confirmar por WhatsApp</b>.</p>
         <div class="fields"><div><label>Link de la página web <small>(se completa solo al publicarla)</small></label><input id="c_link" placeholder="https://…"></div>
           <div><label>Otros links entregados <small>(Drive, video, PDF… uno por renglón)</small></label><textarea id="c_links" style="min-height:64px" placeholder="https://…"></textarea></div></div>
-
-        <div class="groupTitle">Mensajes listos para WhatsApp</div>
-        <div class="chips" id="msgTabs">
-          <button class="chip" data-msg="presupuesto">Presupuesto</button>
-          <button class="chip" data-msg="sena">Seña</button>
-          <button class="chip" data-msg="muestra">Muestra</button>
-          <button class="chip" data-msg="pago">Pago del resto</button>
-          <button class="chip" data-msg="entrega">Entrega</button>
-          <button class="chip" data-msg="recordar">Recordatorio</button>
-        </div>
-        <textarea id="msgBox" style="min-height:170px;margin-top:10px"></textarea>
-        <div class="row" style="margin-top:10px"><button class="btn" id="msgCopy">Copiar mensaje</button><a class="btn ghost" id="msgOpen" target="_blank" rel="noopener" href="#">Abrir chat del cliente</a></div>
-
+        <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
+        <div class="chips msgTabs"><button class="chip" data-msg="entrega">Entrega</button></div>
+        <div class="msgSpot"></div>
         <div class="groupTitle">Estado del pedido</div>
-        <div class="chips" id="estados">
-          <button class="chip" data-estado="pedido">Pedido</button>
-          <button class="chip" data-estado="senado">Señado</button>
-          <button class="chip" data-estado="pagado">Pagado</button>
-          <button class="chip" data-estado="entregado">Entregado</button>
-        </div>
-        <div class="groupTitle">Cambios de la muestra</div>
-        <div class="camb"><span id="cambTxt"></span><button class="btn small ghost" id="cambMas" type="button">+1 cambio</button><button class="btn small ghost" id="cambMenos" type="button">−1</button></div>
+        <p class="hint">Cuando le mandaste todo, tocá "Entregado".</p>
+        <div class="chips estados"><button class="chip" data-estado="entregado">Entregado</button></div>
         <div class="row" style="margin-top:14px"><button class="btn ghost" id="saveJob">Guardar cliente</button></div>
       </div>
     </details>
 
-    <details class="acc" id="accJobs">
-      <summary><span class="n">5</span>Mis clientes</summary>
+    <div class="zoneTitle mine"><b>Mi negocio</b><span>Aparte del paso a paso: tus clientes, tus precios y tus diseños.</span></div>
+    <details class="acc tool" id="accJobs">
+      <summary><span class="n">★</span><span class="stx">Mis clientes<small>Fichas, buscador y respaldo</small></span></summary>
       <div class="accBody">
         <div class="chips" id="jobFilter">
           <button class="chip sel" data-f="activos">Sin entregar</button>
@@ -310,26 +336,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
       </div>
     </details>
 
-    <details class="acc" id="accMine">
-      <summary><span class="n">+</span>Sumar un diseño mío</summary>
-      <div class="accBody">
-        <p class="hint">Subí un fondo armado (vertical, idealmente 1080 × 1920) con espacio libre para el texto. Queda guardado en este equipo.</p>
-        <div class="fields two">
-          <div><label>Nombre del diseño</label><input id="m_nombre" placeholder="Ej: Comunión dorada"></div>
-          <div><label>Evento</label><select id="m_evento"></select></div>
-          <div><label>¿Dónde va el texto?</label><select id="m_zona"><option value="abajo">Abajo</option><option value="arriba">Arriba</option><option value="centro">Al centro</option></select></div>
-          <div><label>Color de letra</label><select id="m_tono"><option value="oscura">Oscura (fondos claros)</option><option value="clara">Clara (fondos oscuros)</option></select></div>
-          <div style="grid-column:1/-1"><label>Imagen</label><input type="file" accept="image/*" id="m_file"></div>
-        </div>
-        <div class="row" style="margin-top:12px"><button class="btn" id="m_add">Agregar diseño</button></div>
-      </div>
-    </details>
-
-    <details class="acc" id="accPrices">
-      <summary><span class="n">$</span>Precios y datos de cobro</summary>
+    <details class="acc tool" id="accPrices">
+      <summary><span class="n">$</span><span class="stx">Mis precios y datos de cobro<small>Cambiar precios y publicarlos en la página</small></span></summary>
       <div class="accBody">
         <p class="hint">Tus precios por formato: el anterior sale tachado y el actual al lado. Bodas y 15 años tienen su propio precio.</p>
-        <div id="priceEd" class="priceEd"></div>
+                <div id="priceEd" class="priceEd"></div>
         <div class="pubBox">
           <div class="row"><button class="btn" id="pubPrices" type="button">Publicar estos precios en la página</button></div>
           <div id="pubRes" class="pedidoRes"></div>
@@ -347,12 +358,29 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         </div>
       </div>
     </details>
+
+    <details class="acc tool" id="accMine">
+      <summary><span class="n">+</span><span class="stx">Subir un diseño mío<small>Usar un fondo propio que no está en el catálogo</small></span></summary>
+      <div class="accBody">
+        <p class="hint"><b>Para qué sirve:</b> si un cliente pide algo que no está en el catálogo, armás el fondo (por ejemplo en Canva, vertical 1080 × 1920, dejando lugar libre para el texto) y lo subís acá. El panel le escribe encima los datos del cliente y te arma la imagen JPG, el PDF y la imagen animada, igual que con los otros diseños.</p>
+        <p class="hint">Queda guardado solo en este equipo (no aparece en la página del catálogo). Después lo encontrás en el paso 2, dentro del evento que elijas. Para borrarlo, tocalo dos veces en el paso 2.</p>
+        <div class="fields two">
+          <div><label>Nombre del diseño</label><input id="m_nombre" placeholder="Ej: Comunión dorada"></div>
+          <div><label>Evento</label><select id="m_evento"></select></div>
+          <div><label>¿Dónde va el texto?</label><select id="m_zona"><option value="abajo">Abajo</option><option value="arriba">Arriba</option><option value="centro">Al centro</option></select></div>
+          <div><label>Color de letra</label><select id="m_tono"><option value="oscura">Oscura (fondos claros)</option><option value="clara">Clara (fondos oscuros)</option></select></div>
+          <div style="grid-column:1/-1"><label>Imagen</label><input type="file" accept="image/*" id="m_file"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="m_add">Agregar diseño</button></div>
+      </div>
+    </details>
   </section>
 </main>
 <button class="btn small" id="fab">Vista previa</button>
 <div class="toast" id="toast"></div>
 <div id="webPrev" role="dialog" aria-label="Vista previa de la invitación web"><div class="bar"><span>Vista previa · así la ve el cliente</span><span style="display:flex;gap:8px"><button class="btn small" id="webPrevDl">Descargar</button><button class="btn small ghost" id="webPrevClose">Cerrar</button></span></div><iframe sandbox="allow-scripts allow-popups allow-same-origin allow-forms" title="Invitación web"></iframe></div>
-<footer>Todo se guarda en este equipo. No se sube nada a internet.</footer>
+<button id="newVer" hidden style="position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;padding:14px;border-radius:14px;border:0;background:linear-gradient(100deg,#b8913f,#f6dc94,#d6ae5a);color:#1a1208;font:600 15px Montserrat,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)">Hay una versión nueva del panel. Tocá acá para actualizar</button>
+<footer>Todo se guarda en este equipo. No se sube nada a internet.<br><small id="panelVer" style="opacity:.6"></small></footer>
 
 <script src="jspdf.umd.min.js"></script>
 <script src="../codigos.js"></script>
@@ -390,10 +418,11 @@ function fmtHora(h){return h?h.replace(/^0(\d)/,'$1')+' hs':''}
 function fmtCorta(s){const d=parseDate(s);return d?d.getDate()+'/'+(d.getMonth()+1):''}
 
 /* ============ plantillas ============ */
-const IMG_SRC={'inf-osito-cumple':'img/inf-osito-cumple.jpg','web-estrellas':'img/web-estrellas.jpg','paloma-celeste':'img/paloma-celeste.jpg','paloma-rosa':'img/paloma-rosa.jpg','cuna-celeste':'img/cuna-celeste.jpg','cuna-rosa':'img/cuna-rosa.jpg',boda1:'img/boda1.jpg',boda2:'img/boda2.jpg',boda3:'img/boda3.jpg','paloma-verde':'img/paloma-verde.jpg','paloma-lila':'img/paloma-lila.jpg','cuna-verde':'img/cuna-verde.jpg','cuna-lila':'img/cuna-lila.jpg','baby-arcoiris':'img/baby-arcoiris.jpg','baby-ciguena':'img/baby-ciguena.jpg','inf-mariposas':'img/inf-mariposas.jpg','inf-ballet':'img/inf-ballet.jpg','inf-pasteleria':'img/inf-pasteleria.jpg','inf-autos':'img/inf-autos.jpg','inf-helados':'img/inf-helados.jpg','inf-espacio':'img/inf-espacio.jpg','inf-futbol':'img/inf-futbol.jpg','inf-granja':'img/inf-granja.jpg','inf-dinosaurios':'img/inf-dinosaurios.jpg','inf-piratas':'img/inf-piratas.jpg','inf-bloques':'img/inf-bloques.jpg','inf-princesa':'img/inf-princesa.jpg','inf-sirenas':'img/inf-sirenas.jpg','inf-superheroe':'img/inf-superheroe.jpg','inf-unicornio':'img/inf-unicornio.jpg','inf-invierno':'img/inf-invierno.jpg','inf-primer-luna':'img/inf-primer-luna.jpg','inf-primer-ciervo':'img/inf-primer-ciervo.jpg','inf-primer-ovejita':'img/inf-primer-ovejita.jpg','inf-osito':'img/inf-osito.jpg','inf-primer-ositos':'img/inf-primer-ositos.jpg','inf-safari':'img/inf-safari.jpg','baby-globo':'img/baby-globo.jpg','baby-telon':'img/baby-telon.jpg','web-bloques':'img/web-bloques.jpg','web-pixeles':'img/web-pixeles.jpg','web-autos':'img/web-autos.jpg','web-sheriff':'img/web-sheriff.jpg','saten':'img/saten.jpg','xv-vestido':'img/xv-vestido.jpg','xv-zapato':'img/xv-zapato.jpg','xv-cajita':'img/xv-cajita.jpg','xv-carruaje':'img/xv-carruaje.jpg','xv-trono':'img/xv-trono.jpg','xv-corona':'img/xv-corona.jpg','boda-saten':'img/boda-saten.jpg','boda-torta2':'img/boda-torta2.jpg','boda-vestido':'img/boda-vestido.jpg','boda-ramo':'img/boda-ramo.jpg','boda-anillos2':'img/boda-anillos2.jpg','boda-arco':'img/boda-arco.jpg','boda-torta':'img/boda-torta.jpg','boda-sobre':'img/boda-sobre.jpg','boda-glorieta':'img/boda-glorieta.jpg','boda-vinedo':'img/boda-vinedo.jpg','boda-playa':'img/boda-playa.jpg','boda-lavanda':'img/boda-lavanda.jpg','boda-peonias':'img/boda-peonias.jpg'};
+const IMG_SRC={'com-celeste':'img/com-celeste.jpg','com-rosa':'img/com-rosa.jpg','com-marfil':'img/com-marfil.jpg','web-comunion':'img/web-comunion.jpg','web-autos-portada':'img/web-autos-portada.jpg','web-estrellas-portada':'img/web-estrellas-portada.jpg','web-bloques-portada':'img/web-bloques-portada.jpg','web-pixeles-portada':'img/web-pixeles-portada.jpg','web-sheriff-portada':'img/web-sheriff-portada.jpg','web-gamer-portada':'img/web-gamer-portada.jpg','inf-osito-cumple':'img/inf-osito-cumple.jpg','web-estrellas':'img/web-estrellas.jpg','web-gamer':'img/web-gamer.jpg','paloma-celeste':'img/paloma-celeste.jpg','paloma-rosa':'img/paloma-rosa.jpg','cuna-celeste':'img/cuna-celeste.jpg','cuna-rosa':'img/cuna-rosa.jpg',boda1:'img/boda1.jpg',boda2:'img/boda2.jpg',boda3:'img/boda3.jpg','paloma-verde':'img/paloma-verde.jpg','paloma-lila':'img/paloma-lila.jpg','cuna-verde':'img/cuna-verde.jpg','cuna-lila':'img/cuna-lila.jpg','baby-arcoiris':'img/baby-arcoiris.jpg','baby-ciguena':'img/baby-ciguena.jpg','inf-mariposas':'img/inf-mariposas.jpg','inf-ballet':'img/inf-ballet.jpg','inf-pasteleria':'img/inf-pasteleria.jpg','inf-autos':'img/inf-autos.jpg','inf-helados':'img/inf-helados.jpg','inf-espacio':'img/inf-espacio.jpg','inf-futbol':'img/inf-futbol.jpg','inf-granja':'img/inf-granja.jpg','inf-dinosaurios':'img/inf-dinosaurios.jpg','inf-piratas':'img/inf-piratas.jpg','inf-bloques':'img/inf-bloques.jpg','inf-princesa':'img/inf-princesa.jpg','inf-sirenas':'img/inf-sirenas.jpg','inf-superheroe':'img/inf-superheroe.jpg','inf-unicornio':'img/inf-unicornio.jpg','inf-invierno':'img/inf-invierno.jpg','inf-primer-luna':'img/inf-primer-luna.jpg','inf-primer-ciervo':'img/inf-primer-ciervo.jpg','inf-primer-ovejita':'img/inf-primer-ovejita.jpg','inf-osito':'img/inf-osito.jpg','inf-primer-ositos':'img/inf-primer-ositos.jpg','inf-safari':'img/inf-safari.jpg','baby-globo':'img/baby-globo.jpg','baby-telon':'img/baby-telon.jpg','web-bloques':'img/web-bloques.jpg','web-pixeles':'img/web-pixeles.jpg','web-autos':'img/web-autos.jpg','web-sheriff':'img/web-sheriff.jpg','saten':'img/saten.jpg','xv-vestido':'img/xv-vestido.jpg','xv-zapato':'img/xv-zapato.jpg','xv-cajita':'img/xv-cajita.jpg','xv-carruaje':'img/xv-carruaje.jpg','xv-trono':'img/xv-trono.jpg','xv-corona':'img/xv-corona.jpg','boda-saten':'img/boda-saten.jpg','boda-torta2':'img/boda-torta2.jpg','boda-vestido':'img/boda-vestido.jpg','boda-ramo':'img/boda-ramo.jpg','boda-anillos2':'img/boda-anillos2.jpg','boda-arco':'img/boda-arco.jpg','boda-torta':'img/boda-torta.jpg','boda-sobre':'img/boda-sobre.jpg','boda-glorieta':'img/boda-glorieta.jpg','boda-vinedo':'img/boda-vinedo.jpg','boda-playa':'img/boda-playa.jpg','boda-lavanda':'img/boda-lavanda.jpg','boda-peonias':'img/boda-peonias.jpg'};
 const IMGS={};
 
-const BASE={programa:'',kicker:'',titulo:'',nombre:'',letra:'Great Vibes',numero:'',frase:'',fecha:'2027-03-13',hora:'11:00',lugar:'',direccion:'',lugar2:'',hora2:'',direccion2:'',padres:'',wa:'',limite:'',dress:'',alias:'',showConfirm:false};
+const BASE={mapa:'',mapa2:'',programa:'',kicker:'',titulo:'',nombre:'',letra:'Great Vibes',numero:'',frase:'',fecha:'2027-03-13',hora:'11:00',lugar:'',direccion:'',lugar2:'',hora2:'',direccion2:'',padres:'',wa:'',limite:'',dress:'',alias:'',showConfirm:false};
+const D_COM={programa:'10:00 Misa de Primera Comunión\n12:30 Almuerzo\n15:30 Torta\n17:00 Despedida',kicker:'Te invito a mi',titulo:'Primera Comunión',frase:'Con la bendición de Dios y el amor de mi familia',fecha:'2027-11-06',hora:'10:00',lugar:'Parroquia San José',direccion:'Av. Libertador 2450, San Juan',lugar2:'Salón Jardín de Luz',hora2:'12:30',direccion2:'Calle Las Acacias 780, San Juan',wa:'5491155555555',limite:'2027-10-25',alias:'nombre.comunion'};
 const D_BAU={programa:'11:00 Ceremonia\n13:00 Almuerzo\n15:00 Torta\n16:30 Despedida',kicker:'Te invito a mi',titulo:'Bautismo',frase:'Con la bendición de Dios y el amor de mi familia',fecha:'2027-03-13',hora:'11:00',lugar:'Parroquia San José',direccion:'Av. Rivadavia 1234, CABA',lugar2:'Salón Las Acacias',hora2:'13:00',direccion2:'Belgrano 560, CABA',wa:'5491155555555',limite:'2027-03-01',alias:'mateo.bautismo'};
 const D_BODA={programa:'20:00 Ceremonia\n21:00 Recepción\n22:30 Cena y vals\n00:30 Fiesta',kicker:'Nos casamos',titulo:'',nombre:'Sofía & Martín',frase:'Queremos compartir con vos el comienzo de nuestra historia',fecha:'2027-04-17',hora:'20:00',lugar:'Estancia La Candelaria',direccion:'Ruta 6 km 12, Lobos',padres:'',wa:'5491155555555',limite:'2027-03-20',dress:'Elegante',alias:'sofiaymartin.boda'};
 const D_XV={programa:'21:30 Recepción\n22:30 Entrada y vals\n00:00 Brindis y torta\n01:00 Carnaval y fiesta',kicker:'Te invito a festejar',titulo:'Mis 15 años',nombre:'Valentina',numero:'XV',frase:'Una noche para recordar',fecha:'2027-05-22',hora:'21:30',lugar:'Salón Imperial',direccion:'Av. del Libertador 4500, CABA',wa:'5491155555555',limite:'2027-05-01',dress:'Elegante',alias:'vale.xv'};
@@ -412,6 +441,10 @@ const TEMPLATES=[
  {id:'bau-paloma-lila',ev:'Bautismo',name:'Paloma · lila',img:'paloma-lila',zone:[.635,.965],maxW:.84,ink:'#3a2050',soft:'#4d3366',gold:GOLD_DEEP,glow:'rgba(255,255,255,.8)',page:'#efe6f3',d:{...D_BAU,nombre:'Valentina'}},
  {id:'bau-cuna-verde',ev:'Bautismo',name:'Cuna · verde',img:'cuna-verde',zone:[.045,.485],maxW:.64,ink:'#1f4a3c',soft:'#3a6b5a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.6)',page:'#e3f3ec',d:{...D_BAU,nombre:'Nombre'}},
  {id:'bau-cuna-lila',ev:'Bautismo',name:'Cuna · lila',img:'cuna-lila',zone:[.045,.485],maxW:.64,ink:'#3a2050',soft:'#4d3366',gold:GOLD_DEEP,glow:'rgba(255,255,255,.8)',page:'#efe6f3',d:{...D_BAU,nombre:'Valentina'}},
+ {id:'com-celeste',ev:'Comunión',name:'Cáliz · celeste',img:'com-celeste',zone:[.07,.46],maxW:.8,ink:'#1d4468',soft:'#335f8a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.7)',page:'#e3f0f8',d:{...D_COM,nombre:'Nombre'}},
+ {id:'com-rosa',ev:'Comunión',name:'Cáliz · rosa',img:'com-rosa',zone:[.07,.46],maxW:.8,ink:'#6b2c45',soft:'#9a5468',gold:GOLD_DEEP,glow:'rgba(255,255,255,.7)',page:'#fbe9e8',d:{...D_COM,nombre:'Nombre'}},
+ {id:'com-marfil',ev:'Comunión',name:'Cáliz · marfil y salvia',img:'com-marfil',zone:[.07,.46],maxW:.8,ink:'#3f4a37',soft:'#667455',gold:GOLD_DEEP,glow:'rgba(255,255,255,.7)',page:'#f6efdc',d:{...D_COM,nombre:'Nombre'}},
+ {id:'web-comunion',hidden:true,ev:'Comunión',name:'Comunión I (web)',img:'web-comunion',zone:[.6,.95],maxW:.8,ink:'#1d4468',soft:'#335f8a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.7)',page:'#e3f0f8',d:{...D_COM,nombre:'Nombre'}},
  {id:'baby-arcoiris',noCard:true,ev:'Baby shower',name:'Arcoíris (Baby shower II)',img:'baby-arcoiris',zone:[.13,.6],maxW:.6,ink:'#2f5a4c',soft:'#4a7566',gold:GOLD_DEEP,glow:'rgba(255,255,255,.7)',page:'#dcefe6',d:{...D_BABY}},
  {id:'baby-ciguena',noCard:true,ev:'Baby shower',name:'Cigüeña (Baby shower II)',img:'baby-ciguena',zone:[.43,.87],maxW:.74,ink:'#2f5a4c',soft:'#4a7566',gold:GOLD_DEEP,glow:'rgba(255,255,255,.7)',page:'#dcefe6',d:{...D_BABY}},
  {id:'boda-saten',coverY:20,ev:'Bodas',name:'Alianzas de oro',img:'boda-saten',noCard:true,zone:[.04,.40],maxW:.78,ink:'#4a3222',soft:'#6e5440',gold:GOLD_DEEP,glow:'rgba(250,246,240,.95)',page:'#f1ebe3',d:{...D_BODA,nombre:'Florencia & Santiago'}},
@@ -434,11 +467,12 @@ const TEMPLATES=[
  {id:'boda-esmeralda',ev:'Bodas',name:'Esmeralda',kind:'gala',deco:true,bgA:'#167a5a',bgB:'#03170f',zone:[.12,.93],maxW:.8,ink:'#f4ecd6',soft:'#cfd9c4',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.4)',page:'#03170f',dark:true,d:{...D_BODA,nombre:'Valentina & Joaquín',numero:'',fecha:'2027-10-09',hora:'20:30',lugar:'Finca Las Magnolias',direccion:'Ruta 40 km 8, San Juan',alias:'vale.joaco.boda'}},
  {id:'baby-globo',noCard:true,ev:'Baby shower',name:'Globo (Baby shower III)',img:'baby-globo',zone:[.33,.70],maxW:.48,ink:'#2f5a4c',soft:'#4a7566',gold:GOLD_DEEP,glow:'rgba(255,255,255,.8)',page:'#dcefe6',d:{...D_BABY,nombre:'Nombre'}},
  {id:'baby-telon',noCard:true,ev:'Baby shower',name:'Telón (Baby shower IV)',img:'baby-telon',zone:[.22,.72],maxW:.48,ink:'#f4ecd6',soft:'#d7e6dc',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.45)',page:'#0b3b33',dark:true,d:{...D_BABY,nombre:'Nombre'}},
- {id:'web-bloques',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Bloques (web)',img:'web-bloques',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#1b2a6b',dark:true,d:{...D_INF,nombre:'Mateo',fecha:'2026-12-12',hora:'16:00',lugar:'Salón Mundo Bloques'}},
+ {id:'web-bloques',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Bloques (web)',img:'web-bloques',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#1f5fe0',dark:true,d:{...D_INF,nombre:'Mateo',fecha:'2026-12-12',hora:'16:00',lugar:'Salón Mundo Bloques'}},
  {id:'web-pixeles',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Pixeles (web)',img:'web-pixeles',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#5aa9e6',d:{...D_INF,nombre:'Mateo',fecha:'2026-12-12',hora:'16:00',lugar:'Salón Mundo Cubos'}},
  {id:'web-autos',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Autos (web)',img:'web-autos',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#1c1c22',dark:true,d:{...D_INF,nombre:'Mateo'}},
- {id:'web-estrellas',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Estrellas (web)',img:'web-estrellas',zone:[.1,.9],maxW:.8,ink:'#6b2a5a',soft:'#8a4a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fff3f9',d:{...D_INF,nombre:'Sofía'}},
+ {id:'web-estrellas',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Estrellas (web)',img:'web-estrellas',zone:[.1,.9],maxW:.8,ink:'#6b2a5a',soft:'#8a4a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#e3b0e6',d:{...D_INF,nombre:'Sofía'}},
  {id:'web-sheriff',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Sheriff (web)',img:'web-sheriff',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#2f7fd1',dark:true,d:{...D_INF,nombre:'Marcos'}},
+ {id:'web-gamer',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Batalla gamer (web)',img:'web-gamer',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#1a0a5c',dark:true,d:{...D_INF,nombre:'Mateo'}},
  {id:'xv-holo',look:'premium',accent:'#c86bff',coverY:23,ev:'15 años',name:'XV Holográfica',img:'xv-corona',noCard:true,zone:[.05,.44],maxW:.76,ink:'#fbf2ff',soft:'#e6d3f0',gold:GOLD_LIGHT,glow:'rgba(40,5,40,.85)',page:'#3a0d3a',dark:true,d:{...D_XV,nombre:'Emilia',alias:'emi.xv.2027'}},
  {id:'xv-vestido',coverY:24,ev:'15 años',name:'Vestido soñado',img:'xv-vestido',noCard:true,zone:[.05,.45],maxW:.76,ink:'#f7f1ff',soft:'#d8cfee',gold:GOLD_LIGHT,glow:'rgba(8,8,30,.85)',page:'#0d0f2a',dark:true,d:{...D_XV}},
  {id:'xv-zapato',coverY:26,ev:'15 años',name:'Zapato de cristal',img:'xv-zapato',noCard:true,zone:[.06,.5],maxW:.76,ink:'#6a2f3a',soft:'#86505a',gold:GOLD_DEEP,glow:'rgba(255,240,235,.95)',page:'#f3c9bf',d:{...D_XV,nombre:'Martina'}},
@@ -477,7 +511,7 @@ const TEMPLATES=[
 const tplById=id=>TEMPLATES.find(t=>t.id===id);
 
 /* ============ estado ============ */
-const NEW_CLIENT=()=>({nombre:'',tel:'',items:['tarjeta'],estado:'pedido',link:''});
+const NEW_CLIENT=()=>({nombre:'',tel:'',items:[],estado:'pedido',link:''});
 let state={tpl:TEMPLATES[0].id,data:{...BASE,...TEMPLATES[0].d},foto:null,fotoBlob:null,jobId:null,client:NEW_CLIENT(),blank:true};
 
 /* ============ dibujo de texto ============ */
@@ -485,7 +519,7 @@ function setFont(ctx,style,size,fam){ctx.font=`${style} ${Math.round(size)}px ${
 function spacedWidth(ctx,txt,sp){let w=0;for(const ch of txt)w+=ctx.measureText(ch).width;return w+sp*Math.max(0,[...txt].length-1)}
 function drawSpaced(ctx,txt,cx,y,sp){const w=spacedWidth(ctx,txt,sp);let x=cx-w/2;const al=ctx.textAlign;ctx.textAlign='left';for(const ch of txt){ctx.fillText(ch,x,y);x+=ctx.measureText(ch).width+sp}ctx.textAlign=al;return w}
 function goldGrad(ctx,x0,x1,y,stops){const g=ctx.createLinearGradient(x0,y-40,x1,y+40);stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c));return g}
-function fitSize(ctx,txt,style,size,fam,maxW,sp=0){let s=size;for(let i=0;i<40;i++){setFont(ctx,style,s,fam);const w=sp?spacedWidth(ctx,txt,sp*s/size):ctx.measureText(txt).width;if(w<=maxW)break;s*=.95}return s}
+function fitSize(ctx,txt,style,size,fam,maxW,sp=0){if(txt&&state.data&&txt===state.data.nombre)size*=(+state.data.tamNombre||100)/100;let s=size;for(let i=0;i<40;i++){setFont(ctx,style,s,fam);const w=sp?spacedWidth(ctx,txt,sp*s/size):ctx.measureText(txt).width;if(w<=maxW)break;s*=.95}return s}
 function wrap(ctx,txt,maxW){const words=txt.split(/\s+/);const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
 
 /* ============ estilos con personalidad (look) ============ */
@@ -552,11 +586,11 @@ function buildLook(ctx,tpl,d,opt){
       if(t!=null&&t>0&&t<1){const x=cx-w/2-200+(w+400)*t;const gg=ctx.createLinearGradient(x-110,0,x+110,0);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(.5,'rgba(255,255,255,.95)');gg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gg;ctx.fillText(d.nombre,cx,by)}}});
     const cells=[];if(F)cells.push(['cal',(F.dia.slice(0,3)+' '+F.num).toUpperCase(),F.mes.toUpperCase()]);if(d.hora)cells.push(['clock',d.hora.replace(/^0/,''),'HS']);if(d.lugar){ctx.save();setFont(ctx,'600',34,SANS);const ws=d.lugar.toUpperCase().split(/\s+/);const half=Math.ceil(ws.length/2);cells.push(['pin',ws.slice(0,half).join(' '),ws.slice(half).join(' ')]);ctx.restore()}
     if(cells.length)items.push({h:190,draw(y,s){const bw=Math.min(W*.92,maxW*1.22),bh=136*s,x0=cx-bw/2,y0=y+26*s;const gold=goldGrad(ctx,x0,x0+bw,y0,tpl.gold);
-      ctx.save();ctx.strokeStyle=gold;ctx.lineWidth=2.6*s;ctx.shadowColor=acc;ctx.shadowBlur=18*s;roundRect(ctx,x0,y0,bw,bh,bh/2);ctx.stroke();ctx.restore();
+      /* 29/11 Sandra: sin barra ni recuadro; íconos finos y datos directo sobre la imagen */
       const cw=bw/cells.length;cells.forEach((c,i)=>{const cx0=x0+cw*i;if(i){ctx.strokeStyle=gold;ctx.lineWidth=1.6*s;ctx.beginPath();ctx.moveTo(cx0,y0+28*s);ctx.lineTo(cx0,y0+bh-28*s);ctx.stroke()}
         const ir=24*s,pad=i===0?40*s:22*s;const avail=cw-pad-2*ir-18*s-(i===cells.length-1?40*s:14*s);
         const f1=Math.min(fitSize(ctx,c[1],'700',36*s,SANS,avail),c[2]?fitSize(ctx,c[2],'600',30*s,SANS,avail)*1.2:99);
-        ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=6;({cal:icoCal,clock:icoClock,pin:icoPin})[c[0]](ctx,cx0+pad+ir,y0+bh/2,ir,'#f3d58c');
+        ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=6;ctx.shadowColor='rgba(20,0,25,.85)';ctx.shadowBlur=14*s;({cal:icoCal,clock:icoClock,pin:icoPin})[c[0]](ctx,cx0+pad+ir,y0+bh/2,ir,'#f3d58c');
         ctx.textAlign='left';const tx=cx0+pad+2*ir+18*s;setFont(ctx,'700',f1,SANS);ctx.fillStyle=tpl.ink;ctx.fillText(c[1],tx,y0+bh/2-(c[2]?6*s:-f1*.35));if(c[2]){setFont(ctx,'600',f1*.82,SANS);ctx.fillStyle='#f3d58c';ctx.fillText(c[2],tx,y0+bh/2+f1*.95)}ctx.restore()})}});
     if(d.direccion)items.push({h:56,draw(y,s){const sz=fitSize(ctx,d.direccion,'500',30*s,SANS,maxW);ctx.fillStyle=tpl.soft;ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=8;ctx.fillText(d.direccion,cx,y+40*s);noShadow()}});
     return items;
@@ -662,9 +696,9 @@ function buildItems(ctx,tpl,d,opt){
     const sub=[fd.getFullYear(),d.hora?fmtHora(d.hora).toUpperCase():''].filter(Boolean).join('  ·  ');
     setFont(ctx,'600',30*s,SANS);ctx.fillStyle=soft;glow();drawSpaced(ctx,sub,cx,y+190*s,6*s);noShadow();
   }})}
-  if(d.lugar||d.direccion){items.push({h:0,calc(s){return (d.lugar?64:0)+(d.direccion?44:0)+14},draw(y,s){let yy=y+14*s;if(d.lugar){const sz=fitSize(ctx,d.lugar,'600',52*s,SERIF,maxW);ctx.fillStyle=ink;glow();ctx.fillText(d.lugar,cx,yy+46*s);noShadow();yy+=62*s}if(d.direccion){fitSize(ctx,d.direccion,'500',31*s,SANS,maxW);ctx.fillStyle=soft;glow();ctx.fillText(d.direccion,cx,yy+32*s);noShadow()}}})}
+  if(d.lugar||d.direccion){items.push({h:0,calc(s){return (d.lugar?64:0)+(d.direccion?44:0)+14},draw(y,s){let yy=y+14*s;/* ícono de ubicación al lado del lugar (o de la dirección si no hay lugar) */const pin=(t,yc,h)=>{const w=ctx.measureText(t).width;icoPin(ctx,cx-w/2-h*.75,yc,h*.5,tpl.gold||ink)};if(d.lugar){const sz=fitSize(ctx,d.lugar,'600',52*s,SERIF,maxW-90*s);ctx.fillStyle=ink;glow();ctx.fillText(d.lugar,cx,yy+46*s);noShadow();pin(d.lugar,yy+30*s,46*s);yy+=62*s}if(d.direccion){fitSize(ctx,d.direccion,'500',31*s,SANS,maxW-(d.lugar?0:90*s));ctx.fillStyle=soft;glow();ctx.fillText(d.direccion,cx,yy+32*s);noShadow();if(!d.lugar)pin(d.direccion,yy+22*s,34*s)}}})}
   if(d.lugar2){items.push({h:0,calc(){return 46+56+(d.direccion2?42:0)+8},draw(y,s){let yy=y+8*s;const k=('Después festejamos'+(d.hora2?' · '+fmtHora(d.hora2):'')).toUpperCase();const sz=fitSize(ctx,k,'600',24*s,SANS,maxW,6*s);ctx.fillStyle=soft;glow();drawSpaced(ctx,k,cx,yy+30*s,6*s*sz/(24*s));yy+=46*s;fitSize(ctx,d.lugar2,'600',44*s,SERIF,maxW);ctx.fillStyle=ink;ctx.fillText(d.lugar2,cx,yy+40*s);yy+=56*s;if(d.direccion2){fitSize(ctx,d.direccion2,'500',29*s,SANS,maxW);ctx.fillStyle=soft;ctx.fillText(d.direccion2,cx,yy+31*s)}noShadow()}})}
-  if(d.padres&&!compact){const ls=d.padres.split('\n').map(x=>x.trim()).filter(Boolean);items.push({h:20+ls.length*50,draw(y,s){ls.forEach((l,i)=>{fitSize(ctx,l,'italic 500',40*s,SERIF,maxW);ctx.fillStyle=ink;glow();ctx.fillText(l,cx,y+54*s+i*50*s);noShadow()})}})}
+  if(false&&d.padres){const ls=d.padres.split('\n').map(x=>x.trim()).filter(Boolean);items.push({h:20+ls.length*50,draw(y,s){ls.forEach((l,i)=>{fitSize(ctx,l,'italic 500',40*s,SERIF,maxW);ctx.fillStyle=ink;glow();ctx.fillText(l,cx,y+54*s+i*50*s);noShadow()})}})}
   if(d.showConfirm&&d.wa&&!opt.noConfirm){items.push({h:58,draw(y,s){const t=('Confirmá tu asistencia'+(d.limite?' antes del '+fmtCorta(d.limite):'')+' · '+prettyPhone(d.wa)).toUpperCase();const sz=fitSize(ctx,t,'600',22*s,SANS,maxW,3*s);ctx.fillStyle=soft;glow();drawSpaced(ctx,t,cx,y+44*s,3*s*sz/(22*s));noShadow()}})}
   return items;
 }
@@ -761,9 +795,23 @@ function sparkles(ctx,t,tpl){const r=rand(5);for(let i=0;i<46;i++){const x=r()*W
 
 const pv=$('preview'),pctx=pv.getContext('2d');
 let anim=null;
-function curTpl(){return tplById(state.tpl)}
+function curTpl(){const t=tplById(state.tpl);if(t)return t;try{return customTpls.find(x=>x.id===state.tpl)}catch(e){}}
+/* estado de cada paso: verde con tilde cuando está completo, rojo con lo que falta */
+function stepUI(){try{const c=state.client||{},d=state.data||{},e=c.estado||'pedido';{const it=c.items||[],w=it.some(i=>/^web/.test(i)),p=it.includes('pdf'),v=it.includes('video'),j=it.includes('tarjeta')||!(w||p||v),sh=(id,on)=>{const b=$(id);if(b)b.style.display=on?'':'none'};sh('exMuestraWeb',w);sh('exMuestraPdf',p);sh('exMuestraVid',v);sh('exMuestra',j)}const act=!state.blank||!!(c.nombre||c.tel);
+  const faltan1=[!c.nombre&&'nombre del cliente',!c.tel&&'WhatsApp del cliente',!(c.items&&c.items.length)&&'qué compra'].filter(Boolean);
+  const faltan3=state.blank?['elegir el diseño primero']:(()=>{const T=(curTpl()||{}).d||{},m=k=>!d[k]||d[k]===T[k];/* lo que quedó igual al ejemplo del diseño cuenta como que falta */return [m('nombre')&&'nombre',m('fecha')&&'fecha',m('hora')&&'hora',m('lugar')&&'lugar',m('direccion')&&'dirección'].filter(Boolean)})();
+  const pag=e==='pagado'||e==='entregado';
+  const S={1:faltan1.length?(act?'Falta: '+faltan1.join(', '):null):'Listo: '+c.nombre.split(' ')[0]+' · '+money(totals().now),
+    2:state.blank?(act?'no':null):'ok',
+    3:faltan3.length?(act?'Falta: '+faltan3.join(', '):null):'Listo: '+d.nombre+' · '+(fiso(d.fecha)||''),
+    4:(c.muestraEl||(+c.cambios>0)||pag)?'Listo: muestra enviada':null,5:pag?'Listo: pagado':null,6:e==='entregado'?'Listo: entregado':null};
+  for(let i=1;i<=6;i++){const acc=['accClient','accDesign','accData','accSample','accPay','accExport'][i-1],sm=$(acc).querySelector('summary'),n=sm.querySelector('.n'),v=S[i],ok=!!v&&v!=='no'&&!/^Falta/.test(v);
+    sm.classList.toggle('done',ok);n.textContent=ok?'✓':String(i);
+    if(i===2){const x=$('dsgState');if(v==='no'){x.className='bad';x.textContent='Falta elegir el diseño'}continue}
+    const st=$('st'+i);st.className=ok?'ok':v?'bad':'';st.textContent=ok?'✓ '+v:v||st.dataset.def}}catch(err){}}
+let stepT=0;document.addEventListener('input',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});document.addEventListener('change',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});
 function dsgState(){const e=$('dsgState');if(!e)return;const w=state.web&&typeof webById==='function'&&webById(state.web);const t=curTpl();if(state.blank||!t){e.className='';e.textContent='Si pegaste el pedido del cliente, ya queda elegido solo'}else{e.className='ok';const ci=w?'w-'+w.dir:t.id;const cc=Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]===ci)||Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]==='w-'+Object.keys(DEMO_PAIR).find(x=>DEMO_PAIR[x]===t.id));e.textContent='✓ Ya elegido: '+(w?'invitación web '+w.name:t.name)+(cc?' · '+cc:'')+'. Tocá solo si querés cambiarlo.'}}
-function draw(){dsgState();if(anim)return;pctx.setTransform(1,0,0,1,0,0);pctx.clearRect(0,0,W,H);if(state.blank)return drawEmpty(pctx);render(pctx,curTpl(),state.data)}
+function draw(){dsgState();stepUI();if(anim)return;pctx.setTransform(1,0,0,1,0,0);pctx.clearRect(0,0,W,H);if(state.blank)return drawEmpty(pctx);render(pctx,curTpl(),state.data)}
 /* vista previa vacía: el panel no arranca con un diseño fijo; aparece el que pide el cliente */
 let LOGO=null;function drawEmpty(ctx){
   const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0d0a18');g.addColorStop(.55,'#160f28');g.addColorStop(1,'#0a0812');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -779,7 +827,16 @@ let LOGO=null;function drawEmpty(ctx){
   ['Pegá su mensaje en','"1 Cliente y pedido"','o elegí un diseño en','"2 Elegí el diseño"'].forEach((l,i)=>ctx.fillText(l,W/2,H*.7+i*58+(i>1?30:0)));
 }
 function needDesign(fn){return()=>{if(state.blank){toast('Primero pegá el pedido del cliente o elegí un diseño.');$('accDesign').open=true;return}return fn()}}
-let drawQ=0;function redraw(){cancelAnimationFrame(drawQ);drawQ=requestAnimationFrame(draw)}
+let drawQ=0;function redraw(){cancelAnimationFrame(drawQ);drawQ=requestAnimationFrame(draw);draftSoon()}
+/* borrador automático: el trabajo abierto se guarda solo y vuelve al abrir el panel (al ir y volver de WhatsApp) */
+const DRAFT_K='digi_borrador';let draftOn=false,draftT=0;
+function saveDraft(){if(!draftOn)return;try{if(state.blank&&!state.jobId){localStorage.removeItem(DRAFT_K);return}
+  localStorage.setItem(DRAFT_K,JSON.stringify({v:1,t:Date.now(),tpl:state.tpl,web:state.web||null,data:state.data,client:state.client,jobId:state.jobId||null,blank:!!state.blank,touched:!!state.touched,pedido:($('c_pedido')||{}).value||''}))}catch(e){}}
+function draftSoon(){clearTimeout(draftT);draftT=setTimeout(saveDraft,300)}
+function loadDraft(){try{const o=JSON.parse(localStorage.getItem(DRAFT_K)||'null');if(!o||!o.tpl||!(tplById(o.tpl)||customTpls.some(x=>x.id===o.tpl)))return false;
+  state.tpl=o.tpl;state.web=o.web||null;state.data={...BASE,...o.data};state.client={...NEW_CLIENT(),...o.client};state.jobId=o.jobId||null;state.blank=!!o.blank;state.touched=!!o.touched;if(o.pedido)$('c_pedido').value=o.pedido;return !state.blank}catch(e){return false}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveDraft()});
+addEventListener('pagehide',saveDraft);addEventListener('blur',saveDraft);
 
 function play(){if(anim||state.blank)return needDesign(()=>0)();const tpl=curTpl();const t0=performance.now();const dur=9;anim=true;const step=now=>{const t=(now-t0)/1000;pctx.setTransform(1,0,0,1,0,0);render(pctx,tpl,state.data,t);sparkles(pctx,t,tpl);if(t<dur)requestAnimationFrame(step);else{anim=null;draw()}};requestAnimationFrame(step)}
 
@@ -832,9 +889,9 @@ function selectTpl(id){
 }
 
 /* ============ formulario ============ */
-const FIELDS=['kicker','titulo','nombre','letra','numero','frase','fecha','hora','lugar','direccion','lugar2','hora2','direccion2','padres','programa','wa','limite','dress','alias','fotos'];
+const FIELDS=['kicker','titulo','nombre','letra','numero','frase','fecha','hora','lugar','direccion','mapa','lugar2','hora2','direccion2','mapa2','padres','programa','wa','limite','dress','alias','fotos','tamNombre'];
 function fillForm(){FIELDS.forEach(k=>{$('f_'+k).value=state.data[k]||''});$('f_showConfirm').checked=!!state.data.showConfirm;$('f_premium').checked=!!state.data.premium;$('premBox').style.display=state.data.premium?'':'none';$('musInfo').textContent=state.musicaBlob?'Canción cargada ✓':'';const t=curTpl();$('edadWrap').style.display=(t.kind==='gala')?'':'none';const pw=$('f_premium').closest('.fields');if(pw)pw.style.display=t.ev==='Bodas'?'':'none';if(t.ev!=='Bodas'&&state.data.premium){state.data.premium=false;$('f_premium').checked=false;$('premBox').style.display='none'}}
-FIELDS.forEach(k=>$('f_'+k).addEventListener('input',e=>{state.data[k]=e.target.value;state.touched=true;redraw()}));
+FIELDS.forEach(k=>$('f_'+k).addEventListener('input',e=>{state.data[k]=e.target.value;if(k==='tamNombre')$('tamNombreV').textContent=e.target.value+'%';state.touched=true;redraw()}));
 $('f_showConfirm').addEventListener('change',e=>{state.data.showConfirm=e.target.checked;redraw()});
 $('f_premium').addEventListener('change',e=>{state.data.premium=e.target.checked;state.touched=true;$('premBox').style.display=e.target.checked?'':'none';if(e.target.checked){const w=SET.products.find(p=>p.id==='webp');if(w&&!state.client.items.includes('webp')){state.client.items=state.client.items.filter(i=>i!=='web');state.client.items.push('webp');renderItems();renderMsg()}}});
 $('f_musica').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>9e6){toast('La canción pesa mucho (más de 9 MB). Pedí una versión más liviana.');e.target.value='';return}state.musicaBlob=f;$('musInfo').textContent='Canción cargada ✓ ('+(f.size/1e6).toFixed(1)+' MB)';e.target.value=''});
@@ -851,15 +908,20 @@ function toBlob(c,type='image/png',q){return new Promise(ok=>c.toBlob(ok,type,q)
 async function getDL(){try{return (window.claude&&window.claude.use)?await window.claude.use('downloads'):null}catch(e){return null}}
 async function download(blob,name){const dl=await getDL();if(dl){try{await dl.save({filename:name,data:blob})}catch(e){if(e&&e.code!=='declined')toast('No se pudo guardar el archivo ('+(e.code||e.message)+').')}return}plainDownload(blob,name)}
 function plainDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-async function shareOrDownload(blob,name,text){const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return 'share'}catch(e){if(e.name==='AbortError')return 'abort'}}await download(blob,name);return 'download'}
+/* en el celu se abre "Compartir" con el archivo de ESTE cliente (sin pasar por la galería): se elige WhatsApp y el chat del cliente */
+function listoTxt(r,que){const n=(state.client.nombre||'').split(' ')[0];return r==='share'?'¡Listo! En WhatsApp elegí el chat de '+(n||'tu cliente')+'.':(que||'El archivo')+' se descargó.'}
+async function shareOrDownload(blob,name,text){toast('Se abre Compartir: elegí WhatsApp y después el chat de '+((state.client.nombre||'').split(' ')[0]||'tu cliente')+'.');const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return 'share'}catch(e){if(e.name==='AbortError')return 'abort'}}await download(blob,name);return 'download'}
 
 function links(d){
   const q=[d.lugar,d.direccion].filter(Boolean).join(', ');
   const q2=[d.lugar2,d.direccion2].filter(Boolean).join(', ');
-  const maps=q?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q):'';
-  const waze=q?'https://waze.com/ul?q='+encodeURIComponent(d.direccion||q)+'&navigate=yes':'';
-  const maps2=q2?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q2):'';
-  const waze2=q2?'https://waze.com/ul?q='+encodeURIComponent(d.direccion2||q2)+'&navigate=yes':'';
+  /* si el cliente mandó el link de ubicación (Google Maps o Waze), el botón que corresponde lleva al lugar exacto */
+  const okM=u=>{u=String(u||'').trim();return /^https?:\/\/\S+$/i.test(u)?u:''},esW=u=>/waze\.com/i.test(u);
+  const m1=okM(d.mapa),m2=okM(d.mapa2);
+  const maps=(m1&&!esW(m1))?m1:q?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q):'';
+  const waze=(m1&&esW(m1))?m1:q?'https://waze.com/ul?q='+encodeURIComponent(d.direccion||q)+'&navigate=yes':'';
+  const maps2=(m2&&!esW(m2))?m2:q2?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q2):'';
+  const waze2=(m2&&esW(m2))?m2:q2?'https://waze.com/ul?q='+encodeURIComponent(d.direccion2||q2)+'&navigate=yes':'';
   const evName=[d.titulo,d.nombre].filter(Boolean).join(' de ')||'Evento';
   let cal='';
   if(d.fecha){const t=(d.hora||'12:00').replace(':','');const ds=d.fecha.replace(/-/g,'');const start=new Date(d.fecha+'T'+(d.hora||'12:00'));const end=new Date(start.getTime()+5*3600e3);const p=n=>String(n).padStart(2,'0');const e=end.getFullYear()+p(end.getMonth()+1)+p(end.getDate())+'T'+p(end.getHours())+p(end.getMinutes())+'00';cal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(evName)+'&dates='+ds+'T'+t+'00/'+e+'&location='+encodeURIComponent(q)+'&details='+encodeURIComponent('¡Te esperamos!')}
@@ -868,11 +930,11 @@ function links(d){
   return {maps,waze,maps2,waze2,cal,wa,evName};
 }
 
-async function exportPng(){status('Preparando imagen…');const b=await toBlob(fullCanvas());await download(b,fileBase()+'.png');status('Imagen lista.')}
+async function exportPng(){status('Preparando imagen…');const b=await toBlob(fullCanvas());const r=await shareOrDownload(b,fileBase()+'.png','');status(listoTxt(r,'La imagen'))}
 async function exportShare(){status('Preparando…');const b=await toBlob(fullCanvas(),'image/jpeg',.92);const r=await shareOrDownload(b,fileBase()+'.jpg','');status(r==='share'?'¡Listo!':r==='download'?'Se descargó la imagen: adjuntala en WhatsApp.':'')}
 
 /* ============ PDF interactivo en varias hojas (Sandra eligió la opción B, 28/11) ============
-   Hoja 1: la portada del diseño SIN fecha/hora/lugar. Después: Cuándo (+ Agendar), Programa, Dónde (+ Maps/Waze) y Confirmá (+ WhatsApp, regalos).
+   Hoja 1: la portada del diseño SIN fecha/hora/lugar. Después: Cuándo (+ Agendar), Programa, Dónde (+ Maps/Waze), Confirmá (+ WhatsApp, regalos) y Despedida (¡Gracias!).
    Usa solo los datos que ya se cargan; si falta un dato, esa parte o esa hoja no sale. Nada se repite. */
 const PDF_SIN_DATOS={fecha:'',hora:'',lugar:'',direccion:'',lugar2:'',hora2:'',direccion2:'',dress:'',padres:'',showConfirm:false};
 function rgba(hex,a){const n=parseInt(hex.replace('#',''),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
@@ -882,8 +944,11 @@ function pdfTema(tpl,d){const lum0=h=>{const n=parseInt(String(h).replace('#',''
     tit:kid?'"Fredoka", sans-serif':(tpl.look==='premium'?'"Playfair Display", Georgia, serif':SERIF),titW:kid?'700':(tpl.look==='premium'?'700':'600'),
     scr:`"${d.letra||'Great Vibes'}", cursive`,scrW:(d.letra||'')==='Fredoka'?'600':'400',btnInk:'#2a1d0c'}}
 function pdfFondo(x,tpl,d,T,fy){const c=document.createElement('canvas');c.width=W;c.height=H;drawBackground(c.getContext('2d'),tpl,{...d,numero:''},null);
-  x.fillStyle=tpl.page;x.fillRect(0,0,W,H);if(tpl.noText){const g0=x.createRadialGradient(W/2,H*.35,80,W/2,H*.5,H*.8);g0.addColorStop(0,shadeHex(tpl.page,T.dark?.12:.3));g0.addColorStop(1,shadeHex(tpl.page,T.dark?-.35:-.04));x.fillStyle=g0;x.fillRect(0,0,W,H)}else{x.save();x.filter='blur(28px)';const k=1.18;x.drawImage(c,-(W*(k-1))/2,-(H*(k-1))*fy,W*k,H*k);x.restore();}
-  const g=x.createLinearGradient(0,0,0,H);if(T.dark){g.addColorStop(0,rgba(tpl.page,.80));g.addColorStop(.5,rgba(tpl.page,.70));g.addColorStop(1,rgba(tpl.page,.88))}else{g.addColorStop(0,rgba(tpl.page,.82));g.addColorStop(.5,rgba(tpl.page,.74));g.addColorStop(1,rgba(tpl.page,.86))}x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle=tpl.page;x.fillRect(0,0,W,H);if(tpl.noText){const g0=x.createRadialGradient(W/2,H*.35,80,W/2,H*.5,H*.8);g0.addColorStop(0,shadeHex(tpl.page,T.dark?.12:.3));g0.addColorStop(1,shadeHex(tpl.page,T.dark?-.35:-.04));x.fillStyle=g0;x.fillRect(0,0,W,H)}else{x.drawImage(c,0,0,W,H);/* 29/11 Sandra: imagen completa (sin recorte) y esmerilado sutil, que no tape */
+    if(T.dark){x.save();roundRect(x,58,58,W-116,H-116,30);x.clip();x.filter='blur(7px)';x.drawImage(c,0,0,W,H);x.restore()}}
+  if(!tpl.noText&&!T.dark){/* fondo claro: el dibujo nítido como marco y el centro se aclara suave con su propio color (sin vidrio) */
+    x.save();x.translate(W/2,H*.47);x.scale(1,1.45);const v=x.createRadialGradient(0,0,W*.1,0,0,W*.72);v.addColorStop(0,rgba(tpl.page,.94));v.addColorStop(.62,rgba(tpl.page,.88));v.addColorStop(1,rgba(tpl.page,.12));x.fillStyle=v;x.fillRect(-W,-H,2*W,2*H);x.restore()}
+  else if(!tpl.noText){x.save();roundRect(x,58,58,W-116,H-116,30);x.clip();const g=x.createLinearGradient(0,0,0,H);const a=T.dark?.68:.6;g.addColorStop(0,rgba(tpl.page,a+.06));g.addColorStop(.5,rgba(tpl.page,a));g.addColorStop(1,rgba(tpl.page,a+.06));x.fillStyle=g;x.fillRect(0,0,W,H);x.restore();x.strokeStyle=T.dark?'rgba(255,255,255,.22)':'rgba(255,255,255,.7)';x.lineWidth=1.5;roundRect(x,58,58,W-116,H-116,30);x.stroke()}
   const r=rand(9);for(let i=0;i<60;i++){const px=r()*W,py=r()*H,z=1+r()*2.2;x.globalAlpha=(T.dark?.25:.18)+r()*(T.dark?.45:.3);x.fillStyle=T.dark?'#f6dc94':T.gold[1];x.beginPath();x.arc(px,py,z,0,7);x.fill()}x.globalAlpha=1;
   x.strokeStyle=goldGrad(x,0,W,40,T.gold);x.lineWidth=2.4;roundRect(x,36,36,W-72,H-72,40);x.stroke();x.globalAlpha=.45;x.lineWidth=1.4;roundRect(x,50,50,W-100,H-100,32);x.stroke();x.globalAlpha=1}
 function pdfRaya(x,T,y,w){const g=x.createLinearGradient(W/2-w/2,0,W/2+w/2,0);g.addColorStop(0,rgba(T.gold[1],0));g.addColorStop(.5,T.gold[2]);g.addColorStop(1,rgba(T.gold[1],0));x.fillStyle=g;x.fillRect(W/2-w/2,y,w,2);glint(x,W/2,y+1,14,1,T.dark?'#fff4cf':T.gold[2])}
@@ -907,13 +972,15 @@ function pdfHojas(tpl,d,capas){
   const nueva=fy=>{const [c,x]=lienzo();const h={c,x,links:[]};if(fy!=null){if(capas){const [b,bx]=lienzo(),[e,ex]=lienzo();pdfFondo(bx,tpl,d,T,fy);pdfEncabezado(ex,T,tpl,d);h.bg=b;h.hd=e}else{pdfFondo(x,tpl,d,T,fy);pdfEncabezado(x,T,tpl,d)}}hojas.push(h);return h};
   // 1 · portada: el diseño tal cual, sin los datos (van en las hojas siguientes)
   {const {c,x}=nueva(null);render(x,tpl,{...d,...PDF_SIN_DATOS},null,{noConfirm:true});
-    if(tpl.noText){const cut=Math.round(H*.47);const px=(yy)=>{const p=x.getImageData(W/2-3,yy,6,6).data;let r=0,g=0,b=0;for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2]}const n=p.length/4;return `rgb(${r/n|0},${g/n|0},${b/n|0})`};
+    const PI=tpl.noText?IMGS[tpl.img+'-portada']:null;/* 29/11 Sandra: portada completa, sin recortes ni franjas */
+    if(PI){x.drawImage(PI,0,0,W,H)}
+    else if(tpl.noText){const cut=Math.round(H*.47);const px=(yy)=>{const p=x.getImageData(W/2-3,yy,6,6).data;let r=0,g=0,b=0;for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2]}const n=p.length/4;return `rgb(${r/n|0},${g/n|0},${b/n|0})`};
       const a=px(4),bb=px(cut),cc=px(H-10);const top=document.createElement('canvas');top.width=W;top.height=cut;top.getContext('2d').drawImage(c,0,0);const dy=Math.round((H-cut)/2-120);
       const gg=x.createLinearGradient(0,0,0,H);gg.addColorStop(0,a);gg.addColorStop(.5,bb);gg.addColorStop(1,cc);x.fillStyle=gg;x.fillRect(0,0,W,H);
       x.save();const m=x.createLinearGradient(0,dy,0,dy+cut);x.drawImage(top,0,dy);x.restore();
       const f1=x.createLinearGradient(0,dy,0,dy+50);f1.addColorStop(0,a);f1.addColorStop(1,rgba('#000000',0));}
-    const g=x.createLinearGradient(0,H-320,0,H);g.addColorStop(0,rgba(tpl.page,0));g.addColorStop(1,rgba(tpl.page,T.dark?.8:.85));x.fillStyle=g;x.fillRect(0,H-320,W,320);
-    if(!capas)pdfFlecha(x,T.dark?'#f6dc94':T.ink,H-200)}
+    if(!PI){const g=x.createLinearGradient(0,H-320,0,H);g.addColorStop(0,rgba(tpl.page,0));g.addColorStop(1,rgba(tpl.page,T.dark?.8:.85));x.fillStyle=g;x.fillRect(0,H-320,W,320)}
+    if(!PI&&!capas)pdfFlecha(x,T.dark?'#f6dc94':T.ink,H-200)}
   // 2 · cuándo
   if(F){const {x,links:lk}=nueva(.2);pdfLabel(x,T,'¿CUÁNDO?',540,30,T.soft);icoCal(x,W/2,650,46,T.dark?'#f3d58c':T.gold[0]);
     pdfLabel(x,T,F.dia.toUpperCase(),790,40);const serifNum=T.tit===SERIF;pdfTitulo(x,T,String(F.num),serifNum?990:1000,serifNum?200:230);pdfLabel(x,T,(F.mes+' '+F.anio).toUpperCase(),serifNum?1125:1080,44,T.ink);
@@ -937,17 +1004,36 @@ function pdfHojas(tpl,d,capas){
       if(maps){y+=30;const bw=(W-300-24)/2;lk.push([...pdfBoton(x,T,'Google Maps',150,y,bw,100),maps]);lk.push([...pdfBoton2(x,T,'Waze',150+bw+24,y,bw,100),waze]);y+=100}return y};
     if(d.lugar2||d.direccion2){let y=lugarBloque(700,'',null,d.lugar,d.direccion,L.maps,L.waze);pdfRaya(x,T,y+90,360);lugarBloque(y+200,'DESPUÉS FESTEJAMOS',d.hora2,d.lugar2,d.direccion2,L.maps2,L.waze2)}
     else{const ax=W/2-250,ay=610,aw=500,ah=560;const arco=()=>{x.beginPath();x.moveTo(ax,ay+ah);x.lineTo(ax,ay+aw/2);x.arc(W/2,ay+aw/2,aw/2,Math.PI,0);x.lineTo(ax+aw,ay+ah);x.closePath()};
-      const im=tpl.coverY&&tpl.img&&!tpl.noText?IMGS[tpl.img]:null; /* arco con la imagen solo en bodas y 15 con escena (sin personas); el resto, ícono de ubicación */
+      const im=null;/* 29/11 Sandra: sin imagen recortada en arco; la imagen completa ya se ve de fondo */ /* arco con la imagen solo en bodas y 15 con escena (sin personas); el resto, ícono de ubicación */
       if(im){x.save();arco();x.clip();x.fillStyle=tpl.page;x.fillRect(ax,ay,aw,ah);cover(x,im,ax,ay,aw,ah,1.1,(tpl.zone[0]+tpl.zone[1])/2<.5?.85:.12);x.restore();x.strokeStyle=goldGrad(x,ax,ax+aw,ay,T.gold);x.lineWidth=3;arco();x.stroke()}
       else{const r=170,cy=ay+ah/2;x.save();x.fillStyle=T.dark?'rgba(255,255,255,.05)':'rgba(255,255,255,.5)';x.beginPath();x.arc(W/2,cy,r,0,7);x.fill();x.strokeStyle=goldGrad(x,W/2-r,W/2+r,cy,T.gold);x.lineWidth=3;x.stroke();x.lineWidth=1.2;x.beginPath();x.arc(W/2,cy,r+16,0,7);x.stroke();x.restore();icoPin(x,W/2,cy,80,T.dark?'#f3d58c':T.gold[0])}
       lugarBloque(1290,'',null,d.lugar,d.direccion,L.maps,L.waze)}}
   // 5 · confirmá
   {const {x,links:lk}=nueva(.35);const plural=/&|\sy\s/i.test(d.nombre||'')||/Bodas|Baby|Bautismo/.test(tpl.ev);
-    const fin=plural?'¡Te esperamos!':'¡Te espero!';x.textAlign='center';const sz=fitSize(x,fin,T.scrW,150,T.scr,W*.8);x.save();if(T.dark){x.shadowColor=T.acc;x.shadowBlur=26;x.fillStyle='#fff'}else x.fillStyle=tpl.nameColor||goldGrad(x,200,W-200,640,T.gold);x.fillText(fin,W/2,640);x.restore();
-    let y=800;if(L.wa){pdfLabel(x,T,'CONFIRMÁ TU ASISTENCIA',y,32);if(d.limite){pdfTexto(x,T,'antes del '+fmtCorta(d.limite),y+80,50)}lk.push([...pdfBoton(x,T,'Confirmar por WhatsApp',150,y+160,W-300,116),L.wa]);if(VIDEO_MODO)pdfTexto(x,T,'Respondé por WhatsApp',y+236,52,null,T.dark?'#f3d58c':T.ink);y+=420}
+    let y=620;if(L.wa){pdfLabel(x,T,'CONFIRMÁ TU ASISTENCIA',y,32);if(d.limite){pdfTexto(x,T,'antes del '+fmtCorta(d.limite),y+80,50)}lk.push([...pdfBoton(x,T,'Confirmar por WhatsApp',150,y+160,W-300,116),L.wa]);if(VIDEO_MODO)pdfTexto(x,T,'Respondé por WhatsApp',y+236,52,null,T.dark?'#f3d58c':T.ink);y+=420}
     if(d.alias){pdfRaya(x,T,y,360);pdfLabel(x,T,'REGALOS',y+100,28,T.soft);pdfTexto(x,T,(plural?'Su presencia es nuestro mejor regalo.':'Tu presencia es mi mejor regalo.'),y+180,46);pdfTexto(x,T,'Si querés hacer un obsequio:',y+242,46);
       const t='Alias: '+d.alias;setFont(x,'600',40,SANS);const bw=Math.min(W-240,x.measureText(t).width+120);roundRect(x,W/2-bw/2,y+290,bw,96,48);x.fillStyle=T.dark?'rgba(255,255,255,.07)':'rgba(255,255,255,.6)';x.fill();x.strokeStyle=rgba(T.gold[2],.8);x.lineWidth=2;x.stroke();fitSize(x,t,'600',40,SANS,bw-40);x.fillStyle=T.dark?'#f3d58c':T.ink;x.fillText(t,W/2,y+352)}
-    pdfLabel(x,T,'GRACIAS',1740,26,T.soft)}
+  }
+  // 6 · despedida, como el cierre de la web: la imagen de la portada, "¡Te espero!", una frase cálida y el nombre grande, con fuegos finos
+  {const ev=tpl.ev||'';const plural=/&|\sy\s/i.test(d.nombre||'')||/Bodas|Baby|Bautismo/.test(ev);
+    const fin=plural?'¡Los esperamos!':'¡Te espero!';
+    const frase=/Bodas/.test(ev)?'para celebrar juntos el comienzo de nuestra historia':/15/.test(ev)?'para vivir juntos una noche inolvidable':/Primer/.test(ev)?'para festejar juntos mi primer añito':/Infantiles/.test(ev)?'¡No faltes, va a ser una fiesta genial!':/Baby/.test(ev)?'para celebrar juntos esta dulce espera':/Bautismo/.test(ev)?'para compartir juntos este día tan especial':'para brindar y celebrar juntos';
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');hojas.push({c,x,links:[]});
+    let z=tpl.zone;if(tpl.noText){pdfFondo(x,tpl,d,T,.5);z=[.25,.75]}else z=drawBackground(x,tpl,{...d,numero:''},null)||z;
+    const top=z[0]*H,bot=z[1]*H,cxp=W*(tpl.cx||.5),mw=W*Math.min(.84,(tpl.maxW||.8)+.04);
+    if(!tpl.noText){const g=x.createLinearGradient(0,top-80,0,bot+80);const k=T.dark?.45:.5;g.addColorStop(0,rgba(tpl.page,0));g.addColorStop(.2,rgba(tpl.page,k));g.addColorStop(.8,rgba(tpl.page,k));g.addColorStop(1,rgba(tpl.page,0));x.fillStyle=g;x.fillRect(0,top-80,W,bot-top+160)}
+    // fuegos finos: chiquitos, transparentes, por detrás del texto
+    const fu=(fx,fy,r,col)=>{x.save();x.globalAlpha=.55;x.strokeStyle=col;x.lineCap='round';for(let i=0;i<18;i++){const an=i/18*Math.PI*2;x.lineWidth=2.2;x.beginPath();x.moveTo(fx+Math.cos(an)*r*.35,fy+Math.sin(an)*r*.35);x.lineTo(fx+Math.cos(an)*r,fy+Math.sin(an)*r);x.stroke();x.fillStyle=col;x.beginPath();x.arc(fx+Math.cos(an)*r*1.08,fy+Math.sin(an)*r*1.08,2.6,0,7);x.fill()}x.restore();glint(x,fx,fy,r*.22,.9,'#fff8e6')};
+    const fc=T.dark?'#f3d58c':T.gold[1];fu(W*.2,top+60,80,fc);fu(W*.82,top+20,64,fc);fu(W*.86,top+(bot-top)*.55,46,fc);
+    // bloque de texto centrado en la zona libre del diseño
+    const glow=()=>{x.shadowColor=tpl.glow||'rgba(0,0,0,.4)';x.shadowBlur=T.dark?14:16};
+    x.textAlign='center';const s1=fitSize(x,fin,T.scrW,170,T.scr,mw);x.font='italic 500 54px '+SERIF;const ls=wrap(x,frase,mw*.9).slice(0,3);
+    const sN=Math.min(200,fitSize(x,d.nombre||'',T.scrW,200,T.scr,mw));
+    const hBlock=s1+30+ls.length*64+60+40+sN*.95;let y=top+(bot-top-hBlock)/2+s1*.85;
+    x.save();setFont(x,T.scrW,s1,T.scr);if(T.dark){x.shadowColor=T.acc;x.shadowBlur=30;x.fillStyle='#fff'}else{glow();x.fillStyle=tpl.nameColor||goldGrad(x,cxp-300,cxp+300,y,T.gold)}x.fillText(fin,cxp,y);x.restore();
+    y+=40;ls.forEach(l=>{y+=60;x.save();glow();x.font='italic 500 54px '+SERIF;x.fillStyle=T.ink;x.fillText(l,cxp,y);x.restore()});
+    y+=60;const g2=x.createLinearGradient(cxp-180,0,cxp+180,0);g2.addColorStop(0,rgba(T.gold[1],0));g2.addColorStop(.5,T.gold[2]);g2.addColorStop(1,rgba(T.gold[1],0));x.fillStyle=g2;x.fillRect(cxp-180,y,360,2);glint(x,cxp,y+1,14,1,T.dark?'#fff4cf':T.gold[2]);
+    y+=40+sN*.85;x.save();setFont(x,T.scrW,sN,T.scr);const w=x.measureText(d.nombre||'').width;if(T.dark){x.shadowColor=T.acc;x.shadowBlur=30;const gn=x.createLinearGradient(cxp-w/2,0,cxp+w/2,0);gn.addColorStop(0,'#fff');gn.addColorStop(.5,shadeHex(T.acc,.55));gn.addColorStop(1,'#fff');x.fillStyle=gn}else{glow();x.fillStyle=tpl.nameColor||goldGrad(x,cxp-w/2,cxp+w/2,y,T.gold)}x.fillText(d.nombre||'',cxp,y);x.restore()}
   return hojas;
 }
 async function exportPdf(){
@@ -955,11 +1041,12 @@ async function exportPdf(){
   status('Armando el PDF…');
   const tpl=curTpl(),d=state.data,L=links(d);const hojas=pdfHojas(tpl,d);
   if(window.__WM)hojas.slice(1).forEach(h=>drawWM(h.x));
+  const mu=MUESTRA;if(mu){await loadSello();hojas.forEach(h=>drawSello(h.x))}
   const {jsPDF}=window.jspdf;const fw=W*.5,fh=H*.5;
   const pdf=new jsPDF({orientation:'portrait',unit:'pt',format:[fw,fh],compress:true});
   hojas.forEach((h,i)=>{if(i)pdf.addPage([fw,fh],'portrait');pdf.addImage(h.c.toDataURL('image/jpeg',.9),'JPEG',0,0,fw,fh);h.links.forEach(([bx,by,bw,bh,url])=>{if(url)pdf.link(bx*.5,by*.5,bw*.5,bh*.5,{url})})});
   pdf.setProperties({title:L.evName});
-  await download(pdf.output('blob'),fileBase()+'.pdf');status('PDF listo: '+hojas.length+' hojas que se pasan hacia abajo.');
+  const r=await shareOrDownload(pdf.output('blob'),(mu?'muestra-'+fileBase().replace('invitacion-',''):fileBase())+'.pdf',mu?buildMsg('muestra'):'');if(mu)muestraHecha();status(r==='share'?listoTxt(r):'PDF listo: '+hojas.length+' hojas que se pasan hacia abajo.');
 }
 function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 
@@ -968,10 +1055,13 @@ function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,
    Transiciones finas: fundido con un velo de luz suave, fondo que respira, el contenido aparece
    de arriba hacia abajo y un destello dorado lo recorre una vez. Luces chiquitas y transparentes
    SIEMPRE por detrás del texto. Nada de estrellitas sueltas ni rayos que giran. */
-let VIDEO_MODO=false;const VID_X=1.3;
+let VIDEO_MODO=false;
+/* música de la imagen animada: piano suave original (elegido por Sandra el 3/12) */
+let _musV=null;async function musicaVideo(){if(_musV)return _musV;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const ab=await (await fetch('musica-video.m4a')).arrayBuffer();const ac=new AC();_musV={ac,buf:await ac.decodeAudioData(ab)}}catch(e){_musV=null}return _musV}
+const VID_X=1.3;
 function videoEscenas(tpl,d){VIDEO_MODO=true;let hojas;try{hojas=pdfHojas(tpl,d,true)}finally{VIDEO_MODO=false}
   const T=pdfTema(tpl,d),E=[{portada:true,dur:8.6,img:tpl.noText?hojas[0].c:null}];
-  hojas.slice(1).forEach(h=>E.push({bg:h.bg,hd:h.hd,fg:h.c,dur:h.prog?7.6+h.prog*.35:8.4,rev:h.prog?3.6:2.2}));
+  hojas.slice(1).filter(h=>h.bg).forEach(h=>E.push({bg:h.bg,hd:h.hd,fg:h.c,dur:h.prog?7.6+h.prog*.35:8.4,rev:h.prog?3.6:2.2}));
   /* despedida: vuelve la imagen de la portada, limpia, con el nombre y la fecha */
   {const b=document.createElement('canvas');b.width=W;b.height=H;const bx=b.getContext('2d');drawBackground(bx,tpl,{...d,numero:''},null);
     const f=document.createElement('canvas');f.width=W;f.height=H;const x=f.getContext('2d');x.textBaseline='alphabetic';
@@ -1023,22 +1113,26 @@ function videoFrame(x,E,t){const wm=window.__WM;window.__WM=null;x.save();
 
 async function exportVideo(){
   if(!window.MediaRecorder){toast('Este navegador no puede grabar video. Probá con Chrome.');return}
-  const types=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
+  const M=await musicaVideo();
+  const types=(M?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']:[]).concat(['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']);
   const mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
   if(!mime){toast('Este navegador no puede grabar video.');return}
   const isMp4=mime.startsWith('video/mp4');
   const btn=$('exVid');btn.disabled=true;
   const S=720/W;const c=document.createElement('canvas');c.width=720;c.height=1280;const x=c.getContext('2d');
-  const stream=c.captureStream(30);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6});const chunks=[];
+  const stream=c.captureStream(30);let musSrc=null;
+  if(M){try{if(M.ac.state==='suspended')await M.ac.resume();const dst=M.ac.createMediaStreamDestination();musSrc=M.ac.createBufferSource();musSrc.buffer=M.buf;musSrc.connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){musSrc=null}}
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6});const chunks=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   const done=new Promise(ok=>rec.onstop=ok);
   const E=videoEscenas(curTpl(),state.data);const dur=E.total;
-  rec.start(250);const t0=performance.now();
-  await new Promise(ok=>{const step=now=>{const t=(now-t0)/1000;x.setTransform(S,0,0,S,0,0);videoFrame(x,E,Math.min(t,dur));status('Grabando video… '+Math.min(100,Math.round(t/dur*100))+'%');if(t<dur)requestAnimationFrame(step);else ok()};requestAnimationFrame(step)});
-  rec.stop();await done;btn.disabled=false;
+  const mu=MUESTRA;let sello=null;if(mu){await loadSello();sello=document.createElement('canvas');sello.width=W;sello.height=H;drawSello(sello.getContext('2d'))}
+  rec.start(250);if(musSrc)musSrc.start();const t0=performance.now();
+  await new Promise(ok=>{const step=now=>{const t=(now-t0)/1000;x.setTransform(S,0,0,S,0,0);videoFrame(x,E,Math.min(t,dur));if(sello)x.drawImage(sello,0,0);status('Grabando la imagen animada… '+Math.min(100,Math.round(t/dur*100))+'%');if(t<dur)requestAnimationFrame(step);else ok()};requestAnimationFrame(step)});
+  rec.stop();if(musSrc)try{musSrc.stop()}catch(e){}await done;btn.disabled=false;
   const blob=new Blob(chunks,{type:mime.split(';')[0]});
-  await download(blob,fileBase()+(isMp4?'.mp4':'.webm'));
-  status(isMp4?'Video MP4 listo.':'Video descargado en formato WEBM (este navegador no graba MP4). WhatsApp en Android lo acepta; si hace falta MP4, hacelo desde el celular o con Safari/Chrome actualizado.');
+  {const r=await shareOrDownload(blob,(mu?'muestra-'+fileBase().replace('invitacion-',''):fileBase())+(isMp4?'.mp4':'.webm'),mu?buildMsg('muestra'):'');if(mu)muestraHecha();if(r==='share')status(listoTxt(r))}
+  status(isMp4?'Imagen animada (MP4) lista.':'Video descargado en formato WEBM (este navegador no graba MP4). WhatsApp en Android lo acepta; si hace falta MP4, hacelo desde el celular o con Safari/Chrome actualizado.');
 }
 
 /* ============ página web ============ */
@@ -1064,6 +1158,7 @@ async function exportWeb(ret){
   const hx=(tpl.page||'#fffaf4').replace('#','');const hr=parseInt(hx.slice(0,2),16),hg=parseInt(hx.slice(2,4),16),hb=parseInt(hx.slice(4,6),16);
   const prem=!!d.premium;const mus=prem&&state.musicaBlob?await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(state.musicaBlob)}):'';
   const fotosUrl=prem?((d.fotos||'').trim()||'https://photos.google.com/'):'';
+  if(prem&&(!state.musicaBlob||!(d.fotos||'').trim()))toast('Web Premium: '+[!state.musicaBlob?'falta la canción':'',!(d.fotos||'').trim()?'falta el link del álbum de fotos':''].filter(Boolean).join(' y ')+'. Pedíselo al cliente y volvé a descargar.');
   const ini=(()=>{const ps=String(d.nombre||'').split(/\s*(?:&|\by\b)\s*/).filter(Boolean);return ps.length>=2?esc(ps[0].trim()[0]||'')+'<i>&amp;</i>'+esc(ps[1].trim()[0]||''):esc(String(d.nombre||'').trim()[0]||'')})();
   const halo=dark?'rgba(0,0,0,.42)':`rgba(${hr},${hg},${hb},.82)`,halo2=dark?'rgba(0,0,0,.22)':`rgba(${hr},${hg},${hb},.45)`;
   const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
@@ -1074,7 +1169,9 @@ async function exportWeb(ret){
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,Arial,sans-serif}
 body{overflow-x:hidden}body.lock{overflow:hidden;height:100vh}
 /* la web sigue la portada: el mismo dibujo y los mismos colores de fondo en toda la página (pedido de Sandra 28/11) */
-body::before{content:"";position:fixed;inset:-60px;z-index:0;background:var(--art) center/cover no-repeat;filter:blur(26px) saturate(1.2);opacity:${dark?.55:.5};pointer-events:none}
+body::before{content:"";position:fixed;inset:-12px;z-index:0;background:var(--art) center/cover no-repeat;filter:blur(3px);opacity:.92;pointer-events:none}
+/* 29/11 Sandra: imagen completa y esmerilado SUTIL: cada sección es un vidrio claro y transparente, que no tapa el dibujo */
+${dark?`section{margin:22px 14px;border-radius:24px;background:rgba(20,8,28,.34);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,.12)}`:`body::before{filter:none;opacity:1}body::after{background:radial-gradient(ellipse 80% 74% at 50% 48%,${bg}f2 0%,${bg}e8 62%,${bg}22 100%)!important}`}
 body::after{content:"";position:fixed;inset:0;z-index:1;background:linear-gradient(180deg,${halo2},transparent 30%,transparent 70%,${halo2});pointer-events:none}${tpl.nameColor?`h2{background:none!important;color:${tpl.nameColor}!important;-webkit-text-fill-color:${tpl.nameColor}}`:''}
 .wrap{max-width:520px;margin:0 auto;padding:0 0 40px;position:relative;z-index:6}
 .card{display:block;width:100%;height:auto;box-shadow:0 18px 50px rgba(0,0,0,.25)}
@@ -1195,6 +1292,7 @@ ${mus?`<audio id="mus" src="${mus}" loop preload="auto"></audio><button id="musb
 <div class="wrap">
 <img class="card zoomin" src="${img}" alt="Invitación de ${esc(d.nombre)}">
 ${d.frase?`<section class="reveal msg"><div class="orn">✦</div><div class="k">${esc(d.kicker||'Con mucha alegría')}</div><p class="big">“${esc(d.frase)}”</p><div class="line"></div></section>`:''}
+${prem?`<section class="reveal fotos"><div class="orn">✦</div><div class="k">Compartí el momento</div><h2>Subí tus fotos de la fiesta</h2><p class="small">Queremos ver este día con tus ojos. Subí acá tus fotos y videos para que quede todo en un mismo álbum.</p><a class="btn full" href="${esc(fotosUrl)}" target="_blank" rel="noopener">Subir mis fotos</a></section>`:''}
 ${target?`<section class="reveal"><div class="k">Falta muy poco</div><h2>Cuenta regresiva</h2><div class="rings" id="cd">${[['D','días',365],['H','horas',24],['M','min',60],['S','seg',60]].map(([k,n,m])=>`<div class="ring" data-max="${m}"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="pr" id="pr${k}" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><b id="cd${k}">0</b><span>${n}</span></div>`).join('')}</div></section>`:''}
 ${fd?(()=>{const y=fd.getFullYear(),m=fd.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();let c='';for(let i=0;i<first;i++)c+='<i></i>';for(let k=1;k<=days;k++)c+=k===fd.getDate()?`<i class="hit"><b>${k}</b></i>`:`<i>${k}</i>`;return `<section class="reveal"><div class="k">Agendá la fecha</div><h2>${MESES[m].charAt(0).toUpperCase()+MESES[m].slice(1)} ${y}</h2><div class="cal"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>${c}</div>${L.cal?`<div class="btns"><a class="btn full" href="${L.cal}" target="_blank" rel="noopener">Agendar en mi calendario</a></div>`:''}</section>`})():''}
 <section class="reveal"><div class="k">Cuándo y dónde</div><h2>${esc(d.titulo||'La celebración')}</h2><div class="line"></div>
@@ -1213,7 +1311,6 @@ ${waFull?`<section class="reveal"><div class="k">Te esperamos</div><h2>Confirmá
 <details class="ifyes"><summary>2 · Quiénes vienen</summary><div class="in"><label>Adultos</label><input id="ra" type="number" min="1" max="20" value="1" inputmode="numeric"><label>Chicos</label><input id="rc" type="number" min="0" max="20" value="0" inputmode="numeric"><label>Menú especial (vegetariano, sin TACC, etc.)</label><input id="rm"></div></details>
 <details class="ifyes"><summary>3 · Alergias y mensaje</summary><div class="in"><label>Alergias o algo que tengamos que saber</label><input id="rl"><label>Un mensaje para ${esc(d.nombre||'nosotros')}</label><textarea id="rt" rows="3"></textarea></div></details>
 <div class="err" id="rerr"></div><button class="btn full" type="submit">Enviar confirmación por WhatsApp</button></form></section>`:''}
-${prem?`<section class="reveal fotos"><div class="orn">✦</div><div class="k">Compartí el momento</div><h2>Subí tus fotos de la fiesta</h2><p class="small">Queremos ver este día con tus ojos. Subí acá tus fotos y videos para que quede todo en un mismo álbum.</p><a class="btn full" href="${esc(fotosUrl)}" target="_blank" rel="noopener">Subir mis fotos</a></section>`:''}
 <section class="reveal end"><div class="orn">✦ ✦ ✦</div><div class="k">Gracias</div><h2>¡Te esperamos!</h2><p>Gracias por ser parte de este día tan especial.<br>Será inolvidable compartirlo con vos.</p><div class="nm2">${esc(d.nombre||'')}</div><div class="line"></div><div class="k" style="margin-top:6px">#${esc(String(d.nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'Y').replace(/[^A-Za-z0-9]/g,''))}${fd?fd.getFullYear():''}</div></section>
 <footer>CREADA CON<br><a href="https://digiinvitaciones.github.io/digiinvitaciones/" target="_blank" rel="noopener">DIGI INVITACIONES</a></footer>
 </div>
@@ -1284,7 +1381,7 @@ function encaja(){[].forEach.call(document.querySelectorAll('section.aire *'),fu
 function go(){marca();encaja()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 addEventListener('load',function(){setTimeout(encaja,400)});addEventListener('resize',function(){clearTimeout(window.__aT);window.__aT=setTimeout(encaja,200)});
-})();<\/script><!--/AIRE--></body></html>`;
+})();<\/script><!--/AIRE-->`+fitJs(d.tamNombre)+`</body></html>`;
   if(ret)return html;
   await download(new Blob([html],{type:'text/html'}),fileBase()+'.html');
   status('Página web descargada. Para darle el link al cliente, tocá "Publicar la web y copiar el link".');
@@ -1302,11 +1399,11 @@ async function listJobs(){
   const all=(await DB.all('trabajos')).sort((a,b)=>b.at-a.at);const box=$('jobs');box.innerHTML='';
   const q=($('jobSearch').value||'').toLowerCase().trim();
   const jobs=all.filter(j=>{const e=(j.client&&j.client.estado)||'pedido';if(q){const c=j.client||{};return [c.nombre,c.tel,c.email,j.data&&j.data.nombre].join(' ').toLowerCase().includes(q)}if(jobFilter==='activos')return e!=='entregado';if(jobFilter==='cobrar')return e==='pedido'||e==='senado';if(jobFilter==='espera')return sinResp(j);return e===jobFilter});
-  if(!jobs.length){box.innerHTML='<p class="hint">'+(all.length?'No hay clientes en esta lista.':'Todavía no guardaste clientes. Usá "Guardar cliente" en el paso 4.')+'</p>';return}
+  if(!jobs.length){box.innerHTML='<p class="hint">'+(all.length?'No hay clientes en esta lista.':'Todavía no guardaste clientes. Usá "Guardar cliente" en el paso 1 o en el paso 6.')+'</p>';return}
   jobs.forEach(j=>{const t=tplById(j.tpl)||customTpls.find(x=>x.id===j.tpl);const c=j.client||{};const e=c.estado||'pedido';const card=document.createElement('div');card.className='jobCard';const el=document.createElement('div');el.className='job';
     el.innerHTML=`<img src="${j.thumb}" alt="" style="width:40px;height:72px;border-radius:6px;object-fit:cover"><div><b>${esc(c.nombre||j.data.nombre||'Sin nombre')}</b><span>${esc(j.data.nombre||'')}${t?' · '+esc(t.ev):''}${j.data.fecha?' · '+esc(fmtCorta(j.data.fecha)):''}</span></div><span class="estado ${sinResp(j)?'espera':e}">${sinResp(j)?'sin respuesta':(ESTADO_TXT[e]||e)}</span>`;
     const o=document.createElement('button');o.className='btn small';o.textContent='Abrir';o.onclick=async()=>{if(!t)return toast('Ese diseño ya no está.');state.tpl=j.tpl;state.blank=false;state.web=j.web||null;state.data={...BASE,...j.data};state.client={...NEW_CLIENT(),...(j.client||{})};state.jobId=j.id;state.touched=true;state.fotoBlob=j.foto||null;state.musicaBlob=j.musica||null;state.foto=j.foto?await loadImg(URL.createObjectURL(j.foto)):null;buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();$('accClient').open=true;scrollTo({top:0,behavior:'smooth'});toast('Cliente abierto.')};
-    const dl=document.createElement('button');dl.className='btn small ghost';dl.textContent='Borrar';dl.onclick=async()=>{if(dl.dataset.sure!=='1'){dl.dataset.sure='1';dl.textContent='¿Seguro?';setTimeout(()=>{dl.dataset.sure='';dl.textContent='Borrar'},4000);return}await DB.del('trabajos',j.id);if(state.jobId===j.id)state.jobId=null;listJobs()};
+    const dl=document.createElement('button');dl.className='btn small ghost';dl.textContent='Borrar';dl.onclick=async()=>{if(dl.dataset.sure!=='1'){dl.dataset.sure='1';dl.textContent='¿Seguro?';setTimeout(()=>{dl.dataset.sure='';dl.textContent='Borrar'},4000);return}await DB.del('trabajos',j.id);if(state.jobId===j.id){state.jobId=null;$('newClient').click()}listJobs()};
     const ver=document.createElement('button');ver.className='btn small ghost';ver.textContent='Ficha';ver.onclick=()=>card.classList.toggle('open');
     const bx=document.createElement('span');bx.className='jbtns';if(sinResp(j)&&c.tel){const rc=document.createElement('a');rc.className='btn small';rc.textContent='Recordar';rc.target='_blank';rc.rel='noopener';rc.href='https://wa.me/'+pPhone(c.tel)+'?text='+encodeURIComponent(msgRecordar(c,j.data||{},t));rc.onclick=()=>{j.at=Date.now();DB.put('trabajos',j).then(listJobs)};bx.append(rc)}bx.append(ver,o,dl);el.append(bx);card.appendChild(el);const f=document.createElement('div');f.className='ficha';f.innerHTML=fichaHTML(j,t);card.appendChild(f);box.appendChild(card)});
 }
@@ -1314,7 +1411,7 @@ const ESTADO_TXT={pedido:'pedido',senado:'señado',pagado:'pagado',entregado:'en
 /* sin respuesta: pedido o señado sin novedades hace 2 días o más */
 function sinResp(j){const e=(j.client&&j.client.estado)||'pedido';return (e==='pedido'||e==='senado')&&Date.now()-(j.at||0)>2*864e5}
 function msgRecordar(c,d,t){const hola='¡Hola'+(c.nombre?' '+c.nombre.split(' ')[0]:'')+'!';const e=c.estado||'pedido';
-  return e==='senado'?hola+' ¿Pudiste ver la muestra de tu invitación? Si querés algún cambio, decime y lo hago. Si está todo bien, te paso los datos para el pago del resto y te la entrego.\n\n'+(SET.marca||''):hola+' ¿Pudiste ver lo de tu invitación'+(d&&d.nombre?' para '+d.nombre:'')+'? Para empezar a armarla necesito la seña. Cualquier duda, escribime y lo vemos.\n\n'+(SET.marca||'')}
+  const de=d&&d.nombre?' de '+d.nombre:'';return e==='senado'?hola+' ¿Pudiste ver la muestra de la invitación'+de+'? Si querés cambiar algo, contame. Si está todo bien, te entrego la versión final.\n\n'+(SET.marca||''):hola+' ¿Seguimos con la invitación'+de+'? Todavía estás a tiempo del precio de lanzamiento. Si querés, reservamos hoy con la seña 😊\n\n'+(SET.marca||'')}
 function fdate(ms){if(!ms)return '';const d=new Date(ms);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
 function fiso(s){const d=parseDate(s);return d?d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear():''}
 function linkA(u){u=String(u||'').trim();if(!u)return '';const ok=/^https?:\/\//i.test(u);return ok?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(u)}
@@ -1347,22 +1444,25 @@ $('jobFilter').addEventListener('click',e=>{const b=e.target.closest('.chip');if
 /* ============ precios y ajustes ============ */
 const PRODUCTS_DEF=[
  {id:'tarjeta',n:'Imagen JPG',old:7000,now:6000,oldG:7000,nowG:6000},
- {id:'pdf',n:'PDF interactivo con botones',old:10000,now:8000,oldG:10000,nowG:8000},
- {id:'video',n:'Video animado',old:12000,now:10000,oldG:12000,nowG:10000},
- {id:'web',n:'Invitación web',old:26000,now:22000,oldG:33000,nowG:28000},
- {id:'webp',n:'Invitación web Premium (sobre, música y fotos)',old:33000,now:28000,oldG:42000,nowG:36000},
+ {id:'pdf',n:'PDF interactivo con botones',old:21000,now:18000,oldG:21000,nowG:18000},
+ {id:'video',n:'Imagen animada',old:12000,now:10000,oldG:12000,nowG:10000},
+ {id:'web',n:'Invitación web',old:30000,now:26000,oldG:37000,nowG:32000},
+ {id:'webp',n:'Invitación web Premium (sobre, música y fotos)',old:42000,now:36000,oldG:42000,nowG:36000},
+ {id:'webh',n:'Web Holográfica',old:42000,now:36000,oldG:42000,nowG:36000},
 ];
-const PRICE_V=3;
+const PRICE_V=5;
 let SET={products:JSON.parse(JSON.stringify(PRODUCTS_DEF)),cobro:'digi.invita.79',cvu:'0000003100092801018557',titular:'Sandra Viviana Rojas',marca:'DIGI INVITACIONES',pv:PRICE_V};
 try{const v=JSON.parse(localStorage.getItem('panel_settings')||'null');if(v){SET={...SET,...v};if(v.pv!==PRICE_V){SET.products=JSON.parse(JSON.stringify(PRODUCTS_DEF));SET.pv=PRICE_V}}}catch(e){}
 if(!(SET.cobro||'').trim()){SET.cobro='digi.invita.79';SET.cvu=SET.cvu||'0000003100092801018557';SET.titular=SET.titular||'Sandra Viviana Rojas'}
 if(SET.cvu==null)SET.cvu='';
+{const wp=SET.products.find(x=>x.id==='webp');if(wp&&wp.old===33000&&wp.now===28000){wp.old=42000;wp.now=36000}}
 PRODUCTS_DEF.forEach(p=>{if(!SET.products.find(x=>x.id===p.id))SET.products.push(JSON.parse(JSON.stringify(p)))});
 const GALA=ev=>ev==='Bodas'||ev==='15 años';
-function priced(){const ev=(curTpl()||{}).ev,g=GALA(ev);return SET.products.filter(p=>p.id!=='webp'||ev==='Bodas').map(p=>({...p,now:g&&p.nowG!=null?p.nowG:p.now,old:g&&p.oldG!=null?p.oldG:p.old}))}
+const holoCur=()=>{const w=state.web&&typeof webById==='function'&&webById(state.web);return !!(w&&w.holo)||(typeof WEBS!=='undefined'&&WEBS.some(x=>x.holo&&x.pair===state.tpl))};
+function priced(){const ev=(curTpl()||{}).ev,g=GALA(ev),h=holoCur();return SET.products.filter(p=>p.id==='webh'?h:p.id==='web'?!h:p.id!=='webp'||(ev==='Bodas'&&!h)).map(p=>({...p,now:g&&p.nowG!=null?p.nowG:p.now,old:g&&p.oldG!=null?p.oldG:p.old}))}
 function saveSet(){try{localStorage.setItem('panel_settings',JSON.stringify(SET))}catch(e){}}
 const money=n=>'$'+Math.round(+n||0).toLocaleString('es-AR');
-function renderPriceEd(){$('priceEd').innerHTML='<div class="priceHead"><span></span><span>Bautismo, infantiles, baby shower y otros</span><span>Bodas y 15 años</span></div>'+SET.products.map((p,i)=>`<div class="priceRow"><div class="pn"><input data-i="${i}" data-k="n" value="${esc(p.n)}" aria-label="Producto"></div><div class="pp"><label>Antes<input data-i="${i}" data-k="old" inputmode="numeric" value="${p.old||''}"></label><label>Ahora<input data-i="${i}" data-k="now" inputmode="numeric" value="${p.now||''}"></label></div><div class="pp"><label>Antes<input data-i="${i}" data-k="oldG" inputmode="numeric" value="${p.oldG||''}"></label><label>Ahora<input data-i="${i}" data-k="nowG" inputmode="numeric" value="${p.nowG||''}"></label></div></div>`).join('');
+function renderPriceEd(){$('priceEd').innerHTML='<div class="priceHead"><span></span><span>Bautismo, comunión, infantiles, baby shower y otros</span><span>Bodas y 15 años</span></div>'+SET.products.map((p,i)=>`<div class="priceRow"><div class="pn"><input data-i="${i}" data-k="n" value="${esc(p.n)}" aria-label="Producto">${SOLO[p.id]?`<small class="solo">${esc(SOLO[p.id].split(': ')[1])}</small>`:''}</div><div class="pp"><label>Antes<input data-i="${i}" data-k="old" inputmode="numeric" value="${p.old||''}"></label><label>Ahora<input data-i="${i}" data-k="now" inputmode="numeric" value="${p.now||''}"></label></div><div class="pp"><label>Antes<input data-i="${i}" data-k="oldG" inputmode="numeric" value="${p.oldG||''}"></label><label>Ahora<input data-i="${i}" data-k="nowG" inputmode="numeric" value="${p.nowG||''}"></label></div></div>`).join('');
   $('s_cobro').value=SET.cobro||'';$('s_titular').value=SET.titular||'';$('s_cvu').value=SET.cvu||'';$('s_marca').value=SET.marca||''}
 $('priceEd').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const p=SET.products[+t.dataset.i];p[t.dataset.k]=t.dataset.k==='n'?t.value:+(t.value.replace(/\D/g,''))||0;saveSet();renderItems();renderMsg()});
 ['cobro','cvu','titular','marca'].forEach(k=>$('s_'+k).addEventListener('input',e=>{SET[k]=e.target.value;if(k!=='marca'){SET.dirty=true;pubMsg('Cambiaste tus datos de cobro: tocá "Publicar estos precios en la página" para que la página muestre tu alias.','no')}saveSet();renderMsg()}));
@@ -1371,24 +1471,32 @@ const SITE='https://digiinvitaciones.github.io/digiinvitaciones/';
 function venceDe(fecha){const hoy=new Date();let d=/^\d{4}-\d{2}-\d{2}$/.test(fecha||'')?new Date(fecha+'T12:00:00'):new Date(hoy);d.setMonth(d.getMonth()+3);const min=new Date(hoy);min.setDate(min.getDate()+30);if(d<min)d=min;return d.toISOString().slice(0,10)}
 const fechaTxt=iso=>iso?iso.split('-').reverse().join('/'):'';
 function webMsg(h,cls){$('pubWebRes').innerHTML=`<span class="${cls||''}">${h}</span>`}
-async function publicarWeb(){
-  const tok=ghTok();if(!tok){webMsg('Primero cargá la clave para publicar: está en "Precios y datos de cobro", abajo de todo. Se hace una sola vez.','no');return}
-  const b=$('exPubWeb');b.disabled=true;webMsg('Armando la web y subiéndola… (puede tardar un minuto)');
+/* muestra web: capa fija con MUESTRA grande y filas en diagonal, que no deja copiar la invitación para usarla sin pagar */
+function marcaWeb(html){const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='420' height='300'><g transform='rotate(-30 210 150)' font-family='Montserrat,Arial,sans-serif' text-anchor='middle'><text x='210' y='120' font-size='22' font-weight='600' fill='rgba(50,35,15,.22)' stroke='rgba(255,255,255,.35)' stroke-width='.8'>MUESTRA · DIGI INVITACIONES</text><text x='210' y='200' font-size='54' font-weight='800' fill='rgba(50,35,15,.20)' stroke='rgba(255,255,255,.4)' stroke-width='1.2'>MUESTRA</text></g></svg>`;
+  const capa=`<div aria-hidden="true" style="position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:url(&quot;data:image/svg+xml,${encodeURIComponent(svg)}&quot;) repeat"></div><div style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;text-align:center;font:600 12px Montserrat,Arial,sans-serif;letter-spacing:.14em;color:#fff;background:rgba(20,14,6,.72);padding:8px">MUESTRA · DIGI INVITACIONES</div><script>document.addEventListener('contextmenu',function(e){e.preventDefault()})<\/script>`;
+  return /<\/body>/i.test(html)?html.replace(/<\/body>(?![\s\S]*<\/body>)/i,capa+'</body>'):html+capa}
+async function publicarWeb(muestra){
+  muestra=muestra===true;const msgEl=muestra?'muestraWebRes':'pubWebRes';const webMsg=(t,c)=>{const e=$(msgEl);e.innerHTML=t;e.className='hint '+(c||'')};
+  const tok=ghTok();if(!tok){webMsg('Primero cargá la clave para publicar: está en "Mis precios y datos de cobro", abajo de todo. Se hace una sola vez.','no');return}
+  const b=$(muestra?'exMuestraWeb':'exPubWeb');b.disabled=true;webMsg('Armando la web y subiéndola… (puede tardar un minuto)');
   try{
     let html=state.web?await buildWebInv(webById(state.web),state.data):await exportWeb(true);
-    const vence=venceDe(state.data.fecha);
-    const carpeta=state.client.webDir||(fileBase().replace(/^invitacion-/,'')+'-'+Math.random().toString(36).slice(2,6));
+    if(muestra)html=marcaWeb(html);
+    /* la muestra web vive 20 días en su propia carpeta; la final, hasta 3 meses después del evento */
+    const vence=muestra?(()=>{const d=new Date();d.setDate(d.getDate()+20);return d.toISOString().slice(0,10)})():venceDe(state.data.fecha);
+    const carpeta=muestra?(state.client.muestraDir||(fileBase().replace(/^invitacion-/,'')+'-muestra-'+Math.random().toString(36).slice(2,6))):state.client.webDir||(fileBase().replace(/^invitacion-/,'')+'-'+Math.random().toString(36).slice(2,6));
     const meta=`<meta name="robots" content="noindex,nofollow"><meta name="digi-vence" content="${vence}">`;
     html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+meta):meta+html;
     const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};const url=`https://api.github.com/repos/${GH_REPO}/contents/i/${carpeta}/index.html`;
     let sha;const g=await fetch(url+'?ref=main',{headers:H,cache:'no-store'});
-    if(g.status===401)throw new Error('La clave no es correcta o venció. Creá una nueva y pegala de nuevo en "Precios y datos de cobro".');
+    if(g.status===401)throw new Error('La clave no es correcta o venció. Creá una nueva y pegala de nuevo en "Mis precios y datos de cobro".');
     if(g.ok)sha=(await g.json()).sha;
-    const body={message:'Invitación web de cliente (vence '+vence+')',content:b64(html),branch:'main'};if(sha)body.sha=sha;
+    const body={message:(muestra?'Muestra web':'Invitación web')+' de cliente (vence '+vence+')',content:b64(html),branch:'main'};if(sha)body.sha=sha;
     const r=await fetch(url,{method:'PUT',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(r.status===401)throw new Error('La clave no es correcta o venció. Creá una nueva y pegala de nuevo en "Precios y datos de cobro".');
+    if(r.status===401)throw new Error('La clave no es correcta o venció. Creá una nueva y pegala de nuevo en "Mis precios y datos de cobro".');
     if(!r.ok)throw new Error('GitHub no dejó guardar la web ('+r.status+'). Revisá que la clave tenga permiso de "Contents: Read and write".');
     const link=SITE+'i/'+carpeta+'/';
+    if(muestra){state.client.muestraDir=carpeta;state.client.muestraLink=link;state.client.muestraEl=state.client.muestraEl||new Date().toISOString().slice(0,10);await saveJob(true);showMsg('muestra');stepUI();webMsg(`¡Listo! La muestra web con marca de agua está en <a href="${link}" target="_blank" rel="noopener">${link}</a> (online en 1 o 2 minutos). El link ya está en el mensaje: tocá <b>Enviar por WhatsApp</b> y se abre el chat del cliente.`,'ok');return}
     state.client.webDir=carpeta;state.client.webVence=vence;state.client.link=link;$('c_link').value=link;
     try{await navigator.clipboard.writeText(link)}catch(e){}
     await saveJob(true);renderMsg();
@@ -1398,7 +1506,7 @@ async function publicarWeb(){
 }
 
 /* ===== publicar precios en la página (precios.js del repo) ===== */
-const GH_REPO='digiinvitaciones/digiinvitaciones',GH_FILE='precios.js',FMAP={tarjeta:'imagen',pdf:'pdf',video:'video',web:'web',webp:'premium'};
+const GH_REPO='digiinvitaciones/digiinvitaciones',GH_FILE='precios.js',FMAP={tarjeta:'imagen',pdf:'pdf',video:'video',web:'web',webp:'premium',webh:'holo'};
 const ghTok=()=>{try{return localStorage.getItem('digi_gh_token')||''}catch(e){return ''}};
 function pubMsg(h,cls){$('pubRes').innerHTML=`<span class="${cls||''}">${h}</span>`}
 function preciosObj(){const o={normal:{},gala:{}};SET.products.forEach(p=>{const k=FMAP[p.id];if(!k)return;o.normal[k]=[+p.old||+p.now,+p.now];o.gala[k]=[+(p.oldG??p.old)||+(p.nowG??p.now),+(p.nowG??p.now)]});if((SET.cobro||'').trim())o.cobro={alias:SET.cobro.trim(),cvu:(SET.cvu||'').trim(),titular:(SET.titular||'').trim()};o.actualizado=new Date().toISOString().slice(0,10);return o}
@@ -1426,22 +1534,25 @@ $('ghDel').onclick=()=>{try{localStorage.removeItem('digi_gh_token')}catch(e){}p
 $('priceEd').addEventListener('input',()=>{SET.dirty=true;saveSet();pubMsg('Tenés cambios sin publicar en la página.','no')});
 /* al abrir: si la página tiene precios publicados y acá no hay cambios pendientes, usar esos (así el celu y la compu quedan iguales) */
 (async()=>{try{if(SET.dirty)return pubMsg('Tenés cambios sin publicar en la página.','no');const r=await fetch('../'+GH_FILE+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const o=JSON.parse(t.replace(/^\s*window\.DIGI_PRECIOS\s*=\s*/,'').replace(/;\s*$/,''));
-  const inv={imagen:'tarjeta',pdf:'pdf',video:'video',web:'web'};let ch=false;Object.keys(inv).forEach(k=>{const p=SET.products.find(x=>x.id===inv[k]);if(!p||!o.normal[k]||!o.gala[k])return;const v=[o.normal[k][0],o.normal[k][1],o.gala[k][0],o.gala[k][1]];if(p.old!==v[0]||p.now!==v[1]||p.oldG!==v[2]||p.nowG!==v[3]){p.old=v[0];p.now=v[1];p.oldG=v[2];p.nowG=v[3];ch=true}});
+  const inv={imagen:'tarjeta',pdf:'pdf',video:'video',web:'web',premium:'webp',holo:'webh'};let ch=false;Object.keys(inv).forEach(k=>{const p=SET.products.find(x=>x.id===inv[k]);if(!p||!o.normal[k]||!o.gala[k])return;const v=[o.normal[k][0],o.normal[k][1],o.gala[k][0],o.gala[k][1]];if(p.old!==v[0]||p.now!==v[1]||p.oldG!==v[2]||p.nowG!==v[3]){p.old=v[0];p.now=v[1];p.oldG=v[2];p.nowG=v[3];ch=true}});
   if(ch){saveSet();renderPriceEd();renderItems();renderTotal();renderMsg()}}catch(e){}})();
-function renderItems(){const c=state.client;$('items').innerHTML=priced().map(p=>`<label class="item"><input type="checkbox" data-id="${p.id}" ${c.items.includes(p.id)?'checked':''}><span>${esc(p.n)}</span><span class="pr">${p.old&&p.old>p.now?`<s>${money(p.old)}</s>`:''}<b>${money(p.now)}</b></span></label>`).join('');renderTotal()}
+const SOLO={webp:'Web Premium: por ahora solo en los diseños de Bodas',webh:'Web Holográfica: solo en los diseños holográficos (XV Holográfica)'};
+function faltan(){const ids=priced().map(p=>p.id);return SET.products.filter(p=>SOLO[p.id]&&!ids.includes(p.id)).map(p=>SOLO[p.id]+' ('+money(p.nowG||p.now)+').')}
+function renderItems(){const c=state.client;const fl=faltan();$('itemsNote').innerHTML=fl.length?'No aparecen en este diseño:<br>'+fl.map(esc).join('<br>'):'';$('items').innerHTML=priced().map(p=>`<label class="item"><input type="checkbox" data-id="${p.id}" ${c.items.includes(p.id)?'checked':''}><span>${esc(p.n)}</span><span class="pr">${p.old&&p.old>p.now?`<s>${money(p.old)}</s>`:''}<b>${money(p.now)}</b></span></label>`).join('');renderTotal()}
 function totals(){const sel=priced().filter(p=>state.client.items.includes(p.id));return {sel,now:sel.reduce((a,p)=>a+(+p.now||0),0),old:sel.reduce((a,p)=>a+(+(p.old>p.now?p.old:p.now)||0),0)}}
-function renderTotal(){const t=totals();$('total').innerHTML=`<span>Total</span><span style="text-align:right">${t.old>t.now?`<s>${money(t.old)}</s>`:''}<b>${money(t.now)}</b></span>`}
+function renderTotal(){setTimeout(stepUI,0);const t=totals();$('total').innerHTML=`<span>Total</span><span style="text-align:right">${t.old>t.now?`<s>${money(t.old)}</s>`:''}<b>${money(t.now)}</b></span>`}
 $('items').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const it=state.client.items;if(e.target.checked){if(!it.includes(id))it.push(id)}else state.client.items=it.filter(x=>x!==id);renderTotal();renderMsg()});
 
 /* ============ cliente ============ */
 const CFIELDS=[['c_nombre','nombre'],['c_tel','tel'],['c_email','email'],['c_dni','dni'],['c_ciudad','ciudad'],['c_origen','origen'],['c_notas','notas'],['c_link','link'],['c_links','links']];
 function fillClient(){const c=state.client;CFIELDS.forEach(([id,k])=>$(id).value=c[k]||'');renderItems();setEstadoUI();renderMsg()}
-CFIELDS.forEach(([id,k])=>$(id).addEventListener('input',e=>{state.client[k]=e.target.value;renderMsg()}));
+CFIELDS.forEach(([id,k])=>$(id).addEventListener('input',e=>{state.client[k]=e.target.value;renderMsg();draftSoon()}));
+$('c_pedido').addEventListener('input',draftSoon);
 function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+n+'</b> de 2 sin cargo'+(n>2?' · <span class="warn">'+(n-2)+' con cargo ($'+((n-2)*2000).toLocaleString('es-AR')+')</span>':n===2?' · <span class="warn">el próximo cuesta $2.000</span>':'')}
 $('cambMas').onclick=()=>{state.client.cambios=(+state.client.cambios||0)+1;cambUI();if(state.jobId)saveJob(true)};$('cambMenos').onclick=()=>{state.client.cambios=Math.max(0,(+state.client.cambios||0)-1);cambUI();if(state.jobId)saveJob(true)};
-function setEstadoUI(){cambUI();$('estados').querySelectorAll('.chip').forEach(b=>b.classList.toggle('sel',b.dataset.estado===state.client.estado))}
-$('estados').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl){state.client.senadoEl=hoy;state.client.sena=senaDe(totals().now)}if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.')});
-$('newClient').onclick=()=>{state.jobId=null;state.blank=true;state.web=null;state.client=NEW_CLIENT();state.foto=null;state.fotoBlob=null;state.musicaBlob=null;state.touched=false;const t=curTpl();state.data={...BASE,...t.d};$('c_pedido').value='';$('pedidoRes').innerHTML='';fillForm();fillClient();updatePhotoUI();buildPicker();updateWebUI();redraw();toast('Listo para un cliente nuevo.')};
+function setEstadoUI(){cambUI();stepUI();document.querySelectorAll('.estados .chip').forEach(b=>b.classList.toggle('sel',b.dataset.estado===state.client.estado))}
+document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl){state.client.senadoEl=hoy;state.client.sena=senaDe(totals().now)}if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.')}));
+$('newClient').onclick=()=>{state.jobId=null;state.blank=true;state.web=null;state.client=NEW_CLIENT();state.foto=null;state.fotoBlob=null;state.musicaBlob=null;state.touched=false;const t=curTpl();state.data={...BASE,...t.d};$('c_pedido').value='';$('pedidoRes').innerHTML='';fillForm();fillClient();updatePhotoUI();buildPicker();updateWebUI();redraw();try{localStorage.removeItem(DRAFT_K)}catch(e){}toast('Listo: panel limpio para un cliente nuevo.')};
 
 /* formulario que se le manda al cliente */
 const FORM_TXT=`¡Hola! Para armar tu invitación, copiá este mensaje, completá los datos y mandámelo:
@@ -1458,6 +1569,7 @@ Dirección:
 Después festejamos en (lugar, dirección y hora): 
 WhatsApp para confirmar asistencia: 
 Confirmar antes del: 
+Programa con horarios (ej: 11:00 Recepción / 12:30 Almuerzo, o "no"): 
 Vestimenta: 
 Alias para regalos: 
 Frase: 
@@ -1473,7 +1585,7 @@ function pTime(v){let m=v.match(/(\d{1,2})\s*[:.]\s*(\d{2})/);if(m)return String
 function pPhone(v){let d=(v||'').replace(/\D/g,'').replace(/^0+/,'');if(d.length===12&&!d.startsWith('54')){for(const i of [2,3,4]){if(d.substr(i,2)==='15'){d=d.slice(0,i)+d.slice(i+2);break}}}if(d.length===10)d='549'+d;if(d.length===12&&d.startsWith('54')&&!d.startsWith('549'))d='549'+d.slice(2);return d}
 function parsePedido(txt){const o={};let last=null;(txt||'').split(/\r?\n/).forEach(l=>{if(!l.trim()||/^\s*[*_—–-]+[^:]*[*_—–-]+\s*$/.test(l)){last=null;return}const m=l.match(/^[^A-Za-zÁÉÍÓÚáéíóúÑñ]*([A-Za-zÁÉÍÓÚáéíóúÑñ][^:]{0,60}?)\s*:\s*(.*)$/);if(m){last=nz(m[1]);o[last]=(o[last]?o[last]+'\n':'')+m[2].trim()}else if(last&&l.trim()){o[last]+='\n'+l.trim()}});return o}
 /* mismo DEMO_PAIR que el catálogo (index.html): invitación web -> plantilla de su JPG/PDF/video. revisar.js controla que coincidan */
-const DEMO_PAIR={'xv-holografica':'xv-holo','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','bautismo-i':'bau-i-web','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};
+const DEMO_PAIR={'xv-holografica':'xv-holo','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','infantiles-vi-gamer':'web-gamer','bautismo-i':'bau-i-web','comunion':'web-comunion','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};
 /* código corto visible (codigos.js, fuente única) -> código interno */
 function codInt(c){c=String(c||'');const m=(window.DIGI_CODIGOS||{})[c.toUpperCase()];return (m||c).toLowerCase()}
 function findWeb(txt){const code=String(txt).match(/c[oó]digo\s*:?\s*([a-z0-9-]+)/i);if(code){const c=codInt(code[1]);const dir=c.replace(/^w-/,'');return WEBS.find(w=>w.id===c)||WEBS.find(w=>w.dir===dir&&w.pair===DEMO_PAIR[dir])||WEBS.find(w=>w.dir===dir)||null}
@@ -1482,10 +1594,10 @@ const nn=s=>nz(s).replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
 function findTpl(txt){const T=nn(txt);if(!T)return null;
   const code=String(txt).match(/c[oó]digo\s*:?\s*([a-z0-9-]+)/i);if(code){const c=codInt(code[1]);const t=allTpls().find(x=>x.id===c)||tplById(DEMO_PAIR[c.replace(/^w-/,'')]);if(t)return t}
   let best=null,bl=0;allTpls().forEach(t=>{const names=[t.name,t.name.replace(/\(.*\)/,'')].map(nn).filter(Boolean);names.forEach(n=>{if(n.length>bl&&T.includes(n)){best=t;bl=n.length}})});return best}
-function formatosDe(txt){const m=String(txt).match(/(lo quiero en)\s*:\s*([^\n]*)/i)||String(txt).match(/(lo quiero en|formatos?|quiero)\s*:?\s*([^\n]*)/i);if(!m)return null;const t=nz(m[2]);if(/\(imagen \/ video/.test(t))return null;const ids=[];if(/imagen|jpg|foto|tarjeta/.test(t))ids.push('tarjeta');if(/video/.test(t))ids.push('video');if(/pdf/.test(t))ids.push('pdf');if(/premium/.test(t))ids.push('webp');else if(/web|pagina/.test(t))ids.push('web');return ids.length?ids:null}
+function formatosDe(txt){const m=String(txt).match(/(lo quiero en)\s*:\s*([^\n]*)/i)||String(txt).match(/(lo quiero en|formatos?|quiero)\s*:?\s*([^\n]*)/i);if(!m)return null;const t=nz(m[2]);if(/\(imagen \/ (video|animada)/.test(t))return null;const ids=[];const t2=t.replace(/imagen(es)? animadas?/g,' animada ');if(/imagen|jpg|foto|tarjeta/.test(t2))ids.push('tarjeta');if(/video|animada/.test(t2))ids.push('video');if(/pdf/.test(t))ids.push('pdf');if(/holograf/.test(t))ids.push('webh');else if(/premium/.test(t))ids.push('webp');else if(/web|pagina/.test(t))ids.push('web');return ids.length?ids:null}
 function armarPedido(auto){
   const raw=$('c_pedido').value;const o=parsePedido(raw);const keys=Object.keys(o).filter(k=>o[k]&&o[k].trim());
-  const src=(o['diseno que te gusto']||'')+'\n'+raw;const fw=findWeb(src);const ft=fw?tplById(fw.pair):findTpl(src);const fm=formatosDe(raw);if(fm)state.client.items=fm.filter(id=>SET.products.find(p=>p.id===id));const wantPrem=!!(fm&&fm.includes('webp'));if(ft&&ft.ev!=='Bodas')state.client.items=state.client.items.map(i=>i==='webp'?'web':i);
+  const src=(o['diseno que te gusto']||'')+'\n'+raw;const fw=findWeb(src);const ft=fw?tplById(fw.pair):findTpl(src);const fm=formatosDe(raw);if(fm)state.client.items=fm.filter(id=>SET.products.find(p=>p.id===id));const wantPrem=!!(fm&&fm.includes('webp'));if(ft&&ft.ev!=='Bodas')state.client.items=state.client.items.map(i=>i==='webp'?'web':i);{const hh=!!(fw&&fw.holo)||WEBS.some(x=>x.holo&&ft&&x.pair===ft.id);if(ft)state.client.items=state.client.items.map(i=>hh&&(i==='web'||i==='webp')?'webh':!hh&&i==='webh'?'web':i)}
   const dataKeys=keys.filter(k=>!/(diseno|lo quiero|formato|hola|me gusta|total)/.test(k));
   if(ft&&!dataKeys.length){if(fw)selectWeb(fw.id);else{state.web=null;selectTpl(ft.id)}if(wantPrem&&ft.ev==='Bodas'){state.data.premium=true;fillForm()}else if(wantPrem){state.client.items=state.client.items.map(i=>i==='webp'?'web':i);renderItems();renderMsg()}buildPicker();fillClient();$('pedidoRes').innerHTML='<div class="ok">Diseño elegido: '+esc(ft.ev+' · '+(fw?'invitación web '+fw.name:ft.name))+(fm?'. Formatos: '+esc(fm.map(id=>(SET.products.find(p=>p.id===id)||{n:id}).n).join(', ')):'')+'</div><div class="hint">Cuando el cliente te mande el formulario completo, pegalo acá y se arma solo.</div>';toast('Diseño elegido: '+ft.name);if(innerWidth<900)setTimeout(()=>scrollTo({top:0,behavior:'smooth'}),400);return}
   if(!dataKeys.length){if(auto)return;$('pedidoRes').innerHTML='<span class="no">No encontré datos. Pegá el mensaje completo, con una línea por dato (por ejemplo "Fecha: 13/03/2027").</span>';return}
@@ -1498,7 +1610,7 @@ function armarPedido(auto){
   if(ft){t=ft;state.tpl=ft.id;state.web=fw?fw.id:null;evMatch=evMatch||ft.ev;ok.push('Diseño: '+(fw?'invitación web '+fw.name:ft.name))}
   else if(evMatch&&t.ev!==evMatch){state.web=null;const nt=allTpls().find(x=>x.ev===evMatch);if(nt){t=nt;state.tpl=nt.id}else no.push('No tengo tarjetas de '+evMatch+' todavía: elegí un diseño')}
   if(evMatch)ok.push('Evento: '+evMatch);else no.push('Evento');
-  const d={...BASE,...t.d,nombre:'',fecha:'',hora:'',lugar:'',direccion:'',lugar2:'',hora2:'',direccion2:'',padres:'',wa:'',limite:'',dress:'',alias:'',letra:state.data.letra||'Great Vibes'};
+  const d={...BASE,...t.d,programa:'',nombre:'',fecha:'',hora:'',lugar:'',direccion:'',mapa:'',lugar2:'',hora2:'',direccion2:'',mapa2:'',padres:'',wa:'',limite:'',dress:'',alias:'',letra:state.data.letra||'Great Vibes'};
   const cliente=get('mi nombre','tu nombre','cliente','quien');if(cliente&&(!state.client.nombre||get('mi nombre'))){state.client.nombre=cliente}
   /* datos personales del formulario de la página */
   const ctel=pPhone(get('mi whatsapp','tu whatsapp'));const fromForm=!!(get('mi nombre')&&ctel);
@@ -1513,10 +1625,12 @@ function armarPedido(auto){
   const fiesta=get('despues','fiesta','festejamos');
   const lk=keys.find(k=>k.includes('lugar')&&!/(despues|fiesta|festej)/.test(k));if(lk){d.lugar=o[lk].trim();ok.push('Lugar')}else no.push('Lugar');
   const dk=keys.find(k=>k.includes('direcc')&&!/(despues|fiesta|festej)/.test(k));if(dk){d.direccion=o[dk].trim();ok.push('Dirección')}else no.push('Dirección');
+  {const m1=keys.find(k=>/link de (ubicacion|google maps)/.test(k)&&!/fiesta/.test(k)),m2=keys.find(k=>/link de (ubicacion|google maps)/.test(k)&&/fiesta/.test(k));if(m1){d.mapa=o[m1].trim();ok.push('Link de ubicación')}if(m2)d.mapa2=o[m2].trim()}
   if(fiesta){const hh=pTime(fiesta);let rest=fiesta.replace(/(\d{1,2}\s*[:.]\s*\d{2}|\d{1,2}\s*(hs|h\b|horas))\s*(hs)?/i,'').replace(/[,\s·-]+$/,'').trim();const parts=rest.split(/\s*[,;]\s*/);d.lugar2=parts.shift()||'';d.direccion2=parts.join(', ');d.hora2=hh;ok.push('Fiesta')}
-  const pad=get('padres','padrinos','familia','anfitrion');if(pad){d.padres=pad.split(/\s*(?:\n|\/|;)\s*/).filter(Boolean).join('\n');ok.push('Padres / padrinos')}
   const wak=keys.find(k=>k.includes('confirmar asistencia'))||keys.find(k=>/(whatsapp|telefono)/.test(k)&&!/^(mi|tu) /.test(k));const wa=pPhone(wak?o[wak]:'');if(wa){d.wa=wa;ok.push('WhatsApp de confirmación')}else no.push('WhatsApp de confirmación');
   const lim=get('antes','limite');if(lim){const l=pDate(lim);if(l)d.limite=l}
+  const alb=get('album');if(alb&&/^https?:/i.test(alb.trim()))d.fotos=alb.trim();
+  const pg=get('programa','horarios');if(pg&&!/^(no\b|sin programa|-)/i.test(pg.trim())){d.programa=pg.split(/\s*(?:\n|\/|;)\s*/).filter(Boolean).slice(0,8).join('\n');ok.push('Programa')}
   const dr=get('vestimenta','dress');if(dr)d.dress=dr;
   const al=get('alias','cbu','regalo');if(al)d.alias=al;
   const fr=get('frase','mensaje');if(fr)d.frase=fr;
@@ -1537,18 +1651,24 @@ let msgKind='presupuesto';
 function evTxt(){const t=curTpl();const n=state.data.nombre;const E={'Bodas':'el casamiento','15 años':'la fiesta de 15','18 años':'la fiesta de 18','Infantiles':'el cumpleaños','Primer año':'el primer añito','Cumpleaños':'el cumpleaños','Bautismo':'el bautismo','Baby shower':'el baby shower','Comunión':'la comunión','Navidad':'la Navidad','Año nuevo':'el Año Nuevo','Despedida':'la despedida','Graduación':'la graduación'};const ev=E[t.ev]||('el festejo');return ev+(n?' de '+n:'')}
 const senaDe=n=>Math.ceil((+n||0)/2/100)*100;
 function buildMsg(k){const c=state.client,hola='¡Hola'+(c.nombre?' '+c.nombre.split(' ')[0]:'')+'!';const firma='\n\n'+(SET.marca||'');const t=totals();
-  if(k==='presupuesto'){const lines=t.sel.map(p=>'• '+p.n+': '+(p.old>p.now?'~'+money(p.old)+'~ ':'')+'*'+money(p.now)+'*');return hola+' Te paso el presupuesto de la invitación para '+evTxt()+':\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\nTotal: '+(t.old>t.now?'~'+money(t.old)+'~ ':'')+'*'+money(t.now)+'*\n\nCuando me confirmes, te armo una muestra para que veas cómo queda y te aviso cuando esté lista.'+firma}
-  if(k==='muestra')return hola+' Te mando una muestra de tu invitación para '+evTxt()+'. Fijate que los datos estén bien (nombres, fecha, hora y dirección). Tenés 2 cambios sin cargo.\n\nSi te gusta, te paso los datos para el pago del resto y te envío la invitación final, sin la marca de agua.'+firma;
-  const alias='\n\nPodés transferir a:\nAlias: *'+(SET.cobro||'[cargá tu alias en Precios y datos de cobro]')+'*'+(SET.cvu?'\nCVU: '+SET.cvu:'')+(SET.titular?'\nTitular: '+SET.titular:'');
-  if(k==='sena')return hola+' Para empezar tu invitación te pido una seña del 50%: *'+money(senaDe(t.now))+'* (el total es '+money(t.now)+').'+alias+'\n\nCuando transfieras, mandame el comprobante por acá. Con la seña arranco y te mando la muestra dentro de las 48 horas hábiles.'+firma;
+  const quien=evTxt();const nom=c.nombre?', '+c.nombre.split(' ')[0]:'';
+  const datos='\n\n*Datos para transferir*\nAlias: '+(SET.cobro||'[cargá tu alias en Mis precios y datos de cobro]')+(SET.cvu?'\nCVU: '+SET.cvu:'')+(SET.titular?'\nTitular: '+SET.titular:'');
+  if(k==='presupuesto'){const uno=t.sel.length===1;const lines=t.sel.map(p=>'• '+p.n+(uno?'':': '+money(p.now)));const desc=t.old>t.now;
+    return hola+' Te paso el presupuesto para '+quien+' ✨\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\n'+(desc?'Precio normal: '+money(t.old)+'\n🎉 *Precio de lanzamiento: '+money(t.now)+'*':'Total: *'+money(t.now)+'*')
+    +(t.sel.some(p=>p.id==='webp')?'\n\nPara la Web Premium voy a necesitar:\n• La canción (nombre y artista).\n• El link de un álbum compartido de Google Fotos, donde van a quedar las fotos que suban tus invitados. Se crea gratis: abrí Google Fotos, tocá "Nuevo" y "Álbum compartido", ponele un nombre, tocá "Compartir" y mandame el link.':'')
+    +'\n\nIncluye muestra previa y 2 cambios sin cargo.'+(desc?' El descuento es por tiempo limitado.':'')+'\n¿Reservamos tu lugar? 😊'+firma}
+  if(k==='muestra')return hola+' ¡Ya está lista tu muestra! ✨'+(c.muestraLink?'\nMirala acá: '+c.muestraLink:'')+'\nRevisá nombres, fecha, hora y dirección. Tenés 2 cambios sin cargo.\nCuando la apruebes, te entrego la versión final sin marca de agua.'+firma;
+  if(k==='sena')return '¡Perfecto'+nom+'! 🙌 Para reservar tu lugar se abona una seña del 50%: *'+money(senaDe(t.now))+'*.'+datos+'\n\nEnviame el comprobante y en 48 hs hábiles te mando la muestra.'+firma;
   if(k==='recordar')return msgRecordar(c,state.data,curTpl());
-  if(k==='pago'&&(c.estado==='senado'||c.sena)){const sena=c.sena||senaDe(t.now);return hola+' ¡Qué bueno que te gustó! El resto a pagar es *'+money(Math.max(0,t.now-sena))+'* (total '+money(t.now)+' menos la seña de '+money(sena)+').'+alias+'\n\nCuando transfieras, mandame el comprobante y te envío la invitación final, sin marca de agua.'+firma}
-  if(k==='pago')return hola+' Para confirmar tu invitación, el total es *'+money(t.now)+'*.\n\nPodés transferir a:\nAlias: *'+(SET.cobro||'[cargá tu alias en Precios y datos de cobro]')+'*'+(SET.cvu?'\nCVU: '+SET.cvu:'')+(SET.titular?'\nTitular: '+SET.titular:'')+'\n\nCuando transfieras, mandame el comprobante por acá y te envío todo.'+firma;
-  if(k==='entrega'){const has=id=>c.items.includes(id);const parts=[];if(has('tarjeta')||!c.items.length)parts.push('• La imagen, para mandar por WhatsApp o subir a estados.');if(has('pdf'))parts.push('• El PDF: tocando los botones se abre la ubicación en Google Maps o Waze, se agenda en el calendario y se confirma la asistencia por WhatsApp.');if(has('video'))parts.push('• El video animado, ideal para estados.');if(c.link)parts.push('• Tu página web: '+c.link+(c.webVence?'\n  (queda online hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''));else if(has('web')||has('esencial')||has('plus')||has('exclusiva'))parts.push('• Tu página web (te paso el link cuando esté online).');
-    return hola+' ¡Tu invitación está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\nPara invitar, reenviá estos archivos a tus contactos. ¡Gracias por elegirnos!'+firma}
+  if(k==='pago'){const sena=c.sena||senaDe(t.now);return '¡Qué alegría que te haya gustado'+nom+'! 🎉 Ya recibimos la seña de *'+money(sena)+'*. Para recibir la invitación final sin marca de agua, falta el otro 50%: *'+money(Math.max(0,t.now-sena))+'*.'+datos+'\n\nCon el comprobante te entrego todo al instante.'+firma}
+  if(k==='entrega'){const has=id=>c.items.includes(id);const parts=[];if(has('tarjeta')||!c.items.length)parts.push('• La imagen, para mandar por WhatsApp o subir a estados.');if(has('pdf'))parts.push('• El PDF: tocando los botones se abre la ubicación en Google Maps o Waze, se agenda en el calendario y se confirma la asistencia por WhatsApp.');if(has('video'))parts.push('• La imagen animada, ideal para estados.');if(c.link)parts.push('• Tu página web: '+c.link+(c.webVence?'\n  (queda online hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''));else if(has('web')||has('webh')||has('webp')||has('esencial')||has('plus')||has('exclusiva'))parts.push('• Tu página web (te paso el link cuando esté online).');
+    return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+firma}
   return ''}
-function renderMsg(){$('msgBox').value=buildMsg(msgKind);$('msgTabs').querySelectorAll('.chip').forEach(b=>b.classList.toggle('sel',b.dataset.msg===msgKind));const tel=pPhone(state.client.tel);const a=$('msgOpen');if(tel){a.href='https://wa.me/'+tel+'?text='+encodeURIComponent($('msgBox').value);a.style.opacity='';a.removeAttribute('aria-disabled')}else{a.href='https://wa.me/?text='+encodeURIComponent($('msgBox').value);a.style.opacity='.7'}}
-$('msgTabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;msgKind=b.dataset.msg;renderMsg()});
+function renderMsg(){$('msgBox').value=buildMsg(msgKind);document.querySelectorAll('.msgTabs .chip').forEach(b=>b.classList.toggle('sel',b.dataset.msg===msgKind&&b.parentNode.nextElementSibling.contains($('msgWrap'))));const tel=pPhone(state.client.tel);const a=$('msgOpen');const nm=(state.client.nombre||'').split(' ')[0];if(tel){a.href='https://wa.me/'+tel+'?text='+encodeURIComponent($('msgBox').value);a.style.opacity='';a.removeAttribute('aria-disabled');a.textContent='Enviar por WhatsApp a '+(nm||'el cliente')}else{a.href='https://wa.me/?text='+encodeURIComponent($('msgBox').value);a.style.opacity='.7';a.textContent='Enviar por WhatsApp (falta el número del cliente en el paso 1)'}}
+/* cada paso tiene sus mensajes: el cuadro del mensaje se mueve al paso donde estás */
+function showMsg(k,tabs){if(!tabs){const op=document.querySelector('details.acc[open] .msgTabs [data-msg="'+k+'"]');tabs=op?op.parentNode:document.querySelector('.msgTabs [data-msg="'+k+'"]').parentNode}tabs.nextElementSibling.appendChild($('msgWrap'));msgKind=k;renderMsg()}
+document.querySelectorAll('.msgTabs').forEach(tb=>tb.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;showMsg(b.dataset.msg,tb)}));
+document.querySelectorAll('details.acc').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;const tb=d.querySelector('.msgTabs');if(!tb||tb.nextElementSibling.contains($('msgWrap')))return;showMsg(tb.querySelector('.chip').dataset.msg,tb)}));
 $('msgBox').addEventListener('input',()=>{const tel=pPhone(state.client.tel);$('msgOpen').href='https://wa.me/'+(tel||'')+'?text='+encodeURIComponent($('msgBox').value)});
 $('msgCopy').onclick=()=>copyText($('msgBox').value,$('msgBox'));
 
@@ -1556,7 +1676,7 @@ $('msgCopy').onclick=()=>copyText($('msgBox').value,$('msgBox'));
 /* sello de muestra elegido por Sandra (28/11): el mismo del catálogo. Marco dorado fino, diamantes en las esquinas, DIGI INVITACIONES arriba y su logo con MUESTRA abajo */
 const SELLO={};async function loadSello(){for(const k of ['top','bot','diam'])if(!SELLO[k])SELLO[k]=await loadImg('img/sello-'+k+'.png')}
 function drawSello(x){x.save();
-  x.save();x.translate(W/2,H/2);x.rotate(-Math.PI/6);x.textAlign='center';x.textBaseline='middle';x.font='600 34px Montserrat, Arial, sans-serif';for(let r=-2;r<=2;r++){x.fillStyle='rgba(255,255,255,.10)';x.fillText('MUESTRA  ·  DIGI INVITACIONES',0,r*640)}x.restore();
+  x.save();x.translate(W/2,H/2);x.rotate(-Math.PI/6);x.textAlign='center';x.textBaseline='middle';/* marca de agua GRANDE que cubre toda la imagen (Sandra 29/11: la muestra ya está personalizada, que no se pueda recortar ni usar sin pagar): filas en diagonal y MUESTRA grande arriba, al centro y abajo. Relleno oscuro + borde claro: se ve en fondos claros y oscuros */x.font='600 44px Montserrat, Arial, sans-serif';x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.30)';x.fillStyle='rgba(50,35,15,.20)';const fr='MUESTRA  ·  DIGI INVITACIONES  ·  MUESTRA  ·  DIGI INVITACIONES  ·  MUESTRA';for(let r=-7;r<=7;r++){const off=(r%2)*260;x.strokeText(fr,off,r*170);x.fillText(fr,off,r*170)}x.font='800 230px Montserrat, Arial, sans-serif';x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.45)';x.fillStyle='rgba(50,35,15,.26)';for(const yy of [-560,0,560]){x.strokeText('MUESTRA',0,yy);x.fillText('MUESTRA',0,yy)}x.restore();
   const ix=W*.036,iy=H*.032;x.shadowColor='rgba(60,40,10,.35)';x.shadowBlur=3;x.shadowOffsetY=2;
   x.strokeStyle='rgba(214,174,90,.95)';x.lineWidth=3;roundRect(x,ix,iy,W-2*ix,H-2*iy,24);x.stroke();
   x.shadowColor='transparent';x.strokeStyle='rgba(246,220,148,.25)';x.lineWidth=8;roundRect(x,ix+6,iy+6,W-2*ix-12,H-2*iy-12,20);x.stroke();
@@ -1565,8 +1685,10 @@ function drawSello(x){x.save();
   put(SELLO.top,.56,.5,.012);put(SELLO.bot,.50,.5,.992);
   [[.016,.009],[.984,.009],[.016,.994],[.984,.994]].forEach(([a,b])=>put(SELLO.diam,.07,a,b));
   x.restore()}
+let MUESTRA=false;function muestraHecha(){state.client.muestraEl=state.client.muestraEl||new Date().toISOString().slice(0,10);if(state.jobId)saveJob(true);stepUI();showMsg('muestra')}
+const muestraDe=fn=>async()=>{MUESTRA=true;try{await fn()}finally{MUESTRA=false}};
 async function exportMuestra(){status('Armando la muestra…');await loadSello();const c=fullCanvas();const x=c.getContext('2d');drawSello(x);
-  const b=await toBlob(c,'image/jpeg',.82);const r=await shareOrDownload(b,'muestra-'+fileBase().replace('invitacion-','')+'.jpg','');msgKind='muestra';renderMsg();status(r==='share'?'¡Listo!':'Muestra lista. Mandala con el mensaje "Muestra".')}
+  const b=await toBlob(c,'image/jpeg',.82);const r=await shareOrDownload(b,'muestra-'+fileBase().replace('invitacion-','')+'.jpg',buildMsg('muestra'));state.client.muestraEl=state.client.muestraEl||new Date().toISOString().slice(0,10);if(state.jobId)saveJob(true);stepUI();showMsg('muestra');status(r==='share'?listoTxt(r):'Muestra lista. Mandala con el mensaje "Muestra".')}
 
 /* ============ diseños propios ============ */
 async function loadCustom(){const list=await DB.all('fondos');customTpls=[];for(const f of list){try{const img=await loadImg(URL.createObjectURL(f.blob));customTpls.push(makeCustom(f,img))}catch(e){}}}
@@ -1577,15 +1699,20 @@ $('m_add').onclick=async()=>{const file=$('m_file').files[0];if(!file)return toa
 
 /* ============ botones ============ */
 function guard(fn){return async()=>{try{await fn()}catch(e){console.error(e);status('');toast('Algo falló: '+(e.message||e))}}}
-$('exPng').onclick=needDesign(guard(exportPng));$('exPdf').onclick=needDesign(guard(exportPdf));$('exVid').onclick=needDesign(guard(exportVideo));$('exWeb').onclick=needDesign(guard(()=>state.web?exportWebPremium():exportWeb()));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
-$('exMuestra').onclick=needDesign(guard(exportMuestra));$('exPubWeb').onclick=needDesign(guard(publicarWeb));$('exShare').onclick=needDesign(guard(exportShare));$('shareQuick').onclick=needDesign(guard(exportShare));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
+$('exPng').onclick=needDesign(guard(exportPng));$('exPdf').onclick=needDesign(guard(exportPdf));$('exVid').onclick=needDesign(guard(exportVideo));$('exWeb').onclick=needDesign(guard(()=>state.web?exportWebPremium():exportWeb()));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevBtn3').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
+$('exMuestra').onclick=needDesign(guard(exportMuestra));$('exMuestraPdf').onclick=needDesign(guard(muestraDe(exportPdf)));$('exMuestraVid').onclick=needDesign(guard(muestraDe(exportVideo)));$('exMuestraWeb').onclick=needDesign(guard(()=>publicarWeb(true)));$('exPubWeb').onclick=needDesign(guard(()=>publicarWeb(false)));$('exShare').onclick=needDesign(guard(exportShare));$('shareQuick').onclick=needDesign(guard(exportShare));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
 $('fab').onclick=()=>scrollTo({top:0,behavior:'smooth'});
-document.querySelectorAll('details.acc').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('details.acc').forEach(o=>{if(o!==d)o.open=false})}));
+document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').addEventListener('click',()=>{d._user=true});d.addEventListener('toggle',()=>{if(!d.open)return;document.querySelectorAll('details.acc').forEach(o=>{if(o!==d)o.open=false});if(d._user){d._user=false;/* al cerrarse el paso de arriba la página se achica: llevar la vista al paso que se abrió */requestAnimationFrame(()=>{const hd=document.querySelector('header');const y=d.getBoundingClientRect().top+scrollY-((hd&&hd.offsetHeight)||0)-10;scrollTo({top:Math.max(0,y),behavior:'smooth'})})}})});
 
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+const PANEL_V='panel-v51';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
+  const hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl)return;const b=$('newVer');b.hidden=false;b.onclick=()=>{try{saveDraft()}catch(e){}location.reload()}});
+}
 
 /* ============ inicio ============ */
 (async function init(){
@@ -1593,7 +1720,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===wind
   await Promise.all(Object.entries(IMG_SRC).map(async([k,src])=>{try{IMGS[k]=await loadImg(src)}catch(e){}}));
   try{await Promise.all(['400 80px "Great Vibes"','400 80px Allura','400 80px "Pinyon Script"','400 80px Parisienne','600 80px Fredoka','400 80px Fredoka','italic 500 60px "Cormorant Garamond"','600 60px "Cormorant Garamond"','italic 400 40px "Cormorant Garamond"','500 30px Montserrat','600 30px Montserrat'].map(f=>document.fonts.load(f)));await document.fonts.ready}catch(e){}
   await loadCustom();
-  buildPicker();fillForm();renderPriceEd();fillClient();updatePhotoUI();draw();listJobs();bkCheck();
+  const volvio=loadDraft();draftOn=true;
+  buildPicker();fillForm();renderPriceEd();fillClient();updatePhotoUI();draw();listJobs();bkCheck();if(volvio){try{updateWebUI()}catch(e){}toast('Recuperé lo que estabas haciendo')}
   document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{redraw();thumbQueue.length=0;buildPicker()});
 })();
 </script>

@@ -5,7 +5,7 @@ const WEBS=[
  {id:'w-bautismo-i-verde',ev:'Bautismo',name:'Bautismo I · verde',dir:'bautismo-i',pal:'verde',pair:'bau-paloma-verde',cover:'bautismo-i-verde.jpg',fill:'bautismo'},
  {id:'w-bautismo-i-lila',ev:'Bautismo',name:'Bautismo I · lila',dir:'bautismo-i',pal:'lavanda',pair:'bau-paloma-lila',cover:'bautismo-i-lila.jpg',fill:'bautismo'},
  {id:'w-bodas-saten',ev:'Bodas',name:'Satén',dir:'bodas-saten',pair:'boda-saten-verde',cover:'bodas-saten.jpg',fill:'saten'},
- {id:'w-xv-holografica',ev:'15 años',name:'XV Holográfica',dir:'xv-holografica',pair:'xv-holo',cover:'t-xv-holo.jpg',fill:'holo'},
+ {id:'w-xv-holografica',ev:'15 años',name:'XV Holográfica',dir:'xv-holografica',pair:'xv-holo',cover:'t-xv-holo.jpg',fill:'holo',holo:1},
  {id:'w-xv-medianoche',ev:'15 años',name:'XV Medianoche',dir:'xv-medianoche',pair:'xv-medianoche',cover:'xv-medianoche.jpg',fill:'xv'},
  {id:'w-baby-ii',ev:'Baby shower',name:'Baby shower II',dir:'baby-shower-ii',pair:'baby-ciguena',cover:'baby-shower-ii.jpg',fill:'baby'},
  {id:'w-baby-iii',ev:'Baby shower',name:'Baby shower III',dir:'baby-shower-iii',pair:'baby-globo',cover:'baby-shower-iii.jpg',fill:'baby'},
@@ -15,6 +15,10 @@ const WEBS=[
  {id:'w-inf-autos',ev:'Infantiles',name:'Infantiles III · Autos de carrera',dir:'infantiles-iii-autos',pair:'web-autos',cover:'infantiles-iii-autos.jpg',fill:'autos'},
  {id:'w-inf-sheriff',ev:'Infantiles',name:'Infantiles IV · Sheriff',dir:'infantiles-iv-sheriff',pair:'web-sheriff',cover:'infantiles-iv-sheriff.jpg',fill:'sheriff'},
  {id:'w-inf-estrellas',ev:'Infantiles',name:'Infantiles V · Estrellas',dir:'infantiles-v-estrellas',pair:'web-estrellas',cover:'infantiles-v-estrellas.jpg',fill:'estrellas'},
+ {id:'w-inf-gamer',ev:'Infantiles',name:'Infantiles VI · Batalla gamer',dir:'infantiles-vi-gamer',pair:'web-gamer',cover:'infantiles-vi-gamer.jpg',fill:'gamer'},
+ {id:'w-comunion-celeste',ev:'Comunión',name:'Comunión I · celeste',dir:'comunion',pal:'varon',pair:'web-comunion',cover:'comunion.jpg',fill:'comunion'},
+ {id:'w-comunion-rosa',ev:'Comunión',name:'Comunión I · rosa',dir:'comunion',pal:'nena',pair:'com-rosa',cover:'comunion-nena.jpg',fill:'comunion'},
+ {id:'w-comunion-marfil',ev:'Comunión',name:'Comunión I · marfil y salvia',dir:'comunion',pal:'neutro',pair:'com-marfil',cover:'comunion-neutro.jpg',fill:'comunion'},
 ];
 const WEB_BASE='../demos/',WEB_IMG='../img/';
 const webById=id=>WEBS.find(w=>w.id===id);
@@ -36,6 +40,19 @@ function rep(h,a,b,all){if(!a)return h;return all?h.split(a).join(b):h.replace(a
 function hideCss(h,css){return h.replace('</head>','<style id="digi-fill">'+css+'</style></head>')}
 function sectionWith(h,txt){const i=h.indexOf(txt);if(i<0)return h;const s=h.lastIndexOf('<section',i);if(s<0)return h;return h.slice(0,s+8)+' hidden style="display:none!important"'+h.slice(s+8)}
 
+/* programa del cliente en cada web: nunca queda el de ejemplo; si no hay programa, esa parte no sale */
+function progItems(d){return String(d.programa||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,8).map(l=>{const m=l.match(/^(\d{1,2}[:.]\d{2})\s*(?:hs\.?)?\s*[-–·:]?\s*(.*)$/i);return m?{h:m[1].replace('.',':').padStart(5,'0'),t:m[2]||''}:{h:'',t:l}})}
+function evList(h,tag,P){const re=new RegExp('<div class="ev"><time>[^<]*</time><'+tag+'>[^<]*</'+tag+'><p>[^<]*</p></div>\\s*','g');const i=h.search(re);if(i<0)return h;
+  const nu=P.map(x=>'<div class="ev"><time>'+hesc(x.h)+'</time><'+tag+'>'+hesc(x.t)+'</'+tag+'><p></p></div>\n').join('');return h.slice(0,i)+nu+h.slice(i).replace(re,'')}
+function progWeb(h,d,w){const P=progItems(d);
+  if(w.fill==='saten'){if(!P.length)return sectionWith(h,'<section id="crono">');return evList(h,'h4',P)}
+  if(w.fill==='xv'){if(!P.length)return sectionWith(h,'Cómo será la noche');return evList(h,'h3',P)}
+  if(w.fill==='pixeles'){h=setC(h,{programa:P.map(x=>({h:x.h,t:x.t,d:''}))});if(!P.length)h=sectionWith(h,'Misiones de la fiesta');return h}
+  if(w.fill==='sheriff'){h=h.replace(/program:\[[\s\S]*?\n\s*\],/,()=>'program:'+J(P.map(x=>[x.h,x.t,'']))+',');if(!P.length)h=sectionWith(h,'<section id="programa"');return h}
+  if(w.fill==='comunion'){if(!P.length)return sectionWith(h,'<h2>El programa</h2>');const i=h.indexOf('<div class="tl">');if(i>=0){const e=h.indexOf('</div>\n  </div>\n',i);if(e>0)h=h.slice(0,i)+'<div class="tl">'+P.map(x=>'<div class="it"><i class="dot"></i><div class="hr gd">'+hesc(x.h)+'</div><div class="tx">'+hesc(x.t)+'</div></div>').join('')+h.slice(e)}return h}
+  if(w.fill==='bautismo'&&P.length){const i=h.indexOf('<div class="tl">');if(i>=0){const e=h.indexOf('</div>\n  </div>\n',i);if(e>0)h=h.slice(0,i)+'<div class="tl">'+P.map(x=>'<div class="it"><i class="dot"></i><div class="hr gd">'+hesc(x.h)+'</div><div class="tx">'+hesc(x.t)+'</div></div>').join('')+h.slice(e)}}
+  return h}
+
 const FILLS={
  bautismo(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'00:00';
   if(D){h=h.replace(/var CFG=\{[^\n]*\};/,()=>'var CFG={date:new Date('+jsq(d.fecha+'T'+hora+':00-03:00')+'),endH:5,title:'+jsq('Bautismo de '+nom)+',loc:'+jsq([d.lugar,d.direccion].filter(Boolean).join(', '))+',alias:'+jsq(d.alias||'')+'};');
@@ -56,6 +73,27 @@ const FILLS={
   if(d.alias)h=rep(h,'id="alias">nombre.bautismo<','id="alias">'+hesc(d.alias)+'<');else{const a=h.indexOf('<!-- REGALOS -->'),b=h.indexOf('<!-- CONFIRMACIÓN -->');if(a>0&&b>a)h=h.slice(0,a)+h.slice(b)}
   const L=parseDate(d.limite);h=rep(h,'<p class="lead">Respondé antes del 2 de enero de 2027</p>',L?'<p class="lead">Respondé antes del '+L.getDate()+' de '+MESES[L.getMonth()]+' de '+L.getFullYear()+'</p>':'');
   h=rep(h,'#BautismoDeNombre','#BautismoDe'+hesc(nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'')));
+  return hideCss(h,css)},
+comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';const fecha=D?cap(D.dia)+' '+D.n+' de '+D.mes:'';
+  if(D){h=h.replace(/var CFG=\{[^\n]*\};/,()=>'var CFG={date:new Date('+jsq(d.fecha+'T'+(hora||'00:00')+':00-03:00')+'),endH:7,title:'+jsq('Primera Comunión de ')+',loc:'+jsq([d.lugar,d.direccion].filter(Boolean).join(', '))+',alias:'+jsq(d.alias||'')+'};');
+   h=rep(h,'id="dsmall">Sábado 7 de noviembre de 2027 · 10:00 hs<','id="dsmall">'+hesc(D.dia[0].toUpperCase()+D.dia.slice(1)+' '+D.n+' de '+D.mes+' de '+D.y+(hora?' · '+hora+' hs':''))+'<');}
+  h=h.replace(/var NAMES=\{[^\n]*\};/,()=>'var NAMES={varon:'+jsq(nom)+',nena:'+jsq(nom)+',neutro:'+jsq(nom)+'};');
+  h=rep(h,'>Nombre<','>'+hesc(nom)+'<',true);
+  h=h.replace('<html lang="es" data-pal="varon">','<html lang="es" data-pal="'+w.pal+'">');
+  h=rep(h,'#PrimeraComuniónDeNombre','#PrimeraComuniónDe'+hesc(nom.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]/g,'')));
+  let css='#proto{display:none!important}';
+  const P=splitPadres(d.padres);
+  h=rep(h,'<div class="t">Mis padres</div><div class="nm">Nombre y Nombre</div>','<div class="t">Mis padres</div><div class="nm">'+hesc(P.padres)+'</div>');h=rep(h,'<div class="t">Mis padrinos</div><div class="nm">Nombre y Nombre</div>','<div class="t">Mis padrinos</div><div class="nm">'+hesc(P.padrinos)+'</div>');
+  if(!P.padres&&!P.padrinos)h=sectionWith(h,'Mis padres y padrinos');else{if(!P.padres)css+='.pp .cardw:first-child{display:none}';if(!P.padrinos)css+='.pp .cardw:last-child{display:none}'}
+  h=sectionWith(h,'Mis recuerdos');
+  h=rep(h,'<div class="t">Sábado 7 de noviembre · 10:00 hs</div>','<div class="t">'+hesc(fecha+(hora?' · '+hora+' hs':''))+'</div>');
+  h=rep(h,'<h3>Parroquia San José</h3>','<h3>'+hesc(d.lugar)+'</h3>');h=rep(h,'<p>Av. Libertador 2450, San Juan</p>','<p>'+hesc(d.direccion)+'</p>');
+  h=rep(h,'Parroquia San José, Av. Libertador 2450, San Juan',hesc([d.lugar,d.direccion].filter(Boolean).join(', ')),true);
+  if(d.lugar2){h=rep(h,'<div class="t">Sábado 7 de noviembre · 12:30 hs</div>','<div class="t">'+hesc(fecha+(d.hora2?' · '+d.hora2+' hs':''))+'</div>');h=rep(h,'<h3>Salón Jardín de Luz</h3>','<h3>'+hesc(d.lugar2)+'</h3>');h=rep(h,'<p>Calle Las Acacias 780, San Juan</p>','<p>'+hesc(d.direccion2)+'</p>');h=rep(h,'Salón Jardín de Luz, Calle Las Acacias 780, San Juan',hesc([d.lugar2,d.direccion2].filter(Boolean).join(', ')),true)}
+  else{const a=h.indexOf('<div class="rev" style="margin-top:46px"><h2>La celebración</h2>'),b=h.indexOf('<div class="rev" style="margin-top:20px">');if(a>0&&b>a)h=h.slice(0,a)+h.slice(b)}
+  if(d.frase)h=h.replace(/(<p class="q">)[^<]*(<\/p>)/,(m,a,b)=>a+'“'+hesc(d.frase)+'”'+b);
+  if(d.alias)h=rep(h,'id="alias">nombre.comunion<','id="alias">'+hesc(d.alias)+'<');else{const a=h.indexOf('<!-- REGALOS -->'),b=h.indexOf('<!-- CONFIRMACIÓN -->');if(a>0&&b>a)h=h.slice(0,a)+h.slice(b)}
+  const L=parseDate(d.limite);h=rep(h,'<p class="lead">Respondé antes del 25 de octubre de 2027</p>',L?'<p class="lead">Respondé antes del '+L.getDate()+' de '+MESES[L.getMonth()]+' de '+L.getFullYear()+'</p>':'');
   return hideCss(h,css)},
  saten(h,d){const ns=String(d.nombre||'').split(/\s*(?:&|\by\b)\s*/i).filter(Boolean);const n1=ns[0]||'',n2=ns[1]||'';const D=wDate(d);const t=(d.hora||'19:00').split(':').map(Number);
   if(D)h=h.replace(/var CFG=\{[^\n]*\};/,()=>'var CFG={n1:'+jsq(n1)+',n2:'+jsq(n2)+',date:new Date('+D.y+','+(+D.mm-1)+','+D.n+','+t[0]+','+(t[1]||0)+',0),place:'+jsq([d.lugar,d.direccion].filter(Boolean).join(', '))+',title:'+jsq('Boda de '+n1+' y '+n2)+'};');
@@ -83,6 +121,8 @@ const FILLS={
  pixeles(h,d){const I=infD(d);const o={nombre:I.nom,fecha:d.fecha||'',horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa,whatsappAnfitrion:I.wa,alias:I.alias,aliasTitular:''};if(I.edad)o.edad=+I.edad;if(I.dress)o.vestimenta=I.dress;
   return setC(h,o)},
  autos(h,d){const I=infD(d);const o={nombre:I.nom,fecha:d.fecha||'',horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa};if(I.edad)o.edad=+I.edad;
+  return setC(h,o)},
+ gamer(h,d){const I=infD(d);const t=new Date(),hoy=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');const o={nombre:I.nom,fecha:d.fecha||'',inicio:(d.fecha&&d.fecha<hoy)?d.fecha:hoy,horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa,whatsappAnfitrion:I.wa};if(I.edad)o.edad=+I.edad;
   return setC(h,o)},
  estrellas(h,d){const I=infD(d);const o={nombre:I.nom,fecha:d.fecha||'',horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa,whatsappAnfitrion:I.wa};if(I.edad)o.edad=+I.edad;
   return setC(h,o)},
@@ -112,6 +152,10 @@ function rsvpHook(d,title){if(!d.wa)return '';return '<script>(function(){var WA
  +'box.querySelectorAll("input,select,textarea").forEach(function(el){if(/hidden|button|submit/.test(el.type))return;if(el.offsetParent===null&&el.type!=="radio"&&el.type!=="checkbox"&&!el.value)return;var k=lb(el);if(/^acepto/i.test(k))return;if(el.type==="radio"){if(el.checked)L.push("Asistencia: "+k);return}if(el.type==="checkbox"){if(el.checked)L.push(k);return}var v=String(el.value||"").trim();if(!v)return;if(el.tagName==="SELECT"&&!el.dataset.touched){}if(el.type==="text"||el.tagName==="TEXTAREA")txt++;L.push(k+": "+v)});'
  +'if(!txt)return;window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("¡Hola! Confirmo para "+EV+":\\n"+L.join("\\n")),"_blank")},true)})();<\/script>'}
 
+/* nombres largos (ej. Francesco) siempre en una línea: nunca se cortan palabras; si no entra, achica la letra */
+function fitJs(k){k=(+k||100)/100;return FIT_JS.replace('var S=1','var S='+k)}
+const FIT_JS='<script>(function(){var S=1;function fit(){var L=document.querySelectorAll("h1,h2,.name,.nombre,.names,.nombres,[class*=hero] b,[data-fit]");for(var i=0;i<L.length;i++){var e=L[i];if(!e.clientWidth)continue;if(e.dataset.fs0==null)e.dataset.fs0=e.style.fontSize||"";else e.style.fontSize=e.dataset.fs0;if(S!==1&&e.tagName==="H1")e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*S)+"px";e.style.wordBreak="keep-all";e.style.overflowWrap="normal";e.style.hyphens="none";var n=0;while(e.scrollWidth>e.clientWidth+1&&n<40){e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*.94)+"px";n++}}}function go(){try{fit()}catch(x){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();addEventListener("load",function(){go();setTimeout(go,500);setTimeout(go,1500)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);var t;addEventListener("resize",function(){clearTimeout(t);t=setTimeout(go,200)})})();<\/script>';
+const NOMBRES_FIT="<script id=\"digi-nombres-fit\">/* DIGI-NOMBRES-FIT v1: el nombre de la portada SIEMPRE entra completo (sin cortarse), en celular y compu.\n   Corre despues de los ajustes propios de cada diseno y solo achica si todavia no entra. Sin piso de tamano fijo. */\n(function(){if(window.__digiFit)return;window.__digiFit=1;\nvar SEL='h1,#nm,.nm,.nm2,.cname,.h-name,.nameh,.name,.nombre,.names,.nombres,.bn,.std-top,.js-first,[data-fit]';\nfunction clipBox(e){var vw=document.documentElement.clientWidth||innerWidth,L=6,R=vw-6,a=e.parentElement;\n while(a&&a!==document.documentElement){var c=getComputedStyle(a);if(/hidden|clip|auto|scroll/.test(c.overflowX)){var r=a.getBoundingClientRect();if(r.width>0){L=Math.max(L,r.left+2);R=Math.min(R,r.right-2)}}a=a.parentElement}\n return [L,R]}\nfunction fitOne(e){if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')return;var t=(e.textContent||'').trim();if(t.length<2)return;\n var cs=getComputedStyle(e);if(cs.display==='inline'){}\n var n=0,box=clipBox(e);\n function bad(){var r=e.getBoundingClientRect();if(!r.width)return false;var ow=e.scrollWidth>e.clientWidth+1&&cs.display!=='inline';\n  /* el texto real (puede ser mas ancho que la caja si es nowrap) */\n  var rg=document.createRange();rg.selectNodeContents(e);var tr=rg.getBoundingClientRect();\n  return ow||tr.left<box[0]-1||tr.right>box[1]+1}\n while(bad()&&n<60){var fs=parseFloat(getComputedStyle(e).fontSize);if(fs<=9)break;e.style.fontSize=(fs*.94)+'px';n++}}\nfunction go(){try{var L=document.querySelectorAll(SEL);for(var i=0;i<L.length;i++)fitOne(L[i])}catch(x){}}\nfunction later(){go();setTimeout(go,400);setTimeout(go,1200);setTimeout(go,2600)}\nif(document.readyState==='complete')later();else addEventListener('load',later);\nif(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(go,60)});\nvar t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(go,350)});\naddEventListener('orientationchange',function(){setTimeout(go,400)});\nwindow.digiFit=go})();</script>";
 async function toDataUrl(url){const r=await fetch(url);if(!r.ok)throw new Error('falta '+url);const b=await r.blob();return await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)})}
 const webCache={};
 async function buildWebInv(w,d){
@@ -121,19 +165,19 @@ async function buildWebInv(w,d){
   // imágenes de la carpeta del diseño: van adentro del archivo
   const imgs=[...new Set((h.match(/[a-z0-9-]+\.(?:jpg|png|webp)/gi)||[]).filter(f=>!/^data/.test(f)))];
   for(const f of imgs){if(!new RegExp('(["\'(])'+f.replace('.','\\.')).test(h))continue;try{const u=await toDataUrl(WEB_BASE+w.dir+'/'+f);h=h.split('"'+f+'"').join('"'+u+'"').split('('+f+')').join('('+u+')').split("'"+f+"'").join("'"+u+"'")}catch(e){}}
-  h=FILLS[w.fill](h,d,w);
+  h=FILLS[w.fill](h,d,w);h=progWeb(h,d,w);
   const title=(curTpl()?evTxt():'tu evento');
   h=h.replace(/<title>[^<]*<\/title>/,'<title>'+hesc(cap(title))+'</title>');
-  h=h.replace(/<\/body>(?![\s\S]*<\/body>)/,rsvpHook(d,title)+'</body>');
+  h=h.replace(/<\/body>(?![\s\S]*<\/body>)/,rsvpHook(d,title)+fitJs(d.tamNombre)+NOMBRES_FIT+'</body>');
   return h}
 function webFileName(){return fileBase().replace('invitacion-','invitacion-web-')+'.html'}
 async function exportWebPremium(){const w=webById(state.web);status('Armando la invitación web…');const h=await buildWebInv(w,state.data);status('');await download(new Blob([h],{type:'text/html'}),webFileName());toast('Invitación web lista. Mandala o pedime que la suba con un link.')}
-async function previewWeb(){const w=webById(state.web);if(!w)return;status('Armando la vista previa…');try{const h=await buildWebInv(w,state.data);const ov=$('webPrev');ov.querySelector('iframe').srcdoc=h;ov.classList.add('on');document.body.style.overflow='hidden'}catch(e){toast(e.message)}status('')}
+async function previewWeb(){const w=webById(state.web);if(!w)return;status('Armando la vista previa…');try{const h=marcaWeb(await buildWebInv(w,state.data));const ov=$('webPrev');ov.querySelector('iframe').srcdoc=h;ov.classList.add('on');document.body.style.overflow='hidden'}catch(e){toast(e.message)}status('')}
 function closeWebPrev(){const ov=$('webPrev');ov.classList.remove('on');ov.querySelector('iframe').srcdoc='';document.body.style.overflow=''}
 function selectWeb(id){const w=webById(id);if(!w)return;state.web=id;const old=curTpl();const pt=tplById(w.pair);
   if(pt&&(!old||old.ev!==pt.ev||!state.touched)){state.data={...BASE,...pt.d,letra:pt.d.letra||'Great Vibes'};state.touched=false}
   if(pt)state.tpl=pt.id;state.blank=false;
   document.querySelectorAll('.tpl').forEach(b=>b.classList.toggle('sel',b.dataset.web===id));
   fillForm();updatePhotoUI();redraw();updateWebUI();renderItems();renderMsg();toast('Elegiste la invitación web "'+w.name+'". Completá los datos y tocá "Ver invitación web".')}
-function updateWebUI(){const w=state.web&&webById(state.web);['webPrevBtn','webPrevBtn2'].forEach(k=>{const e=$(k);if(e)e.style.display=w?'':'none'});const sub=$('exWebSub');if(sub)sub.textContent=w?'invitación web "'+w.name+'"':'archivo listo para subir';
-  const box=$('webBox');if(box){box.classList.toggle('on',!!w);if(w)box.innerHTML='Estás armando la <b>invitación web '+hesc(w.name)+'</b>. Arriba ves la tarjeta que va con ella (imagen, PDF y video salen con ese diseño). Tocá <b>Ver invitación web</b> para ver la página completa.'}}
+function updateWebUI(){const w=state.web&&webById(state.web);['webPrevBtn','webPrevBtn2','webPrevBtn3'].forEach(k=>{const e=$(k);if(e)e.style.display=w?'':'none'});const sub=$('exWebSub');if(sub)sub.textContent=w?'invitación web "'+w.name+'"':'archivo listo para subir';
+  const box=$('webBox');if(box){box.classList.toggle('on',!!w);if(w)box.innerHTML='Estás armando la <b>invitación web '+hesc(w.name)+'</b>. Arriba ves la tarjeta que va con ella (imagen, PDF e imagen animada salen con ese diseño). Tocá <b>Ver invitación web</b> para ver la página completa.'}}

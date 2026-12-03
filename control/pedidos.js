@@ -5,8 +5,8 @@ const {chromium}=require('playwright');
 async function pedidos(URL){
  const b=await chromium.launch();const page=await b.newPage({viewport:{width:390,height:800}});const fallas=[];const errs=[];page.on('pageerror',e=>errs.push(e.message));
  await page.goto(URL);await page.waitForTimeout(1500);
- const casos=await page.evaluate(()=>{const out=[];const K={imagen:'tarjeta',pdf:'pdf',video:'video',web:'web',premium:'webp'};
-  DISENOS.forEach(d=>{const fs=digiFmts(d.ev).map(f=>f.k);const n=fs.length;
+ const casos=await page.evaluate(()=>{const out=[];const K={imagen:'tarjeta',pdf:'pdf',video:'video',web:'web',premium:'webp',holo:'webh'};
+  DISENOS.forEach(d=>{const fs=digiFmts(d.ev,d).map(f=>f.k);const n=fs.length;
    for(let m=1;m<(1<<n);m++){const sel=fs.filter((k,i)=>m&(1<<i));if(sel.includes('web')&&sel.includes('premium'))continue;
     const url=digiWant(d,sel);const msg=decodeURIComponent(url.split('text=')[1]);
     const t=sel.reduce((a,k)=>a+digiPr(d.ev,k)[1],0);
@@ -14,17 +14,17 @@ async function pedidos(URL){
     out.push({dp:JSON.stringify(digiPair),n:d.n,ev:d.ev,code,msg,items:sel.map(k=>K[k]).sort(),t})}});return out});
  // formulario de la página: se completa para cada diseño (con todos sus formatos menos web común si hay premium)
  const forms=await page.evaluate(()=>{const out=[];const D=new Date();D.setDate(D.getDate()+40);const iso=D.toISOString().slice(0,10);
-  for(const d of DISENOS){const fs=digiFmts(d.ev).map(f=>f.k).filter((k,i,a)=>!(k==='web'&&a.includes('premium')));
+  let ix=0;for(const d of DISENOS){const sinp=(ix++%3===2);const fs=digiFmts(d.ev,d).map(f=>f.k).filter((k,i,a)=>!(k==='web'&&a.includes('premium')));
    digiForm.open(d,fs);const set=(k,v)=>{const i=document.querySelector('#pform [data-f="'+k+'"]');if(i.type==='checkbox')i.checked=v;else i.value=v};
-   set('cnombre','María Gómez');set('ctel','0264 15 555-1234');set('ciudad','San Juan');set('origen','Instagram');set('nombre','Sofía Luna');set('edad','15');set('fecha',iso);set('hora','21:30');
-   set('lugar','Salón Los Olivos');set('direccion','Av. Libertador 1200, San Juan');set('mismo',true);set('alias','sofia.fiesta.15');set('acepto',true);set('notas','Colores pastel');
+   set('cnombre','María Gómez');set('ctel','0264 15 555-1234');set('ciudad','San Juan');set('origen','Instagram');set('nombre','Sofía Luna');set('edad','15');set('fecha',iso);set('hora','21:30');document.querySelector('#pform [data-f="hora"]').dispatchEvent(new Event('input',{bubbles:true}));if(sinp)set('sinprog',true);const prog=document.querySelector('#pform [data-f="programa"]').value;
+   set('lugar','Salón Los Olivos');set('direccion','Av. Libertador 1200, San Juan');set('mismo',true);set('usaAlias',true);set('alias','sofia.fiesta.15');set('acepto',true);set('notas','Colores pastel');set('album','https://photos.app.goo.gl/AbC123');
    const ch=digiForm.check();const t=fs.reduce((a,k)=>a+digiPr(d.ev,k)[1],0);
-   out.push({n:d.n,ev:d.ev,err:ch.err,msg:digiForm.msg(),sena:digiForm.sena(),t,iso,edad:!document.getElementById('fEdadW').hidden});
+   out.push({prem:fs.includes('premium'),sinp,prog,n:d.n,ev:d.ev,err:ch.err,msg:digiForm.msg(),sena:digiForm.sena(),t,iso,edad:!document.getElementById('fEdadW').hidden});
    document.getElementById('fClear').click();}
   document.getElementById('fClose').click();return out});
  // casos con errores: el formulario tiene que frenarlos
  const malos=await page.evaluate(()=>{const d=DISENOS[0];digiForm.open(d,['imagen']);const set=(k,v)=>{const i=document.querySelector('#pform [data-f="'+k+'"]');if(i.type==='checkbox')i.checked=v;else i.value=v};
-  const r=[];set('cnombre','Ana');set('ctel','12345');set('nombre','X');set('fecha','2020-01-01');set('hora','20:00');set('lugar','L');set('direccion','D');set('alias','mi alias con espacios');set('acepto',false);
+  const r=[];set('cnombre','Ana');set('ctel','12345');set('nombre','X');set('fecha','2020-01-01');set('hora','20:00');set('lugar','L');set('direccion','D');set('usaAlias',true);set('alias','mi alias con espacios');set('acepto',false);
   const c=digiForm.check();if(c.err.length<4)r.push('el formulario deja pasar datos mal escritos ('+c.err.length+' avisos)');document.getElementById('fClear').click();document.getElementById('fClose').click();return r});
  malos.forEach(m=>fallas.push('✗ Formulario: '+m));
  forms.filter(f=>f.err.length).forEach(f=>fallas.push('✗ Formulario '+f.n+': no deja enviar datos correctos: '+f.err.join(' / ')));
@@ -46,6 +46,7 @@ async function pedidos(URL){
    exp(c.nombre,'María Gómez','cliente');exp(c.tel,'5492645551234','WhatsApp del cliente');exp(c.ciudad,'San Juan','ciudad');exp(c.origen,'Instagram','cómo nos conoció');
    exp(d.nombre,'Sofía Luna','nombre');exp(d.fecha,f.iso,'fecha');exp(d.hora,'21:30','hora');exp(d.lugar,'Salón Los Olivos','lugar');exp(d.direccion,'Av. Libertador 1200, San Juan','dirección');
    exp(d.wa,'5492645551234','WhatsApp para confirmar');exp(d.alias,'sofia.fiesta.15','alias');exp(totals().now,f.t,'total');exp(senaDe(totals().now),f.sena,'seña');if(!(c.notas||'').includes('Colores pastel'))e.push('no guardó los comentarios');
+   if(!f.sinp&&!/^21:30 /.test(f.prog))e.push('el formulario no sugirió el programa desde las 21:30');exp(d.programa,f.sinp?'':f.prog,'programa');if(d.padres)e.push('quedaron nombres de padres');if(f.prem)exp(d.fotos,'https://photos.app.goo.gl/AbC123','álbum de fotos');if(f.prem&&!buildMsg('presupuesto').includes('Google Fotos'))e.push('el presupuesto no explica el álbum de fotos');
    if(e.length)out.push(f.n+' ('+f.ev+'): '+e.join('; '))}return out},forms);
  res2.forEach(r=>fallas.push('✗ Formulario → panel '+r));errs.forEach(e=>fallas.push('✗ Error en página: '+e));
  await b.close();return {fallas,total:casos.length+forms.length}}

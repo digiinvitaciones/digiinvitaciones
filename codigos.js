@@ -71,9 +71,14 @@ window.DIGI_CODIGOS={
  "IN-26":"inf-osito",
  "IN-27":"inf-primer-ositos",
  "IN-28":"inf-safari",
+ "IN-29":"w-infantiles-vi-gamer",
  "BB-01":"w-baby-shower-ii",
  "BB-02":"w-baby-shower-iii",
  "BB-03":"w-baby-shower-iv",
  "BB-04":"baby-arcoiris",
- "BB-05":"baby-ciguena"
+ "BB-05":"baby-ciguena",
+ "CO-01":"w-comunion",
+ "CO-02":"com-celeste",
+ "CO-03":"com-rosa",
+ "CO-04":"com-marfil"
 };

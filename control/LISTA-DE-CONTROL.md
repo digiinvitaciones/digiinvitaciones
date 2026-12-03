@@ -1,6 +1,6 @@
 # Lista de control de DIGI INVITACIONES
 
-Antes de publicar, recorrer esta lista **en todos los eventos, diseños y formatos**: tarjeta del catálogo, JPG, PDF, video, web y panel. Cuando Sandra marca un error en un diseño, la corrección se aplica en todos, no solo en el que nombró.
+Antes de publicar, recorrer esta lista **en todos los eventos, diseños y formatos**: tarjeta del catálogo, JPG, PDF, imagen animada, web y panel. Cuando Sandra marca un error en un diseño, la corrección se aplica en todos, no solo en el que nombró.
 
 ## Cómo revisar
 
@@ -17,7 +17,7 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 **Coherencia**
 - La tarjeta del catálogo, el JPG, el PDF, el video y la web de un mismo diseño muestran la misma invitación.
 - Las webs del catálogo toman su JPG, PDF y video de una plantilla del panel (`DEMO_PAIR`), nunca de capturas de la página.
-- El PDF va en VARIAS HOJAS que se pasan hacia abajo (Sandra eligió la opción B, 28/11): 1 portada del diseño SIN fecha/hora/lugar, 2 Cuándo + "Agendar" + vestimenta, 3 Programa, 4 Dónde + Google Maps y Waze, 5 Confirmá por WhatsApp + regalos. Nada se repite entre hojas. Usa solo los datos que ya se cargan; si falta un dato, esa parte u hoja no sale. Código: `pdfHojas()` en panel/index.html. En el catálogo, `<id>-pdf.jpg` muestra las hojas una debajo de la otra y el visor las deja deslizar.
+- El PDF va en VARIAS HOJAS que se pasan hacia abajo (Sandra eligió la opción B, 28/11): 1 portada del diseño SIN fecha/hora/lugar, 2 Cuándo + "Agendar" + vestimenta, 3 Programa, 4 Dónde + Google Maps y Waze, 5 Confirmá por WhatsApp + regalos, 6 Despedida como el cierre de la web (imagen de la portada, "¡Te espero!"/"¡Los esperamos!", frase cálida según el evento, nombre grande y fuegos finos; aprobada por Sandra 29/11). La hoja 5 ya no lleva "¡Te espero!". Nada se repite entre hojas. Usa solo los datos que ya se cargan; si falta un dato, esa parte u hoja no sale. Código: `pdfHojas()` en panel/index.html. En el catálogo, `<id>-pdf.jpg` muestra las hojas una debajo de la otra y el visor las deja deslizar.
 - El video es el animado: el texto aparece de a poco, con brillos.
 
 **Contenido de muestra**
@@ -49,7 +49,7 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 - El panel cobra lo mismo que el catálogo en todos los formatos y eventos (también Web Premium), y al pegar el pedido "Quiero este" marca los mismos formatos. revisar.js lo controla.
 - Formulario del pedido (#pform en el catálogo): datos del cliente + invitación, borrador guardado, avisos de errores (fecha pasada, teléfono sin 10 números, alias o CBU mal escrito, nombres largos). Sus claves "Clave: valor" son las que lee el panel; control/pedidos.js completa el formulario en cada diseño y verifica que el panel cargue todo.
 - Condiciones (página, formulario y mensajes del panel iguales): seña 50%, 2 cambios sin cargo y después $2.000 c/u, entrega 48 hs hábiles desde seña + datos, cambio de fecha/hora/lugar post entrega $2.000 c/u, seña no reembolsable.
-- Webs infantiles I a V: el panel las completa con los datos del cliente (FILLS bloques, pixeles, autos, sheriff, estrellas) y no les puede quedar ningún dato de ejemplo (control/webs-infantiles.js).
+- Webs infantiles I a VI: el panel las completa con los datos del cliente (FILLS bloques, pixeles, autos, sheriff, estrellas, gamer) y no les puede quedar ningún dato de ejemplo (control/webs-infantiles.js).
 - Códigos cortos de diseño (BO-01, IN-07…) en codigos.js: fuente única para página, formulario, WhatsApp y panel. Nunca cambiar ni reutilizar un código; los nuevos van al final.
 - El panel arranca con la vista previa vacía (logo de DIGI); arriba aparece el diseño que pidió el cliente. El paso 2 avisa "Ya elegido".
 
@@ -74,3 +74,12 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 
 ## Logo de muestra (sin marco)
 - Solo el logo al final de la página, nunca encima de un texto ni marco alrededor. revisar.js lo controla.
+- Programa del festejo: el formulario lo sugiere según el evento y la hora (editable) y tiene tilde "No quiero programa". El panel nunca deja el programa de ejemplo: usa el del cliente o esa parte no sale (PDF, web del panel y las 15 webs). Sin nombres de padres en ningún lado (control/programa.js).
+- El panel guarda solo el trabajo abierto (localStorage digi_borrador) y lo recupera al volver de WhatsApp o recargar.
+- Web Holográfica (5º formato 'holo' en catálogo / 'webh' en panel): reemplaza a la web común en los diseños holográficos (esHolo en catálogo, holo:1 en WEBS del panel). Precio 36.000 (antes 42.000) en todos los eventos.
+- Versión del panel: const PANEL_V en panel/index.html = const V en panel/sw.js (al subir una, subir la otra). El panel se actualiza solo y muestra el aviso 'Hay una versión nueva'.
+- Web Premium: el formulario pide canción y link del álbum compartido de Google Fotos (con 3 pasos); el panel lo carga en el campo del álbum y el presupuesto lo explica. Textos generales (sirven para cualquier evento).
+
+**Excepción**
+- Infantiles VI · Batalla gamer se subió tal cual la armó Sandra (28/11): conserva sus rayos del premio, no lleva efectos al deslizar ni el aire entre secciones. No cambiarle el diseño sin que ella lo pida.
+- Comunión (3/12): la web `demos/comunion` es el diseño de Sandra TAL CUAL (vela, padres y padrinos, recuerdos, cuenta regresiva); solo lleva el sello de muestra, el ajuste de nombres largos y el sábado 6. En las webs que arma el panel, padres/padrinos salen si el cliente los carga y la galería de fotos queda oculta. revisar.js la exceptúa de aire y dorado, como a Batalla gamer. Nunca quitarle secciones a un diseño de Sandra sin que lo pida.

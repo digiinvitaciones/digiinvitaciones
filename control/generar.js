@@ -1,6 +1,6 @@
 // Genera JPG, PDF, video y web de muestra de cada plantilla del panel.
 // Uso: python3 -m http.server 8811 &  y luego  node control/generar.js http://localhost:8811/panel/ . [ids...]
-// Sin servidor: node control/generar.js local . [ids...]   ·   Solo PDF: SOLO=pdf node control/generar.js local .
+// Sin servidor: node control/generar.js local . [ids...]   ·   Solo PDF: SOLO=pdf node control/generar.js local .   ·   Solo imagen animada: SOLO=video
 // PDF (28/11, opción B de Sandra): varias hojas; la vista previa <id>-pdf.jpg las muestra una debajo de la otra.
 const {chromium}=require('playwright');const fs=require('fs');const {spawn}=require('child_process');
 (async()=>{let [url,repo,...only]=process.argv.slice(2);const SOLO=process.env.SOLO||'';
@@ -14,6 +14,7 @@ const ids=only.length?only:await p.evaluate(()=>TEMPLATES.map(t=>t.id));
 const b64=async(expr,arg)=>Buffer.from((await p.evaluate(expr,arg)).split(',')[1],'base64');
 for(const id of ids){
  await p.evaluate(id=>{state.foto=null;state.touched=false;selectTpl(id)},id);
+ if(SOLO!=='video'){
  const W=await p.evaluate(()=>{const c=fullCanvas();window.__C=c;window.__CAP.pdfimgs=[];return 1});
  if(!SOLO)fs.writeFileSync(`${repo}/muestras/d/${id}.jpg`,await b64(()=>window.__C.toDataURL('image/jpeg',.88)));
  if(!SOLO)fs.writeFileSync(`${repo}/img/t-${id}.jpg`,await b64(()=>{const c=document.createElement('canvas');c.width=540;c.height=960;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(window.__C,0,0,540,960);return c.toDataURL('image/jpeg',.86)}));
@@ -27,14 +28,17 @@ for(const id of ids){
  let html=await p.evaluate(()=>window.__CAP.blob.text());
  html=html.replace(/<!--WM-->[\s\S]*?<!--\/WM-->/g,'');
  const WM=fs.readFileSync(__dirname+'/wm.html','utf8').trim();
- html=html.replace(/<\/body>\s*<\/html>\s*$/i,WM+'</body></html>');
+ const FIT='<script id="digi-nombres-fit">'+fs.readFileSync(__dirname+'/nombres-fit.js','utf8').trim()+'<\/script>';
+ html=html.replace(/<script id="digi-nombres-fit">[\s\S]*?<\/script>/,'');
+ html=html.replace(/<\/body>\s*<\/html>\s*$/i,()=>WM+FIT+'</body></html>');
  if(!html.includes('digiWM'))html+=WM;
- fs.writeFileSync(`${repo}/muestras/d/${id}.html`,html);
- // video: cuadros fijos a 30 fps
- const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-pix_fmt','yuv420p','-preset','medium','-crf','24','-movflags','+faststart',`${repo}/muestras/d/${id}.mp4`]);
+ fs.writeFileSync(`${repo}/muestras/d/${id}.html`,html);if(SOLO==="web"){console.log("ok web",id);continue}
+ }
+ // imagen animada (3/12, aprobada por Sandra): ~45 s con las escenas del PDF y piano suave (panel/musica-video.m4a)
+ const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-i',`${repo}/panel/musica-video.m4a`,'-map','0:v','-map','1:a','-c:v','libx264','-pix_fmt','yuv420p','-preset','medium','-crf','27','-c:a','copy','-shortest','-movflags','+faststart',`${repo}/muestras/d/${id}.mp4`]);
  const fin=new Promise(ok=>ff.on('close',ok));
- await p.evaluate(()=>{const c=document.createElement('canvas');c.width=540;c.height=960;window.__V=c});
- for(let f=0;f<300;f++){const buf=await b64(f=>{const c=window.__V,x=c.getContext('2d'),t=f/30,S=540/W;x.setTransform(S,0,0,S,0,0);x.clearRect(0,0,W,H);render(x,curTpl(),state.data,t);sparkles(x,t,curTpl());return c.toDataURL('image/jpeg',.9)},f);if(!ff.stdin.write(buf))await new Promise(ok=>ff.stdin.once('drain',ok))}
+ const NF=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=540;c.height=960;window.__V=c;window.__E=videoEscenas(curTpl(),state.data);return Math.ceil(window.__E.total*30)});
+ for(let f=0;f<NF;f++){const buf=await b64(f=>{const c=window.__V,x=c.getContext('2d'),S=540/W;x.setTransform(S,0,0,S,0,0);videoFrame(x,window.__E,f/30);return c.toDataURL('image/jpeg',.9)},f);if(!ff.stdin.write(buf))await new Promise(ok=>ff.stdin.once('drain',ok))}
  ff.stdin.end();await fin;console.log('ok',id);
 }
 await b.close()})().catch(e=>{console.error(e);process.exit(1)});

@@ -5,7 +5,7 @@ const VIEJOS=['Mateo','MATEO','Marcos','MARCOS','Sofía','Mundo Bloques','Mundo 
 async function websInf(URL){const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const fallas=[];
  await p.goto(URL+'panel/');await p.waitForTimeout(3000);
  const ids=await p.evaluate(()=>WEBS.filter(w=>w.ev==='Infantiles').map(w=>w.id));
- if(ids.length<5)fallas.push('✗ Panel: faltan webs infantiles ('+ids.length+')');
+ if(ids.length<6)fallas.push('✗ Panel: faltan webs infantiles ('+ids.length+')');
  for(const id of ids){
   const h=await p.evaluate(async id=>{selectWeb(id);Object.assign(state.data,{nombre:'Juana Pérez',numero:'7',fecha:'2027-05-22',hora:'15:30',lugar:'Quinta Los Aromos',direccion:'Calle Rivadavia 950, Rawson',wa:'5492645551234',alias:'juana.cumple7',dress:''});return await buildWebInv(webById(id),state.data)},id);
   const q=await b.newPage({viewport:{width:390,height:844}});const errs=[];q.on('pageerror',e=>errs.push(e.message));
