@@ -222,6 +222,13 @@ footer a u{text-decoration-color:#e2b676;text-underline-offset:4px;text-decorati
 #plx i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.55) 0,rgba(246,214,150,.28) 38%,transparent 68%);opacity:1}
 .hero .zone{will-change:translate,opacity}.hero .stage{background-position-x:center!important}
 @media (prefers-reduced-motion:reduce){#plx{display:none}}
+
+/* vela: destello suave y chispitas finas que suben despacio (3/12) */
+.vela .ember{position:absolute;left:50%;top:70px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:#fff3c8;box-shadow:0 0 4px 1px #ffd77a,0 0 9px 2px rgba(255,190,80,.55);pointer-events:none;opacity:0;animation:ember var(--t,5s) ease-out forwards}
+@keyframes ember{0%{opacity:0;transform:translate(0,0)}12%{opacity:.95}55%{transform:translate(var(--sw,6px),calc(var(--dy,-170px)*.55))}100%{opacity:0;transform:translate(calc(var(--sw,6px)*-.6),var(--dy,-170px))}}
+.vela .flash{position:absolute;left:50%;top:60px;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(255,246,220,.95) 0,rgba(246,220,148,.45) 30%,transparent 65%);pointer-events:none;animation:vflash 1.6s ease-out forwards}
+@keyframes vflash{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.vela .ember,.vela .flash{display:none}}
 </style>
 </head>
 <body class="lock">
@@ -502,8 +509,8 @@ var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInte
 $$('.tl .it').forEach(function(x){io2.observe(x)});
 var vela=$('#vela');
 function flameXY(){var r=vela.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.2]}
-new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!vela.classList.contains('lit')){setTimeout(function(){vela.classList.add('lit');var p=flameXY();burst(p[0],p[1],26)},500)}})},{threshold:.7}).observe(vela);
-vela.addEventListener('click',function(){vela.classList.add('lit');var p=flameXY();burst(p[0],p[1],30)});
+new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!vela.classList.contains('lit')){setTimeout(function(){vela.classList.add('lit');flameXY()},500)}})},{threshold:.7}).observe(vela);
+vela.addEventListener('click',function(){vela.classList.add('lit');flameXY()});
 var shown=false;new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!shown){shown=true;var r=e.target.getBoundingClientRect();burst(innerWidth/2,Math.max(120,r.top+r.height/2),44)}})},{threshold:.6}).observe($('#cierre'));
 
 /* estrellas colgantes */
@@ -583,5 +590,14 @@ window.digiFit=go})();</script>
 <script>(function(){var L=document.getElementById('plx'),z=document.querySelector('.hero .zone'),st=document.querySelector('.hero .stage'),tk=0;
 function u(){tk=0;var y=window.scrollY||0;L.style.transform='translate3d(0,'+(-y*.4%(window.innerHeight*1.2))+'px,0)';if(st&&y<innerHeight*1.5)st.style.backgroundSize=(100+Math.min(y,innerHeight)/innerHeight*14)+'% auto';if(z&&y<innerHeight*1.5){z.style.translate='0 '+(-y*.45)+'px';z.style.opacity=Math.max(0,1-y/(innerHeight*.9))}}
 addEventListener('scroll',function(){if(!tk){tk=1;requestAnimationFrame(u)}},{passive:true});u()})();</script>
+
+<script>(function(){var v=document.getElementById('vela');if(!v)return;var busy=0;
+function sparks(){if(busy)return;busy=1;setTimeout(function(){busy=0},6000);
+ var f=document.createElement('i');f.className='flash';v.appendChild(f);setTimeout(function(){f.remove()},1700);
+ for(var i=0;i<18;i++)(function(i){setTimeout(function(){var e=document.createElement('i');e.className='ember';var t=8+Math.random()*4;
+  e.style.setProperty('--t',t+'s');e.style.setProperty('--sw',(Math.random()*16-8)+'px');e.style.setProperty('--dy',-(150+Math.random()*110)+'px');
+  e.style.marginLeft=(Math.random()*40-20)+'px';var z=2+Math.random()*2.5;e.style.width=e.style.height=z+'px';v.appendChild(e);setTimeout(function(){e.remove()},t*1000+100)},i*320)})(i)}
+v.addEventListener('click',sparks);
+new MutationObserver(function(){if(v.classList.contains('lit'))sparks()}).observe(v,{attributes:true,attributeFilter:['class']});})();</script>
 </body>
 </html>
