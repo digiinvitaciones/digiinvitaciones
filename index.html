@@ -110,6 +110,7 @@ section{padding:40px 0;scroll-margin-top:64px}
 .ptable{max-width:760px;margin:0 auto;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:rgba(255,255,255,.02)}
 .prow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:14px 16px;border-bottom:1px solid rgba(226,182,118,.16);align-items:center}
 .prow:last-child{border-bottom:0}
+#ptable .prow{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .prow.h{background:rgba(226,182,118,.08);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.35}
 .prow .f{font:600 19px var(--serif)}.prow .f small{display:block;font:400 12px var(--sans);color:var(--muted);margin-top:2px}
 .prow .v{text-align:right;font-variant-numeric:tabular-nums}.prow .v s{display:block;color:var(--muted);font-size:12px}.prow .v b{font:600 21px var(--serif);color:#f3d58c}
@@ -396,11 +397,11 @@ footer .fLogo .fi{font:600 1em var(--play);background:linear-gradient(100deg,#f6
       <div class="fmt"><div class="media top"><span class="num">2 · PDF</span><img loading="lazy" src="muestras/f/xv-pdf.jpg" alt="Ejemplo de invitación en PDF con botones"></div><h3>PDF interactivo <small>(con botones)</small></h3><p><b>Interactivo:</b> varias hojas que se pasan hacia abajo: portada, cuándo, programa, dónde y confirmá, con botones que se tocan (Maps, Waze, agendar y WhatsApp).</p><div class="from" data-from="pdf"></div><button class="cta ghost" type="button" id="exPdf">Ver ejemplo</button></div>
       <div class="fmt"><div class="media"><span class="num">3 · Imagen animada</span><video muted loop playsinline autoplay preload="none" poster="muestras/f/xv-holo-poster.jpg" src="muestras/f/xv-holo.mp4"></video></div><h3>Imagen animada</h3><p>Tu invitación con brillos y movimiento suave, ideal para estados y reels.</p><div class="from" data-from="video"></div><a class="cta ghost" href="muestras/d/xv-holo.mp4" target="_blank" rel="noopener">Ver ejemplo</a></div>
       <div class="fmt"><div class="media"><span class="num">4 · Video</span><video muted loop playsinline autoplay preload="none" poster="muestras/f/xv-holo-poster.jpg" src="muestras/f/xv-holo-video.mp4"></video></div><h3>Video <small>(con música)</small></h3><p>45 segundos con música suave de piano: recorre fecha, programa, lugar y confirmación con transiciones elegantes. Ideal para estados.</p><div class="from" data-from="videol"></div><a class="cta ghost" href="muestras/d/xv-holo-video.mp4" target="_blank" rel="noopener">Ver ejemplo</a></div>
-      <div class="fmt"><div class="media"><span class="num">5 · Web</span><img loading="lazy" src="img/t-xv-holo.jpg" alt="Ejemplo de invitación web"></div><h3>Invitación web</h3><p>Página completa: apertura animada, cuenta regresiva, ubicación, regalos y confirmación.</p><div class="from" data-from="web"></div><a class="cta ghost" href="muestras/d/xv-holo.html" target="_blank" rel="noopener">Ver ejemplo</a></div>
+      <div class="fmt"><div class="media"><span class="num">5 · Web Clásica</span><img loading="lazy" src="img/t-xv-holo.jpg" alt="Ejemplo de invitación web clásica"></div><h3>Web Clásica</h3><p>Página completa: apertura animada, cuenta regresiva, ubicación, regalos y confirmación.</p><div class="from" data-from="web"></div><a class="cta ghost" href="muestras/d/xv-holo.html" target="_blank" rel="noopener">Ver ejemplo</a></div>
     </div>
     <h3 class="fmtLujo">Webs de lujo</h3>
     <div class="fmtGrid fmtGrid2">
-      <div class="fmt"><div class="media"><span class="num">6 · Web Premium</span><img loading="lazy" src="img/t-boda-arco.jpg" alt="Ejemplo de invitación web premium"></div><h3>Web Premium <small>(bodas)</small></h3><p>Sobre que se abre, la canción de ustedes y un botón para que los invitados suban sus fotos.</p><div class="from" data-from="premium"></div><a class="cta ghost" href="muestras/d/boda-arco-premium.html" target="_blank" rel="noopener">Ver ejemplo</a></div>
+      <div class="fmt"><div class="media"><span class="num">6 · Web Premium</span><img loading="lazy" src="img/t-web-comunion.jpg" alt="Ejemplo de invitación web premium"></div><h3>Web Premium</h3><p>Diseño propio, hecha a mano: cada una es distinta, con sus propios efectos, galería y detalles.</p><div class="from" data-from="premium"></div><a class="cta ghost" href="demos/comunion/" target="_blank" rel="noopener">Ver ejemplo</a></div>
       <div class="fmt"><div class="media"><span class="num">7 · Holográfica</span><img loading="lazy" src="img/t-xv-holo.jpg" alt="Ejemplo de invitación web holográfica"></div><h3>Web Holográfica</h3><p>Brillo tornasol que cambia al mover el celu, sello que se rompe y efectos especiales.</p><div class="from" data-from="holo"></div><a class="cta ghost" href="demos/xv-holografica/" target="_blank" rel="noopener">Ver ejemplo</a></div>
     </div></div>
   </section>
@@ -489,8 +490,8 @@ var COBRO={alias:'digi.invita.79',cvu:'0000003100092801018557',titular:'Sandra V
 (function(o){if(o&&o.cobro&&o.cobro.alias)COBRO={alias:String(o.cobro.alias),cvu:String(o.cobro.cvu||''),titular:String(o.cobro.titular||''),banco:String(o.cobro.banco||'')}})(window.DIGI_PRECIOS);
 /* PRECIOS por formato: [antes (tachado), ahora]. "gala" = Bodas y 15 años. */
 var PRECIOS={
- normal:{imagen:[7000,6000],pdf:[21000,18000],video:[12000,10000],videol:[24000,20000],web:[30000,26000],premium:[42000,36000],holo:[42000,36000]},
- gala:  {imagen:[7000,6000],pdf:[21000,18000],video:[12000,10000],videol:[24000,20000],web:[37000,32000],premium:[42000,36000],holo:[42000,36000]}
+ normal:{imagen:[7000,6000],pdf:[21000,18000],video:[12000,10000],videol:[24000,20000],web:[28000,24000],premium:[42000,36000],holo:[42000,36000]},
+ gala:  {imagen:[7000,6000],pdf:[21000,18000],video:[12000,10000],videol:[24000,20000],web:[28000,24000],premium:[42000,36000],holo:[42000,36000]}
 };
 var VIDL_DEF={normal:PRECIOS.normal.videol,gala:PRECIOS.gala.videol},PREM_DEF={normal:PRECIOS.normal.premium,gala:PRECIOS.gala.premium},HOLO_DEF={normal:PRECIOS.normal.holo,gala:PRECIOS.gala.holo};
 /* si el panel publicó precios (precios.js), se usan esos */
@@ -502,12 +503,16 @@ var FORMATOS=[
  {k:'pdf',n:'PDF interactivo',d:'Varias hojas con botones: ubicación, agenda y confirmación'},
  {k:'video',n:'Imagen animada',d:'Tu invitación con movimiento, para estados y reels'},
  {k:'videol',n:'Video',d:'45 segundos con música suave: fecha, programa, lugar y confirmación'},
- {k:'web',n:'Invitación web',d:'Página completa con cuenta regresiva y confirmación'},
- {k:'premium',n:'Web Premium',d:'Web con sobre que se abre, la canción de ustedes y "Subí tus fotos"'},
+ {k:'web',n:'Web Clásica',d:'Página completa con cuenta regresiva y confirmación'},
+ {k:'premium',n:'Web Premium',d:'Web con diseño propio, hecha a mano: cada una es distinta'},
  {k:'holo',n:'Web Holográfica',d:'Web de vanguardia: brillo tornasol que cambia al mover el celu y efectos especiales'}
 ];
 /* diseños con versión holográfica: su web es la Web Holográfica */
 function esHolo(d){return !!(d&&(d.holo||/holografic/.test(d.demo||'')))}
+/* Web Premium = webs con diseño propio (las que armó Sandra: tienen demo propia o paleta propia); el resto usa la Web Clásica */
+function esPrem(d){return !!(d&&!esHolo(d)&&(d.demo||d.pal))}
+/* Web Premium = webs con diseño propio (las que armó Sandra: tienen demo propia o paleta propia); el resto usa la Web Clásica */
+function esPrem(d){return !!(d&&!esHolo(d)&&(d.demo||d.pal))}
 var EVENTOS=['15 años','Bodas','Baby shower','Bautismo','Comunión','Infantiles','Cumpleaños'];
 /* grupos dentro de cada evento (pestañas desplegables) */
 var GRUPOS=[{k:'nena',n:'Nena'},{k:'varon',n:'Nene'},{k:'todos',n:'Neutro'},{k:'bebe',n:'Bebés · primer añito'}];
@@ -602,7 +607,7 @@ function pr(ev,k){return PRECIOS[grp(ev)][k]}
 /* Web Premium (sobre, música y fotos) es solo para Bodas */
 /* los formatos siempre van del más barato al más caro (Sandra 29/11) */
 function porPrecio(ev,list){return list.map(function(f,i){return [f,i]}).sort(function(a,b){return (pr(ev,a[0].k)[1]-pr(ev,b[0].k)[1])||(a[1]-b[1])}).map(function(x){return x[0]})}
-function fmts(ev,d){var h=esHolo(d);return porPrecio(ev,FORMATOS.filter(function(f){if(f.k==='holo')return h;if(f.k==='web')return !h;return f.k!=='premium'||(ev==='Bodas'&&!h)}))}window.digiFmts=fmts;window.digiPr=pr;window.digiWant=function(d,sel){return want(d,sel)};
+function fmts(ev,d){var h=esHolo(d),p=esPrem(d);return porPrecio(ev,FORMATOS.filter(function(f){if(f.k==='holo')return h;if(f.k==='web')return !h&&!p;if(f.k==='premium')return p;return true}))}window.digiFmts=fmts;window.digiPr=pr;window.digiWant=function(d,sel){return want(d,sel)};
 function priceHTML(a){return (a[0]>a[1]?'<s>'+money(a[0])+'</s>':'')+'<b>'+money(a[1])+'</b>'}
 function cnt(e){return DISENOS.filter(function(d){return d.ev===e}).length}
 function tabs(){$('tabs').innerHTML=EVENTOS.map(function(e){return '<button class="tab" role="tab" aria-selected="'+(e===cur)+'" data-ev="'+esc(e)+'">'+esc(e)+' <small style="opacity:.7">'+cnt(e)+'</small></button>'}).join('')}
@@ -622,13 +627,12 @@ function card(d){var i=list.push(d)-1;
   return '<article class="card">'+
    '<div class="wmk" data-fmt="jpg" data-i="'+i+'" style="cursor:zoom-in"><img class="shot" loading="lazy" draggable="false" src="'+d.img+'?v=2911b" alt="Portada del diseño '+esc(d.n)+'"></div>'+
    '<h3>'+esc(d.n)+'</h3>'+(codDe(d)?'<div class="dcode">Código <b>'+codDe(d)+'</b></div>':'')+'<p>'+esc(d.demo?d.d:'Elegante y lista para compartir')+'</p>'+
-   '<div class="ftags"><small>Tocá para verla en cada formato</small>'+porPrecio(d.ev,[{k:'imagen',f:'jpg',n:'JPG'},{k:'pdf',f:'pdf',n:'PDF'},{k:'video',f:'video',n:'Animada'},{k:'videol',f:'videol',n:'Video'},{k:'web',f:'web',n:'Web'}]).map(function(x){return '<button type="button" data-fmt="'+x.f+'" data-i="'+i+'">'+x.n+'</button>'}).join('')+(d.prem?'<button type="button" class="fprem" data-fmt="premium" data-i="'+i+'">✦ Web Premium: sobre, música y fotos</button>':'')+'</div>'+
+   '<div class="ftags"><small>Tocá para verla en cada formato</small>'+porPrecio(d.ev,[{k:'imagen',f:'jpg',n:'JPG'},{k:'pdf',f:'pdf',n:'PDF'},{k:'video',f:'video',n:'Animada'},{k:'videol',f:'videol',n:'Video'},{k:esPrem(d)?'premium':'web',f:'web',n:esPrem(d)?'Web Premium':'Web Clásica'}]).map(function(x){return '<button type="button" data-fmt="'+x.f+'" data-i="'+i+'">'+x.n+'</button>'}).join('')+'</div>'+
    '<div class="price"><small>desde </small><b>'+money(pr(d.ev,'imagen')[1])+'</b></div>'+
    '<div class="acts"><button class="cta" type="button" data-pick="'+i+'">Elegir este</button><button class="dshare" type="button" data-share="'+i+'">'+SHARE_ICO+' Compartir este diseño</button></div></article>'}
 function showFmt(d,f){var t=tplOf(d);
- if(f==='web'&&d.pal){openW('demos/comunion/',d,d.pal);return}
- if(f==='web'){openW(d.demo||('muestras/d/'+t+'.html'),d);return}
- if(f==='premium'){openW('muestras/d/'+t+'-premium.html',d);return}
+ if((f==='web'||f==='premium')&&d.pal){openW('demos/comunion/',d,d.pal);return}
+ if(f==='web'||f==='premium'){openW(d.demo||('muestras/d/'+t+'.html'),d);return}
  var v=$('vVid'),im=$('vImg');$('vCap').textContent=d.n+(f==='video'?' · imagen animada':f==='videol'?' · video con música':f==='pdf'?' · PDF · deslizá ↓':' · imagen JPG');$('vBox').classList.toggle('pdfv',f==='pdf');$('vBox').scrollTop=0;
  if(f==='video'||f==='videol'){var L=f==='videol';im.hidden=true;v.hidden=false;v.muted=!L;v.controls=L;v.src='muestras/d/'+t+(L?'-video':'')+'.mp4?v=0312';v.play().catch(function(){v.muted=true;v.play().catch(function(){})})}
  else{v.pause();v.muted=true;v.controls=false;v.hidden=true;v.removeAttribute('src');im.hidden=false;im.src=t?'muestras/d/'+t+(f==='pdf'?'-pdf':'')+'.jpg?v=2911b':d.img;/* ?v= para que el celu no muestre una copia vieja */im.alt=d.n}
@@ -650,8 +654,8 @@ function doShare(title,text,url){if(navigator.share){navigator.share({title:titl
 function shareD(d){var c=codDe(d);doShare('DIGI INVITACIONES · '+d.n,'Mirá esta invitación de '+d.ev+': "'+d.n+'"'+(c?' (código '+c+')':'')+'. Está en el catálogo de DIGI INVITACIONES:',baseUrl()+'#'+(c||encodeURIComponent(d.ev)))}
 function shareP(){doShare('DIGI INVITACIONES','Mirá el catálogo de invitaciones digitales de DIGI INVITACIONES: bodas, 15 años, infantiles, bautismos y más. Imagen, PDF, imagen animada y web.',baseUrl())}
 /* tabla de precios y "desde" de los formatos */
-$('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Bautismo, comunión, baby shower, infantiles y cumpleaños</span><span class="v">Bodas y 15 años</span></div>'+porPrecio('Infantiles',FORMATOS).map(function(f){var pm=f.k==='premium';return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(pm?' · solo bodas':f.k==='holo'?' · en los diseños holográficos':'')+'</small></span><span class="v">'+(pm?'<span style="opacity:.55">—</span>':priceHTML(PRECIOS.normal[f.k]))+'</span><span class="v">'+priceHTML(PRECIOS.gala[f.k])+'</span></div>'}).join('');
-[].forEach.call(document.querySelectorAll('[data-from]'),function(e){var k=e.dataset.from,a=k==='premium'?PRECIOS.gala[k][1]:Math.min(PRECIOS.normal[k][1],PRECIOS.gala[k][1]);e.innerHTML='desde <b>'+money(a)+'</b>'});
+$('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Precio</span></div>'+porPrecio('Infantiles',FORMATOS).map(function(f){return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(f.k==='holo'?' · en los diseños holográficos':'')+'</small></span><span class="v">'+priceHTML(PRECIOS.normal[f.k])+'</span></div>'}).join('');
+[].forEach.call(document.querySelectorAll('[data-from]'),function(e){var k=e.dataset.from,a=Math.min(PRECIOS.normal[k][1],PRECIOS.gala[k][1]);e.innerHTML='desde <b>'+money(a)+'</b>'});
 $('exPdf').onclick=function(){$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · PDF · deslizá ↓';$('vBox').classList.add('pdfv');$('vBox').scrollTop=0;$('vVid').hidden=true;$('vImg').hidden=false;$('vImg').src='muestras/d/xv-holo-pdf.jpg';$('vImg').alt='Ejemplo de PDF';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
 $('exImg').onclick=function(){$('vBox').classList.remove('pdfv');$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · imagen JPG';$('vImg').src='muestras/d/xv-holo.jpg';$('vImg').alt='Ejemplo de imagen';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
 /* hoja de pedido */
@@ -698,7 +702,7 @@ function openF(d,sel){if(!sel||!sel.length)return;var m=d.demo?/demos\/([a-z0-9-
  FQ={d:d,sel:sel.slice(),code:codDe(d)||intCod(d)};var ev=d.ev,t=0,o=0;
  var names=FORMATOS.filter(function(f){return sel.indexOf(f.k)>=0}).map(function(f){var a=pr(ev,f.k);t+=a[1];o+=Math.max(a[0],a[1]);return f.n});FQ.names=names;FQ.t=t;
  $('fImg').src=d.img;$('fName').textContent=d.n;$('fEv').textContent=ev+(codDe(d)?' · Código '+codDe(d):'');$('fFmts').textContent=names.join(' + ');$('fTot').textContent=money(t);$('fOld').textContent=o>t?money(o):'';
- $('fNomL').textContent=fLabelNom(ev)+' *';$('fEdadW').hidden=F_SIN_EDAD.indexOf(ev)>=0;$('fCancW').hidden=sel.indexOf('premium')<0;$('fTipPrem').hidden=sel.indexOf('premium')<0;$('fAlbW').hidden=sel.indexOf('premium')<0;
+ $('fNomL').textContent=fLabelNom(ev)+' *';$('fEdadW').hidden=F_SIN_EDAD.indexOf(ev)>=0;$('fCancW').hidden=true;$('fTipPrem').hidden=true;$('fAlbW').hidden=true;
  $('fFiestaW').hidden=$('fMapa2W').hidden=!(ev==='Bautismo'||ev==='Comunión'||ev==='Bodas');
  var min=fHoy();min.setDate(min.getDate()+2);$('pform').querySelector('[data-f="fecha"]').min=fIso(min);
  var saved=null;/* Sandra 2/12: cada pedido empieza vacío (no se recuperan datos de pruebas anteriores) */try{localStorage.removeItem(fKey())}catch(_){}

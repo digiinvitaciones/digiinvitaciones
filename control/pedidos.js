@@ -46,7 +46,7 @@ async function pedidos(URL){
    exp(c.nombre,'María Gómez','cliente');exp(c.tel,'5492645551234','WhatsApp del cliente');exp(c.ciudad,'San Juan','ciudad');exp(c.origen,'Instagram','cómo nos conoció');
    exp(d.nombre,'Sofía Luna','nombre');exp(d.fecha,f.iso,'fecha');exp(d.hora,'21:30','hora');exp(d.lugar,'Salón Los Olivos','lugar');exp(d.direccion,'Av. Libertador 1200, San Juan','dirección');
    exp(d.wa,'5492645551234','WhatsApp para confirmar');exp(d.alias,'sofia.fiesta.15','alias');exp(totals().now,f.t,'total');exp(senaDe(totals().now),f.sena,'seña');if(!(c.notas||'').includes('Colores pastel'))e.push('no guardó los comentarios');
-   if(!f.sinp&&!/^21:30 /.test(f.prog))e.push('el formulario no sugirió el programa desde las 21:30');exp(d.programa,f.sinp?'':f.prog,'programa');if(d.padres)e.push('quedaron nombres de padres');if(f.prem)exp(d.fotos,'https://photos.app.goo.gl/AbC123','álbum de fotos');if(f.prem&&!buildMsg('presupuesto').includes('Google Fotos'))e.push('el presupuesto no explica el álbum de fotos');
+   if(!f.sinp&&!/^21:30 /.test(f.prog))e.push('el formulario no sugirió el programa desde las 21:30');exp(d.programa,f.sinp?'':f.prog,'programa');if(d.padres)e.push('quedaron nombres de padres');if(buildMsg('presupuesto').includes('Google Fotos'))e.push('el presupuesto pide álbum de fotos, que ya no existe en la Web Premium');
    if(e.length)out.push(f.n+' ('+f.ev+'): '+e.join('; '))}return out},forms);
  res2.forEach(r=>fallas.push('✗ Formulario → panel '+r));errs.forEach(e=>fallas.push('✗ Error en página: '+e));
  await b.close();return {fallas,total:casos.length+forms.length}}
