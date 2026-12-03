@@ -82,3 +82,4 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 
 **Excepción**
 - Infantiles VI · Batalla gamer se subió tal cual la armó Sandra (28/11): conserva sus rayos del premio, no lleva efectos al deslizar ni el aire entre secciones. No cambiarle el diseño sin que ella lo pida.
+- Comunión (3/12): la web `demos/comunion` es el diseño de Sandra TAL CUAL (vela, padres y padrinos, recuerdos, cuenta regresiva); solo lleva el sello de muestra, el ajuste de nombres largos y el sábado 6. En las webs que arma el panel, padres/padrinos salen si el cliente los carga y la galería de fotos queda oculta. revisar.js la exceptúa de aire y dorado, como a Batalla gamer. Nunca quitarle secciones a un diseño de Sandra sin que lo pida.

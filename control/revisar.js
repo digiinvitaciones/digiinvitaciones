@@ -84,14 +84,15 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
  // ---------- archivos: dorado, Floot, padres ----------
  const html=['index.html','panel/index.html','panel/web-inv.js',...fs.readdirSync(path.join(ROOT,'demos')).map(d=>'demos/'+d+'/index.html'),...fs.readdirSync(path.join(ROOT,'muestras/d')).filter(f=>f.endsWith('.html')).map(f=>'muestras/d/'+f)];
  for(const f of html){const s=R(f).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g,'');
-  if(COBRE.test(s))mal(f,'usa el dorado cobrizo viejo ('+COBRE.exec(s)[0]+')');
+  if(COBRE.test(s)&&!/demos\/comunion\//.test(f))mal(f,'usa el dorado cobrizo viejo ('+COBRE.exec(s)[0]+')');
   if(/Siempre Viva|Calle cualquiera|Cualquier lugar/i.test(s))mal(f,'tiene una dirección de relleno o de una serie (usar Av. Libertador 1234, San Juan)');
   if(/floot/i.test(s)&&!/panel\/index\.html/.test(f))mal(f,'tiene un link o mención a Floot');
   if(PADRES.test(s))mal(f,'tiene nombres de padres');
-  const TAL_CUAL=/demos\/infantiles-vi-gamer\//.test(f); // Sandra pidió subirla sin cambiarle nada (28/11)
+  const TAL_CUAL=/demos\/(infantiles-vi-gamer|comunion)\//.test(f); // Sandra pidió subirla sin cambiarle nada (28/11)
   if(!TAL_CUAL&&/class="rays"|#cover \.rays|repeating-conic-gradient\(from/.test(s))mal(f,'tiene el efecto de rayos que giran (a Sandra no le gusta)');
   if(/^(demos|muestras)/.test(f)&&!/<!--WM-->/.test(s))mal(f,'falta el bloqueo de botones de muestra (sello WM)');
   if(/^(demos|muestras)/.test(f)&&!/id="digiProt">[\s\S]*id="digiSeal"[\s\S]*sello-bot\.png[\s\S]*<!--\/WM-->/.test(s))mal(f,'la muestra no tiene el logo MUESTRA al final ni el bloqueo de descarga');if(/^(demos|muestras)/.test(f)&&/id="digiMark"|digiBand/.test(s))mal(f,'volvió el marco de muestra en la web (Sandra lo sacó el 28/11)');
+  if(/^(demos|muestras)/.test(f)&&!/<a id="digiSeal" href="https:\/\/digiinvitaciones\.github\.io\/digiinvitaciones\/"/.test(s))mal(f,'el logo MUESTRA del final no lleva al catálogo de venta (correr node control/aplicar-sello.js)');
   if(!TAL_CUAL&&/^(demos|muestras)/.test(f)&&!/IntersectionObserver/.test(s))mal(f,'no tiene efectos al deslizar');
   if(/^muestras/.test(f)){if(!/class="reveal end"/.test(s))mal(f,'no tiene cierre/despedida');
    const ic=s.indexOf('class="cal"'),ia=s.indexOf('Agendar en mi calendario');if(ic>0&&ia>0&&ia<ic)mal(f,'el botón Agendar no está debajo del calendario')}
@@ -111,6 +112,8 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
      const rg=document.createRange();rg.selectNodeContents(el);const t=rg.getBoundingClientRect();let clip=false,a=el.parentElement;while(a&&a!==document.documentElement){if(/hidden|clip/.test(getComputedStyle(a).overflowX)){const r=a.getBoundingClientRect();if(r.width&&(t.left<r.left-1||t.right>r.right+1))clip=true}a=a.parentElement}
      if(t.left<0||t.right>innerWidth||clip)return{N,l:Math.round(t.left),r:Math.round(t.right),clip}}return{}});
    if(ln.N)mal(w,'con un nombre largo ("'+ln.N+'") la portada lo corta o lo saca de la pantalla ('+ln.l+'–'+ln.r+(ln.clip?', recortado':'')+')')}
+  {const sl=await p.evaluate(()=>{const a=document.getElementById('digiSeal');if(!a||a.tagName!=='A')return 'no es link';return a.href});if(!/^https:\/\/digiinvitaciones\.github\.io\/digiinvitaciones\/?$/.test(sl))mal(w,'el logo MUESTRA no lleva al catálogo ('+sl+')');
+   const pd=await p.evaluate(()=>{const a=document.getElementById('digiSeal');if(!a)return null;let bloqueado=null;const h=e=>{bloqueado=e.defaultPrevented;e.preventDefault()};document.addEventListener('click',h,false);const ev=new MouseEvent('click',{bubbles:true,cancelable:true});a.dispatchEvent(ev);document.removeEventListener('click',h,false);return bloqueado});if(pd===true)mal(w,'el sello MUESTRA muestra "es una muestra" en vez de abrir el catálogo')}
   if(!/digi-nombres-fit/.test(await p.content()))mal(w,'falta el ajuste de nombres largos (correr node control/aplicar-nombres.js)');
   await p.evaluate(()=>{const o=[...document.querySelectorAll('button,a')].find(x=>x.offsetParent&&/abrir|tocá|ver invitación/i.test(x.textContent));if(o)o.click()});await p.waitForTimeout(3500);
   const r=await p.evaluate(()=>{const v=e=>e.offsetParent!==null;return{open:[...document.querySelectorAll('details[open],.acc.open,[aria-expanded="true"]')].filter(v).map(e=>e.textContent.trim().slice(0,25)),
@@ -122,8 +125,8 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
     const chicas=ss.filter(s=>s.offsetHeight<innerHeight*.8).map(s=>(s.className||s.id||'section')+'');
     const des=[...document.querySelectorAll('section *')].filter(e=>!e.children.length&&e.textContent.trim()&&e.offsetParent!==null&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflow!=='hidden'&&(()=>{const r=document.createRange();r.selectNodeContents(e);const t=r.getBoundingClientRect(),b=e.getBoundingClientRect(),cs=getComputedStyle(e);return t.right>b.right-parseFloat(cs.paddingRight)+3||t.left<b.left+parseFloat(cs.paddingLeft)-3||t.right>innerWidth+1||t.left<-1})()).map(e=>e.textContent.trim().slice(0,20));
     return{n:ss.length,chicas,des,aire:!!document.getElementById('digiAire')}});
-   if(!ai.aire&&ai.chicas.length&&!/infantiles-vi-gamer/.test(w))mal(w,'no tiene el aire entre secciones (control/aire.html)');
-   else if(ai.chicas.length&&!/infantiles-vi-gamer/.test(w))mal(w,ai.chicas.length+' sección(es) amontonadas, más bajas que una pantalla: '+ai.chicas.slice(0,2).join(', '));
+   if(!ai.aire&&ai.chicas.length&&!/infantiles-vi-gamer|comunion/.test(w))mal(w,'no tiene el aire entre secciones (control/aire.html)');
+   else if(ai.chicas.length&&!/infantiles-vi-gamer|comunion/.test(w))mal(w,ai.chicas.length+' sección(es) amontonadas, más bajas que una pantalla: '+ai.chicas.slice(0,2).join(', '));
    if(ai.des.length)mal(w,'texto o número que desborda: '+ai.des.slice(0,3).join(' / '))}
   // el sello no tapa ningún texto (se mira en 3 alturas de la página)
   for(const f of [.25,.55,.85]){await p.evaluate(f=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*f),f);await p.waitForTimeout(700);
