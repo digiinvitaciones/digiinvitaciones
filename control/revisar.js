@@ -23,6 +23,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(!t){mal(n,'no tiene JPG/PDF/video asociados');continue}
   usados.add(t);
   for(const x of ['.jpg','-pdf.jpg','.pdf','.mp4','.html'])if(!EX('muestras/d/'+t+x))mal(n,'falta muestras/d/'+t+x);
+  {const mp='muestras/d/'+t+'.mp4';if(EX(mp)){try{const o=require('child_process').execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type:format=duration','-of','csv=p=0',path.join(ROOT,mp)]).toString();if(!/audio/.test(o))mal(n,'la imagen animada no tiene la música de piano');const du=parseFloat(o.trim().split('\n').pop());if(du<30)mal(n,'la imagen animada dura '+Math.round(du)+' s: tiene que ser la nueva de ~45 s (Sandra 3/12)')}catch(e){}}}
   if(demo&&!/img\/t-/.test(img)&&!/^web-/.test(t))mal(n,'la tarjeta del catálogo no es la misma imagen que el JPG');
   if(demo&&/^w-/.test(t))mal(n,'usa capturas de la web en vez de plantilla del panel');
  }
