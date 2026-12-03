@@ -1,4 +1,5 @@
-// Chequeo de la ESTRUCTURA FIJA de diseños (ver ESTRUCTURA-DE-DISENOS.md).
+// Chequeo de CALIDAD de las webs (ver ESTRUCTURA-DE-DISENOS.md). No exige un diseño igual:
+// solo que no falte contenido ni haya cortes. Las webs hechas por Sandra no se modifican por este informe.
 // Uso, desde la carpeta del repo:  python3 -m http.server 8811 &   y   node control/estructura/revisar-estructura.js [filtro]
 // Recorre todas las webs (demos/ y muestras/d/*.html) y lista qué le falta a cada una.
 // Por ahora es un INFORME: no frena la publicación. Cuando Sandra apruebe aplicar la estructura a todo,
@@ -21,8 +22,7 @@ const REGLAS=[
 ];
 (async()=>{
  const webs=[...fs.readdirSync(path.join(ROOT,'demos')).map(d=>'demos/'+d+'/index.html'),
-  ...fs.readdirSync(path.join(ROOT,'muestras/d')).filter(f=>f.endsWith('.html')).map(f=>'muestras/d/'+f),
-  'control/estructura/base.html'].filter(f=>f.includes(filtro)&&fs.existsSync(path.join(ROOT,f)));
+  ...fs.readdirSync(path.join(ROOT,'muestras/d')).filter(f=>f.endsWith('.html')).map(f=>'muestras/d/'+f)].filter(f=>f.includes(filtro)&&fs.existsSync(path.join(ROOT,f)));
  const b=await chromium.launch();const res=[];
  for(const f of webs){const s=R(f);const falta=REGLAS.filter(([,t])=>!t(s)).map(([n])=>n);
   // en el celu de Sandra con letra grande (260x560): nada desborda, nombre entero, acordeones cerrados
@@ -39,5 +39,5 @@ const REGLAS=[
   await p.close();res.push([f,falta])}
  await b.close();
  let ok=0;for(const [f,fa] of res){if(!fa.length){ok++;continue}console.log('✗ '+f+'\n   falta: '+fa.join(' · '))}
- console.log(`\n${ok} de ${res.length} webs cumplen la estructura fija.`);
+ console.log(`\n${ok} de ${res.length} webs cumplen la lista de calidad.`);
 })();

@@ -1,5 +1,5 @@
 {
-  "_como_usar": "Copiar y completar ANTES de diseñar. Todo sale de la portada de Canva. Después pasar 'paleta' y 'letras' al bloque FICHA de base.html y a la plantilla del panel.",
+  "_como_usar": "Copiar y completar ANTES de diseñar. Todo sale de la portada de Canva. Cada diseño tiene su propia estructura: la ficha no es un molde.",
   "id": "xv-ejemplo",
   "codigo": "XV-00 (el próximo libre al final de codigos.js)",
   "evento": "15 años | Bodas | Infantiles | Primer año | Bautismo | Baby shower | 18 años | Navidad | Año nuevo | ...",
@@ -24,6 +24,7 @@
   "look_jpg_pdf_video": "premium | editorial | fiesta",
   "efecto_protagonista": "uno solo, de la lista permitida (ej. luces bokeh + fuegos finos al final)",
   "particulas": { "tipo": "bokeh | petalos | destellos | ninguna", "color": "que contraste con el fondo" },
-  "secciones_opcionales": ["cronograma", "vestimenta", "regalos"],
+  "estructura_propia": "secciones y orden pensados para este evento (no copiar otra web)",
+  "apertura": "propia de este diseño, con capas de Canva o ninguna",
   "premium": false
 }

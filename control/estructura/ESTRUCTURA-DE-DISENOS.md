@@ -1,6 +1,10 @@
-# Estructura fija para armar diseños · DIGI INVITACIONES
+# Reglas para armar diseños · DIGI INVITACIONES
 
-Este es el "molde" de todos los diseños, igual que el panel y la página tienen el suyo.
+> **REGLA N.º 1 (Sandra, 3/12/2026): cada web es DISTINTA.** Una infantil no se parece a una comunión ni a una boda: distinto diseño, distinta estructura, distintas secciones y efectos. Lo único que comparten son los rasgos de la marca (punto 2 y 6). Esto NO es un molde para que todas salgan iguales: es la lista de calidad y de cosas que nunca deben fallar.
+>
+> **REGLA N.º 2: las webs que hace Sandra NO se modifican.** Solo se cambian datos, nombres o links si ella lo pide. Nada de "adaptarlas" a estas reglas.
+
+Este manual es el método de trabajo de Sandra puesto por escrito, para no repetir correcciones.
 Junta **todas** las reglas que Sandra fue marcando (memoria del proyecto + skill de estilo, hasta el 28/11/2026).
 Si dos reglas viejas chocan, manda la más nueva; las que quedaron viejas están en "Reemplazadas" al final.
 
@@ -10,7 +14,6 @@ Archivos de esta carpeta:
 |---|---|
 | `ESTRUCTURA-DE-DISENOS.md` | Este manual: las reglas en orden de armado. |
 | `ficha-diseno.json` | La ficha que se completa **antes** de diseñar (sale de la portada). |
-| `base.html` | La invitación web base: secciones obligatorias, espaciado, efectos y datos en `EV`. Se copia y se cambia solo la ficha de estilo. |
 | `revisar-estructura.js` | Chequeo automático de la estructura en todas las webs (demos y muestras). |
 
 ---
@@ -20,7 +23,7 @@ Archivos de esta carpeta:
 1. **Portada primero.** Imagen 9:16 de Canva Pro (1080×1920), sin personas, sin letras, mitad de arriba (o zona definida) libre para el texto. Nada dibujado a mano por código para el objeto principal.
 2. **Ficha** (`ficha-diseno.json`): paleta, letras y efecto **sacados de esa portada**. Ningún color que no esté en la imagen o en el dorado oficial.
 3. **Plantilla del panel** (TEMPLATES): JPG, PDF y video salen de acá (`img + noCard + zone + coverY`, con su `look`).
-4. **Web**: copiar `base.html` a `demos/<carpeta>/`, poner `cover.jpg` y cambiar solo el bloque `FICHA` del CSS y el `EV`.
+4. **Web**: se diseña **desde cero para ese evento y esa portada** (su propia estructura, secciones, apertura, efecto protagonista e interacciones). No copiar otra web como base. Datos en un objeto `EV` para que el panel los complete.
 5. **Catálogo**: tarjeta = `img/t-<plantilla>.jpg`, código corto nuevo al final de `codigos.js`, grupo nena/varón/neutro.
 6. **Muestras**: `node control/generar.js ...` (JPG, PDF, video, web con sello).
 7. **Chequeo**: `node control/revisar.js` y `node control/estructura/revisar-estructura.js`. Se publica solo con todo en ✓.
@@ -59,23 +62,17 @@ Si la portada es violeta con corona, la web no puede ser azul. Si no, Sandra se 
 
 ---
 
-## 3. Web: secciones obligatorias (en este orden)
+## 3. Web: cada una con su propio diseño
 
-Cada sección ocupa **una pantalla** (`min-height: 86svh`), centrada, con mucho aire. Una idea por pantalla.
+**Lo que cambia en cada web** (para que no sean todas iguales): estructura y orden de las secciones, apertura, efecto protagonista, interacciones y juegos, formas de los recuadros y botones, tipografía y tono de los textos. Pensar la web desde el evento: una infantil es juego y color; una comunión es serena; una boda es romántica y editorial; un 15 es gala y espectáculo.
 
-| # | Sección | Obligatoria | Detalle |
-|---|---|---|---|
-| 1 | **Portada** | Sí | Misma imagen de la tarjeta. Título del evento, **nombre completo y grande** (nunca cortado), botón "Tocá para abrir" en la zona libre. |
-| 2 | **Bienvenida** | Sí | Frase corta + nombre otra vez grande (el nombre es protagonista también adentro). |
-| 3 | **Cuenta regresiva** | Sí | Fecha chica arriba, números grandes con anillos. Nunca chicos. |
-| 4 | **La celebración** | Sí | Lista vertical con íconos: fecha, hora, lugar, dirección. Botones **Google Maps y Waze lado a lado**. |
-| 5 | **Calendario** | Sí | Mes con el día marcado. **"Agendar en mi calendario" debajo** del calendario (botón aparte). |
-| 6 | **Cronograma** | Opcional | Puntos dorados que se encienden al scrollear. |
-| 7 | **Vestimenta** | Opcional | Texto + paleta de colores. |
-| 8 | **Regalos** | Opcional | Alias con botón "Copiar". |
-| 9 | **Confirmar asistencia** | Sí | Acordeones **cerrados al inicio**, de a uno; si no asiste se ocultan "Quiénes vienen" y "Alergias". Envía por WhatsApp. |
-| 10 | **Cierre / despedida** | Sí | "¡Te esperamos!", nombre, espectáculo final fino (fuegos o destellos). Clase `reveal end`. |
-| 11 | **Pie** | Sí | "CREADA CON / DIGI INVITACIONES" con link a `https://digiinvitaciones.github.io/digiinvitaciones/` (nunca Floot). Único aviso de marca. |
+**Lo que no puede faltar** (el contenido, no la forma; cada web lo presenta a su manera):
+- Portada con la misma imagen de la tarjeta y el **nombre completo y grande** (nunca cortado).
+- Fecha, hora, lugar y dirección; botones **Google Maps y Waze**; "Agendar" debajo del calendario.
+- Cuenta regresiva bien visible.
+- Confirmar asistencia (acordeones o pasos **cerrados al inicio**).
+- Cierre o despedida al final.
+- Pie "CREADA CON / DIGI INVITACIONES" con link a `https://digiinvitaciones.github.io/digiinvitaciones/` (nunca Floot).
 
 **Por ahora NO van:** galería de fotos, "Tu foto", música (excepción: Web Premium de bodas), nombres de padres o padrinos.
 
@@ -129,7 +126,8 @@ Cada sección ocupa **una pantalla** (`min-height: 86svh`), centrada, con mucho 
 - [ ] Portada de Canva, sin personas ni letras, zona libre para el texto.
 - [ ] Tarjeta, JPG, PDF, video y web son la misma invitación (imagen, paleta, letras).
 - [ ] Nombre completo y grande en portada y adentro; nada cortado en 260 px.
-- [ ] Secciones 1-5, 9, 10 y 11 presentes y en orden; una por pantalla.
+- [ ] Tiene su propio diseño y estructura: no se parece a las webs de otros eventos.
+- [ ] Tiene todo el contenido del punto 3 (a su manera).
 - [ ] Maps y Waze lado a lado; Agendar debajo del calendario.
 - [ ] Acordeones cerrados al iniciar.
 - [ ] Efectos permitidos, por detrás del texto; sin rayos ni estrellitas al tocar.
@@ -137,7 +135,7 @@ Cada sección ocupa **una pantalla** (`min-height: 86svh`), centrada, con mucho 
 - [ ] Sin fotos, sin padres, sin marcas, dirección de muestra correcta.
 - [ ] Sello que no tapa nada; se quita al entregar.
 - [ ] `revisar.js` y `revisar-estructura.js` en ✓.
-- [ ] Mismo arreglo aplicado a **todos** los diseños y formatos, no solo al nombrado.
+- [ ] Un error de calidad marcado (texto cortado, dorado, sello, etc.) se corrige en todos; pero **sin** igualar los diseños ni tocar las webs de Sandra.
 
 ---
 
