@@ -76,16 +76,20 @@ const FILLS={
   return hideCss(h,css)},
 comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';const fecha=D?cap(D.dia)+' '+D.n+' de '+D.mes:'';
   if(D){h=h.replace(/var CFG=\{[^\n]*\};/,()=>'var CFG={date:new Date('+jsq(d.fecha+'T'+(hora||'00:00')+':00-03:00')+'),endH:7,title:'+jsq('Primera Comunión de ')+',loc:'+jsq([d.lugar,d.direccion].filter(Boolean).join(', '))+',alias:'+jsq(d.alias||'')+'};');
-   h=rep(h,'id="dsmall">Sábado 6 de noviembre de 2027 · 10:00 hs<','id="dsmall">'+hesc(D.dia[0].toUpperCase()+D.dia.slice(1)+' '+D.n+' de '+D.mes+' de '+D.y+(hora?' · '+hora+' hs':''))+'<');}
+   h=rep(h,'id="dsmall">Sábado 7 de noviembre de 2027 · 10:00 hs<','id="dsmall">'+hesc(D.dia[0].toUpperCase()+D.dia.slice(1)+' '+D.n+' de '+D.mes+' de '+D.y+(hora?' · '+hora+' hs':''))+'<');}
   h=h.replace(/var NAMES=\{[^\n]*\};/,()=>'var NAMES={varon:'+jsq(nom)+',nena:'+jsq(nom)+',neutro:'+jsq(nom)+'};');
   h=rep(h,'>Nombre<','>'+hesc(nom)+'<',true);
   h=h.replace('<html lang="es" data-pal="varon">','<html lang="es" data-pal="'+w.pal+'">');
   h=rep(h,'#PrimeraComuniónDeNombre','#PrimeraComuniónDe'+hesc(nom.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]/g,'')));
   let css='#proto{display:none!important}';
-  h=rep(h,'<div class="t">Sábado 6 de noviembre · 10:00 hs</div>','<div class="t">'+hesc(fecha+(hora?' · '+hora+' hs':''))+'</div>');
+  const P=splitPadres(d.padres);
+  h=rep(h,'<div class="t">Mis padres</div><div class="nm">Nombre y Nombre</div>','<div class="t">Mis padres</div><div class="nm">'+hesc(P.padres)+'</div>');h=rep(h,'<div class="t">Mis padrinos</div><div class="nm">Nombre y Nombre</div>','<div class="t">Mis padrinos</div><div class="nm">'+hesc(P.padrinos)+'</div>');
+  if(!P.padres&&!P.padrinos)h=sectionWith(h,'Mis padres y padrinos');else{if(!P.padres)css+='.pp .cardw:first-child{display:none}';if(!P.padrinos)css+='.pp .cardw:last-child{display:none}'}
+  h=sectionWith(h,'Mis recuerdos');
+  h=rep(h,'<div class="t">Sábado 7 de noviembre · 10:00 hs</div>','<div class="t">'+hesc(fecha+(hora?' · '+hora+' hs':''))+'</div>');
   h=rep(h,'<h3>Parroquia San José</h3>','<h3>'+hesc(d.lugar)+'</h3>');h=rep(h,'<p>Av. Libertador 2450, San Juan</p>','<p>'+hesc(d.direccion)+'</p>');
   h=rep(h,'Parroquia San José, Av. Libertador 2450, San Juan',hesc([d.lugar,d.direccion].filter(Boolean).join(', ')),true);
-  if(d.lugar2){h=rep(h,'<div class="t">Sábado 6 de noviembre · 12:30 hs</div>','<div class="t">'+hesc(fecha+(d.hora2?' · '+d.hora2+' hs':''))+'</div>');h=rep(h,'<h3>Salón Jardín de Luz</h3>','<h3>'+hesc(d.lugar2)+'</h3>');h=rep(h,'<p>Calle Las Acacias 780, San Juan</p>','<p>'+hesc(d.direccion2)+'</p>');h=rep(h,'Salón Jardín de Luz, Calle Las Acacias 780, San Juan',hesc([d.lugar2,d.direccion2].filter(Boolean).join(', ')),true)}
+  if(d.lugar2){h=rep(h,'<div class="t">Sábado 7 de noviembre · 12:30 hs</div>','<div class="t">'+hesc(fecha+(d.hora2?' · '+d.hora2+' hs':''))+'</div>');h=rep(h,'<h3>Salón Jardín de Luz</h3>','<h3>'+hesc(d.lugar2)+'</h3>');h=rep(h,'<p>Calle Las Acacias 780, San Juan</p>','<p>'+hesc(d.direccion2)+'</p>');h=rep(h,'Salón Jardín de Luz, Calle Las Acacias 780, San Juan',hesc([d.lugar2,d.direccion2].filter(Boolean).join(', ')),true)}
   else{const a=h.indexOf('<div class="rev" style="margin-top:46px"><h2>La celebración</h2>'),b=h.indexOf('<div class="rev" style="margin-top:20px">');if(a>0&&b>a)h=h.slice(0,a)+h.slice(b)}
   if(d.frase)h=h.replace(/(<p class="q">)[^<]*(<\/p>)/,(m,a,b)=>a+'“'+hesc(d.frase)+'”'+b);
   if(d.alias)h=rep(h,'id="alias">nombre.comunion<','id="alias">'+hesc(d.alias)+'<');else{const a=h.indexOf('<!-- REGALOS -->'),b=h.indexOf('<!-- CONFIRMACIÓN -->');if(a>0&&b>a)h=h.slice(0,a)+h.slice(b)}
