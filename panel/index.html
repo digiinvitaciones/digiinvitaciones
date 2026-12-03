@@ -1071,6 +1071,87 @@ async function exportVideo(){
 
 /* ============ página web ============ */
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+/* 3/12 (pedido de Sandra): la web toma los colores de SU portada. Saca de la imagen 4 colores vivos de distinto tono. */
+function portadaColores(cv,first){
+  const t=document.createElement('canvas');t.width=60;t.height=107;const x=t.getContext('2d');x.drawImage(cv,0,0,60,107);
+  const px=x.getImageData(0,0,60,107).data,bins=Array.from({length:18},()=>({w:0,r:0,g:0,b:0}));
+  for(let i=0;i<px.length;i+=4){const r=px[i]/255,g=px[i+1]/255,b=px[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dd=mx-mn;if(dd<.12)continue;const sat=dd/(1-Math.abs(2*l-1));if(sat<.38||l<.18||l>.86)continue;
+    let h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h=(h*60+360)%360;const k=Math.floor(h/20),w=sat*sat;const B=bins[k];B.w+=w;B.r+=px[i]*w;B.g+=px[i+1]*w;B.b+=px[i+2]*w}
+  const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dd=mx-mn;let h=0,s=0;if(dd){s=dd/(1-Math.abs(2*l-1));h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h=(h*60+360)%360}return [h,s,l]};
+  const hex=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
+  // tono legible con letra blanca encima
+  const fuerte=([h,s,l])=>hex(h,Math.min(.85,Math.max(.55,s)),Math.min(.46,Math.max(.36,l)));
+  const out=[],hues=[];const lejos=h=>hues.every(o=>Math.min(Math.abs(o-h),360-Math.abs(o-h))>=38);
+  if(first&&/^#[0-9a-f]{6}$/i.test(first)){const c=hsl(...[1,3,5].map(i=>parseInt(first.slice(i,i+2),16)));if(c[1]>.25){out.push(fuerte(c));hues.push(c[0])}}
+  bins.map((B,k)=>({...B,k})).filter(B=>B.w>0).sort((a,b)=>b.w-a.w).forEach(B=>{if(out.length>=4)return;const c=hsl(B.r/B.w,B.g/B.w,B.b/B.w);if(!lejos(c[0]))return;out.push(fuerte(c));hues.push(c[0])});
+  const extra=['#e8505b','#2f9bd6','#f2a516','#43a047','#8e5bd6'];for(const e of extra){if(out.length>=4)break;const c=hsl(...[1,3,5].map(i=>parseInt(e.slice(i,i+2),16)));if(lejos(c[0])){out.push(e);hues.push(c[0])}}
+  return out.slice(0,4);
+}
+/* estilo propio de las webs infantiles y de primer añito: letra redonda, colores de la portada, tarjetas tipo figurita, burbujas y confeti */
+function webKidCss(K,dark,bg,bebe){
+  const [a,b,c,d]=K;const al=(h,o)=>h+Math.round(o*255).toString(16).padStart(2,'0');
+  const sh=x=>`color-mix(in srgb,${x} 72%,#000)`;
+  const brd=bebe?3:4,tilt=bebe?0:1.2;
+  return `
+/* ===== web infantil: sigue los colores y la letra de su portada (3/12) ===== */
+body.kid{--k1:${a};--k2:${b};--k3:${c};--k4:${d};font-family:Nunito,Montserrat,sans-serif}
+body.kid::after{background:radial-gradient(ellipse 90% 80% at 50% 50%,${bg}${bebe?'b0':'8c'} 0%,${bg}66 70%,${bg}10 100%)!important}
+body.kid .wrap>section{min-height:0!important;margin:14vh 16px!important;padding:34px 20px 30px!important;border-radius:34px;background:${dark?'rgba(20,14,30,.72)':'rgba(255,255,255,.9)'};border:${brd}px solid var(--kc);box-shadow:0 ${bebe?6:9}px 0 ${bebe?al(a,.22):'var(--kcs)'},0 18px 40px rgba(0,0,0,.10);position:relative}
+body.kid .wrap>section:nth-of-type(4n+1){--kc:var(--k1);--kcs:${sh(a)};rotate:${-tilt}deg}
+body.kid .wrap>section:nth-of-type(4n+2){--kc:var(--k2);--kcs:${sh(b)};rotate:${tilt}deg}
+body.kid .wrap>section:nth-of-type(4n+3){--kc:var(--k3);--kcs:${sh(c)};rotate:${-tilt*.6}deg}
+body.kid .wrap>section:nth-of-type(4n+4){--kc:var(--k4);--kcs:${sh(d)};rotate:${tilt*.6}deg}
+body.kid .wrap>section::before{content:"";position:absolute;top:-17px;left:50%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--kc);box-shadow:-46px 8px 0 -6px var(--k2),46px 8px 0 -6px var(--k3)}
+body.kid h2{font-family:Fredoka,Nunito,sans-serif!important;font-weight:700;font-size:34px;line-height:1.15;background:none!important;color:var(--kc)!important;-webkit-text-fill-color:var(--kc)!important;padding:2px 4px}
+body.kid .k{display:inline-block;align-self:center;margin:0 auto 10px;padding:6px 16px;border-radius:99px;background:var(--kc);color:#fff;font:800 11.5px/1.2 Nunito,sans-serif;letter-spacing:.16em}
+body.kid p{font-family:Nunito,sans-serif;font-weight:700;font-size:19px;color:${dark?'#f4ecdf':'#3a3340'}}
+body.kid .small{font-family:Nunito,sans-serif;font-weight:600;font-size:15px}
+body.kid .line{height:7px;width:150px;border-radius:9px;background:repeating-linear-gradient(90deg,var(--k1) 0 16px,var(--k2) 16px 32px,var(--k3) 32px 48px,var(--k4) 48px 64px)}
+body.kid .orn{display:none}
+body.kid .msg .big{font-family:Fredoka,sans-serif;font-style:normal;font-weight:600;font-size:25px;color:var(--kc)}
+body.kid .card{border-radius:30px;border:5px solid #fff;outline:${brd}px solid var(--k1);box-shadow:0 10px 0 ${sh(a)}}
+@media(max-width:559px){body.kid .card{width:calc(100% - 32px);margin:22px auto 0}}
+body.kid .btn,body.kid #open{background:var(--k1);color:#fff;border:0;border-radius:99px;font:600 16px/1.2 Fredoka,sans-serif;letter-spacing:.02em;box-shadow:0 6px 0 ${sh(a)};text-shadow:0 1px 1px rgba(0,0,0,.2);transition:transform .15s,box-shadow .15s}
+body.kid .btn:active,body.kid #open:active{transform:translateY(4px);box-shadow:0 2px 0 ${sh(a)}}
+body.kid .btns .btn:nth-child(2){background:var(--k2);box-shadow:0 6px 0 ${sh(b)}}
+body.kid section .btn{background:var(--kc);box-shadow:0 6px 0 var(--kcs)}
+body.kid .btn.out{background:#fff;color:var(--kc);border:3px solid var(--kc)}
+@keyframes kpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+body.kid #open{animation:kpulse 1.8s ease-in-out 2.4s infinite}
+body.kid #cover .kk{font:800 12px Nunito,sans-serif;letter-spacing:.22em;color:var(--k1);text-shadow:0 0 8px #fff,0 0 3px #fff}
+body.kid #cover .dt{font:600 22px Fredoka,sans-serif;color:${dark?'#fff':'#3a3340'}}
+body.kid #cover .bokeh i{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),var(--k1) 35%,transparent 72%);opacity:0}
+body.kid #cover .bokeh i:nth-child(4n+2){background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),var(--k2) 35%,transparent 72%)}
+body.kid #cover .bokeh i:nth-child(4n+3){background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),var(--k3) 35%,transparent 72%)}
+body.kid #cover .bokeh i:nth-child(4n){background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),var(--k4) 35%,transparent 72%)}
+body.kid #flash{background:radial-gradient(circle,rgba(255,255,255,.95),${al(a,.35)} 40%,transparent 70%)}
+/* cuenta regresiva: burbujas de colores */
+body.kid .rings{gap:10px}
+body.kid .ring{border-radius:50%;background:var(--k1);box-shadow:0 6px 0 ${sh(a)}}
+body.kid .ring:nth-child(2){background:var(--k2);box-shadow:0 6px 0 ${sh(b)}}body.kid .ring:nth-child(3){background:var(--k3);box-shadow:0 6px 0 ${sh(c)}}body.kid .ring:nth-child(4){background:var(--k4);box-shadow:0 6px 0 ${sh(d)}}
+body.kid .ring .tr{stroke:rgba(255,255,255,.25)}body.kid .ring .pr{stroke:#fff}
+body.kid .ring b{font-family:Fredoka,sans-serif;font-weight:700;background:none;color:#fff;-webkit-text-fill-color:#fff}
+body.kid .ring span{color:#fff;font-weight:800;font-family:Nunito,sans-serif}
+/* calendario */
+body.kid .cal{font-family:Nunito,sans-serif;font-weight:700}
+body.kid .cal i.hit::before{background:var(--kc);box-shadow:0 4px 0 var(--kcs)}body.kid .cal i.hit b{color:#fff}
+/* programa: camino de colores */
+body.kid .tl::before{width:5px;border-radius:5px;background:${al(c,.25)}}body.kid .tl .fill{width:5px;border-radius:5px;background:linear-gradient(var(--k1),var(--k2),var(--k3));box-shadow:none}
+body.kid .st::before{width:18px;height:18px;left:-30px;border:4px solid var(--k2);background:#fff}
+body.kid .st.on::before{background:var(--k2);box-shadow:0 0 0 5px ${al(b,.2)}}
+body.kid .st:nth-child(3n+2).on::before{background:var(--k3);border-color:var(--k3)}body.kid .st:nth-child(3n).on::before{background:var(--k4);border-color:var(--k4)}
+body.kid .st b{font-family:Fredoka,sans-serif;font-weight:700;background:none;color:var(--k1);-webkit-text-fill-color:var(--k1)}
+body.kid .st span{font-weight:700;font-size:16px}
+/* regalo y confirmación */
+body.kid .box,body.kid .acc details{border:3px solid var(--kc);border-radius:24px;background:#fff;box-shadow:none}
+body.kid .alias{font-family:Fredoka,sans-serif;color:var(--kc)}
+body.kid .acc summary{font-family:Fredoka,sans-serif;font-weight:600}body.kid .acc summary::after{color:var(--kc)}
+body.kid .acc input,body.kid .acc select,body.kid .acc textarea,body.kid .opt2 label{border:2px solid ${al(a,.45)};background:#fff;font-family:Nunito,sans-serif}
+body.kid .opt2 label:has(input:checked){background:var(--k1);color:#fff;border-color:var(--k1)}
+body.kid .sw i{border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+body.kid .end .nm2{font-family:Fredoka,sans-serif;font-weight:700;background:none;color:var(--k1);-webkit-text-fill-color:var(--k1)}
+body.kid footer{color:${dark?'#cbbfa9':'#6a6070'};font-family:Nunito,sans-serif;font-weight:700}body.kid footer a{border-bottom:2px solid var(--k1)}
+`}
 async function exportWeb(ret){
   status('Armando la página web…');
   const tpl=curTpl(),d=state.data,L=links(d);
@@ -1095,9 +1176,13 @@ async function exportWeb(ret){
   if(prem&&(!state.musicaBlob||!(d.fotos||'').trim()))toast('Web Premium: '+[!state.musicaBlob?'falta la canción':'',!(d.fotos||'').trim()?'falta el link del álbum de fotos':''].filter(Boolean).join(' y ')+'. Pedíselo al cliente y volvé a descargar.');
   const ini=(()=>{const ps=String(d.nombre||'').split(/\s*(?:&|\by\b)\s*/).filter(Boolean);return ps.length>=2?esc(ps[0].trim()[0]||'')+'<i>&amp;</i>'+esc(ps[1].trim()[0]||''):esc(String(d.nombre||'').trim()[0]||'')})();
   const halo=dark?'rgba(0,0,0,.42)':`rgba(${hr},${hg},${hb},.82)`,halo2=dark?'rgba(0,0,0,.22)':`rgba(${hr},${hg},${hb},.45)`;
+  // 3/12 Sandra: cada web sigue SU portada (colores, letra y estilo propio por evento), no el mismo dorado en todas.
+  const kid=['Infantiles','Primer año'].includes(tpl.ev);
+  const KP=kid?portadaColores(bc,tpl.nameColor):null;
+  const kidCss=kid?webKidCss(KP,dark,bg,tpl.ev==='Primer año'):'';
   const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <meta property="og:title" content="${title}"><meta property="og:description" content="${esc(fechaTxt)}${d.lugar?' · '+esc(d.lugar):''}">
-<link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(d.letra||'Great Vibes').replace(/%20/g,'+')}&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(d.letra||'Great Vibes').replace(/%20/g,'+')}&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@500;600${kid?'&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800':''}&display=swap" rel="stylesheet">
 <style>
 :root{--art:url('${bgImg}');--bg:${bg};--ink:${ink};--soft:${soft};--foil:linear-gradient(100deg,#f6dc94 0%,#d6ae5a 45%,#b38a3a 100%);--champ:${dark?'linear-gradient(110deg,#b8913f,#d6ae5a 45%,#f3d58c 60%,#b38a3a)':'linear-gradient(110deg,#86661f,#b8913f 45%,#d6ae5a 60%,#96762b)'};--panel:${dark?'rgba(255,255,255,.05)':'rgba(255,252,246,.78)'}}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,Arial,sans-serif}
@@ -1216,7 +1301,7 @@ footer a{display:inline-block;margin-top:6px;color:inherit;text-decoration:none;
 .end{padding-bottom:20px}.end .nm2{font-family:"${esc(d.letra||'Great Vibes')}",cursive;font-size:clamp(40px,12vw,64px);line-height:1.15;background:var(--champ);-webkit-background-clip:text;background-clip:text;color:transparent;padding:6px 18px;margin-top:8px}
 #stars{position:fixed;inset:0;pointer-events:none;z-index:25}
 @media (prefers-reduced-motion:reduce){.reveal>*,.zoomin{opacity:1;transform:none;filter:none;transition:none}.cal i.hit::before{animation:none}#stars,#cover .bokeh,#cover .sweep{display:none}#cover .bgi,#cover .nm,#open,#cover .glass,.seal,#env .eh{animation:none}.envl .fl,.envl .lt,#env{transition:none}#cover .wr{animation:none;clip-path:none}#cover{transition:none}}
-</style></head><body class="lock">
+${kidCss}</style></head><body class="lock${kid?' kid':''}">
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc94"/><stop offset=".5" stop-color="#d6ae5a"/><stop offset="1" stop-color="#b38a3a"/></linearGradient></defs></svg>
 <div id="cover"><div class="bgi"></div><div class="bokeh">${Array.from({length:14},(_,k)=>`<i style="left:${(k*37)%100}%;--s:${10+(k*7)%22}px;--d:${9+(k*3)%8}s;--w:${(k*0.9).toFixed(1)}s"></i>`).join("")}</div><div class="sweep"></div><div class="glass">${d.kicker?`<div class="kk">${esc(d.kicker)}</div>`:''}${d.titulo?`<div class="dt">${esc(d.titulo)}</div>`:''}<div class="nm" id="nm">${(()=>{const ps=String(d.nombre||'').split(/\s*&\s*/).filter(Boolean);return ps.length===2?`<span class="wr l">${esc(ps[0])}</span><span class="amp">&amp;</span><span class="wr l">${esc(ps[1])}</span>`:`<span class="wr">${esc(d.nombre||'')}</span>`})()}</div><button class="btn" id="open">Tocá para abrir</button></div></div>
 ${prem?`<div id="env"><div class="ek">Tenés una invitación</div><div class="envl"><div class="bk"></div><div class="lt"></div><div class="fr"></div><div class="fl"></div><button class="seal" id="seal" aria-label="Abrir el sobre">${ini}</button></div><div class="eh">Tocá el sello para abrir</div></div>`:''}
@@ -1227,7 +1312,7 @@ ${mus?`<audio id="mus" src="${mus}" loop preload="auto"></audio><button id="musb
 <img class="card zoomin" src="${img}" alt="Invitación de ${esc(d.nombre)}">
 ${d.frase?`<section class="reveal msg"><div class="orn">✦</div><div class="k">${esc(d.kicker||'Con mucha alegría')}</div><p class="big">“${esc(d.frase)}”</p><div class="line"></div></section>`:''}
 ${prem?`<section class="reveal fotos"><div class="orn">✦</div><div class="k">Compartí el momento</div><h2>Subí tus fotos de la fiesta</h2><p class="small">Queremos ver este día con tus ojos. Subí acá tus fotos y videos para que quede todo en un mismo álbum.</p><a class="btn full" href="${esc(fotosUrl)}" target="_blank" rel="noopener">Subir mis fotos</a></section>`:''}
-${target?`<section class="reveal"><div class="k">Falta muy poco</div><h2>Cuenta regresiva</h2><div class="rings" id="cd">${[['D','días',365],['H','horas',24],['M','min',60],['S','seg',60]].map(([k,n,m])=>`<div class="ring" data-max="${m}"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="pr" id="pr${k}" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><b id="cd${k}">0</b><span>${n}</span></div>`).join('')}</div></section>`:''}
+${target?`<section class="reveal"><div class="k">${kid?'¡Falta poquito!':'Falta muy poco'}</div><h2>${kid?'¿Cuánto falta?':'Cuenta regresiva'}</h2><div class="rings" id="cd">${[['D','días',365],['H','horas',24],['M','min',60],['S','seg',60]].map(([k,n,m])=>`<div class="ring" data-max="${m}"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="pr" id="pr${k}" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><b id="cd${k}">0</b><span>${n}</span></div>`).join('')}</div></section>`:''}
 ${fd?(()=>{const y=fd.getFullYear(),m=fd.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();let c='';for(let i=0;i<first;i++)c+='<i></i>';for(let k=1;k<=days;k++)c+=k===fd.getDate()?`<i class="hit"><b>${k}</b></i>`:`<i>${k}</i>`;return `<section class="reveal"><div class="k">Agendá la fecha</div><h2>${MESES[m].charAt(0).toUpperCase()+MESES[m].slice(1)} ${y}</h2><div class="cal"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>${c}</div>${L.cal?`<div class="btns"><a class="btn full" href="${L.cal}" target="_blank" rel="noopener">Agendar en mi calendario</a></div>`:''}</section>`})():''}
 <section class="reveal"><div class="k">Cuándo y dónde</div><h2>${esc(d.titulo||'La celebración')}</h2><div class="line"></div>
 ${fechaTxt?`<p>${esc(fechaTxt.charAt(0).toUpperCase()+fechaTxt.slice(1))}${d.hora?' · '+esc(fmtHora(d.hora)):''}</p>`:''}
@@ -1235,17 +1320,17 @@ ${d.lugar?`<p><b>${esc(d.lugar)}</b></p>`:''}${d.direccion?`<div class="small">$
 <div class="btns">${L.maps?`<a class="btn" href="${L.maps}" target="_blank" rel="noopener">Google Maps</a><a class="btn" href="${L.waze}" target="_blank" rel="noopener">Waze</a>`:''}</div>
 ${d.lugar2?`<div class="line" style="margin-top:26px"></div><div class="k">Después festejamos${d.hora2?' · '+esc(fmtHora(d.hora2)):''}</div><p><b>${esc(d.lugar2)}</b></p>${d.direccion2?`<div class="small">${esc(d.direccion2)}</div>`:''}<div class="btns"><a class="btn" href="${L.maps2}" target="_blank" rel="noopener">Google Maps</a><a class="btn" href="${L.waze2}" target="_blank" rel="noopener">Waze</a></div>`:''}
 </section>
-${prog.length?`<section class="reveal"><div class="k">Así será el festejo</div><h2>Programa</h2><div class="tl" id="tl"><div class="fill" id="tlf"></div>${prog.map(x=>`<div class="st">${x.h?`<b>${esc(x.h)} hs</b>`:''}<span>${esc(x.t)}</span></div>`).join('')}</div></section>`:''}
+${prog.length?`<section class="reveal"><div class="k">Así será el festejo</div><h2>${kid?'¡A divertirse!':'Programa'}</h2><div class="tl" id="tl"><div class="fill" id="tlf"></div>${prog.map(x=>`<div class="st">${x.h?`<b>${esc(x.h)} hs</b>`:''}<span>${esc(x.t)}</span></div>`).join('')}</div></section>`:''}
 ${gal.length?`<section class="reveal"><div class="k">Momentos</div><h2>Galería</h2><div class="gal" id="gal">${gal.map((g,i)=>`<img src="${g}" alt="Foto ${i+1}">`).join('')}</div></section>`:''}
 ${d.dress?`<section class="reveal"><div class="k">Código de vestimenta</div><h2>${esc(d.dress)}</h2><p class="small">Te sugerimos estos tonos</p><div class="sw">${[tpl.page,tpl.soft,tpl.ink,'#d6ae5a'].map(c=>`<i style="background:${c}"></i>`).join('')}</div></section>`:''}
-${d.alias?`<section class="reveal"><div class="k">Regalos</div><h2>Tu presencia es el mejor regalo</h2><p class="small">Si querés hacer un obsequio, podés usar este alias</p><div class="box"><div class="alias" id="alias">${esc(d.alias)}</div><button class="btn" id="copy" style="width:100%">Copiar alias</button></div></section>`:''}
-${waFull?`<section class="reveal"><div class="k">Te esperamos</div><h2>Confirmá tu asistencia</h2>${d.limite?`<p class="small">Antes del ${esc(fmtCorta(d.limite))}</p>`:''}
+${d.alias?`<section class="reveal"><div class="k">Regalos</div><h2>${kid?'¡Tu presencia es mi mejor regalo!':'Tu presencia es el mejor regalo'}</h2><p class="small">Si querés hacer un obsequio, podés usar este alias</p><div class="box"><div class="alias" id="alias">${esc(d.alias)}</div><button class="btn" id="copy" style="width:100%">Copiar alias</button></div></section>`:''}
+${waFull?`<section class="reveal"><div class="k">${kid?'¿Venís?':'Te esperamos'}</div><h2>Confirmá tu asistencia</h2>${d.limite?`<p class="small">Antes del ${esc(fmtCorta(d.limite))}</p>`:''}
 <form class="acc" id="rsvp" novalidate>
 <details><summary>1 · Tus datos</summary><div class="in"><div class="opt2"><label><input type="radio" name="as" value="si" checked>Sí, voy</label><label><input type="radio" name="as" value="no">No puedo</label></div><label>Nombre y apellido</label><input id="rn" autocomplete="name"></div></details>
 <details class="ifyes"><summary>2 · Quiénes vienen</summary><div class="in"><label>Adultos</label><input id="ra" type="number" min="1" max="20" value="1" inputmode="numeric"><label>Chicos</label><input id="rc" type="number" min="0" max="20" value="0" inputmode="numeric"><label>Menú especial (vegetariano, sin TACC, etc.)</label><input id="rm"></div></details>
 <details class="ifyes"><summary>3 · Alergias y mensaje</summary><div class="in"><label>Alergias o algo que tengamos que saber</label><input id="rl"><label>Un mensaje para ${esc(d.nombre||'nosotros')}</label><textarea id="rt" rows="3"></textarea></div></details>
 <div class="err" id="rerr"></div><button class="btn full" type="submit">Enviar confirmación por WhatsApp</button></form></section>`:''}
-<section class="reveal end"><div class="orn">✦ ✦ ✦</div><div class="k">Gracias</div><h2>¡Te esperamos!</h2><p>Gracias por ser parte de este día tan especial.<br>Será inolvidable compartirlo con vos.</p><div class="nm2">${esc(d.nombre||'')}</div><div class="line"></div><div class="k" style="margin-top:6px">#${esc(String(d.nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'Y').replace(/[^A-Za-z0-9]/g,''))}${fd?fd.getFullYear():''}</div></section>
+<section class="reveal end"><div class="orn">✦ ✦ ✦</div><div class="k">Gracias</div><h2>${kid?'¡Te espero!':'¡Te esperamos!'}</h2><p>${kid?'¡Va a ser un día súper divertido!<br>No te lo pierdas.':'Gracias por ser parte de este día tan especial.<br>Será inolvidable compartirlo con vos.'}</p><div class="nm2">${esc(d.nombre||'')}</div><div class="line"></div><div class="k" style="margin-top:6px">#${esc(String(d.nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'Y').replace(/[^A-Za-z0-9]/g,''))}${fd?fd.getFullYear():''}</div></section>
 <footer>CREADA CON<br><a href="https://digiinvitaciones.github.io/digiinvitaciones/" target="_blank" rel="noopener">DIGI INVITACIONES</a></footer>
 </div>
 <script>
@@ -1290,9 +1375,10 @@ for(var i=0;i<38;i++)P.push({x:Math.random(),y:Math.random(),v:.00012+Math.rando
 var trail=[];function add(e){var t=e.touches?e.touches[0]:e;for(var k=0;k<2;k++)trail.push({x:t.clientX,y:t.clientY,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2,l:1,z:1.6})}
 function burst(cx,cy){for(var k=0;k<46;k++){var a=Math.random()*6.28,v=2+Math.random()*5;trail.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.2,z:1.6+Math.random()*2})}}
 
+${kid?`var KC=${JSON.stringify(KP)};function conf(p,ts){var px=p.x*c.width,py=p.y*c.height,z=p.z*dpr*2.4,r=ts/900+p.p;x.save();x.translate(px,py);x.rotate(r);x.scale(1,Math.cos(r*1.7));x.globalAlpha=.5;x.fillStyle=KC[(p.p*10|0)%KC.length];if((p.p*10|0)%3)x.fillRect(-z,-z*.45,z*2,z*.9);else{x.beginPath();x.arc(0,0,z*.7,0,6.3);x.fill()}x.restore()}`:''}
 function star(px,py,z,a,col){x.globalAlpha=Math.min(1,a);x.fillStyle=col;x.beginPath();x.moveTo(px,py-z*2.2);x.lineTo(px+z*.6,py);x.lineTo(px,py+z*2.2);x.lineTo(px-z*.6,py);x.closePath();x.fill();x.beginPath();x.moveTo(px-z*2.2,py);x.lineTo(px,py+z*.6);x.lineTo(px+z*2.2,py);x.lineTo(px,py-z*.6);x.closePath();x.fill()}
-(function fr(ts){x.clearRect(0,0,c.width,c.height);P.forEach(function(p){p.y+=p.v*16;if(p.y>1.05)p.y=-.05;star(p.x*c.width,p.y*c.height,p.z*dpr,.35+.35*Math.sin(ts/700+p.p),${dark?"'#f6dc94'":"'#d6ae5a'"})});
-trail=trail.filter(function(t){t.x+=t.vx;t.y+=t.vy;t.vx*=.97;t.vy*=.97;t.l-=.022;if(t.l>0)star(t.x*dpr,t.y*dpr,t.z*dpr,t.l,'#d6ae5a');return t.l>0});if(trail.length>160)trail.splice(0,trail.length-160);x.globalAlpha=1;requestAnimationFrame(fr)})(0);
+(function fr(ts){x.clearRect(0,0,c.width,c.height);P.forEach(function(p){p.y+=p.v*16;if(p.y>1.05)p.y=-.05;${kid?'conf(p,ts)':`star(p.x*c.width,p.y*c.height,p.z*dpr,.35+.35*Math.sin(ts/700+p.p),${dark?"'#f6dc94'":"'#d6ae5a'"})`}});
+trail=trail.filter(function(t){t.x+=t.vx;t.y+=t.vy;t.vx*=.97;t.vy*=.97;t.l-=.022;if(t.l>0)star(t.x*dpr,t.y*dpr,t.z*dpr,t.l,${kid?'KC[(t.x|0)%KC.length]':"'#d6ae5a'"});return t.l>0});if(trail.length>160)trail.splice(0,trail.length-160);x.globalAlpha=1;requestAnimationFrame(fr)})(0);
 })();
 <\/script><!--AIRE--><style id="digiAire">
 /* aire entre secciones (regla de Sandra 28/11): una idea por pantalla, centrada, que entra con un efecto distinto */
