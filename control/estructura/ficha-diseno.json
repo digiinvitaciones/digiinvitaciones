@@ -1,0 +1,30 @@
+{
+  "_como_usar": "Copiar y completar ANTES de diseñar. Todo sale de la portada de Canva. Cada diseño tiene su propia estructura: la ficha no es un molde.",
+  "id": "xv-ejemplo",
+  "codigo": "XV-00 (el próximo libre al final de codigos.js)",
+  "evento": "15 años | Bodas | Infantiles | Primer año | Bautismo | Baby shower | 18 años | Navidad | Año nuevo | ...",
+  "grupo": "nena | varon | neutro | bebes",
+  "nombre_ejemplo": "Valentina (nena) | Mateo (varón) | Nombre (neutro)",
+  "portada": {
+    "archivo": "demos/<carpeta>/cover.jpg (1080x1920, de Canva, sin personas ni letras)",
+    "zona_texto": "arriba | medio | abajo",
+    "coverY": 38
+  },
+  "paleta": {
+    "fondo": "#2a1838",
+    "tinta": "#fff6ea",
+    "acento": "#c9a8ff",
+    "oro": "oficial (#b8913f #f6dc94 #d6ae5a #f3d58c #b38a3a)"
+  },
+  "letras": {
+    "nombre": "Great Vibes",
+    "titulos": "Cormorant Garamond",
+    "etiquetas": "Montserrat"
+  },
+  "look_jpg_pdf_video": "premium | editorial | fiesta",
+  "efecto_protagonista": "uno solo, de la lista permitida (ej. luces bokeh + fuegos finos al final)",
+  "particulas": { "tipo": "bokeh | petalos | destellos | ninguna", "color": "que contraste con el fondo" },
+  "estructura_propia": "secciones y orden pensados para este evento (no copiar otra web)",
+  "apertura": "propia de este diseño, con capas de Canva o ninguna",
+  "premium": false
+}
