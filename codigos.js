@@ -76,5 +76,9 @@ window.DIGI_CODIGOS={
  "BB-02":"w-baby-shower-iii",
  "BB-03":"w-baby-shower-iv",
  "BB-04":"baby-arcoiris",
- "BB-05":"baby-ciguena"
+ "BB-05":"baby-ciguena",
+ "CO-01":"w-comunion",
+ "CO-02":"com-celeste",
+ "CO-03":"com-rosa",
+ "CO-04":"com-marfil"
 };

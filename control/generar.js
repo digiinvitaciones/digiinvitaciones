@@ -27,7 +27,9 @@ for(const id of ids){
  let html=await p.evaluate(()=>window.__CAP.blob.text());
  html=html.replace(/<!--WM-->[\s\S]*?<!--\/WM-->/g,'');
  const WM=fs.readFileSync(__dirname+'/wm.html','utf8').trim();
- html=html.replace(/<\/body>\s*<\/html>\s*$/i,WM+'</body></html>');
+ const FIT='<script id="digi-nombres-fit">'+fs.readFileSync(__dirname+'/nombres-fit.js','utf8').trim()+'<\/script>';
+ html=html.replace(/<script id="digi-nombres-fit">[\s\S]*?<\/script>/,'');
+ html=html.replace(/<\/body>\s*<\/html>\s*$/i,()=>WM+FIT+'</body></html>');
  if(!html.includes('digiWM'))html+=WM;
  fs.writeFileSync(`${repo}/muestras/d/${id}.html`,html);if(SOLO==="web"){console.log("ok web",id);continue}
  // video: cuadros fijos a 30 fps

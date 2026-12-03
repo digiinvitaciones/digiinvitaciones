@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DIGI Invitaciones</title>
-<meta name="description" content="Invitaciones digitales de alta gama para bautismos, bodas, 15 años, cumpleaños y baby showers. Pedila por WhatsApp.">
+<meta name="description" content="Invitaciones digitales de alta gama para bautismos, comuniones, bodas, 15 años, cumpleaños y baby showers. Pedila por WhatsApp.">
 <meta property="og:title" content="DIGI Invitaciones">
 <meta property="og:description" content="Invitaciones digitales de alta gama. Elegí tu diseño y pedila por WhatsApp.">
 <meta property="og:image" content="img/xv-medianoche.jpg">
@@ -506,7 +506,7 @@ var FORMATOS=[
 ];
 /* diseños con versión holográfica: su web es la Web Holográfica */
 function esHolo(d){return !!(d&&(d.holo||/holografic/.test(d.demo||'')))}
-var EVENTOS=['15 años','Bodas','Baby shower','Bautismo','Infantiles','Cumpleaños'];
+var EVENTOS=['15 años','Bodas','Baby shower','Bautismo','Comunión','Infantiles','Cumpleaños'];
 /* grupos dentro de cada evento (pestañas desplegables) */
 var GRUPOS=[{k:'nena',n:'Nena'},{k:'varon',n:'Nene'},{k:'todos',n:'Neutro'},{k:'bebe',n:'Bebés · primer añito'}];
 var DISENOS=[
@@ -550,6 +550,10 @@ var DISENOS=[
  {ev:'Cumpleaños',tipo:'tarjeta',n:'Negro y dorado',d:'JPG, imagen animada, PDF y web',img:'img/t-cumple-negro.jpg'},
  {ev:'Cumpleaños',tipo:'tarjeta',n:'Marfil clásico',d:'JPG, imagen animada, PDF y web',img:'img/t-cumple-marfil.jpg'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles I · Bloques',d:'Bloques de colores y mini juego',img:'img/t-web-bloques.jpg',demo:'demos/infantiles-i-bloques/'},
+ {g:'todos',ev:'Comunión',tipo:'web',n:'Comunión I',d:'Cáliz y luz, en 3 paletas',img:'img/t-web-comunion.jpg',demo:'demos/comunion/'},
+ {g:'varon',ev:'Comunión',tipo:'tarjeta',n:'Cáliz celeste',d:'JPG, imagen animada, PDF y web',img:'img/t-com-celeste.jpg'},
+ {g:'nena',ev:'Comunión',tipo:'tarjeta',n:'Cáliz rosa',d:'JPG, imagen animada, PDF y web',img:'img/t-com-rosa.jpg'},
+ {g:'todos',ev:'Comunión',tipo:'tarjeta',n:'Cáliz marfil y salvia',d:'JPG, imagen animada, PDF y web',img:'img/t-com-marfil.jpg'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles II · Pixeles',d:'Aventura en bloques de pixeles',img:'img/t-web-pixeles.jpg',demo:'demos/infantiles-ii-pixeles/'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles III · Autos de carrera',d:'Velocímetro y largada con semáforo',img:'img/t-web-autos.jpg',demo:'demos/infantiles-iii-autos/'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles IV · Sheriff',d:'Estrella de sheriff y juegos del oeste',img:'img/t-web-sheriff.jpg',demo:'demos/infantiles-iv-sheriff/'},
@@ -610,7 +614,7 @@ function want(d,sel){var code=codDe(d)||intCod(d);
  var t=0;var names=FORMATOS.filter(function(f){return sel&&sel.indexOf(f.k)>=0}).map(function(f){t+=pr(d.ev,f.k)[1];return f.n});
  return wa('¡Hola! Me gusta el diseño "'+d.n+'" de '+d.ev+(code?' (código '+code+')':'')+'.\nLo quiero en: '+(names.length?names.join(', ')+'\nTotal: '+money(t):'(imagen / animada / PDF / web)')+'\n¿Me pasás el formulario?')}
 var list=[];
-var DEMO_PAIR={'xv-holografica':'xv-holo','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','infantiles-vi-gamer':'web-gamer','bautismo-i':'bau-i-web','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};window.digiPair=DEMO_PAIR;
+var DEMO_PAIR={'xv-holografica':'xv-holo','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','infantiles-vi-gamer':'web-gamer','bautismo-i':'bau-i-web','comunion':'web-comunion','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};window.digiPair=DEMO_PAIR;
 function tplOf(d){var m=/img\/t-([a-z0-9-]+)\.jpg/.exec(d.img);if(m)return m[1];m=d.demo&&/demos\/([a-z0-9-]+)/.exec(d.demo);return m?DEMO_PAIR[m[1]]:''}
 function card(d){var i=list.push(d)-1;
   return '<article class="card">'+
@@ -643,7 +647,7 @@ function doShare(title,text,url){if(navigator.share){navigator.share({title:titl
 function shareD(d){var c=codDe(d);doShare('DIGI INVITACIONES · '+d.n,'Mirá esta invitación de '+d.ev+': "'+d.n+'"'+(c?' (código '+c+')':'')+'. Está en el catálogo de DIGI INVITACIONES:',baseUrl()+'#'+(c||encodeURIComponent(d.ev)))}
 function shareP(){doShare('DIGI INVITACIONES','Mirá el catálogo de invitaciones digitales de DIGI INVITACIONES: bodas, 15 años, infantiles, bautismos y más. Imagen, PDF, imagen animada y web.',baseUrl())}
 /* tabla de precios y "desde" de los formatos */
-$('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Bautismo, baby shower, infantiles y cumpleaños</span><span class="v">Bodas y 15 años</span></div>'+porPrecio('Infantiles',FORMATOS).map(function(f){var pm=f.k==='premium';return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(pm?' · solo bodas':f.k==='holo'?' · en los diseños holográficos':'')+'</small></span><span class="v">'+(pm?'<span style="opacity:.55">—</span>':priceHTML(PRECIOS.normal[f.k]))+'</span><span class="v">'+priceHTML(PRECIOS.gala[f.k])+'</span></div>'}).join('');
+$('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Bautismo, comunión, baby shower, infantiles y cumpleaños</span><span class="v">Bodas y 15 años</span></div>'+porPrecio('Infantiles',FORMATOS).map(function(f){var pm=f.k==='premium';return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(pm?' · solo bodas':f.k==='holo'?' · en los diseños holográficos':'')+'</small></span><span class="v">'+(pm?'<span style="opacity:.55">—</span>':priceHTML(PRECIOS.normal[f.k]))+'</span><span class="v">'+priceHTML(PRECIOS.gala[f.k])+'</span></div>'}).join('');
 [].forEach.call(document.querySelectorAll('[data-from]'),function(e){var k=e.dataset.from,a=k==='premium'?PRECIOS.gala[k][1]:Math.min(PRECIOS.normal[k][1],PRECIOS.gala[k][1]);e.innerHTML='desde <b>'+money(a)+'</b>'});
 $('exPdf').onclick=function(){$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · PDF · deslizá ↓';$('vBox').classList.add('pdfv');$('vBox').scrollTop=0;$('vVid').hidden=true;$('vImg').hidden=false;$('vImg').src='muestras/d/xv-holo-pdf.jpg';$('vImg').alt='Ejemplo de PDF';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
 $('exImg').onclick=function(){$('vBox').classList.remove('pdfv');$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · imagen JPG';$('vImg').src='muestras/d/xv-holo.jpg';$('vImg').alt='Ejemplo de imagen';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
@@ -680,8 +684,8 @@ function sum(){var t=0,o=0;$('sum').innerHTML='<div class="sumRow"><b>'+esc(P.n)
    Manda UN mensaje de WhatsApp que el panel lee entero. Las claves "Clave: valor" tienen que coincidir con las que lee el panel
    (armarPedido). control/pedidos.js prueba el viaje formulario -> panel. ===== */
 var FQ=null;
-var F_SIN_EDAD=['Bodas','Bautismo','Baby shower'];
-function fLabelNom(ev){return ev==='Bodas'?'Nombres de los novios':ev==='Bautismo'?'Nombre de quien se bautiza':ev==='Baby shower'?'Nombre del bebé (o "Baby shower de…")':'Nombre del festejado o festejada'}
+var F_SIN_EDAD=['Bodas','Bautismo','Comunión','Baby shower'];
+function fLabelNom(ev){return ev==='Bodas'?'Nombres de los novios':ev==='Bautismo'?'Nombre de quien se bautiza':ev==='Comunión'?'Nombre de quien hace la Comunión':ev==='Baby shower'?'Nombre del bebé (o "Baby shower de…")':'Nombre del festejado o festejada'}
 function fKey(){return 'digi_form_'+(FQ&&FQ.code||'')}
 function fHoy(){var d=new Date();d.setHours(0,0,0,0);return d}
 function fIso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -692,7 +696,7 @@ function openF(d,sel){if(!sel||!sel.length)return;var m=d.demo?/demos\/([a-z0-9-
  var names=FORMATOS.filter(function(f){return sel.indexOf(f.k)>=0}).map(function(f){var a=pr(ev,f.k);t+=a[1];o+=Math.max(a[0],a[1]);return f.n});FQ.names=names;FQ.t=t;
  $('fImg').src=d.img;$('fName').textContent=d.n;$('fEv').textContent=ev+(codDe(d)?' · Código '+codDe(d):'');$('fFmts').textContent=names.join(' + ');$('fTot').textContent=money(t);$('fOld').textContent=o>t?money(o):'';
  $('fNomL').textContent=fLabelNom(ev)+' *';$('fEdadW').hidden=F_SIN_EDAD.indexOf(ev)>=0;$('fCancW').hidden=sel.indexOf('premium')<0;$('fTipPrem').hidden=sel.indexOf('premium')<0;$('fAlbW').hidden=sel.indexOf('premium')<0;
- $('fFiestaW').hidden=$('fMapa2W').hidden=!(ev==='Bautismo'||ev==='Bodas');
+ $('fFiestaW').hidden=$('fMapa2W').hidden=!(ev==='Bautismo'||ev==='Comunión'||ev==='Bodas');
  var min=fHoy();min.setDate(min.getDate()+2);$('pform').querySelector('[data-f="fecha"]').min=fIso(min);
  var saved=null;/* Sandra 2/12: cada pedido empieza vacío (no se recuperan datos de pruebas anteriores) */try{localStorage.removeItem(fKey())}catch(_){}
  [].forEach.call($('pform').querySelectorAll('[data-f]'),function(i){var v=saved?saved[i.dataset.f]:undefined;if(i.type==='checkbox')i.checked=v===undefined?i.defaultChecked:!!v;else i.value=v||''});
@@ -705,18 +709,19 @@ function fSync(){$('fWaConfW').hidden=fVal('mismo');$('fProgL').hidden=!!fVal('s
 /* programa sugerido según el evento y la hora de inicio */
 var F_PROG={'Bodas':[[0,'Ceremonia'],[60,'Recepción'],[150,'@ y vals'],[270,'Fiesta']],'15 años':[[0,'Recepción'],[60,'Entrada y vals'],[120,'@'],[210,'Brindis y torta'],[240,'Fiesta']],'18 años':[[0,'Recepción'],[60,'Entrada'],[120,'@'],[210,'Brindis y torta'],[240,'Fiesta']],
  'Infantiles':[[0,'Llegada y juegos'],[60,'Show y animación'],[105,'Torta y velitas'],[150,'Sorpresas y despedida']],'Primer año':[[0,'Recepción'],[30,'Juegos y animación'],[90,'Torta y velitas'],[150,'Souvenirs y despedida']],
- 'Bautismo':[[0,'Ceremonia'],[90,'@'],[210,'Torta'],[270,'Despedida']],'Baby shower':[[0,'Bienvenida'],[30,'@'],[75,'Juegos del baby shower'],[120,'Apertura de regalos']],'Cumpleaños':[[0,'Recepción'],[60,'@'],[180,'Brindis y torta'],[210,'Fiesta']]};
+ 'Bautismo':[[0,'Ceremonia'],[90,'@'],[210,'Torta'],[270,'Despedida']],'Comunión':[[0,'Misa de Primera Comunión'],[150,'@'],[330,'Torta y recuerdos'],[420,'Despedida']],'Baby shower':[[0,'Bienvenida'],[30,'@'],[75,'Juegos del baby shower'],[120,'Apertura de regalos']],'Cumpleaños':[[0,'Recepción'],[60,'@'],[180,'Brindis y torta'],[210,'Fiesta']]};
 /* frases y vestimenta sugeridas según el evento (Sandra 2/12: la gente no siempre es creativa). Todo editable */
 var F_FRASE={'Bodas':['Elegimos compartir la vida juntos y queremos que seas parte de este día.','El amor no se explica, se celebra. ¡Te esperamos!','Dos caminos se unen en uno. Nos encantaría compartirlo con vos.'],
  '15 años':['Hay momentos que se viven una sola vez y quiero compartir el mío con vos.','Mis 15 no serían lo mismo sin vos. ¡Te espero!','Una noche soñada para celebrar mis 15. ¡No faltes!'],
  '18 años':['18 años, una sola noche. ¡No te la podés perder!','Llegó el momento de festejar mis 18. ¡Te espero!','Una noche para celebrar, brindar y bailar. ¡Sumate!'],
  'Infantiles':['¡Vení a jugar y festejar conmigo!','¡Se viene una fiesta llena de diversión y sorpresas!','¡Mi cumple no es lo mismo sin vos!'],
  'Primer año':['Mi primer añito es una gran aventura y quiero festejarlo con vos.','Un año lleno de amor y sonrisas. ¡Vení a celebrarlo!','¡Cumplo mi primer añito y te espero para festejar!'],
+ 'Comunión':['Con alegría quiero compartir contigo mi Primera Comunión.','Recibir a Jesús por primera vez es un día muy especial. ¡Te espero!','Un día lleno de luz y de fe. ¡Me encantaría que estés conmigo!'],
  'Bautismo':['Con alegría y fe, queremos compartir este día tan especial.','Una bendición llegó a nuestras vidas y queremos celebrarla con vos.','Un nuevo comienzo lleno de luz. ¡Te esperamos!'],
  'Baby shower':['Una dulce espera se convierte en celebración. ¡Te esperamos!','Estamos por conocer a alguien muy especial. ¡Festejemos juntos!','Pronto seremos uno más. ¡Vení a celebrarlo con nosotros!'],
  'Cumpleaños':['Un año más para celebrar la vida. ¡Te espero!','Hay motivos para festejar y vos sos uno de ellos.','Brindemos juntos por un nuevo año. ¡No faltes!']};
 var F_FRASE0=['¡Te esperamos para celebrar juntos este día tan especial!','Tu presencia hará este día todavía más especial.','¡Vení a celebrar con nosotros!'];
-var F_DRESS={'Bodas':'Elegante','15 años':'Elegante','18 años':'Elegante sport','Infantiles':'Ropa cómoda para jugar','Primer año':'Cómoda','Bautismo':'Elegante sport','Baby shower':'Casual','Cumpleaños':'Elegante sport'};
+var F_DRESS={'Bodas':'Elegante','15 años':'Elegante','18 años':'Elegante sport','Infantiles':'Ropa cómoda para jugar','Primer año':'Cómoda','Bautismo':'Elegante sport','Comunión':'Elegante sport','Baby shower':'Casual','Cumpleaños':'Elegante sport'};
 function fOptSync(){[].forEach.call($('pform').querySelectorAll('.fOpt'),function(o){var c=o.querySelector('.fChk input'),b=o.querySelector('.fOptB');if(c&&b)b.hidden=!c.checked})}
 function fSugerir(ev){var L=F_FRASE[ev]||F_FRASE0,fr=$('pform').querySelector('[data-f="frase"]'),dr=$('pform').querySelector('[data-f="dress"]');FQ.fi=0;if(!fr.value)fr.value=L[0];if(!dr.value)dr.value=F_DRESS[ev]||'Elegante sport'}
 function fComida(m){var h=Math.floor(m/60)%24;return h>=7&&h<11?'Desayuno':h>=11&&h<16?'Almuerzo':h>=16&&h<20?'Merienda':'Cena'}
