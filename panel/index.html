@@ -268,7 +268,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     <details class="acc" id="accSample">
       <summary><span class="n">4</span><span class="stx">Mandar la muestra<small id="st4" data-def="Con marca de agua, antes del pago final">Con marca de agua, antes del pago final</small></span></summary>
       <div class="accBody">
-        <div class="exports"><button class="btn wide" id="exMuestraWeb" style="display:none">Enviar la muestra de la web<small>la sube con marca de agua y pone el link en el mensaje, que se envía directo al chat del cliente</small></button><button class="btn wide" id="exMuestraPdf" style="display:none">Enviar la muestra del PDF<small>el PDF interactivo con marca de agua en todas las hojas y el mensaje ya escrito</small></button><button class="btn wide" id="exMuestraVid" style="display:none">Enviar la muestra de la imagen animada<small>con marca de agua y el mensaje ya escrito · tarda unos 45 segundos</small></button><button class="btn wide" id="exMuestra">Enviar la muestra en imagen (JPG)<small>con marca de agua y el mensaje ya escrito. En el celu se abre directo, sin buscar en la galería</small></button><button class="btn wide" id="webPrevBtn3" style="display:none">Ver la invitación web<small>con marca de agua, así la ve el cliente</small></button></div>
+        <div class="exports"><button class="btn wide" id="exMuestraWeb" style="display:none">Enviar la muestra de la web<small>la sube con marca de agua y pone el link en el mensaje, que se envía directo al chat del cliente</small></button><button class="btn wide" id="exMuestraPdf" style="display:none">Enviar la muestra del PDF<small>el PDF interactivo con marca de agua en todas las hojas y el mensaje ya escrito</small></button><button class="btn wide" id="exMuestraVid" style="display:none">Enviar la muestra de la imagen animada<small>con marca de agua y el mensaje ya escrito · tarda unos 10 segundos</small></button><button class="btn wide" id="exMuestraVidL" style="display:none">Enviar la muestra del video<small>con marca de agua, música y el mensaje ya escrito · tarda unos 45 segundos</small></button><button class="btn wide" id="exMuestra">Enviar la muestra en imagen (JPG)<small>con marca de agua y el mensaje ya escrito. En el celu se abre directo, sin buscar en la galería</small></button><button class="btn wide" id="webPrevBtn3" style="display:none">Ver la invitación web<small>con marca de agua, así la ve el cliente</small></button></div>
         <p class="hint" id="muestraWebRes" style="margin-top:10px"></p>
         <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
         <div class="chips msgTabs"><button class="chip" data-msg="muestra">Muestra</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
@@ -298,7 +298,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <button class="btn wide" id="exShare">Enviar imagen por WhatsApp<small>en el celu abre la lista para compartir</small></button>
           <button class="btn" id="exPng">Imagen PNG<small>para estados y chats</small></button>
           <button class="btn" id="exPdf">PDF interactivo<small>varias hojas con botones</small></button>
-          <button class="btn" id="exVid">Imagen animada<small>MP4 con música · tarda unos 45 segundos</small></button>
+          <button class="btn" id="exVid">Imagen animada<small>MP4 · tarda unos 10 segundos</small></button>
+          <button class="btn" id="exVidL">Video con música<small>MP4 de 45 segundos · tarda unos 45 segundos</small></button>
           <button class="btn" id="exWeb">Página web<small id="exWebSub">archivo listo para subir</small></button>
           <button class="btn wide" id="webPrevBtn2" style="display:none">Ver la invitación web<small>así la va a ver el cliente</small></button>
           <button class="btn wide" id="exPubWeb">Publicar la web y copiar el link<small>queda online hasta 3 meses después del evento y se borra sola</small></button>
@@ -797,7 +798,7 @@ const pv=$('preview'),pctx=pv.getContext('2d');
 let anim=null;
 function curTpl(){const t=tplById(state.tpl);if(t)return t;try{return customTpls.find(x=>x.id===state.tpl)}catch(e){}}
 /* estado de cada paso: verde con tilde cuando está completo, rojo con lo que falta */
-function stepUI(){try{const c=state.client||{},d=state.data||{},e=c.estado||'pedido';{const it=c.items||[],w=it.some(i=>/^web/.test(i)),p=it.includes('pdf'),v=it.includes('video'),j=it.includes('tarjeta')||!(w||p||v),sh=(id,on)=>{const b=$(id);if(b)b.style.display=on?'':'none'};sh('exMuestraWeb',w);sh('exMuestraPdf',p);sh('exMuestraVid',v);sh('exMuestra',j)}const act=!state.blank||!!(c.nombre||c.tel);
+function stepUI(){try{const c=state.client||{},d=state.data||{},e=c.estado||'pedido';{const it=c.items||[],w=it.some(i=>/^web/.test(i)),p=it.includes('pdf'),v=it.includes('video'),vl=it.includes('videol'),j=it.includes('tarjeta')||!(w||p||v||vl),sh=(id,on)=>{const b=$(id);if(b)b.style.display=on?'':'none'};sh('exMuestraWeb',w);sh('exMuestraPdf',p);sh('exMuestraVid',v);sh('exMuestraVidL',vl);sh('exMuestra',j)}const act=!state.blank||!!(c.nombre||c.tel);
   const faltan1=[!c.nombre&&'nombre del cliente',!c.tel&&'WhatsApp del cliente',!(c.items&&c.items.length)&&'qué compra'].filter(Boolean);
   const faltan3=state.blank?['elegir el diseño primero']:(()=>{const T=(curTpl()||{}).d||{},m=k=>!d[k]||d[k]===T[k];/* lo que quedó igual al ejemplo del diseño cuenta como que falta */return [m('nombre')&&'nombre',m('fecha')&&'fecha',m('hora')&&'hora',m('lugar')&&'lugar',m('direccion')&&'dirección'].filter(Boolean)})();
   const pag=e==='pagado'||e==='entregado';
@@ -1113,12 +1114,33 @@ function videoFrame(x,E,t){const wm=window.__WM;window.__WM=null;x.save();
 
 async function exportVideo(){
   if(!window.MediaRecorder){toast('Este navegador no puede grabar video. Probá con Chrome.');return}
+  const types=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
+  const mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
+  if(!mime){toast('Este navegador no puede grabar video.');return}
+  const isMp4=mime.startsWith('video/mp4');
+  const btn=$('exVid');btn.disabled=true;
+  const S=720/W;const c=document.createElement('canvas');c.width=720;c.height=1280;const x=c.getContext('2d');
+  const stream=c.captureStream(30);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6});const chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const done=new Promise(ok=>rec.onstop=ok);
+  const tpl=curTpl(),d=state.data;const dur=10;
+  const mu=MUESTRA;let sello=null;if(mu){await loadSello();sello=document.createElement('canvas');sello.width=W;sello.height=H;drawSello(sello.getContext('2d'))}
+  rec.start(250);const t0=performance.now();
+  await new Promise(ok=>{const step=now=>{const t=(now-t0)/1000;x.setTransform(S,0,0,S,0,0);render(x,tpl,d,t);sparkles(x,t,tpl);if(sello)x.drawImage(sello,0,0);status('Grabando la imagen animada… '+Math.min(100,Math.round(t/dur*100))+'%');if(t<dur)requestAnimationFrame(step);else ok()};requestAnimationFrame(step)});
+  rec.stop();await done;btn.disabled=false;
+  const blob=new Blob(chunks,{type:mime.split(';')[0]});
+  {const r=await shareOrDownload(blob,(mu?'muestra-'+fileBase().replace('invitacion-',''):fileBase())+(isMp4?'.mp4':'.webm'),mu?buildMsg('muestra'):'');if(mu)muestraHecha();if(r==='share')status(listoTxt(r))}
+  status(isMp4?'Imagen animada (MP4) lista.':'Video descargado en formato WEBM (este navegador no graba MP4). WhatsApp en Android lo acepta; si hace falta MP4, hacelo desde el celular o con Safari/Chrome actualizado.');
+}
+
+async function exportVideoLargo(){ /* Video (formato aparte, 3/12): ~45 s con escenas y piano */
+  if(!window.MediaRecorder){toast('Este navegador no puede grabar video. Probá con Chrome.');return}
   const M=await musicaVideo();
   const types=(M?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']:[]).concat(['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']);
   const mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
   if(!mime){toast('Este navegador no puede grabar video.');return}
   const isMp4=mime.startsWith('video/mp4');
-  const btn=$('exVid');btn.disabled=true;
+  const btn=$('exVidL');btn.disabled=true;
   const S=720/W;const c=document.createElement('canvas');c.width=720;c.height=1280;const x=c.getContext('2d');
   const stream=c.captureStream(30);let musSrc=null;
   if(M){try{if(M.ac.state==='suspended')await M.ac.resume();const dst=M.ac.createMediaStreamDestination();musSrc=M.ac.createBufferSource();musSrc.buffer=M.buf;musSrc.connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){musSrc=null}}
@@ -1128,11 +1150,11 @@ async function exportVideo(){
   const E=videoEscenas(curTpl(),state.data);const dur=E.total;
   const mu=MUESTRA;let sello=null;if(mu){await loadSello();sello=document.createElement('canvas');sello.width=W;sello.height=H;drawSello(sello.getContext('2d'))}
   rec.start(250);if(musSrc)musSrc.start();const t0=performance.now();
-  await new Promise(ok=>{const step=now=>{const t=(now-t0)/1000;x.setTransform(S,0,0,S,0,0);videoFrame(x,E,Math.min(t,dur));if(sello)x.drawImage(sello,0,0);status('Grabando la imagen animada… '+Math.min(100,Math.round(t/dur*100))+'%');if(t<dur)requestAnimationFrame(step);else ok()};requestAnimationFrame(step)});
+  await new Promise(ok=>{const step=now=>{const t=(now-t0)/1000;x.setTransform(S,0,0,S,0,0);videoFrame(x,E,Math.min(t,dur));if(sello)x.drawImage(sello,0,0);status('Grabando el video… '+Math.min(100,Math.round(t/dur*100))+'%');if(t<dur)requestAnimationFrame(step);else ok()};requestAnimationFrame(step)});
   rec.stop();if(musSrc)try{musSrc.stop()}catch(e){}await done;btn.disabled=false;
   const blob=new Blob(chunks,{type:mime.split(';')[0]});
-  {const r=await shareOrDownload(blob,(mu?'muestra-'+fileBase().replace('invitacion-',''):fileBase())+(isMp4?'.mp4':'.webm'),mu?buildMsg('muestra'):'');if(mu)muestraHecha();if(r==='share')status(listoTxt(r))}
-  status(isMp4?'Imagen animada (MP4) lista.':'Video descargado en formato WEBM (este navegador no graba MP4). WhatsApp en Android lo acepta; si hace falta MP4, hacelo desde el celular o con Safari/Chrome actualizado.');
+  {const r=await shareOrDownload(blob,(mu?'muestra-video-'+fileBase().replace('invitacion-',''):fileBase()+'-video')+(isMp4?'.mp4':'.webm'),mu?buildMsg('muestra'):'');if(mu)muestraHecha();if(r==='share')status(listoTxt(r))}
+  status(isMp4?'Video (MP4) listo.':'Video descargado en formato WEBM (este navegador no graba MP4). WhatsApp en Android lo acepta; si hace falta MP4, hacelo desde el celular o con Safari/Chrome actualizado.');
 }
 
 /* ============ página web ============ */
@@ -1446,11 +1468,12 @@ const PRODUCTS_DEF=[
  {id:'tarjeta',n:'Imagen JPG',old:7000,now:6000,oldG:7000,nowG:6000},
  {id:'pdf',n:'PDF interactivo con botones',old:21000,now:18000,oldG:21000,nowG:18000},
  {id:'video',n:'Imagen animada',old:12000,now:10000,oldG:12000,nowG:10000},
+ {id:'videol',n:'Video con música (45 s)',old:24000,now:20000,oldG:24000,nowG:20000},
  {id:'web',n:'Invitación web',old:30000,now:26000,oldG:37000,nowG:32000},
  {id:'webp',n:'Invitación web Premium (sobre, música y fotos)',old:42000,now:36000,oldG:42000,nowG:36000},
  {id:'webh',n:'Web Holográfica',old:42000,now:36000,oldG:42000,nowG:36000},
 ];
-const PRICE_V=5;
+const PRICE_V=6;
 let SET={products:JSON.parse(JSON.stringify(PRODUCTS_DEF)),cobro:'digi.invita.79',cvu:'0000003100092801018557',titular:'Sandra Viviana Rojas',marca:'DIGI INVITACIONES',pv:PRICE_V};
 try{const v=JSON.parse(localStorage.getItem('panel_settings')||'null');if(v){SET={...SET,...v};if(v.pv!==PRICE_V){SET.products=JSON.parse(JSON.stringify(PRODUCTS_DEF));SET.pv=PRICE_V}}}catch(e){}
 if(!(SET.cobro||'').trim()){SET.cobro='digi.invita.79';SET.cvu=SET.cvu||'0000003100092801018557';SET.titular=SET.titular||'Sandra Viviana Rojas'}
@@ -1506,7 +1529,7 @@ async function publicarWeb(muestra){
 }
 
 /* ===== publicar precios en la página (precios.js del repo) ===== */
-const GH_REPO='digiinvitaciones/digiinvitaciones',GH_FILE='precios.js',FMAP={tarjeta:'imagen',pdf:'pdf',video:'video',web:'web',webp:'premium',webh:'holo'};
+const GH_REPO='digiinvitaciones/digiinvitaciones',GH_FILE='precios.js',FMAP={tarjeta:'imagen',pdf:'pdf',video:'video',videol:'videol',web:'web',webp:'premium',webh:'holo'};
 const ghTok=()=>{try{return localStorage.getItem('digi_gh_token')||''}catch(e){return ''}};
 function pubMsg(h,cls){$('pubRes').innerHTML=`<span class="${cls||''}">${h}</span>`}
 function preciosObj(){const o={normal:{},gala:{}};SET.products.forEach(p=>{const k=FMAP[p.id];if(!k)return;o.normal[k]=[+p.old||+p.now,+p.now];o.gala[k]=[+(p.oldG??p.old)||+(p.nowG??p.now),+(p.nowG??p.now)]});if((SET.cobro||'').trim())o.cobro={alias:SET.cobro.trim(),cvu:(SET.cvu||'').trim(),titular:(SET.titular||'').trim()};o.actualizado=new Date().toISOString().slice(0,10);return o}
@@ -1534,7 +1557,7 @@ $('ghDel').onclick=()=>{try{localStorage.removeItem('digi_gh_token')}catch(e){}p
 $('priceEd').addEventListener('input',()=>{SET.dirty=true;saveSet();pubMsg('Tenés cambios sin publicar en la página.','no')});
 /* al abrir: si la página tiene precios publicados y acá no hay cambios pendientes, usar esos (así el celu y la compu quedan iguales) */
 (async()=>{try{if(SET.dirty)return pubMsg('Tenés cambios sin publicar en la página.','no');const r=await fetch('../'+GH_FILE+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const o=JSON.parse(t.replace(/^\s*window\.DIGI_PRECIOS\s*=\s*/,'').replace(/;\s*$/,''));
-  const inv={imagen:'tarjeta',pdf:'pdf',video:'video',web:'web',premium:'webp',holo:'webh'};let ch=false;Object.keys(inv).forEach(k=>{const p=SET.products.find(x=>x.id===inv[k]);if(!p||!o.normal[k]||!o.gala[k])return;const v=[o.normal[k][0],o.normal[k][1],o.gala[k][0],o.gala[k][1]];if(p.old!==v[0]||p.now!==v[1]||p.oldG!==v[2]||p.nowG!==v[3]){p.old=v[0];p.now=v[1];p.oldG=v[2];p.nowG=v[3];ch=true}});
+  const inv={imagen:'tarjeta',pdf:'pdf',video:'video',videol:'videol',web:'web',premium:'webp',holo:'webh'};let ch=false;Object.keys(inv).forEach(k=>{const p=SET.products.find(x=>x.id===inv[k]);if(!p||!o.normal[k]||!o.gala[k])return;const v=[o.normal[k][0],o.normal[k][1],o.gala[k][0],o.gala[k][1]];if(p.old!==v[0]||p.now!==v[1]||p.oldG!==v[2]||p.nowG!==v[3]){p.old=v[0];p.now=v[1];p.oldG=v[2];p.nowG=v[3];ch=true}});
   if(ch){saveSet();renderPriceEd();renderItems();renderTotal();renderMsg()}}catch(e){}})();
 const SOLO={webp:'Web Premium: por ahora solo en los diseños de Bodas',webh:'Web Holográfica: solo en los diseños holográficos (XV Holográfica)'};
 function faltan(){const ids=priced().map(p=>p.id);return SET.products.filter(p=>SOLO[p.id]&&!ids.includes(p.id)).map(p=>SOLO[p.id]+' ('+money(p.nowG||p.now)+').')}
@@ -1594,7 +1617,7 @@ const nn=s=>nz(s).replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
 function findTpl(txt){const T=nn(txt);if(!T)return null;
   const code=String(txt).match(/c[oó]digo\s*:?\s*([a-z0-9-]+)/i);if(code){const c=codInt(code[1]);const t=allTpls().find(x=>x.id===c)||tplById(DEMO_PAIR[c.replace(/^w-/,'')]);if(t)return t}
   let best=null,bl=0;allTpls().forEach(t=>{const names=[t.name,t.name.replace(/\(.*\)/,'')].map(nn).filter(Boolean);names.forEach(n=>{if(n.length>bl&&T.includes(n)){best=t;bl=n.length}})});return best}
-function formatosDe(txt){const m=String(txt).match(/(lo quiero en)\s*:\s*([^\n]*)/i)||String(txt).match(/(lo quiero en|formatos?|quiero)\s*:?\s*([^\n]*)/i);if(!m)return null;const t=nz(m[2]);if(/\(imagen \/ (video|animada)/.test(t))return null;const ids=[];const t2=t.replace(/imagen(es)? animadas?/g,' animada ');if(/imagen|jpg|foto|tarjeta/.test(t2))ids.push('tarjeta');if(/video|animada/.test(t2))ids.push('video');if(/pdf/.test(t))ids.push('pdf');if(/holograf/.test(t))ids.push('webh');else if(/premium/.test(t))ids.push('webp');else if(/web|pagina/.test(t))ids.push('web');return ids.length?ids:null}
+function formatosDe(txt){const m=String(txt).match(/(lo quiero en)\s*:\s*([^\n]*)/i)||String(txt).match(/(lo quiero en|formatos?|quiero)\s*:?\s*([^\n]*)/i);if(!m)return null;const t=nz(m[2]);if(/\(imagen \/ (video|animada)/.test(t))return null;const ids=[];const t2=t.replace(/imagen(es)? animadas?/g,' animada ');if(/imagen|jpg|foto|tarjeta/.test(t2))ids.push('tarjeta');if(/animada/.test(t2))ids.push('video');if(/video/.test(t2))ids.push('videol');if(/pdf/.test(t))ids.push('pdf');if(/holograf/.test(t))ids.push('webh');else if(/premium/.test(t))ids.push('webp');else if(/web|pagina/.test(t))ids.push('web');return ids.length?ids:null}
 function armarPedido(auto){
   const raw=$('c_pedido').value;const o=parsePedido(raw);const keys=Object.keys(o).filter(k=>o[k]&&o[k].trim());
   const src=(o['diseno que te gusto']||'')+'\n'+raw;const fw=findWeb(src);const ft=fw?tplById(fw.pair):findTpl(src);const fm=formatosDe(raw);if(fm)state.client.items=fm.filter(id=>SET.products.find(p=>p.id===id));const wantPrem=!!(fm&&fm.includes('webp'));if(ft&&ft.ev!=='Bodas')state.client.items=state.client.items.map(i=>i==='webp'?'web':i);{const hh=!!(fw&&fw.holo)||WEBS.some(x=>x.holo&&ft&&x.pair===ft.id);if(ft)state.client.items=state.client.items.map(i=>hh&&(i==='web'||i==='webp')?'webh':!hh&&i==='webh'?'web':i)}
@@ -1661,7 +1684,7 @@ function buildMsg(k){const c=state.client,hola='¡Hola'+(c.nombre?' '+c.nombre.s
   if(k==='sena')return '¡Perfecto'+nom+'! 🙌 Para reservar tu lugar se abona una seña del 50%: *'+money(senaDe(t.now))+'*.'+datos+'\n\nEnviame el comprobante y en 48 hs hábiles te mando la muestra.'+firma;
   if(k==='recordar')return msgRecordar(c,state.data,curTpl());
   if(k==='pago'){const sena=c.sena||senaDe(t.now);return '¡Qué alegría que te haya gustado'+nom+'! 🎉 Ya recibimos la seña de *'+money(sena)+'*. Para recibir la invitación final sin marca de agua, falta el otro 50%: *'+money(Math.max(0,t.now-sena))+'*.'+datos+'\n\nCon el comprobante te entrego todo al instante.'+firma}
-  if(k==='entrega'){const has=id=>c.items.includes(id);const parts=[];if(has('tarjeta')||!c.items.length)parts.push('• La imagen, para mandar por WhatsApp o subir a estados.');if(has('pdf'))parts.push('• El PDF: tocando los botones se abre la ubicación en Google Maps o Waze, se agenda en el calendario y se confirma la asistencia por WhatsApp.');if(has('video'))parts.push('• La imagen animada, ideal para estados.');if(c.link)parts.push('• Tu página web: '+c.link+(c.webVence?'\n  (queda online hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''));else if(has('web')||has('webh')||has('webp')||has('esencial')||has('plus')||has('exclusiva'))parts.push('• Tu página web (te paso el link cuando esté online).');
+  if(k==='entrega'){const has=id=>c.items.includes(id);const parts=[];if(has('tarjeta')||!c.items.length)parts.push('• La imagen, para mandar por WhatsApp o subir a estados.');if(has('pdf'))parts.push('• El PDF: tocando los botones se abre la ubicación en Google Maps o Waze, se agenda en el calendario y se confirma la asistencia por WhatsApp.');if(has('video'))parts.push('• La imagen animada, ideal para estados.');if(has('videol'))parts.push('• El video con música, ideal para estados.');if(c.link)parts.push('• Tu página web: '+c.link+(c.webVence?'\n  (queda online hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''));else if(has('web')||has('webh')||has('webp')||has('esencial')||has('plus')||has('exclusiva'))parts.push('• Tu página web (te paso el link cuando esté online).');
     return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+firma}
   return ''}
 function renderMsg(){$('msgBox').value=buildMsg(msgKind);document.querySelectorAll('.msgTabs .chip').forEach(b=>b.classList.toggle('sel',b.dataset.msg===msgKind&&b.parentNode.nextElementSibling.contains($('msgWrap'))));const tel=pPhone(state.client.tel);const a=$('msgOpen');const nm=(state.client.nombre||'').split(' ')[0];if(tel){a.href='https://wa.me/'+tel+'?text='+encodeURIComponent($('msgBox').value);a.style.opacity='';a.removeAttribute('aria-disabled');a.textContent='Enviar por WhatsApp a '+(nm||'el cliente')}else{a.href='https://wa.me/?text='+encodeURIComponent($('msgBox').value);a.style.opacity='.7';a.textContent='Enviar por WhatsApp (falta el número del cliente en el paso 1)'}}
@@ -1699,8 +1722,8 @@ $('m_add').onclick=async()=>{const file=$('m_file').files[0];if(!file)return toa
 
 /* ============ botones ============ */
 function guard(fn){return async()=>{try{await fn()}catch(e){console.error(e);status('');toast('Algo falló: '+(e.message||e))}}}
-$('exPng').onclick=needDesign(guard(exportPng));$('exPdf').onclick=needDesign(guard(exportPdf));$('exVid').onclick=needDesign(guard(exportVideo));$('exWeb').onclick=needDesign(guard(()=>state.web?exportWebPremium():exportWeb()));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevBtn3').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
-$('exMuestra').onclick=needDesign(guard(exportMuestra));$('exMuestraPdf').onclick=needDesign(guard(muestraDe(exportPdf)));$('exMuestraVid').onclick=needDesign(guard(muestraDe(exportVideo)));$('exMuestraWeb').onclick=needDesign(guard(()=>publicarWeb(true)));$('exPubWeb').onclick=needDesign(guard(()=>publicarWeb(false)));$('exShare').onclick=needDesign(guard(exportShare));$('shareQuick').onclick=needDesign(guard(exportShare));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
+$('exPng').onclick=needDesign(guard(exportPng));$('exPdf').onclick=needDesign(guard(exportPdf));$('exVid').onclick=needDesign(guard(exportVideo));$('exVidL').onclick=needDesign(guard(exportVideoLargo));$('exWeb').onclick=needDesign(guard(()=>state.web?exportWebPremium():exportWeb()));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevBtn3').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
+$('exMuestra').onclick=needDesign(guard(exportMuestra));$('exMuestraPdf').onclick=needDesign(guard(muestraDe(exportPdf)));$('exMuestraVid').onclick=needDesign(guard(muestraDe(exportVideo)));$('exMuestraVidL').onclick=needDesign(guard(muestraDe(exportVideoLargo)));$('exMuestraWeb').onclick=needDesign(guard(()=>publicarWeb(true)));$('exPubWeb').onclick=needDesign(guard(()=>publicarWeb(false)));$('exShare').onclick=needDesign(guard(exportShare));$('shareQuick').onclick=needDesign(guard(exportShare));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
 $('fab').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').addEventListener('click',()=>{d._user=true});d.addEventListener('toggle',()=>{if(!d.open)return;document.querySelectorAll('details.acc').forEach(o=>{if(o!==d)o.open=false});if(d._user){d._user=false;/* al cerrarse el paso de arriba la página se achica: llevar la vista al paso que se abrió */requestAnimationFrame(()=>{const hd=document.querySelector('header');const y=d.getBoundingClientRect().top+scrollY-((hd&&hd.offsetHeight)||0)-10;scrollTo({top:Math.max(0,y),behavior:'smooth'})})}})});
 
