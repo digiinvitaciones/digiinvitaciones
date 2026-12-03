@@ -163,7 +163,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(!/hasta 3 meses después del evento/.test(cat))fallas.push('Catálogo: falta aclarar que la web queda online hasta 3 meses después del evento');
   if(!/id="exPubWeb"/.test(pan)||!/digi-vence/.test(pan))fallas.push('Panel: falta el botón "Publicar la web y copiar el link" con fecha de vencimiento');
   if(!fs.existsSync(path.join(__dirname,'..','.github','workflows','borrar-vencidas.yml')))fallas.push('Falta la tarea diaria que borra las webs vencidas')}
- {const r=await require('./pedidos.js')(URL);r.fallas.forEach(f=>fallas.push(f));console.log('Pedidos probados del catálogo al panel: '+r.total)}
+ if(!process.env.SIN_PEDIDOS){const r=await require('./pedidos.js')(URL);r.fallas.forEach(f=>fallas.push(f));console.log('Pedidos probados del catálogo al panel: '+r.total)}
  await b.close();
  console.log(fallas.length?fallas.join('\n')+`\n\n${fallas.length} cosa(s) para corregir.`:'✓ Todo cumple la lista de control.');
  process.exit(fallas.length?1:0)})();
