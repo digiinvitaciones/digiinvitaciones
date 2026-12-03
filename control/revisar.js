@@ -144,6 +144,15 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(process.env.COLORES)console.log(out);
   for(const l of out.split('\n').filter(Boolean)){const [w,de]=l.split('\t');if(+de>LIM_COLOR)mal(w,'la web tiene otros colores que su tarjeta del catálogo (diferencia '+(+de).toFixed(0)+', máximo '+LIM_COLOR+')')}}
  // ---------- pedidos de punta a punta: cada diseño y cada combinación de formatos, del catálogo al panel ----------
+ // ---------- demos del catálogo: nunca mostrar el panel editor ni datos privados (Sandra 3/12) ----------
+ {const p=await b.newPage({viewport:{width:390,height:800}});const p2=await b.newPage({viewport:{width:1280,height:800}});
+  for(const d of fs.readdirSync(path.join(ROOT,'demos'))){if(!EX('demos/'+d+'/index.html'))continue;
+   for(const q of [p,p2]){await q.goto(URL+'demos/'+d+'/');await q.waitForTimeout(900);
+    const v=await q.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'};
+     const t=[...document.querySelectorAll('h1,h2,h3,button,b,span,label')].filter(e=>vis(e)&&/^(Panel editor|Tu cuenta|Aprobá y pagá|Extra · Save the date|EDITAR|Editar)$/.test(e.textContent.trim())).map(e=>e.textContent.trim());
+     ['aside#panel','section#panel','#pnl','#pbtn','.tabs','.seg'].forEach(s=>{const e=document.querySelector(s);if(e&&vis(e))t.push(s)});return t});
+    if(v.length)mal('Demo '+d,'se ve el panel editor o datos privados en el catálogo ('+v.slice(0,3).join(', ')+')')}}
+  await p.close();await p2.close()}
  {const f=await require('./webs-infantiles.js')(URL);f.forEach(x=>fallas.push(x))}
  {const f=await require('./programa.js')(URL);f.forEach(x=>fallas.push(x))}
  {const os=require('os'),{borrarVencidas}=require('./borrar-vencidas.js');const t=fs.mkdtempSync(path.join(os.tmpdir(),'digi-'));
