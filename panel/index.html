@@ -249,7 +249,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div><label>Código de vestimenta <small>(opcional)</small></label><input id="f_dress"></div>
           <div><label>Alias o CBU para regalos <small>(opcional)</small></label><input id="f_alias"></div>
         </div>
-        <div class="fields" style="margin-top:12px"><div><label><input type="checkbox" id="f_premium" style="width:auto;margin-right:8px;vertical-align:middle">Web Premium <small>(sobre que se abre, la canción elegida y botón para subir fotos)</small></label></div></div>
+        <div class="fields" style="margin-top:12px;display:none"><div><label><input type="checkbox" id="f_premium" style="width:auto;margin-right:8px;vertical-align:middle">Web Premium <small>(sobre que se abre, la canción elegida y botón para subir fotos)</small></label></div></div>
         <div class="fields two" style="margin-top:12px;display:none" id="premBox">
           <div><label>Canción <small>(MP3 que te manda el cliente; si no hay, no aparece el botón de música)</small></label><input type="file" accept="audio/*" id="f_musica"><small id="musInfo" class="hint"></small></div>
           <div><label>Link del álbum para subir fotos <small>(Google Fotos o Drive compartido)</small></label><input id="f_fotos" placeholder="https://photos.app.goo.gl/..."><small class="hint" style="display:block;margin-top:6px">Lo crea el cliente gratis en Google Fotos: "Nuevo", "Álbum compartido", "Compartir" y copia el link. Las fotos de los invitados quedan en su álbum. Si no lo manda, pedíselo con el mensaje "Presupuesto".</small></div>
@@ -1469,11 +1469,11 @@ const PRODUCTS_DEF=[
  {id:'pdf',n:'PDF interactivo con botones',old:21000,now:18000,oldG:21000,nowG:18000},
  {id:'video',n:'Imagen animada',old:12000,now:10000,oldG:12000,nowG:10000},
  {id:'videol',n:'Video con música (45 s)',old:24000,now:20000,oldG:24000,nowG:20000},
- {id:'web',n:'Invitación web',old:30000,now:26000,oldG:37000,nowG:32000},
- {id:'webp',n:'Invitación web Premium (sobre, música y fotos)',old:42000,now:36000,oldG:42000,nowG:36000},
+ {id:'web',n:'Web Clásica',old:28000,now:24000,oldG:28000,nowG:24000},
+ {id:'webp',n:'Web Premium (diseño propio)',old:42000,now:36000,oldG:42000,nowG:36000},
  {id:'webh',n:'Web Holográfica',old:42000,now:36000,oldG:42000,nowG:36000},
 ];
-const PRICE_V=6;
+const PRICE_V=7;
 let SET={products:JSON.parse(JSON.stringify(PRODUCTS_DEF)),cobro:'digi.invita.79',cvu:'0000003100092801018557',titular:'Sandra Viviana Rojas',marca:'DIGI INVITACIONES',pv:PRICE_V};
 try{const v=JSON.parse(localStorage.getItem('panel_settings')||'null');if(v){SET={...SET,...v};if(v.pv!==PRICE_V){SET.products=JSON.parse(JSON.stringify(PRODUCTS_DEF));SET.pv=PRICE_V}}}catch(e){}
 if(!(SET.cobro||'').trim()){SET.cobro='digi.invita.79';SET.cvu=SET.cvu||'0000003100092801018557';SET.titular=SET.titular||'Sandra Viviana Rojas'}
@@ -1482,7 +1482,8 @@ if(SET.cvu==null)SET.cvu='';
 PRODUCTS_DEF.forEach(p=>{if(!SET.products.find(x=>x.id===p.id))SET.products.push(JSON.parse(JSON.stringify(p)))});
 const GALA=ev=>ev==='Bodas'||ev==='15 años';
 const holoCur=()=>{const w=state.web&&typeof webById==='function'&&webById(state.web);return !!(w&&w.holo)||(typeof WEBS!=='undefined'&&WEBS.some(x=>x.holo&&x.pair===state.tpl))};
-function priced(){const ev=(curTpl()||{}).ev,g=GALA(ev),h=holoCur();return SET.products.filter(p=>p.id==='webh'?h:p.id==='web'?!h:p.id!=='webp'||(ev==='Bodas'&&!h)).map(p=>({...p,now:g&&p.nowG!=null?p.nowG:p.now,old:g&&p.oldG!=null?p.oldG:p.old}))}
+const premCur=()=>{const w=state.web&&typeof webById==='function'&&webById(state.web);return !!(w&&!w.holo)||/^com-/.test(state.tpl||'')};
+function priced(){const ev=(curTpl()||{}).ev,g=GALA(ev),h=holoCur(),pw=premCur();return SET.products.filter(p=>p.id==='webh'?h:p.id==='web'?(!h&&!pw):p.id==='webp'?(pw&&!h):true).map(p=>({...p,now:g&&p.nowG!=null?p.nowG:p.now,old:g&&p.oldG!=null?p.oldG:p.old}))}
 function saveSet(){try{localStorage.setItem('panel_settings',JSON.stringify(SET))}catch(e){}}
 const money=n=>'$'+Math.round(+n||0).toLocaleString('es-AR');
 function renderPriceEd(){$('priceEd').innerHTML='<div class="priceHead"><span></span><span>Bautismo, comunión, infantiles, baby shower y otros</span><span>Bodas y 15 años</span></div>'+SET.products.map((p,i)=>`<div class="priceRow"><div class="pn"><input data-i="${i}" data-k="n" value="${esc(p.n)}" aria-label="Producto">${SOLO[p.id]?`<small class="solo">${esc(SOLO[p.id].split(': ')[1])}</small>`:''}</div><div class="pp"><label>Antes<input data-i="${i}" data-k="old" inputmode="numeric" value="${p.old||''}"></label><label>Ahora<input data-i="${i}" data-k="now" inputmode="numeric" value="${p.now||''}"></label></div><div class="pp"><label>Antes<input data-i="${i}" data-k="oldG" inputmode="numeric" value="${p.oldG||''}"></label><label>Ahora<input data-i="${i}" data-k="nowG" inputmode="numeric" value="${p.nowG||''}"></label></div></div>`).join('');
@@ -1559,7 +1560,7 @@ $('priceEd').addEventListener('input',()=>{SET.dirty=true;saveSet();pubMsg('Ten�
 (async()=>{try{if(SET.dirty)return pubMsg('Tenés cambios sin publicar en la página.','no');const r=await fetch('../'+GH_FILE+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const o=JSON.parse(t.replace(/^\s*window\.DIGI_PRECIOS\s*=\s*/,'').replace(/;\s*$/,''));
   const inv={imagen:'tarjeta',pdf:'pdf',video:'video',videol:'videol',web:'web',premium:'webp',holo:'webh'};let ch=false;Object.keys(inv).forEach(k=>{const p=SET.products.find(x=>x.id===inv[k]);if(!p||!o.normal[k]||!o.gala[k])return;const v=[o.normal[k][0],o.normal[k][1],o.gala[k][0],o.gala[k][1]];if(p.old!==v[0]||p.now!==v[1]||p.oldG!==v[2]||p.nowG!==v[3]){p.old=v[0];p.now=v[1];p.oldG=v[2];p.nowG=v[3];ch=true}});
   if(ch){saveSet();renderPriceEd();renderItems();renderTotal();renderMsg()}}catch(e){}})();
-const SOLO={webp:'Web Premium: por ahora solo en los diseños de Bodas',webh:'Web Holográfica: solo en los diseños holográficos (XV Holográfica)'};
+const SOLO={webp:'Web Premium: solo en las invitaciones web de diseño propio',webh:'Web Holográfica: solo en los diseños holográficos (XV Holográfica)'};
 function faltan(){const ids=priced().map(p=>p.id);return SET.products.filter(p=>SOLO[p.id]&&!ids.includes(p.id)).map(p=>SOLO[p.id]+' ('+money(p.nowG||p.now)+').')}
 function renderItems(){const c=state.client;const fl=faltan();$('itemsNote').innerHTML=fl.length?'No aparecen en este diseño:<br>'+fl.map(esc).join('<br>'):'';$('items').innerHTML=priced().map(p=>`<label class="item"><input type="checkbox" data-id="${p.id}" ${c.items.includes(p.id)?'checked':''}><span>${esc(p.n)}</span><span class="pr">${p.old&&p.old>p.now?`<s>${money(p.old)}</s>`:''}<b>${money(p.now)}</b></span></label>`).join('');renderTotal()}
 function totals(){const sel=priced().filter(p=>state.client.items.includes(p.id));return {sel,now:sel.reduce((a,p)=>a+(+p.now||0),0),old:sel.reduce((a,p)=>a+(+(p.old>p.now?p.old:p.now)||0),0)}}
@@ -1620,9 +1621,9 @@ function findTpl(txt){const T=nn(txt);if(!T)return null;
 function formatosDe(txt){const m=String(txt).match(/(lo quiero en)\s*:\s*([^\n]*)/i)||String(txt).match(/(lo quiero en|formatos?|quiero)\s*:?\s*([^\n]*)/i);if(!m)return null;const t=nz(m[2]);if(/\(imagen \/ (video|animada)/.test(t))return null;const ids=[];const t2=t.replace(/imagen(es)? animadas?/g,' animada ');if(/imagen|jpg|foto|tarjeta/.test(t2))ids.push('tarjeta');if(/animada/.test(t2))ids.push('video');if(/video/.test(t2))ids.push('videol');if(/pdf/.test(t))ids.push('pdf');if(/holograf/.test(t))ids.push('webh');else if(/premium/.test(t))ids.push('webp');else if(/web|pagina/.test(t))ids.push('web');return ids.length?ids:null}
 function armarPedido(auto){
   const raw=$('c_pedido').value;const o=parsePedido(raw);const keys=Object.keys(o).filter(k=>o[k]&&o[k].trim());
-  const src=(o['diseno que te gusto']||'')+'\n'+raw;const fw=findWeb(src);const ft=fw?tplById(fw.pair):findTpl(src);const fm=formatosDe(raw);if(fm)state.client.items=fm.filter(id=>SET.products.find(p=>p.id===id));const wantPrem=!!(fm&&fm.includes('webp'));if(ft&&ft.ev!=='Bodas')state.client.items=state.client.items.map(i=>i==='webp'?'web':i);{const hh=!!(fw&&fw.holo)||WEBS.some(x=>x.holo&&ft&&x.pair===ft.id);if(ft)state.client.items=state.client.items.map(i=>hh&&(i==='web'||i==='webp')?'webh':!hh&&i==='webh'?'web':i)}
+  const src=(o['diseno que te gusto']||'')+'\n'+raw;const fw0=findWeb(src),cm0=String(src).match(/c[oó]digo\s*:?\s*([a-z0-9-]+)/i),cc0=cm0?codInt(cm0[1]):'';const fw=fw0&&/^w-/.test(cc0)?fw0:null;const ft=fw?tplById(fw.pair):findTpl(src);const fm=formatosDe(raw);if(fm)state.client.items=fm.filter(id=>SET.products.find(p=>p.id===id));const wantPrem=!!(fm&&fm.includes('webp'));{const hh=!!(fw&&fw.holo)||WEBS.some(x=>x.holo&&ft&&x.pair===ft.id),pw=!!(fw&&!fw.holo)||!!(ft&&/^com-/.test(ft.id));if(ft)state.client.items=state.client.items.map(i=>hh&&(i==='web'||i==='webp')?'webh':!hh&&i==='webh'?(pw?'webp':'web'):!hh&&pw&&i==='web'?'webp':!hh&&!pw&&i==='webp'?'web':i)}
   const dataKeys=keys.filter(k=>!/(diseno|lo quiero|formato|hola|me gusta|total)/.test(k));
-  if(ft&&!dataKeys.length){if(fw)selectWeb(fw.id);else{state.web=null;selectTpl(ft.id)}if(wantPrem&&ft.ev==='Bodas'){state.data.premium=true;fillForm()}else if(wantPrem){state.client.items=state.client.items.map(i=>i==='webp'?'web':i);renderItems();renderMsg()}buildPicker();fillClient();$('pedidoRes').innerHTML='<div class="ok">Diseño elegido: '+esc(ft.ev+' · '+(fw?'invitación web '+fw.name:ft.name))+(fm?'. Formatos: '+esc(fm.map(id=>(SET.products.find(p=>p.id===id)||{n:id}).n).join(', ')):'')+'</div><div class="hint">Cuando el cliente te mande el formulario completo, pegalo acá y se arma solo.</div>';toast('Diseño elegido: '+ft.name);if(innerWidth<900)setTimeout(()=>scrollTo({top:0,behavior:'smooth'}),400);return}
+  if(ft&&!dataKeys.length){if(fw)selectWeb(fw.id);else{state.web=null;selectTpl(ft.id)}renderItems();renderMsg();buildPicker();fillClient();$('pedidoRes').innerHTML='<div class="ok">Diseño elegido: '+esc(ft.ev+' · '+(fw?'invitación web '+fw.name:ft.name))+(fm?'. Formatos: '+esc(fm.map(id=>(SET.products.find(p=>p.id===id)||{n:id}).n).join(', ')):'')+'</div><div class="hint">Cuando el cliente te mande el formulario completo, pegalo acá y se arma solo.</div>';toast('Diseño elegido: '+ft.name);if(innerWidth<900)setTimeout(()=>scrollTo({top:0,behavior:'smooth'}),400);return}
   if(!dataKeys.length){if(auto)return;$('pedidoRes').innerHTML='<span class="no">No encontré datos. Pegá el mensaje completo, con una línea por dato (por ejemplo "Fecha: 13/03/2027").</span>';return}
   const get=(...ws)=>{const k=keys.find(k=>ws.some(w=>k.includes(w)));return k?o[k].trim():''};
   const ok=[],no=[];
@@ -1657,7 +1658,6 @@ function armarPedido(auto){
   const dr=get('vestimenta','dress');if(dr)d.dress=dr;
   const al=get('alias','cbu','regalo');if(al)d.alias=al;
   const fr=get('frase','mensaje');if(fr)d.frase=fr;
-  if((wantPrem||state.client.items.includes('webp'))&&t.ev==='Bodas')d.premium=true;
   state.data=d;state.touched=true;state.blank=false;
   buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();
   $('pedidoRes').innerHTML='<div class="ok">Cargado: '+ok.map(esc).join(', ')+'</div>'+(no.length?'<div class="no">Falta o revisá: '+no.map(esc).join(', ')+'</div>':'');
@@ -1678,7 +1678,7 @@ function buildMsg(k){const c=state.client,hola='¡Hola'+(c.nombre?' '+c.nombre.s
   const datos='\n\n*Datos para transferir*\nAlias: '+(SET.cobro||'[cargá tu alias en Mis precios y datos de cobro]')+(SET.cvu?'\nCVU: '+SET.cvu:'')+(SET.titular?'\nTitular: '+SET.titular:'');
   if(k==='presupuesto'){const uno=t.sel.length===1;const lines=t.sel.map(p=>'• '+p.n+(uno?'':': '+money(p.now)));const desc=t.old>t.now;
     return hola+' Te paso el presupuesto para '+quien+' ✨\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\n'+(desc?'Precio normal: '+money(t.old)+'\n🎉 *Precio de lanzamiento: '+money(t.now)+'*':'Total: *'+money(t.now)+'*')
-    +(t.sel.some(p=>p.id==='webp')?'\n\nPara la Web Premium voy a necesitar:\n• La canción (nombre y artista).\n• El link de un álbum compartido de Google Fotos, donde van a quedar las fotos que suban tus invitados. Se crea gratis: abrí Google Fotos, tocá "Nuevo" y "Álbum compartido", ponele un nombre, tocá "Compartir" y mandame el link.':'')
+    
     +'\n\nIncluye muestra previa y 2 cambios sin cargo.'+(desc?' El descuento es por tiempo limitado.':'')+'\n¿Reservamos tu lugar? 😊'+firma}
   if(k==='muestra')return hola+' ¡Ya está lista tu muestra! ✨'+(c.muestraLink?'\nMirala acá: '+c.muestraLink:'')+'\nRevisá nombres, fecha, hora y dirección. Tenés 2 cambios sin cargo.\nCuando la apruebes, te entrego la versión final sin marca de agua.'+firma;
   if(k==='sena')return '¡Perfecto'+nom+'! 🙌 Para reservar tu lugar se abona una seña del 50%: *'+money(senaDe(t.now))+'*.'+datos+'\n\nEnviame el comprobante y en 48 hs hábiles te mando la muestra.'+firma;
@@ -1730,7 +1730,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v51';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v52';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
