@@ -1191,7 +1191,7 @@ function webKidCss(K,dark,bg,bebe){
 /* ===== web infantil: sigue los colores y la letra de su portada (3/12) ===== */
 body.kid{--k1:${a};--k2:${b};--k3:${c};--k4:${d};font-family:Nunito,Montserrat,sans-serif}
 body.kid::after{background:radial-gradient(ellipse 90% 80% at 50% 50%,${bg}${bebe?'b0':'8c'} 0%,${bg}66 70%,${bg}10 100%)!important}
-body.kid .wrap>section{padding-left:16px;padding-right:16px}
+body.kid .wrap>section{padding-left:16px;padding-right:16px;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
 body.kid .wrap>section>.kc{padding:34px 20px 30px;border-radius:34px;background:${dark?'rgba(20,14,30,.72)':'rgba(255,255,255,.9)'};border:${brd}px solid var(--kc);box-shadow:0 ${bebe?6:9}px 0 ${bebe?al(a,.22):'var(--kcs)'},0 18px 40px rgba(0,0,0,.10);position:relative}
 body.kid .wrap>section:nth-of-type(4n+1){--kc:var(--k1);--kcs:${sh(a)}}
 body.kid .wrap>section:nth-of-type(4n+1)>.kc{rotate:${-tilt}deg}
@@ -1260,7 +1260,7 @@ function webTiernoCss(K,dark,bg,ev){
 /* ===== web tierna (bautismo / baby shower): sigue los pasteles de su portada (3/12) ===== */
 body.tierno{--k1:${a};--k2:${b};--k3:${c};--k4:${d};font-family:Quicksand,Montserrat,sans-serif}
 body.tierno::after{background:radial-gradient(ellipse 90% 80% at 50% 50%,${bg}a8 0%,${bg}70 70%,${bg}18 100%)!important}
-body.tierno .wrap>section{padding-left:18px;padding-right:18px}
+body.tierno .wrap>section{padding-left:18px;padding-right:18px;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
 body.tierno .wrap>section>.kc{position:relative;padding:44px 22px 34px;border-radius:44px;background:${dark?'rgba(14,40,36,.72)':'rgba(255,255,255,.84)'};-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);outline:2px dashed ${al(a,.55)};outline-offset:-11px;box-shadow:0 16px 44px ${al(a,.22)},inset 0 0 0 6px ${al(b,.16)}}
 body.tierno .wrap>section:nth-of-type(odd){--kc:var(--k1)}body.tierno .wrap>section:nth-of-type(even){--kc:var(--k2)}
 body.tierno .wrap>section>.kc::before{content:"${orn}";position:absolute;top:-22px;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--kc);font:700 22px/1 Quicksand,sans-serif;box-shadow:0 6px 16px ${al(a,.28)}}
@@ -1300,10 +1300,116 @@ body.tierno .sw i{border:3px solid #fff;box-shadow:0 4px 12px ${al(a,.3)}}
 body.tierno .end .nm2{background:none;color:${dark?'#fff':deep(a)};-webkit-text-fill-color:${dark?'#fff':deep(a)}}
 body.tierno footer{color:${dark?'#cbbfa9':'#6a6476'};font-family:Quicksand,sans-serif;font-weight:700}body.tierno footer a{border-bottom:2px solid ${al(a,.6)}}
 `}
+/* 4/12 grupo 3: cada evento con su propia estructura. boda = editorial (capítulos, líneas finas, sin tarjetas); xv = glam (vidrio con borde que brilla, joyas); cumple = pase VIP (entradas con troquel y letra mono). Colores de su portada, el dorado puede quedar. */
+function webGalaCss(kind,K,dark,bg){
+  const [a,b]=K;const al=(h,o)=>h+Math.round(o*255).toString(16).padStart(2,'0');
+  const deep=x=>`color-mix(in srgb,${x} 68%,#160f12)`,lite=x=>`color-mix(in srgb,${x} 45%,#fff)`;
+  const acc=dark?lite(a):deep(a),txt=dark?'#f4ecdf':'#2c2427',sub=dark?'#cfc4b2':'#6b5f5f',G='#d6ae5a';
+  const comun=`
+body.${kind}{--ac:${acc};--a:${a};--b:${b}}
+body.${kind}::after{background:radial-gradient(ellipse 120% 70% at 50% 50%,${bg}${kind==='boda'?(dark?'b8':'c8'):(dark?'a0':'b0')} 0%,${bg}${kind==='boda'?'a0':'80'} 60%,${bg}20 100%)!important}
+body.${kind} .wrap>section{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0;border-radius:0}
+body.${kind} .card{box-shadow:0 20px 50px ${dark?'rgba(0,0,0,.45)':al(a,.25)}}
+body.${kind} .end .nm2{background:linear-gradient(110deg,${acc},${G} 55%,${acc});-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.${kind} footer a{border-bottom-color:${acc}}`;
+  // metal según la paleta: plateado en portadas frías (azul, lila), dorado en el resto
+  const hue=(()=>{const n=parseInt(a.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,bb=(n&255)/255,mx=Math.max(r,g,bb),mn=Math.min(r,g,bb),dd=mx-mn;if(!dd)return 0;let h=mx===r?((g-bb)/dd)%6:mx===g?(bb-r)/dd+2:(r-g)/dd+4;return (h*60+360)%360})();
+  const plata=dark&&hue>185&&hue<290;
+  const M=plata?(dark?'linear-gradient(110deg,#9aa3ad,#f4f6f8 40%,#c3cad2 55%,#ffffff 65%,#8e97a1)':'linear-gradient(110deg,#5d6670,#a9b2bc 40%,#e9edf1 55%,#9aa3ad 70%,#4f5861)'):(dark?'linear-gradient(110deg,#b8913f,#f6dc94 40%,#d6ae5a 55%,#f3d58c 65%,#b38a3a)':'linear-gradient(110deg,#86661f,#b8913f 35%,#f0d48a 52%,#b38a3a 68%,#96762b)');
+  const MC=plata?'#b9c1ca':'#cfa352';
+  if(kind==='boda')return comun+`
+/* ===== boda editorial: capítulos numerados, serif fina, sin tarjetas ===== */
+body.boda{counter-reset:cap}
+body.boda .wrap>section{counter-increment:cap;position:relative;margin:0 22px!important;border-top:1px solid ${al(a,.45)}}
+body.boda .wrap>section::before{content:counter(cap,upper-roman);display:block;font:italic 500 15px "Cormorant Garamond",serif;letter-spacing:.4em;color:var(--ac);margin-bottom:14px}
+body.boda .wrap>section::after{content:"";position:absolute;left:50%;top:-4px;width:7px;height:7px;margin-left:-4px;rotate:45deg;background:${G}}
+body.boda h2{font:italic 400 42px/1.12 "Cormorant Garamond",serif!important;background:none!important;color:${txt}!important;-webkit-text-fill-color:${txt}!important;letter-spacing:.01em}
+body.boda .k{font:600 10.5px Montserrat,sans-serif;letter-spacing:.42em;color:var(--ac)}
+body.boda p{color:${txt}}body.boda .small{color:${sub}}
+body.boda .line{width:60px;height:1px;background:var(--ac)}
+body.boda .orn{display:none}
+body.boda .msg .big{font-size:30px;line-height:1.3;color:${txt}}
+body.boda .btn,body.boda #open{background:transparent;color:var(--ac);border:1px solid var(--ac);border-radius:2px;box-shadow:none;font:600 12px Montserrat,sans-serif;letter-spacing:.28em;text-transform:uppercase}
+body.boda #open{background:${dark?'rgba(0,0,0,.25)':'rgba(255,255,255,.55)'};animation:none}
+body.boda .btn:hover{background:var(--ac);color:${dark?'#111':'#fff'}}
+body.boda .rings{display:flex;justify-content:center;gap:0}
+body.boda .ring{aspect-ratio:auto;flex:1;padding:6px 0 26px;border-left:1px solid ${al(a,.4)}}body.boda .ring:first-child{border-left:0}
+body.boda .ring svg{display:none}body.boda .ring b{position:static;display:block;padding:0;font:300 44px/1 "Cormorant Garamond",serif;background:none;color:${txt};-webkit-text-fill-color:${txt}}
+body.boda .ring span{bottom:4px;color:var(--ac)}
+body.boda .cal i.hit::before{background:none;border:1px solid var(--ac);box-shadow:none;animation:none}body.boda .cal i.hit b{color:var(--ac)}
+body.boda .tl::before{background:${al(a,.35)}}body.boda .tl .fill{background:var(--ac);box-shadow:none}
+body.boda .st::before{width:9px;height:9px;left:-27px;top:16px;border-radius:0;rotate:45deg;border:1px solid var(--ac);background:${bg}}body.boda .st.on::before{background:var(--ac);box-shadow:none}
+body.boda .st b{font:italic 500 24px "Cormorant Garamond",serif;background:none;color:${txt};-webkit-text-fill-color:${txt}}
+body.boda .box,body.boda .acc details{border:1px solid ${al(a,.5)};border-radius:2px;background:${dark?'rgba(0,0,0,.25)':'rgba(255,255,255,.7)'};box-shadow:none}
+body.boda .acc input,body.boda .acc select,body.boda .acc textarea,body.boda .opt2 label{border:1px solid ${al(a,.45)};border-radius:2px}
+body.boda .opt2 label:has(input:checked){background:var(--ac);color:${dark?'#111':'#fff'}}
+/* 4/12 Sandra: más lujo. Letras en metal (dorado o plata según paleta), marco doble de papelería fina, monograma */
+body.boda .wrap>section{margin:6vh 16px!important;padding:46px 24px 40px!important;border:1px solid ${MC}!important;outline:1px solid ${al(MC,.5)};outline-offset:-10px;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,${dark?'.10':'.35'}) 50%,transparent 65%),${dark?al(bg,.26):'rgba(255,253,249,.36)'}!important;background-size:250% 100%,auto!important;animation:bodab 7s ease-in-out infinite;-webkit-backdrop-filter:blur(10px) saturate(1.15)!important;backdrop-filter:blur(10px) saturate(1.15)!important;box-shadow:0 18px 50px ${dark?'rgba(0,0,0,.35)':al(a,.18)}}
+@keyframes bodab{0%{background-position:130% 0}60%,100%{background-position:-130% 0}}
+body.boda .wrap>section::after{top:-8px;width:15px;height:15px;margin-left:-8px;background:${M};box-shadow:0 0 0 4px ${dark?'#0b0f12':bg}}
+body.boda .wrap>section::before{background:${M};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:17px}
+body.boda h2{background:${M}!important;background-size:200% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;font-size:44px!important;padding:4px 10px;animation:shine 6s ease-in-out infinite}
+body.boda .k{color:${dark?MC:'#6b5a3a'}}
+body.boda .line{width:140px;height:1px;background:${M};position:relative;overflow:visible}body.boda .line::after{content:"";position:absolute;left:50%;top:-3px;width:7px;height:7px;margin-left:-3.5px;rotate:45deg;background:${M}}
+body.boda .ring b{background:${M};-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:400}
+body.boda .ring{border-left-color:${al(MC,.6)}}body.boda .ring span{color:${dark?MC:'#6b5a3a'}}
+body.boda .btn,body.boda #open{background:${M};color:${plata?'#1d2228':'#2a1d0c'};border:0;box-shadow:0 6px 18px ${al(MC,.35)}}
+body.boda .btn.out{background:transparent;color:${MC};border:1px solid ${MC}}
+body.boda .cal i.hit::before{border-color:${MC};box-shadow:0 0 0 3px ${al(MC,.25)}}body.boda .cal i.hit b{color:${MC}}
+body.boda .st b{background:${M};-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.boda .st::before{border-color:${MC}}body.boda .st.on::before{background:${M}}body.boda .tl .fill{background:${M}}
+body.boda .box,body.boda .acc details{border-color:${MC}}
+body.boda .end .nm2{background:${M};-webkit-background-clip:text;background-clip:text}
+`;
+  const wrapCard=(bgc,extra)=>`
+body.${kind} .wrap>section{padding-left:16px;padding-right:16px}
+body.${kind} .wrap>section>.kc{position:relative;padding:38px 20px 32px;${bgc}${extra}}`;
+  if(kind==='xv')return comun+wrapCard(`border-radius:30px;background:${dark?'rgba(18,8,26,.55)':'rgba(255,255,255,.62)'};-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);`,`border:1.5px solid transparent;background-clip:padding-box;box-shadow:0 18px 50px ${dark?'rgba(0,0,0,.4)':al(a,.25)}`)+`
+/* ===== 15 glam: vidrio con borde que brilla, letras con brillo, joyas ===== */
+body.xv .wrap>section>.kc::after{content:"";position:absolute;inset:-1.5px;border-radius:31px;padding:1.5px;background:linear-gradient(120deg,${a},${G},${lite(a)},${G},${a});background-size:300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:xvb 6s linear infinite;pointer-events:none}
+@keyframes xvb{to{background-position:300% 0}}
+body.xv h2{font:italic 700 36px/1.15 "Playfair Display",serif!important;background:linear-gradient(110deg,${acc},${G} 50%,${acc})!important;background-size:200% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;animation:shine 5s ease-in-out infinite}
+body.xv .k{font:600 11px Montserrat,sans-serif;letter-spacing:.34em;color:${dark?lite(a):acc}}
+body.xv p{color:${txt}}body.xv .small{color:${sub}}
+body.xv .line{height:1px;width:140px;background:linear-gradient(90deg,transparent,${G},transparent)}
+body.xv .orn{background:linear-gradient(110deg,${acc},${G});-webkit-background-clip:text;background-clip:text}
+body.xv .msg .big{font-family:"Playfair Display",serif;color:${txt}}
+body.xv .btn,body.xv #open{background:linear-gradient(120deg,${deep(a)},${a} 50%,${deep(a)});background-size:200% 100%;color:#fff;border:1px solid ${al(G,.8)};border-radius:99px;box-shadow:0 8px 24px ${al(a,.4)};animation:shine 4s ease-in-out infinite}
+body.xv .ring{border-radius:50%;background:radial-gradient(circle at 35% 30%,${lite(a)},${a} 55%,${deep(a)});box-shadow:0 0 0 2px ${G},0 10px 24px ${al(a,.45)}}
+body.xv .ring .tr{stroke:rgba(255,255,255,.2)}body.xv .ring .pr{stroke:#fff}
+body.xv .ring b{background:none;color:#fff;-webkit-text-fill-color:#fff;font-family:"Playfair Display",serif}body.xv .ring span{color:#fff}
+body.xv .cal i.hit::before{background:radial-gradient(circle at 35% 30%,${lite(a)},${a});box-shadow:0 0 0 2px ${G},0 0 18px ${al(a,.7)}}body.xv .cal i.hit b{color:#fff}
+body.xv .tl .fill{background:linear-gradient(${a},${G})}body.xv .st.on::before{background:${a};box-shadow:0 0 0 4px ${al(G,.4)},0 0 14px ${a}}body.xv .st::before{border-color:${G}}
+body.xv .st b{background:none;color:${acc};-webkit-text-fill-color:${acc};font-family:"Playfair Display",serif;font-style:italic}
+body.xv .box,body.xv .acc details{border:1px solid ${al(G,.6)};border-radius:20px;background:${dark?'rgba(255,255,255,.06)':'rgba(255,255,255,.8)'}}
+body.xv .opt2 label:has(input:checked){background:${a};color:#fff}`;
+  return comun+wrapCard(`border-radius:14px;background:${dark?'#151312':'#fffdf8'};`,`--n:radial-gradient(circle at 0 50%,transparent 13px,#000 14px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 13px,#000 14px) right/51% 100% no-repeat;-webkit-mask:var(--n);mask:var(--n);box-shadow:none;border:1px solid ${al(G,.6)}`)+`
+/* ===== cumple: pase VIP con troquel y letra mono ===== */
+body.cumple .wrap>section>.kc::before{content:"PASE VIP · N.º 0" counter(tk);counter-increment:tk;display:block;font:500 10px "DM Mono",monospace;letter-spacing:.3em;color:${G};padding-bottom:12px;margin-bottom:16px;border-bottom:1.5px dashed ${al(G,.6)}}
+body.cumple{counter-reset:tk}
+body.cumple h2{font:700 34px/1.15 "Playfair Display",serif!important;background:none!important;color:${dark?'#fff':txt}!important;-webkit-text-fill-color:${dark?'#fff':txt}!important}
+body.cumple .k{font:500 11px "DM Mono",monospace;letter-spacing:.24em;color:${acc}}
+body.cumple p{color:${txt}}body.cumple .small{font-family:"DM Mono",monospace;font-size:12.5px;color:${sub}}
+body.cumple .line{height:0;width:100%;border-top:1.5px dashed ${al(G,.5)};background:none}
+body.cumple .orn{display:none}
+body.cumple .btn,body.cumple #open{background:${G};color:#1a140a;border:0;border-radius:6px;box-shadow:0 6px 18px ${al(G,.35)};font:500 13px "DM Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
+body.cumple .btn.out{background:transparent;color:${G};border:1px solid ${G}}
+body.cumple .ring{border-radius:8px;background:${dark?'#0c0b0a':'#2a2320'};aspect-ratio:3/4}
+body.cumple .ring svg{display:none}body.cumple .ring b{background:none;color:#fff;-webkit-text-fill-color:#fff;font:500 clamp(26px,8vw,38px) "DM Mono",monospace;padding-bottom:18px}
+body.cumple .ring b::after{content:"";position:absolute;left:0;right:0;top:44%;border-top:1px solid rgba(255,255,255,.12)}
+body.cumple .ring span{color:${G};font-family:"DM Mono",monospace;bottom:10%}
+body.cumple .cal{font-family:"DM Mono",monospace}body.cumple .cal i.hit::before{border-radius:6px;background:${G};box-shadow:none;animation:none}
+body.cumple .tl .fill{background:${G};box-shadow:none}body.cumple .st::before{border-radius:3px;border-color:${G}}body.cumple .st.on::before{background:${G};box-shadow:none}
+body.cumple .st b{font:500 20px "DM Mono",monospace;background:none;color:${acc};-webkit-text-fill-color:${acc}}
+body.cumple .box,body.cumple .acc details{border:1px dashed ${al(G,.6)};border-radius:8px;background:transparent;color:${txt}}
+body.cumple .acc input,body.cumple .acc select,body.cumple .acc textarea,body.cumple .opt2 label{border-radius:6px;font-family:"DM Mono",monospace}
+body.cumple .alias{font-family:"DM Mono",monospace}`;
+}
 async function exportWeb(ret){
   status('Armando la página web…');
   const tpl=curTpl(),d=state.data,L=links(d);
-  const img=fullCanvas({noConfirm:true}).toDataURL('image/jpeg',.86);
+  // 4/12 Sandra: arriba de la web, portada LIMPIA (solo "Te invito a mi… y el nombre"); fecha, hora y lugar ya están al bajar
+  const img=(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;render(c.getContext('2d'),tpl,{...d,fecha:'',hora:'',lugar:'',direccion:'',lugar2:'',direccion2:'',hora2:'',frase:'',showConfirm:false,limite:''},null,{noConfirm:true,limpia:true});return c.toDataURL('image/jpeg',.86)})();
   // portada: el fondo limpio (sin textos), nítido
   const bc=document.createElement('canvas');bc.width=W;bc.height=H;const bx=bc.getContext('2d');bx.save();drawBackground(bx,tpl,{...d,numero:tpl.ringNum?'':d.numero},null);bx.restore();
   const bgImg=bc.toDataURL('image/jpeg',.84);
@@ -1328,10 +1434,12 @@ async function exportWeb(ret){
   const kid=['Infantiles','Primer año'].includes(tpl.ev);
   const tierno=['Bautismo','Baby shower'].includes(tpl.ev),fam=kid||tierno;
   const KP=kid?portadaColores(bc,tpl.nameColor,dark?'no':tpl.ev==='Primer año'):tierno?portadaColores(bc,[tpl.soft,tpl.page].find(h=>{const n=parseInt(String(h).slice(1),16),r=n>>16,g=n>>8&255,b=n&255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/510;return mx>mn&&(mx-mn)/255/(1-Math.abs(2*l-1))>.3}),dark?'no':true):null;
-  const kidCss=kid?webKidCss(KP,dark,bg,tpl.ev==='Primer año'):tierno?webTiernoCss(KP,dark,bg,tpl.ev):'';
+  const gk=tpl.ev==='Bodas'?'boda':tpl.ev==='15 años'?'xv':tpl.ev==='Cumpleaños'?'cumple':'';
+  const KG=gk?portadaColores(bc,tpl.nameColor||null,dark?'no':undefined):null;
+  const kidCss=gk?webGalaCss(gk,KG,dark,bg):kid?webKidCss(KP,dark,bg,tpl.ev==='Primer año'):tierno?webTiernoCss(KP,dark,bg,tpl.ev):'';
   const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <meta property="og:title" content="${title}"><meta property="og:description" content="${esc(fechaTxt)}${d.lugar?' · '+esc(d.lugar):''}">
-<link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(d.letra||'Great Vibes').replace(/%20/g,'+')}&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@500;600${kid?'&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800':''}${tierno?'&family=Quicksand:wght@500;600;700':''}&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(d.letra||'Great Vibes').replace(/%20/g,'+')}&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@500;600${kid?'&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800':''}${tierno?'&family=Quicksand:wght@500;600;700':''}${gk?'&family=Playfair+Display:ital,wght@0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;1,400&family=DM+Mono:wght@500':''}&display=swap" rel="stylesheet">
 <style>
 :root{--art:url('${bgImg}');--bg:${bg};--ink:${ink};--soft:${soft};--foil:linear-gradient(100deg,#f6dc94 0%,#d6ae5a 45%,#b38a3a 100%);--champ:${dark?'linear-gradient(110deg,#b8913f,#d6ae5a 45%,#f3d58c 60%,#b38a3a)':'linear-gradient(110deg,#86661f,#b8913f 45%,#d6ae5a 60%,#96762b)'};--panel:${dark?'rgba(255,255,255,.05)':'rgba(255,252,246,.78)'}}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,Arial,sans-serif}
@@ -1450,7 +1558,7 @@ footer a{display:inline-block;margin-top:6px;color:inherit;text-decoration:none;
 .end{padding-bottom:20px}.end .nm2{font-family:"${esc(d.letra||'Great Vibes')}",cursive;font-size:clamp(40px,12vw,64px);line-height:1.15;background:var(--champ);-webkit-background-clip:text;background-clip:text;color:transparent;padding:6px 18px;margin-top:8px}
 #stars{position:fixed;inset:0;pointer-events:none;z-index:25}
 @media (prefers-reduced-motion:reduce){.reveal>*,.zoomin{opacity:1;transform:none;filter:none;transition:none}.cal i.hit::before{animation:none}#stars,#cover .bokeh,#cover .sweep{display:none}#cover .bgi,#cover .nm,#open,#cover .glass,.seal,#env .eh{animation:none}.envl .fl,.envl .lt,#env{transition:none}#cover .wr{animation:none;clip-path:none}#cover{transition:none}}
-${kidCss}</style></head><body class="lock${kid?' kid':''}${tierno?' tierno':''}">
+${kidCss}</style></head><body class="lock${kid?' kid':''}${tierno?' tierno':''}${gk?' '+gk:''}">
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc94"/><stop offset=".5" stop-color="#d6ae5a"/><stop offset="1" stop-color="#b38a3a"/></linearGradient></defs></svg>
 <div id="cover"><div class="bgi"></div><div class="bokeh">${Array.from({length:14},(_,k)=>`<i style="left:${(k*37)%100}%;--s:${10+(k*7)%22}px;--d:${9+(k*3)%8}s;--w:${(k*0.9).toFixed(1)}s"></i>`).join("")}</div><div class="sweep"></div><div class="glass">${d.kicker?`<div class="kk">${esc(d.kicker)}</div>`:''}${d.titulo?`<div class="dt">${esc(d.titulo)}</div>`:''}<div class="nm" id="nm">${(()=>{const ps=String(d.nombre||'').split(/\s*&\s*/).filter(Boolean);return ps.length===2?`<span class="wr l">${esc(ps[0])}</span><span class="amp">&amp;</span><span class="wr l">${esc(ps[1])}</span>`:`<span class="wr">${esc(d.nombre||'')}</span>`})()}</div><button class="btn" id="open">Tocá para abrir</button></div></div>
 ${prem?`<div id="env"><div class="ek">Tenés una invitación</div><div class="envl"><div class="bk"></div><div class="lt"></div><div class="fr"></div><div class="fl"></div><button class="seal" id="seal" aria-label="Abrir el sobre">${ini}</button></div><div class="eh">Tocá el sello para abrir</div></div>`:''}
@@ -1484,7 +1592,7 @@ ${waFull?`<section class="reveal"><div class="k">${kid?'¿Venís?':'Te esperamos
 </div>
 <script>
 (function(){
-${fam?`[].forEach.call(document.querySelectorAll('.wrap>section'),function(sc){var k=document.createElement('div');k.className='kc';while(sc.firstChild)k.appendChild(sc.firstChild);sc.appendChild(k)});`:''}
+${fam||gk==='xv'||gk==='cumple'?`[].forEach.call(document.querySelectorAll('.wrap>section'),function(sc){var k=document.createElement('div');k.className='kc';while(sc.firstChild)k.appendChild(sc.firstChild);sc.appendChild(k)});`:''}
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var cover=document.getElementById('cover'),flash=document.getElementById('flash');
 var au=document.getElementById('mus'),mb=document.getElementById('musb');
@@ -1878,7 +1986,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v55';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v57';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
