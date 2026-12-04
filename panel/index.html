@@ -1058,7 +1058,8 @@ function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,
    SIEMPRE por detrás del texto. Nada de estrellitas sueltas ni rayos que giran. */
 let VIDEO_MODO=false;
 /* música de la imagen animada: piano suave original (elegido por Sandra el 3/12) */
-let _musV=null;async function musicaVideo(){if(_musV)return _musV;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const ab=await (await fetch('musica-video.m4a')).arrayBuffer();const ac=new AC();_musV={ac,buf:await ac.decodeAudioData(ab)}}catch(e){_musV=null}return _musV}
+let _musV={};const esCumple=t=>/Infantiles|Primer año/.test((t&&t.ev)||'');/* cumpleaños de chicos: 'Cumpleaños feliz' en piano (pedido de Sandra 3/12); el resto, piano suave */
+async function musicaVideo(){const key=esCumple(curTpl())?'cumple':'video';if(_musV[key])return _musV[key];let r=null;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const ab=await (await fetch(key==='cumple'?'musica-cumple.m4a':'musica-video.m4a')).arrayBuffer();const ac=new AC();r={ac,buf:await ac.decodeAudioData(ab)}}catch(e){r=null}if(r)_musV[key]=r;return r}
 const VID_X=1.3;
 function videoEscenas(tpl,d){VIDEO_MODO=true;let hojas;try{hojas=pdfHojas(tpl,d,true)}finally{VIDEO_MODO=false}
   const T=pdfTema(tpl,d),E=[{portada:true,dur:8.6,img:tpl.noText?hojas[0].c:null}];
@@ -1730,7 +1731,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v52';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v53';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
