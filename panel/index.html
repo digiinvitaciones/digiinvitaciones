@@ -1059,7 +1059,7 @@ function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,
 let VIDEO_MODO=false;
 /* música de la imagen animada: piano suave original (elegido por Sandra el 3/12) */
 let _musV={};const esCumple=t=>/Infantiles|Primer año/.test((t&&t.ev)||'');/* cumpleaños de chicos: 'Cumpleaños feliz' en piano (pedido de Sandra 3/12); el resto, piano suave */
-async function musicaVideo(){const t=curTpl();const key=esCumple(t)?'cumple':((t&&t.ev)==='15 años'?'video':'');if(!key)return null; /* 4/12 Sandra: música SOLO donde ella la eligió (15 años y cumpleaños infantil); el resto sin música hasta que elija */if(_musV[key])return _musV[key];let r=null;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const ab=await (await fetch(key==='cumple'?'musica-cumple.m4a':'musica-video.m4a')).arrayBuffer();const ac=new AC();r={ac,buf:await ac.decodeAudioData(ab)}}catch(e){r=null}if(r)_musV[key]=r;return r}
+async function musicaVideo(){const t=curTpl();const key=esCumple(t)?'cumple':((t&&t.ev)==='15 años'?'video':((t&&t.ev)==='Bodas'?'boda':''));if(!key)return null; /* 4/12 Sandra: música SOLO donde ella la eligió (15 años y cumpleaños infantil); el resto sin música hasta que elija */if(_musV[key])return _musV[key];let r=null;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const ab=await (await fetch('musica-'+key+'.m4a')).arrayBuffer();const ac=new AC();r={ac,buf:await ac.decodeAudioData(ab)}}catch(e){r=null}if(r)_musV[key]=r;return r}
 const VID_X=1.3;
 function videoEscenas(tpl,d){VIDEO_MODO=true;let hojas;try{hojas=pdfHojas(tpl,d,true)}finally{VIDEO_MODO=false}
   const T=pdfTema(tpl,d),E=[{portada:true,dur:8.6,img:tpl.noText?hojas[0].c:null}];
@@ -1425,7 +1425,7 @@ async function exportWeb(ret){
   const evShort=L.evName.replace(/^Mis? /,'');
   const z=tpl.zone||[.3,.7];const zc=tpl.coverY||Math.round(Math.min(72,Math.max(30,(z[0]+z[1])/2*100)));
   const hx=(tpl.page||'#fffaf4').replace('#','');const hr=parseInt(hx.slice(0,2),16),hg=parseInt(hx.slice(2,4),16),hb=parseInt(hx.slice(4,6),16);
-  const prem=!!d.premium;const mus=prem&&state.musicaBlob?await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(state.musicaBlob)}):'';
+  const prem=!!d.premium;const aURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});let mus=prem&&state.musicaBlob?await aURL(state.musicaBlob):'';if(!mus&&tpl.ev==='Bodas'){try{mus=await aURL(await (await fetch('musica-boda.m4a')).blob())}catch(e){mus=''}} /* 4/12 Sandra eligió la Marcha Nupcial (versión 10) para videos y webs de casamiento; el botón ♪ la pausa */
   const fotosUrl=prem?((d.fotos||'').trim()||'https://photos.google.com/'):'';
   if(prem&&(!state.musicaBlob||!(d.fotos||'').trim()))toast('Web Premium: '+[!state.musicaBlob?'falta la canción':'',!(d.fotos||'').trim()?'falta el link del álbum de fotos':''].filter(Boolean).join(' y ')+'. Pedíselo al cliente y volvé a descargar.');
   const ini=(()=>{const ps=String(d.nombre||'').split(/\s*(?:&|\by\b)\s*/).filter(Boolean);return ps.length>=2?esc(ps[0].trim()[0]||'')+'<i>&amp;</i>'+esc(ps[1].trim()[0]||''):esc(String(d.nombre||'').trim()[0]||'')})();
@@ -1986,7 +1986,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v58';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v59';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
