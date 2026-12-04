@@ -41,6 +41,7 @@ window.DIGI_CODIGOS={
  "XV-08":"w-xv-medianoche",
  "XV-09":"xv-medianoche",
  "XV-10":"xv-bordo",
+ "XV-11":"w-xv-mariposas-360",
  "CU-01":"cumple-negro",
  "CU-02":"cumple-marfil",
  "IN-01":"w-infantiles-i-bloques",

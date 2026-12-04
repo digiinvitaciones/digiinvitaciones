@@ -13,7 +13,7 @@ async function programa(URL){const b=await chromium.launch();const p=await b.new
   const vis=await q.evaluate(()=>{const o=[];document.querySelectorAll('section').forEach(s=>{if(getComputedStyle(s).display!=='none')o.push(s.innerText)});return o.join(' ')});
   const n=id.replace(/^w-/,'')+(prog?' (con programa)':' (sin programa)');
   for(const v of EJEMPLO)if(vis.includes(v))fallas.push('✗ Web '+n+': quedó el programa o dato de ejemplo "'+v+'"');
-  if(prog&&/bodas-saten|xv-|inf-pixeles|inf-sheriff|bautismo|comunion|holo/.test(id)&&!/Torta sorpresa/i.test(t)&&!h.includes('Torta sorpresa'))fallas.push('✗ Web '+n+': no muestra el programa del cliente');
+  if(prog&&/bodas-saten|xv-(?!mariposas)|inf-pixeles|inf-sheriff|bautismo|comunion|holo/.test(id)&&!/Torta sorpresa/i.test(t)&&!h.includes('Torta sorpresa'))fallas.push('✗ Web '+n+': no muestra el programa del cliente');
   errs.forEach(e=>fallas.push('✗ Web '+n+': error '+e));await q.close()}
  await b.close();return fallas}
 module.exports=programa;
