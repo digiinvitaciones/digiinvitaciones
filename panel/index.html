@@ -1190,12 +1190,17 @@ function webKidCss(K,dark,bg,bebe){
 /* ===== web infantil: sigue los colores y la letra de su portada (3/12) ===== */
 body.kid{--k1:${a};--k2:${b};--k3:${c};--k4:${d};font-family:Nunito,Montserrat,sans-serif}
 body.kid::after{background:radial-gradient(ellipse 90% 80% at 50% 50%,${bg}${bebe?'b0':'8c'} 0%,${bg}66 70%,${bg}10 100%)!important}
-body.kid .wrap>section{min-height:0!important;margin:14vh 16px!important;padding:34px 20px 30px!important;border-radius:34px;background:${dark?'rgba(20,14,30,.72)':'rgba(255,255,255,.9)'};border:${brd}px solid var(--kc);box-shadow:0 ${bebe?6:9}px 0 ${bebe?al(a,.22):'var(--kcs)'},0 18px 40px rgba(0,0,0,.10);position:relative}
-body.kid .wrap>section:nth-of-type(4n+1){--kc:var(--k1);--kcs:${sh(a)};rotate:${-tilt}deg}
-body.kid .wrap>section:nth-of-type(4n+2){--kc:var(--k2);--kcs:${sh(b)};rotate:${tilt}deg}
-body.kid .wrap>section:nth-of-type(4n+3){--kc:var(--k3);--kcs:${sh(c)};rotate:${-tilt*.6}deg}
-body.kid .wrap>section:nth-of-type(4n+4){--kc:var(--k4);--kcs:${sh(d)};rotate:${tilt*.6}deg}
-body.kid .wrap>section::before{content:"";position:absolute;top:-17px;left:50%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--kc);box-shadow:-46px 8px 0 -6px var(--k2),46px 8px 0 -6px var(--k3)}
+body.kid .wrap>section{padding-left:16px;padding-right:16px}
+body.kid .wrap>section>.kc{padding:34px 20px 30px;border-radius:34px;background:${dark?'rgba(20,14,30,.72)':'rgba(255,255,255,.9)'};border:${brd}px solid var(--kc);box-shadow:0 ${bebe?6:9}px 0 ${bebe?al(a,.22):'var(--kcs)'},0 18px 40px rgba(0,0,0,.10);position:relative}
+body.kid .wrap>section:nth-of-type(4n+1){--kc:var(--k1);--kcs:${sh(a)}}
+body.kid .wrap>section:nth-of-type(4n+1)>.kc{rotate:${-tilt}deg}
+body.kid .wrap>section:nth-of-type(4n+2){--kc:var(--k2);--kcs:${sh(b)}}
+body.kid .wrap>section:nth-of-type(4n+2)>.kc{rotate:${tilt}deg}
+body.kid .wrap>section:nth-of-type(4n+3){--kc:var(--k3);--kcs:${sh(c)}}
+body.kid .wrap>section:nth-of-type(4n+3)>.kc{rotate:${-tilt*.6}deg}
+body.kid .wrap>section:nth-of-type(4n+4){--kc:var(--k4);--kcs:${sh(d)}}
+body.kid .wrap>section:nth-of-type(4n+4)>.kc{rotate:${tilt*.6}deg}
+body.kid .wrap>section>.kc::before{content:"";position:absolute;top:-17px;left:50%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--kc);box-shadow:-46px 8px 0 -6px var(--k2),46px 8px 0 -6px var(--k3)}
 body.kid h2{font-family:Fredoka,Nunito,sans-serif!important;font-weight:700;font-size:34px;line-height:1.15;background:none!important;color:var(--kc)!important;-webkit-text-fill-color:var(--kc)!important;padding:2px 4px}
 body.kid .k{display:inline-block;align-self:center;margin:0 auto 10px;padding:6px 16px;border-radius:99px;background:var(--kc);color:#fff;font:800 11.5px/1.2 Nunito,sans-serif;letter-spacing:.16em}
 body.kid p{font-family:Nunito,sans-serif;font-weight:700;font-size:19px;color:${dark?'#f4ecdf':'#3a3340'}}
@@ -1429,6 +1434,7 @@ ${waFull?`<section class="reveal"><div class="k">${kid?'¿Venís?':'Te esperamos
 </div>
 <script>
 (function(){
+${kid?`[].forEach.call(document.querySelectorAll('.wrap>section'),function(sc){var k=document.createElement('div');k.className='kc';while(sc.firstChild)k.appendChild(sc.firstChild);sc.appendChild(k)});`:''}
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var cover=document.getElementById('cover'),flash=document.getElementById('flash');
 var au=document.getElementById('mus'),mb=document.getElementById('musb');
@@ -1822,7 +1828,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v52';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v53';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});

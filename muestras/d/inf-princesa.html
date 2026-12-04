@@ -123,12 +123,17 @@ footer a{display:inline-block;margin-top:6px;color:inherit;text-decoration:none;
 /* ===== web infantil: sigue los colores y la letra de su portada (3/12) ===== */
 body.kid{--k1:#c3557e;--k2:#c39355;--k3:#9f5cbc;--k4:#aa3c3d;font-family:Nunito,Montserrat,sans-serif}
 body.kid::after{background:radial-gradient(ellipse 90% 80% at 50% 50%,#fffaf48c 0%,#fffaf466 70%,#fffaf410 100%)!important}
-body.kid .wrap>section{min-height:0!important;margin:14vh 16px!important;padding:34px 20px 30px!important;border-radius:34px;background:rgba(255,255,255,.9);border:4px solid var(--kc);box-shadow:0 9px 0 var(--kcs),0 18px 40px rgba(0,0,0,.10);position:relative}
-body.kid .wrap>section:nth-of-type(4n+1){--kc:var(--k1);--kcs:color-mix(in srgb,#c3557e 72%,#000);rotate:-1.2deg}
-body.kid .wrap>section:nth-of-type(4n+2){--kc:var(--k2);--kcs:color-mix(in srgb,#c39355 72%,#000);rotate:1.2deg}
-body.kid .wrap>section:nth-of-type(4n+3){--kc:var(--k3);--kcs:color-mix(in srgb,#9f5cbc 72%,#000);rotate:-0.72deg}
-body.kid .wrap>section:nth-of-type(4n+4){--kc:var(--k4);--kcs:color-mix(in srgb,#aa3c3d 72%,#000);rotate:0.72deg}
-body.kid .wrap>section::before{content:"";position:absolute;top:-17px;left:50%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--kc);box-shadow:-46px 8px 0 -6px var(--k2),46px 8px 0 -6px var(--k3)}
+body.kid .wrap>section{padding-left:16px;padding-right:16px}
+body.kid .wrap>section>.kc{padding:34px 20px 30px;border-radius:34px;background:rgba(255,255,255,.9);border:4px solid var(--kc);box-shadow:0 9px 0 var(--kcs),0 18px 40px rgba(0,0,0,.10);position:relative}
+body.kid .wrap>section:nth-of-type(4n+1){--kc:var(--k1);--kcs:color-mix(in srgb,#c3557e 72%,#000)}
+body.kid .wrap>section:nth-of-type(4n+1)>.kc{rotate:-1.2deg}
+body.kid .wrap>section:nth-of-type(4n+2){--kc:var(--k2);--kcs:color-mix(in srgb,#c39355 72%,#000)}
+body.kid .wrap>section:nth-of-type(4n+2)>.kc{rotate:1.2deg}
+body.kid .wrap>section:nth-of-type(4n+3){--kc:var(--k3);--kcs:color-mix(in srgb,#9f5cbc 72%,#000)}
+body.kid .wrap>section:nth-of-type(4n+3)>.kc{rotate:-0.72deg}
+body.kid .wrap>section:nth-of-type(4n+4){--kc:var(--k4);--kcs:color-mix(in srgb,#aa3c3d 72%,#000)}
+body.kid .wrap>section:nth-of-type(4n+4)>.kc{rotate:0.72deg}
+body.kid .wrap>section>.kc::before{content:"";position:absolute;top:-17px;left:50%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--kc);box-shadow:-46px 8px 0 -6px var(--k2),46px 8px 0 -6px var(--k3)}
 body.kid h2{font-family:Fredoka,Nunito,sans-serif!important;font-weight:700;font-size:34px;line-height:1.15;background:none!important;color:var(--kc)!important;-webkit-text-fill-color:var(--kc)!important;padding:2px 4px}
 body.kid .k{display:inline-block;align-self:center;margin:0 auto 10px;padding:6px 16px;border-radius:99px;background:var(--kc);color:#fff;font:800 11.5px/1.2 Nunito,sans-serif;letter-spacing:.16em}
 body.kid p{font-family:Nunito,sans-serif;font-weight:700;font-size:19px;color:#3a3340}
@@ -212,6 +217,7 @@ body.kid footer{color:#6a6070;font-family:Nunito,sans-serif;font-weight:700}body
 </div>
 <script>
 (function(){
+[].forEach.call(document.querySelectorAll('.wrap>section'),function(sc){var k=document.createElement('div');k.className='kc';while(sc.firstChild)k.appendChild(sc.firstChild);sc.appendChild(k)});
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var cover=document.getElementById('cover'),flash=document.getElementById('flash');
 var au=document.getElementById('mus'),mb=document.getElementById('musb');
