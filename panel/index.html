@@ -1308,7 +1308,7 @@ function webGalaCss(kind,K,dark,bg){
   const comun=`
 body.${kind}{--ac:${acc};--a:${a};--b:${b}}
 body.${kind}::after{background:radial-gradient(ellipse 120% 70% at 50% 50%,${bg}${kind==='boda'?(dark?'b8':'c8'):(dark?'a0':'b0')} 0%,${bg}${kind==='boda'?'a0':'80'} 60%,${bg}20 100%)!important}
-body.${kind} .wrap>section{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0}
+body.${kind} .wrap>section{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0;border-radius:0}
 body.${kind} .card{box-shadow:0 20px 50px ${dark?'rgba(0,0,0,.45)':al(a,.25)}}
 body.${kind} .end .nm2{background:linear-gradient(110deg,${acc},${G} 55%,${acc});-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 body.${kind} footer a{border-bottom-color:${acc}}`;
