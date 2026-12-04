@@ -1722,14 +1722,14 @@ $('jobFilter').addEventListener('click',e=>{const b=e.target.closest('.chip');if
 /* ============ precios y ajustes ============ */
 const PRODUCTS_DEF=[
  {id:'tarjeta',n:'Imagen JPG',old:7000,now:6000,oldG:7000,nowG:6000},
- {id:'pdf',n:'PDF interactivo con botones',old:21000,now:18000,oldG:21000,nowG:18000},
+ {id:'pdf',n:'PDF interactivo con botones',old:16000,now:14000,oldG:16000,nowG:14000},
  {id:'video',n:'Imagen animada',old:12000,now:10000,oldG:12000,nowG:10000},
  {id:'videol',n:'Video con música (45 s)',old:24000,now:20000,oldG:24000,nowG:20000},
  {id:'web',n:'Web Clásica',old:28000,now:24000,oldG:28000,nowG:24000},
  {id:'webp',n:'Web Premium (diseño propio)',old:42000,now:36000,oldG:42000,nowG:36000},
  {id:'webh',n:'Web Holográfica',old:42000,now:36000,oldG:42000,nowG:36000},
 ];
-const PRICE_V=7;
+const PRICE_V=8;
 let SET={products:JSON.parse(JSON.stringify(PRODUCTS_DEF)),cobro:'digi.invita.79',cvu:'0000003100092801018557',titular:'Sandra Viviana Rojas',marca:'DIGI INVITACIONES',pv:PRICE_V};
 try{const v=JSON.parse(localStorage.getItem('panel_settings')||'null');if(v){SET={...SET,...v};if(v.pv!==PRICE_V){SET.products=JSON.parse(JSON.stringify(PRODUCTS_DEF));SET.pv=PRICE_V}}}catch(e){}
 if(!(SET.cobro||'').trim()){SET.cobro='digi.invita.79';SET.cvu=SET.cvu||'0000003100092801018557';SET.titular=SET.titular||'Sandra Viviana Rojas'}
@@ -1986,7 +1986,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v59';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v60';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});

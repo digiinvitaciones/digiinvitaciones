@@ -490,8 +490,8 @@ var COBRO={alias:'digi.invita.79',cvu:'0000003100092801018557',titular:'Sandra V
 (function(o){if(o&&o.cobro&&o.cobro.alias)COBRO={alias:String(o.cobro.alias),cvu:String(o.cobro.cvu||''),titular:String(o.cobro.titular||''),banco:String(o.cobro.banco||'')}})(window.DIGI_PRECIOS);
 /* PRECIOS por formato: [antes (tachado), ahora]. "gala" = Bodas y 15 años. */
 var PRECIOS={
- normal:{imagen:[7000,6000],pdf:[21000,18000],video:[12000,10000],videol:[24000,20000],web:[28000,24000],premium:[42000,36000],holo:[42000,36000]},
- gala:  {imagen:[7000,6000],pdf:[21000,18000],video:[12000,10000],videol:[24000,20000],web:[28000,24000],premium:[42000,36000],holo:[42000,36000]}
+ normal:{imagen:[7000,6000],pdf:[16000,14000],video:[12000,10000],videol:[24000,20000],web:[28000,24000],premium:[42000,36000],holo:[42000,36000]},
+ gala:  {imagen:[7000,6000],pdf:[16000,14000],video:[12000,10000],videol:[24000,20000],web:[28000,24000],premium:[42000,36000],holo:[42000,36000]}
 };
 var VIDL_DEF={normal:PRECIOS.normal.videol,gala:PRECIOS.gala.videol},PREM_DEF={normal:PRECIOS.normal.premium,gala:PRECIOS.gala.premium},HOLO_DEF={normal:PRECIOS.normal.holo,gala:PRECIOS.gala.holo};
 /* si el panel publicó precios (precios.js), se usan esos */
@@ -654,7 +654,7 @@ function doShare(title,text,url){if(navigator.share){navigator.share({title:titl
 function shareD(d){var c=codDe(d);doShare('DIGI INVITACIONES · '+d.n,'Mirá esta invitación de '+d.ev+': "'+d.n+'"'+(c?' (código '+c+')':'')+'. Está en el catálogo de DIGI INVITACIONES:',baseUrl()+'#'+(c||encodeURIComponent(d.ev)))}
 function shareP(){doShare('DIGI INVITACIONES','Mirá el catálogo de invitaciones digitales de DIGI INVITACIONES: bodas, 15 años, infantiles, bautismos y más. Imagen, PDF, imagen animada y web.',baseUrl())}
 /* tabla de precios y "desde" de los formatos */
-$('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Precio</span></div>'+porPrecio('Infantiles',FORMATOS).map(function(f){return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(f.k==='holo'?' · en los diseños holográficos':'')+'</small></span><span class="v">'+priceHTML(PRECIOS.normal[f.k])+'</span></div>'}).join('');
+$('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Precio</span></div>'+porPrecio('Infantiles',FORMATOS).map(function(f){return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(f.k==='holo'?' · en los diseños holográficos':'')+'</small></span><span class="v">'+priceHTML(PRECIOS.normal[f.k])+'</span></div>'}).join('')+'<div class="prow"><span class="f">Web Exclusiva<small>Próximamente · tarjeta holográfica que gira en 360°, fondo parallax y detalles únicos</small></span><span class="v"><b style="font-size:15px">Próximamente</b></span></div>';
 [].forEach.call(document.querySelectorAll('[data-from]'),function(e){var k=e.dataset.from,a=Math.min(PRECIOS.normal[k][1],PRECIOS.gala[k][1]);e.innerHTML='desde <b>'+money(a)+'</b>'});
 $('exPdf').onclick=function(){$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · PDF · deslizá ↓';$('vBox').classList.add('pdfv');$('vBox').scrollTop=0;$('vVid').hidden=true;$('vImg').hidden=false;$('vImg').src='muestras/d/xv-holo-pdf.jpg';$('vImg').alt='Ejemplo de PDF';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
 $('exImg').onclick=function(){$('vBox').classList.remove('pdfv');$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · imagen JPG';$('vImg').src='muestras/d/xv-holo.jpg';$('vImg').alt='Ejemplo de imagen';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
