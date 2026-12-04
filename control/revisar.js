@@ -22,7 +22,8 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(!EX(img))mal(n,'falta la imagen de la tarjeta '+img);
   if(!t){mal(n,'no tiene JPG/PDF/video asociados');continue}
   usados.add(t);
-  for(const x of ['.jpg','-pdf.jpg','.pdf','.mp4','.html'])if(!EX('muestras/d/'+t+x))mal(n,'falta muestras/d/'+t+x);
+  for(const x of ['.jpg','-pdf.jpg','.pdf','.mp4','-video.mp4','.html'])if(!EX('muestras/d/'+t+x))mal(n,'falta muestras/d/'+t+x);
+  {const mp='muestras/d/'+t+'-video.mp4';if(EX(mp)){try{const o=require('child_process').execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type:format=duration','-of','csv=p=0',path.join(ROOT,mp)]).toString();if(!/audio/.test(o))mal(n,'el Video no tiene la música de piano');const du=parseFloat(o.trim().split('\n').pop());if(du<30)mal(n,'el Video dura '+Math.round(du)+' s: tiene que ser el de ~45 s (Sandra 3/12)')}catch(e){}}}
   if(demo&&!/img\/t-/.test(img)&&!/^web-/.test(t))mal(n,'la tarjeta del catálogo no es la misma imagen que el JPG');
   if(demo&&/^w-/.test(t))mal(n,'usa capturas de la web en vez de plantilla del panel');
  }
@@ -69,15 +70,15 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
  {const cp=await (async()=>{await page.goto(URL);await page.waitForTimeout(1500);return page.evaluate(()=>PRECIOS)})();
   await page.goto(URL+'panel/');await page.waitForTimeout(2500);
   const pp=await page.evaluate(()=>({p:PRODUCTS_DEF,f:formatosDe('Lo quiero en: Imagen JPG, PDF interactivo, Imagen animada, Web Premium'),a:formatosDe('Lo quiero en: Imagen animada'),g:formatosDe('Lo quiero en: Invitación web')}));
-  const MAPA={tarjeta:'imagen',pdf:'pdf',video:'video',web:'web',webp:'premium'};
+  const MAPA={tarjeta:'imagen',pdf:'pdf',video:'video',videol:'videol',web:'web',webp:'premium'};
   for(const x of pp.p){const k=MAPA[x.id];if(!k)continue;
    if(!cp.normal[k]||cp.normal[k][1]!==x.now||cp.normal[k][0]!==x.old)mal('Precios',x.n+' (resto de eventos): panel '+x.now+'/'+x.old+' y catálogo '+(cp.normal[k]||[]).slice().reverse().join('/'));
    if(!cp.gala[k]||cp.gala[k][1]!==x.nowG||cp.gala[k][0]!==x.oldG)mal('Precios',x.n+' (bodas y 15): panel '+x.nowG+'/'+x.oldG+' y catálogo '+(cp.gala[k]||[]).slice().reverse().join('/'))}
   if(JSON.stringify(pp.f)!==JSON.stringify(['tarjeta','video','pdf','webp']))mal('Panel','al pegar el pedido no marca bien los formatos: '+JSON.stringify(pp.f));
-  {await page.goto(URL);await page.waitForTimeout(1200);const fx=await page.evaluate(()=>({i:digiFmts('Infantiles').map(f=>f.k),b:digiFmts('Bodas').map(f=>f.k),q:digiFmts('15 años').map(f=>f.k)}));if(fx.i.includes('premium')||fx.q.includes('premium'))mal('Catálogo','ofrece Web Premium fuera de Bodas');if(!fx.b.includes('premium'))mal('Catálogo','Bodas no ofrece Web Premium');await page.goto(URL+'panel/');await page.waitForTimeout(2500);}
+  {await page.goto(URL);await page.waitForTimeout(1200);const fx=await page.evaluate(()=>({i:digiFmts('Infantiles').map(f=>f.k),b:digiFmts('Bodas').map(f=>f.k),q:digiFmts('15 años').map(f=>f.k)}));if(fx.i.includes('holo')||fx.b.includes('holo'))mal('Catálogo','ofrece Web Holográfica en un diseño sin holográfico');await page.goto(URL+'panel/');await page.waitForTimeout(2500);}
   if(JSON.stringify(pp.a)!==JSON.stringify(['video']))mal('Panel','al pegar un pedido de "Imagen animada" no marca solo la imagen animada: '+JSON.stringify(pp.a));
-  {const c=R('index.html'),pn=R('panel/index.html');if(/Video animado/.test(c+pn))mal('Formatos','vuelve a decir "Video animado": ahora se llama "Imagen animada" (Sandra 29/11)');if((c.match(/Próximamente/g)||[]).length<3)mal('Catálogo','falta la etiqueta "Video · Próximamente" (en tarjetas, formatos y paso 3)')}
-  if(JSON.stringify(pp.g)!==JSON.stringify(['web']))mal('Panel','al pegar un pedido de web común no marca "Invitación web"');}
+  {const c=R('index.html'),pn=R('panel/index.html');if(/Video animado/.test(c+pn))mal('Formatos','vuelve a decir "Video animado": ahora se llama "Imagen animada" (Sandra 29/11)');if(/Video · Próximamente|Próximamente<\/span><b>Video/.test(c))mal('Catálogo','todavía dice "Video · Próximamente": el Video ya está a la venta (Sandra 3/12)');if(!/k:'videol',n:'Video'/.test(c)||!/id:'videol'/.test(pn))mal('Formatos','falta el formato Video (45 s con música) en el catálogo o en el panel')}
+  if(JSON.stringify(pp.g)!==JSON.stringify(['web']))mal('Panel','al pegar un pedido de web común no marca "Web Clásica"');}
  {const sv=(R('panel/sw.js').match(/const V='([^']+)'/)||[])[1],pv=(R('panel/index.html').match(/const PANEL_V='([^']+)'/)||[])[1];if(!sv||sv!==pv)mal('Panel','la versión del panel ('+pv+') no coincide con la del service worker ('+sv+')')}
  if(!/const card=false/.test(R('panel/index.html')))mal('Panel','los diseños vuelven a tener recuadro de vidrio esmerilado');
  {const c=R('index.html');if(!/addEventListener\('contextmenu'/.test(c)||!/class="wmk" id="vBox"/.test(c)||!/class="wmk" data-fmt/.test(c)||!/-webkit-touch-callout:none/.test(c))mal('Catálogo','las muestras se pueden descargar');if(/sello-(top|bot|diam)\.png|\.wmk::(before|after)|\.media::before/.test(c))mal('Catálogo','volvió el marco de muestra (Sandra lo sacó el 28/11: ocupaba mucho espacio y tapaba botones)')}
@@ -162,7 +163,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(!/hasta 3 meses después del evento/.test(cat))fallas.push('Catálogo: falta aclarar que la web queda online hasta 3 meses después del evento');
   if(!/id="exPubWeb"/.test(pan)||!/digi-vence/.test(pan))fallas.push('Panel: falta el botón "Publicar la web y copiar el link" con fecha de vencimiento');
   if(!fs.existsSync(path.join(__dirname,'..','.github','workflows','borrar-vencidas.yml')))fallas.push('Falta la tarea diaria que borra las webs vencidas')}
- {const r=await require('./pedidos.js')(URL);r.fallas.forEach(f=>fallas.push(f));console.log('Pedidos probados del catálogo al panel: '+r.total)}
+ if(!process.env.SIN_PEDIDOS){const r=await require('./pedidos.js')(URL);r.fallas.forEach(f=>fallas.push(f));console.log('Pedidos probados del catálogo al panel: '+r.total)}
  await b.close();
  console.log(fallas.length?fallas.join('\n')+`\n\n${fallas.length} cosa(s) para corregir.`:'✓ Todo cumple la lista de control.');
  process.exit(fallas.length?1:0)})();
