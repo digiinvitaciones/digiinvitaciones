@@ -82,7 +82,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
  {const sv=(R('panel/sw.js').match(/const V='([^']+)'/)||[])[1],pv=(R('panel/index.html').match(/const PANEL_V='([^']+)'/)||[])[1];if(!sv||sv!==pv)mal('Panel','la versión del panel ('+pv+') no coincide con la del service worker ('+sv+')')}
  if(!/const card=false/.test(R('panel/index.html')))mal('Panel','los diseños vuelven a tener recuadro de vidrio esmerilado');
  {const c=R('index.html');if(!/addEventListener\('contextmenu'/.test(c)||!/class="wmk" id="vBox"/.test(c)||!/class="wmk" data-fmt/.test(c)||!/-webkit-touch-callout:none/.test(c))mal('Catálogo','las muestras se pueden descargar');if(/sello-(top|bot|diam)\.png|\.wmk::(before|after)|\.media::before/.test(c))mal('Catálogo','volvió el marco de muestra (Sandra lo sacó el 28/11: ocupaba mucho espacio y tapaba botones)')}
- // ---------- NUNCA "San Juan" (Sandra 4/12: se vende 100% online a todo el país) ----------
+ // ---------- NUNCA la provincia de origen (Sandra 4/12: se vende 100% online a todo el país) ----------
  {const SJ=new RegExp('San'+'[\\s+_-]*(%20)?'+'Juan','i');const walk=d=>fs.readdirSync(path.join(ROOT,d),{withFileTypes:true}).flatMap(e=>{const r=d?d+'/'+e.name:e.name;if(e.isDirectory())return /^(\.git|node_modules|i)$/.test(r)?[]:walk(r);return /\.(html|js|json|md|txt|css)$/.test(e.name)?[r]:[]});
   for(const f of walk(''))if(SJ.test(R(f).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g,'')))mal(f,'dice "'+'San'+' Juan'+'" (usar dirección neutra sin ciudad, ej. Av. Libertador 1234)')}
  // ---------- archivos: dorado, Floot, padres ----------
