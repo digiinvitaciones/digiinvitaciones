@@ -7,7 +7,7 @@ const {chromium}=require('playwright');const fs=require('fs');const {spawn}=requ
 const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:900}});
 if(url==='local'){const R=require('path').resolve(repo);await p.route('http://local/**',r=>{const u=new URL(r.request().url());let f=R+decodeURIComponent(u.pathname);if(f.endsWith('/'))f+='index.html';if(fs.existsSync(f))r.fulfill({path:f});else r.fulfill({status:404,body:''})});url='http://local/panel/'}
 await p.goto(url,{waitUntil:'networkidle'});await p.waitForTimeout(1500);
-await p.evaluate(async()=>{await document.fonts.ready;await Promise.all(['Great Vibes','Fredoka','Cormorant Garamond','Montserrat','Allura','Playfair Display'].map(f=>document.fonts.load('40px "'+f+'"').catch(()=>0)));
+await p.evaluate(async()=>{await document.fonts.ready;await Promise.all(['Great Vibes','Pinyon Script','Fredoka','Cormorant Garamond','Montserrat','Allura','Playfair Display'].map(f=>document.fonts.load('40px "'+f+'"').catch(()=>0)));
  window.__WM='soft';window.__CAP={};window.download=async(blob,name)=>{window.__CAP.blob=blob;window.__CAP.name=name};
  const O=window.jspdf.jsPDF;window.jspdf={...window.jspdf,jsPDF:function(...a){const q=new O(...a);const oa=q.addImage.bind(q);q.addImage=(d,...r)=>{(window.__CAP.pdfimgs=window.__CAP.pdfimgs||[]).push(d);return oa(d,...r)};return q}}});
 const ids=only.length?only:await p.evaluate(()=>TEMPLATES.map(t=>t.id));
