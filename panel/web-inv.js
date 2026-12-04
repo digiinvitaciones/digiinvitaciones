@@ -6,6 +6,7 @@ const WEBS=[
  {id:'w-bautismo-i-lila',ev:'Bautismo',name:'Bautismo I · lila',dir:'bautismo-i',pal:'lavanda',pair:'bau-paloma-lila',cover:'bautismo-i-lila.jpg',fill:'bautismo'},
  {id:'w-bodas-saten',ev:'Bodas',name:'Satén',dir:'bodas-saten',pair:'boda-saten-verde',cover:'bodas-saten.jpg',fill:'saten'},
  {id:'w-xv-holografica',ev:'15 años',name:'XV Holográfica',dir:'xv-holografica',pair:'xv-holo',cover:'t-xv-holo.jpg',fill:'holo',holo:1},
+ {id:'w-xv-mariposas-360',ev:'15 años',name:'XV Mariposas 360°',dir:'xv-mariposas-360',pair:'xv-mariposas',cover:'t-xv-mariposas.jpg',fill:'mariposas'},
  {id:'w-xv-medianoche',ev:'15 años',name:'XV Medianoche',dir:'xv-medianoche',pair:'xv-medianoche',cover:'xv-medianoche.jpg',fill:'xv'},
  {id:'w-baby-ii',ev:'Baby shower',name:'Baby shower II',dir:'baby-shower-ii',pair:'baby-ciguena',cover:'baby-shower-ii.jpg',fill:'baby'},
  {id:'w-baby-iii',ev:'Baby shower',name:'Baby shower III',dir:'baby-shower-iii',pair:'baby-globo',cover:'baby-shower-iii.jpg',fill:'baby'},
@@ -110,6 +111,22 @@ comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';co
   h=h.replace(/(var EV=\{[\s\S]*?\};)/,(m)=>m+'\nObject.assign(EV,'+JSON.stringify(o).replace(/</g,'\\u003c')+');');
   if(!d.alias)h=sectionWith(h,'Tu presencia es mi mejor regalo');
   h=sectionWith(h,'Cómo será la noche');return hideCss(h,'#pbtn,#pnl{display:none!important}')},
+ mariposas(h,d){const D=wDate(d);const nom=d.nombre||'',hora=d.hora||'20:00';
+  const hf=d.horaFin||(String(((+hora.split(':')[0]||0)+6)%24).padStart(2,'0')+':'+(hora.split(':')[1]||'00'));
+  const lug=d.lugar||'',dir=d.direccion||'';
+  const i=h.indexOf('<script>\nconst WA=');let A=i<0?h:h.slice(0,i),B=i<0?'':h.slice(i);
+  /* botones de calendario y mapa */
+  if(D){const ini=new Date(d.fecha+'T'+hora+':00-03:00'),fin=new Date(ini.getTime()+(((+hf.split(':')[0])*60+ +hf.split(':')[1])-((+hora.split(':')[0])*60+ +hora.split(':')[1])+1440)%1440*60000||21600000);const f=x=>x.toISOString().replace(/[-:]|\.\d{3}/g,'');
+   A=A.replace(/href="https:\/\/calendar\.google\.com[^"]*"/,()=>'href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Mis XV años - '+nom)+'&dates='+f(ini)+'/'+f(fin)+'&location='+encodeURIComponent([lug,dir].filter(Boolean).join(', '))+'"')}
+  A=A.replace(/href="https:\/\/www\.google\.com\/maps[^"]*"/,()=>'href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([lug,dir].filter(Boolean).join(', '))+'"');
+  if(D){A=rep(A,'Sábado 20 de marzo',hesc(cap(D.dia)+' '+D.n+' de '+D.mes),true);A=rep(A,'20 · 03 · 2027',D.dd+' · '+D.mm+' · '+D.y,true);A=rep(A,'XV · Valentina · 2027','XV · Valentina · '+D.y);A=rep(A,'20 de marzo',hesc(D.n+' de '+D.mes),true)}
+  A=rep(A,'Desde las 20:00 hs a las 02:00 hs',hesc('Desde las '+hora+' hs a las '+hf+' hs'));A=rep(A,'20:00 a 02:00 hs',hesc(hora+' a '+hf+' hs'),true);
+  A=rep(A,'Salón Los Jardines',hesc(lug),true);A=rep(A,'Av. Libertador 1234',hesc(dir),true);A=rep(A,'Valentina',hesc(nom),true);
+  const bt=s=>String(s).replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$\{/g,'\\${');
+  B=rep(B,'const WA="5492640000000";','const WA='+jsq(String(d.wa||'').replace(/\D/g,''))+';');
+  if(D){B=rep(B,'new Date("2027-03-20T20:00:00-03:00")','new Date('+jsq(d.fecha+'T'+hora+':00-03:00')+')');B=rep(B,'el 20 de marzo','el '+bt(D.n+' de '+D.mes),true)}
+  B=rep(B,'Valentina',bt(nom),true);
+  return A+B},
  holo(h,d){const o={name:d.nombre||'',date:d.fecha||'',time:d.hora||'',place:d.lugar||'',address:d.direccion||'',alias:d.alias||'',wa:d.wa||'',frase:d.frase||'',dress:d.dress||'',prog:d.programa||''};
   return h.replace(/(var EV=\{[^\n]*\};)/,(m)=>m+'\nObject.assign(EV,'+JSON.stringify(o).replace(/</g,'\\u003c')+');')},
  bloques(h,d){const I=infD(d);const o={nombre:I.nom.toUpperCase(),fecha:d.fecha||'',lugar:I.lugar,dir:I.dir,alias:I.alias?I.alias.toUpperCase():''};if(I.dress)o.vest=I.dress;

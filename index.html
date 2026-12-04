@@ -551,6 +551,7 @@ var DISENOS=[
  {ev:'15 años',tipo:'tarjeta',n:'Carruaje de cristal',d:'Carruaje de cuento en noche azul',img:'img/t-xv-carruaje.jpg'},
  {ev:'15 años',tipo:'tarjeta',n:'Trono de la quinceañera',d:'Sillón dorado con rosas y luces',img:'img/t-xv-trono.jpg'},
  {ev:'15 años',tipo:'tarjeta',n:'Corona de princesa',d:'Violeta y dorado con corona de diamantes',img:'img/t-xv-corona.jpg'},
+ {ev:'15 años',tipo:'web',n:'Mariposas 360°',d:'Mariposas plateadas, tarjeta 3D que gira 360° y fuegos artificiales',img:'img/t-xv-mariposas.jpg',demo:'demos/xv-mariposas-360/'},
  {ev:'15 años',tipo:'web',last:true,n:'XV Medianoche',d:'Tarjeta holográfica y reloj de las 00:00',img:'img/t-xv-medianoche.jpg',demo:'demos/xv-medianoche/'},
  {ev:'15 años',tipo:'tarjeta',n:'Noche azul',d:'JPG, imagen animada, PDF y web',img:'img/t-xv-medianoche.jpg'},
  {ev:'15 años',tipo:'tarjeta',n:'Bordó y oro',d:'JPG, imagen animada, PDF y web',img:'img/t-xv-bordo.jpg'},
@@ -621,7 +622,7 @@ function want(d,sel){var code=codDe(d)||intCod(d);
  var t=0;var names=FORMATOS.filter(function(f){return sel&&sel.indexOf(f.k)>=0}).map(function(f){t+=pr(d.ev,f.k)[1];return f.n});
  return wa('¡Hola! Me gusta el diseño "'+d.n+'" de '+d.ev+(code?' (código '+code+')':'')+'.\nLo quiero en: '+(names.length?names.join(', ')+'\nTotal: '+money(t):'(imagen / animada / PDF / web)')+'\n¿Me pasás el formulario?')}
 var list=[];
-var DEMO_PAIR={'xv-holografica':'xv-holo','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','infantiles-vi-gamer':'web-gamer','bautismo-i':'bau-i-web','comunion':'web-comunion','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};window.digiPair=DEMO_PAIR;
+var DEMO_PAIR={'xv-holografica':'xv-holo','xv-mariposas-360':'xv-mariposas','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','infantiles-vi-gamer':'web-gamer','bautismo-i':'bau-i-web','comunion':'web-comunion','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};window.digiPair=DEMO_PAIR;
 function tplOf(d){var m=/img\/t-([a-z0-9-]+)\.jpg/.exec(d.img);if(m)return m[1];m=d.demo&&/demos\/([a-z0-9-]+)/.exec(d.demo);return m?DEMO_PAIR[m[1]]:''}
 function card(d){var i=list.push(d)-1;
   return '<article class="card">'+
