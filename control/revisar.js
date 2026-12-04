@@ -84,7 +84,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
  {const c=R('index.html');if(!/addEventListener\('contextmenu'/.test(c)||!/class="wmk" id="vBox"/.test(c)||!/class="wmk" data-fmt/.test(c)||!/-webkit-touch-callout:none/.test(c))mal('Catálogo','las muestras se pueden descargar');if(/sello-(top|bot|diam)\.png|\.wmk::(before|after)|\.media::before/.test(c))mal('Catálogo','volvió el marco de muestra (Sandra lo sacó el 28/11: ocupaba mucho espacio y tapaba botones)')}
  // ---------- NUNCA "San Juan" (Sandra 4/12: se vende 100% online a todo el país) ----------
  {const SJ=new RegExp('San'+'[\\s+_-]*(%20)?'+'Juan','i');const walk=d=>fs.readdirSync(path.join(ROOT,d),{withFileTypes:true}).flatMap(e=>{const r=d?d+'/'+e.name:e.name;if(e.isDirectory())return /^(\.git|node_modules|i)$/.test(r)?[]:walk(r);return /\.(html|js|json|md|txt|css)$/.test(e.name)?[r]:[]});
-  for(const f of walk(''))if(SJ.test(R(f).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g,'')))mal(f,'dice "San Juan" (usar dirección neutra sin ciudad, ej. Av. Libertador 1234)')}
+  for(const f of walk(''))if(SJ.test(R(f).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g,'')))mal(f,'dice "'+'San'+' Juan'+'" (usar dirección neutra sin ciudad, ej. Av. Libertador 1234)')}
  // ---------- archivos: dorado, Floot, padres ----------
  const html=['index.html','panel/index.html','panel/web-inv.js',...fs.readdirSync(path.join(ROOT,'demos')).map(d=>'demos/'+d+'/index.html'),...fs.readdirSync(path.join(ROOT,'muestras/d')).filter(f=>f.endsWith('.html')).map(f=>'muestras/d/'+f)];
  for(const f of html){const s=R(f).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g,'');
