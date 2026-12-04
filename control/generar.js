@@ -41,7 +41,7 @@ for(const id of ids){
  for(let f=0;f<300;f++){const buf=await b64(f=>{const c=window.__V,x=c.getContext('2d'),t=f/30,S=540/W;x.setTransform(S,0,0,S,0,0);x.clearRect(0,0,W,H);render(x,curTpl(),state.data,t);sparkles(x,t,curTpl());return c.toDataURL('image/jpeg',.9)},f);if(!ff.stdin.write(buf))await new Promise(ok=>ff.stdin.once('drain',ok))}
  ff.stdin.end();await fin}
  // Video (formato aparte desde el 3/12, aprobado por Sandra): ~45 s con las escenas del PDF y piano suave (panel/musica-video.m4a)
- const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-i',`${repo}/panel/musica-video.m4a`,'-map','0:v','-map','1:a','-c:v','libx264','-pix_fmt','yuv420p','-preset','medium','-crf','27','-c:a','copy','-shortest','-movflags','+faststart',`${repo}/muestras/d/${id}-video.mp4`]);
+ const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-i',`${repo}/panel/${/^inf-/.test(id)?'musica-cumple':'musica-video'}.m4a`,'-map','0:v','-map','1:a','-c:v','libx264','-pix_fmt','yuv420p','-preset','medium','-crf','27','-c:a','copy','-shortest','-movflags','+faststart',`${repo}/muestras/d/${id}-video.mp4`]);
  const fin=new Promise(ok=>ff.on('close',ok));
  const NF=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=540;c.height=960;window.__V=c;window.__E=videoEscenas(curTpl(),state.data);return Math.ceil(window.__E.total*30)});
  for(let f=0;f<NF;f++){const buf=await b64(f=>{const c=window.__V,x=c.getContext('2d'),S=540/W;x.setTransform(S,0,0,S,0,0);videoFrame(x,window.__E,f/30);return c.toDataURL('image/jpeg',.9)},f);if(!ff.stdin.write(buf))await new Promise(ok=>ff.stdin.once('drain',ok))}
