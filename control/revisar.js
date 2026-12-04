@@ -44,7 +44,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
     if(!await m.evaluate(()=>{const v=k=>document.querySelector('#pform [data-f="'+k+'"]').value;return v('frase')&&v('dress')&&document.querySelector('[data-f=alias]').closest('.fOptB').hidden}))mal('Recorrido','el formulario no sugiere frase/vestimenta o el alias no arranca oculto');
     const f=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
     await m.evaluate(f=>{const set=(k,v)=>{const i=document.querySelector('#pform [data-f="'+k+'"]');if(!i||i.offsetParent===null&&i.type!=='checkbox')return;if(i.type==='checkbox')i.checked=v;else if(i.tagName==='SELECT'){i.selectedIndex=Math.max(1,i.selectedIndex)}else i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))};
-     set('cnombre','Prueba Robot');set('ctel','2645551234');set('ciudad','San Juan');set('origen','x');set('nombre','Francesco');set('edad','8');set('fecha',f);set('hora','18:00');set('lugar','Salón Prueba');set('direccion','Calle 123');set('acepto',true)},f);
+     set('cnombre','Prueba Robot');set('ctel','2645551234');set('ciudad','Córdoba');set('origen','x');set('nombre','Francesco');set('edad','8');set('fecha',f);set('hora','18:00');set('lugar','Salón Prueba');set('direccion','Calle 123');set('acepto',true)},f);
     await tap('#fSend');const ab=await m.evaluate(()=>window.__abierto);
     if(!ab.length||!/wa\.me/.test(ab[0])){const msg=await m.evaluate(()=>document.querySelector('#fMsg').innerText);mal('Recorrido','"Enviar mi pedido por WhatsApp" no abre WhatsApp: '+msg.slice(0,200))}}
   }catch(x){mal('Recorrido','se cortó: '+x.message.split('\n')[0])}
@@ -82,11 +82,14 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
  {const sv=(R('panel/sw.js').match(/const V='([^']+)'/)||[])[1],pv=(R('panel/index.html').match(/const PANEL_V='([^']+)'/)||[])[1];if(!sv||sv!==pv)mal('Panel','la versión del panel ('+pv+') no coincide con la del service worker ('+sv+')')}
  if(!/const card=false/.test(R('panel/index.html')))mal('Panel','los diseños vuelven a tener recuadro de vidrio esmerilado');
  {const c=R('index.html');if(!/addEventListener\('contextmenu'/.test(c)||!/class="wmk" id="vBox"/.test(c)||!/class="wmk" data-fmt/.test(c)||!/-webkit-touch-callout:none/.test(c))mal('Catálogo','las muestras se pueden descargar');if(/sello-(top|bot|diam)\.png|\.wmk::(before|after)|\.media::before/.test(c))mal('Catálogo','volvió el marco de muestra (Sandra lo sacó el 28/11: ocupaba mucho espacio y tapaba botones)')}
+ // ---------- NUNCA "San Juan" (Sandra 4/12: se vende 100% online a todo el país) ----------
+ {const SJ=new RegExp('San'+'[\\s+_-]*(%20)?'+'Juan','i');const walk=d=>fs.readdirSync(path.join(ROOT,d),{withFileTypes:true}).flatMap(e=>{const r=d?d+'/'+e.name:e.name;if(e.isDirectory())return /^(\.git|node_modules|i)$/.test(r)?[]:walk(r);return /\.(html|js|json|md|txt|css)$/.test(e.name)?[r]:[]});
+  for(const f of walk(''))if(SJ.test(R(f).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g,'')))mal(f,'dice "San Juan" (usar dirección neutra sin ciudad, ej. Av. Libertador 1234)')}
  // ---------- archivos: dorado, Floot, padres ----------
  const html=['index.html','panel/index.html','panel/web-inv.js',...fs.readdirSync(path.join(ROOT,'demos')).map(d=>'demos/'+d+'/index.html'),...fs.readdirSync(path.join(ROOT,'muestras/d')).filter(f=>f.endsWith('.html')).map(f=>'muestras/d/'+f)];
  for(const f of html){const s=R(f).replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g,'');
   if(COBRE.test(s)&&!/demos\/comunion\//.test(f))mal(f,'usa el dorado cobrizo viejo ('+COBRE.exec(s)[0]+')');
-  if(/Siempre Viva|Calle cualquiera|Cualquier lugar/i.test(s))mal(f,'tiene una dirección de relleno o de una serie (usar Av. Libertador 1234, San Juan)');
+  if(/Siempre Viva|Calle cualquiera|Cualquier lugar/i.test(s))mal(f,'tiene una dirección de relleno o de una serie (usar Av. Libertador 1234)');
   if(/floot/i.test(s)&&!/panel\/index\.html/.test(f))mal(f,'tiene un link o mención a Floot');
   if(PADRES.test(s))mal(f,'tiene nombres de padres');
   const TAL_CUAL=/demos\/(infantiles-vi-gamer|comunion)\//.test(f); // Sandra pidió subirla sin cambiarle nada (28/11)
@@ -152,7 +155,8 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
     const v=await q.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'};
      const t=[...document.querySelectorAll('h1,h2,h3,button,b,span,label')].filter(e=>vis(e)&&/^(Panel editor|Tu cuenta|Aprobá y pagá|Extra · Save the date|EDITAR|Editar)$/.test(e.textContent.trim())).map(e=>e.textContent.trim());
      ['aside#panel','section#panel','#pnl','#pbtn','.tabs','.seg'].forEach(s=>{const e=document.querySelector(s);if(e&&vis(e))t.push(s)});return t});
-    if(v.length)mal('Demo '+d,'se ve el panel editor o datos privados en el catálogo ('+v.slice(0,3).join(', ')+')')}}
+    if(v.length)mal('Demo '+d,'se ve el panel editor o datos privados en el catálogo ('+v.slice(0,3).join(', ')+')')
+    if(await q.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))mal('Demo '+d,'se corre de costado (barra lateral) en '+(q===p?'celular':'computadora'))}}
   await p.close();await p2.close()}
  {const f=await require('./webs-infantiles.js')(URL);f.forEach(x=>fallas.push(x))}
  {const f=await require('./programa.js')(URL);f.forEach(x=>fallas.push(x))}
