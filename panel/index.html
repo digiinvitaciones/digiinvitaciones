@@ -1312,6 +1312,11 @@ body.${kind} .wrap>section{background:none!important;-webkit-backdrop-filter:non
 body.${kind} .card{box-shadow:0 20px 50px ${dark?'rgba(0,0,0,.45)':al(a,.25)}}
 body.${kind} .end .nm2{background:linear-gradient(110deg,${acc},${G} 55%,${acc});-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 body.${kind} footer a{border-bottom-color:${acc}}`;
+  // metal según la paleta: plateado en portadas frías (azul, lila), dorado en el resto
+  const hue=(()=>{const n=parseInt(a.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,bb=(n&255)/255,mx=Math.max(r,g,bb),mn=Math.min(r,g,bb),dd=mx-mn;if(!dd)return 0;let h=mx===r?((g-bb)/dd)%6:mx===g?(bb-r)/dd+2:(r-g)/dd+4;return (h*60+360)%360})();
+  const plata=dark&&hue>185&&hue<290;
+  const M=plata?(dark?'linear-gradient(110deg,#9aa3ad,#f4f6f8 40%,#c3cad2 55%,#ffffff 65%,#8e97a1)':'linear-gradient(110deg,#5d6670,#a9b2bc 40%,#e9edf1 55%,#9aa3ad 70%,#4f5861)'):(dark?'linear-gradient(110deg,#b8913f,#f6dc94 40%,#d6ae5a 55%,#f3d58c 65%,#b38a3a)':'linear-gradient(110deg,#86661f,#b8913f 35%,#f0d48a 52%,#b38a3a 68%,#96762b)');
+  const MC=plata?'#b9c1ca':'#cfa352';
   if(kind==='boda')return comun+`
 /* ===== boda editorial: capítulos numerados, serif fina, sin tarjetas ===== */
 body.boda{counter-reset:cap}
@@ -1337,7 +1342,25 @@ body.boda .st::before{width:9px;height:9px;left:-27px;top:16px;border-radius:0;r
 body.boda .st b{font:italic 500 24px "Cormorant Garamond",serif;background:none;color:${txt};-webkit-text-fill-color:${txt}}
 body.boda .box,body.boda .acc details{border:1px solid ${al(a,.5)};border-radius:2px;background:${dark?'rgba(0,0,0,.25)':'rgba(255,255,255,.7)'};box-shadow:none}
 body.boda .acc input,body.boda .acc select,body.boda .acc textarea,body.boda .opt2 label{border:1px solid ${al(a,.45)};border-radius:2px}
-body.boda .opt2 label:has(input:checked){background:var(--ac);color:${dark?'#111':'#fff'}}`;
+body.boda .opt2 label:has(input:checked){background:var(--ac);color:${dark?'#111':'#fff'}}
+/* 4/12 Sandra: más lujo. Letras en metal (dorado o plata según paleta), marco doble de papelería fina, monograma */
+body.boda .wrap>section{margin:6vh 16px!important;padding:46px 24px 40px!important;border:1px solid ${MC}!important;outline:1px solid ${al(MC,.5)};outline-offset:-10px;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,${dark?'.10':'.35'}) 50%,transparent 65%),${dark?'rgba(6,10,14,.34)':'rgba(255,253,249,.36)'}!important;background-size:250% 100%,auto!important;animation:bodab 7s ease-in-out infinite;-webkit-backdrop-filter:blur(10px) saturate(1.15)!important;backdrop-filter:blur(10px) saturate(1.15)!important;box-shadow:0 18px 50px ${dark?'rgba(0,0,0,.35)':al(a,.18)}}
+@keyframes bodab{0%{background-position:130% 0}60%,100%{background-position:-130% 0}}
+body.boda .wrap>section::after{top:-8px;width:15px;height:15px;margin-left:-8px;background:${M};box-shadow:0 0 0 4px ${dark?'#0b0f12':bg}}
+body.boda .wrap>section::before{background:${M};-webkit-background-clip:text;background-clip:text;color:transparent;font-size:17px}
+body.boda h2{background:${M}!important;background-size:200% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;font-size:44px!important;padding:4px 10px;animation:shine 6s ease-in-out infinite}
+body.boda .k{color:${dark?MC:'#6b5a3a'}}
+body.boda .line{width:140px;height:1px;background:${M};position:relative;overflow:visible}body.boda .line::after{content:"";position:absolute;left:50%;top:-3px;width:7px;height:7px;margin-left:-3.5px;rotate:45deg;background:${M}}
+body.boda .ring b{background:${M};-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:400}
+body.boda .ring{border-left-color:${al(MC,.6)}}body.boda .ring span{color:${dark?MC:'#6b5a3a'}}
+body.boda .btn,body.boda #open{background:${M};color:${plata?'#1d2228':'#2a1d0c'};border:0;box-shadow:0 6px 18px ${al(MC,.35)}}
+body.boda .btn.out{background:transparent;color:${MC};border:1px solid ${MC}}
+body.boda .cal i.hit::before{border-color:${MC};box-shadow:0 0 0 3px ${al(MC,.25)}}body.boda .cal i.hit b{color:${MC}}
+body.boda .st b{background:${M};-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.boda .st::before{border-color:${MC}}body.boda .st.on::before{background:${M}}body.boda .tl .fill{background:${M}}
+body.boda .box,body.boda .acc details{border-color:${MC}}
+body.boda .end .nm2{background:${M};-webkit-background-clip:text;background-clip:text}
+`;
   const wrapCard=(bgc,extra)=>`
 body.${kind} .wrap>section{padding-left:16px;padding-right:16px}
 body.${kind} .wrap>section>.kc{position:relative;padding:38px 20px 32px;${bgc}${extra}}`;
@@ -1963,7 +1986,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v56';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v57';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
