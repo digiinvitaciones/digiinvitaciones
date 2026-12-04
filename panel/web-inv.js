@@ -66,9 +66,9 @@ const FILLS={
   if(!P.padres&&!P.padrinos)h=sectionWith(h,'Sus padres y padrinos');else{if(!P.padres)css+='.pp .cardw:first-child{display:none}';if(!P.padrinos)css+='.pp .cardw:last-child{display:none}'}
   const fecha=D?cap(D.dia)+' '+D.n+' de '+D.mes:'';
   h=rep(h,'<div class="t">Sábado 16 de enero · 15:00 hs</div>','<div class="t">'+hesc(fecha+(d.hora?' · '+d.hora+' hs':''))+'</div>');
-  h=rep(h,'<h3>Parroquia Nuestra Señora</h3>','<h3>'+hesc(d.lugar)+'</h3>');h=rep(h,'<p>Av. San Martín 1234, San Juan</p>','<p>'+hesc(d.direccion)+'</p>');
-  h=rep(h,'Parroquia Nuestra Señora, Av. San Martín 1234, San Juan',hesc([d.lugar,d.direccion].filter(Boolean).join(', ')),true);
-  if(d.lugar2){h=rep(h,'<div class="t">Sábado 16 de enero · 17:00 hs</div>','<div class="t">'+hesc(fecha+(d.hora2?' · '+d.hora2+' hs':''))+'</div>');h=rep(h,'<h3>Salón Los Jardines</h3>','<h3>'+hesc(d.lugar2)+'</h3>');h=rep(h,'<p>Calle Las Rosas 567, San Juan</p>','<p>'+hesc(d.direccion2)+'</p>');h=rep(h,'Salón Los Jardines, Calle Las Rosas 567, San Juan',hesc([d.lugar2,d.direccion2].filter(Boolean).join(', ')),true)}
+  h=rep(h,'<h3>Parroquia Nuestra Señora</h3>','<h3>'+hesc(d.lugar)+'</h3>');h=rep(h,'<p>Av. San Martín 1234</p>','<p>'+hesc(d.direccion)+'</p>');
+  h=rep(h,'Parroquia Nuestra Señora, Av. San Martín 1234',hesc([d.lugar,d.direccion].filter(Boolean).join(', ')),true);
+  if(d.lugar2){h=rep(h,'<div class="t">Sábado 16 de enero · 17:00 hs</div>','<div class="t">'+hesc(fecha+(d.hora2?' · '+d.hora2+' hs':''))+'</div>');h=rep(h,'<h3>Salón Los Jardines</h3>','<h3>'+hesc(d.lugar2)+'</h3>');h=rep(h,'<p>Calle Las Rosas 567</p>','<p>'+hesc(d.direccion2)+'</p>');h=rep(h,'Salón Los Jardines, Calle Las Rosas 567',hesc([d.lugar2,d.direccion2].filter(Boolean).join(', ')),true)}
   else{h=rep(h,'<div class="rev" style="margin-top:40px"><h2>La celebración</h2></div>','');css+='#cel{display:none!important}'}
   const i=h.indexOf('<div class="tl">');if(i>=0){const e=h.indexOf('</section>',i);const it=[[d.hora,'Ceremonia de Bautismo']];if(d.lugar2)it.push([d.hora2||'','Celebración en '+d.lugar2]);h=h.slice(0,i)+'<div class="tl">'+it.filter(x=>x[0]).map(x=>'<div class="it"><i class="dot"></i><div class="hr gd">'+hesc(x[0])+'</div><div class="tx">'+hesc(x[1])+'</div></div>').join('')+'</div>\n  </div>\n'+h.slice(e)}
   if(d.alias)h=rep(h,'id="alias">nombre.bautismo<','id="alias">'+hesc(d.alias)+'<');else{const a=h.indexOf('<!-- REGALOS -->'),b=h.indexOf('<!-- CONFIRMACIÓN -->');if(a>0&&b>a)h=h.slice(0,a)+h.slice(b)}
@@ -88,9 +88,9 @@ comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';co
   if(!P.padres&&!P.padrinos)h=sectionWith(h,'Mis padres y padrinos');else{if(!P.padres)css+='.pp .cardw:first-child{display:none}';if(!P.padrinos)css+='.pp .cardw:last-child{display:none}'}
   h=sectionWith(h,'Mis recuerdos');
   h=rep(h,'<div class="t">Sábado 7 de noviembre · 10:00 hs</div>','<div class="t">'+hesc(fecha+(hora?' · '+hora+' hs':''))+'</div>');
-  h=rep(h,'<h3>Parroquia San José</h3>','<h3>'+hesc(d.lugar)+'</h3>');h=rep(h,'<p>Av. Libertador 2450, San Juan</p>','<p>'+hesc(d.direccion)+'</p>');
-  h=rep(h,'Parroquia San José, Av. Libertador 2450, San Juan',hesc([d.lugar,d.direccion].filter(Boolean).join(', ')),true);
-  if(d.lugar2){h=rep(h,'<div class="t">Sábado 7 de noviembre · 12:30 hs</div>','<div class="t">'+hesc(fecha+(d.hora2?' · '+d.hora2+' hs':''))+'</div>');h=rep(h,'<h3>Salón Jardín de Luz</h3>','<h3>'+hesc(d.lugar2)+'</h3>');h=rep(h,'<p>Calle Las Acacias 780, San Juan</p>','<p>'+hesc(d.direccion2)+'</p>');h=rep(h,'Salón Jardín de Luz, Calle Las Acacias 780, San Juan',hesc([d.lugar2,d.direccion2].filter(Boolean).join(', ')),true)}
+  h=rep(h,'<h3>Parroquia San José</h3>','<h3>'+hesc(d.lugar)+'</h3>');h=rep(h,'<p>Av. Libertador 2450</p>','<p>'+hesc(d.direccion)+'</p>');
+  h=rep(h,'Parroquia San José, Av. Libertador 2450',hesc([d.lugar,d.direccion].filter(Boolean).join(', ')),true);
+  if(d.lugar2){h=rep(h,'<div class="t">Sábado 7 de noviembre · 12:30 hs</div>','<div class="t">'+hesc(fecha+(d.hora2?' · '+d.hora2+' hs':''))+'</div>');h=rep(h,'<h3>Salón Jardín de Luz</h3>','<h3>'+hesc(d.lugar2)+'</h3>');h=rep(h,'<p>Calle Las Acacias 780</p>','<p>'+hesc(d.direccion2)+'</p>');h=rep(h,'Salón Jardín de Luz, Calle Las Acacias 780',hesc([d.lugar2,d.direccion2].filter(Boolean).join(', ')),true)}
   else{const a=h.indexOf('<div class="rev" style="margin-top:46px"><h2>La celebración</h2>'),b=h.indexOf('<div class="rev" style="margin-top:20px">');if(a>0&&b>a)h=h.slice(0,a)+h.slice(b)}
   if(d.frase)h=h.replace(/(<p class="q">)[^<]*(<\/p>)/,(m,a,b)=>a+'“'+hesc(d.frase)+'”'+b);
   if(d.alias)h=rep(h,'id="alias">nombre.comunion<','id="alias">'+hesc(d.alias)+'<');else{const a=h.indexOf('<!-- REGALOS -->'),b=h.indexOf('<!-- CONFIRMACIÓN -->');if(a>0&&b>a)h=h.slice(0,a)+h.slice(b)}
@@ -154,9 +154,9 @@ comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';co
    h=rep(h,'sáb 12/12, de 15 a 18 h',D.dia.slice(0,3)+' '+D.n+'/'+(+D.mm)+', de '+I.ini+' a '+I.fin+' h',true);
    h=rep(h,'new Date("2026-12-12T15:00:00-03:00")','new Date("'+d.fecha+'T'+I.ini+':00-03:00")');h=rep(h,'new Date("2026-12-12T18:00:00-03:00")','new Date("'+d.fecha+'T'+I.fin+':00-03:00")')}
   h=rep(h,'De 3 a 6 de la tarde',desde);
-  h=rep(h,'<address>Salón El Rancho<br>Av. Libertador 1234, San Juan</address>','<address>'+hesc(I.lugar)+'<br>'+hesc(I.dir)+'</address>');
-  h=rep(h,'place:"Salón El Rancho, Av. Libertador 1234, San Juan"','place:'+JSON.stringify(I.mapa));
-  h=rep(h,'Av.+Libertador+1234%2C+San+Juan',encodeURIComponent(I.mapa).replace(/%20/g,'+'),true);h=rep(h,'Av.%20Libertador%201234%2C%20San%20Juan',encodeURIComponent(I.mapa),true);
+  h=rep(h,'<address>Salón El Rancho<br>Av. Libertador 1234</address>','<address>'+hesc(I.lugar)+'<br>'+hesc(I.dir)+'</address>');
+  h=rep(h,'place:"Salón El Rancho, Av. Libertador 1234"','place:'+JSON.stringify(I.mapa));
+  h=rep(h,'Av.+Libertador+1234',encodeURIComponent(I.mapa).replace(/%20/g,'+'),true);h=rep(h,'Av.%20Libertador%201234',encodeURIComponent(I.mapa),true);
   if(I.wa)h=rep(h,'wa:"5490000000000"','wa:'+JSON.stringify(I.wa));
   if(I.dress)h=rep(h,'¡Sombrero de vaquero bienvenido!',hesc(I.dress));
   return h},
