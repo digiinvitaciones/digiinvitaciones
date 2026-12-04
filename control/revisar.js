@@ -140,7 +140,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
    let tap2=[];if(tap.length){await p.waitForTimeout(1500);tap2=await p.evaluate(fnTap)}const tapF=tap.filter(t=>tap2.includes(t));
    if(tapF.length){mal(w,'el sello de muestra tapa el texto: '+tapF[0]);break}}
   // colores de la web comparados con la tarjeta del catálogo
-  if(cardOf[w]&&EX(cardOf[w])){const sh=[];for(const f of [.2,.5,.8]){await p.evaluate(f=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*f),f);await p.waitForTimeout(900);const fp=path.join(os.tmpdir(),'rv-'+colores.length+'-'+f+'.png');await p.screenshot({path:fp});sh.push(fp)}colores.push({w,card:path.join(ROOT,cardOf[w]),sh})}
+  if(cardOf[w]&&EX(cardOf[w])&&!/xv-mariposas/.test(w)/* web de Sandra con modo claro y oscuro: la tarjeta copia el modo oscuro del celu (4/12) */){const sh=[];for(const f of [.2,.5,.8]){await p.evaluate(f=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*f),f);await p.waitForTimeout(900);const fp=path.join(os.tmpdir(),'rv-'+colores.length+'-'+f+'.png');await p.screenshot({path:fp});sh.push(fp)}colores.push({w,card:path.join(ROOT,cardOf[w]),sh})}
   if(pe.length)mal(w,'error en la página: '+pe[0]);await p.close()}
  // colores: la web tiene que tener la misma paleta que su tarjeta (pedido de Sandra 28/11)
  if(colores.length){const jf=path.join(os.tmpdir(),'rv-colores.json');fs.writeFileSync(jf,JSON.stringify(colores));

@@ -7,7 +7,7 @@ const {chromium}=require('playwright');const fs=require('fs');const {spawn}=requ
 const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:900}});
 if(url==='local'){const R=require('path').resolve(repo);await p.route('http://local/**',r=>{const u=new URL(r.request().url());let f=R+decodeURIComponent(u.pathname);if(f.endsWith('/'))f+='index.html';if(fs.existsSync(f))r.fulfill({path:f});else r.fulfill({status:404,body:''})});url='http://local/panel/'}
 await p.goto(url,{waitUntil:'networkidle'});await p.waitForTimeout(1500);
-await p.evaluate(async()=>{await document.fonts.ready;await Promise.all(['Great Vibes','Fredoka','Cormorant Garamond','Montserrat','Allura','Playfair Display'].map(f=>document.fonts.load('40px "'+f+'"').catch(()=>0)));
+await p.evaluate(async()=>{await document.fonts.ready;await Promise.all(['Great Vibes','Pinyon Script','Fredoka','Cormorant Garamond','Montserrat','Allura','Playfair Display'].map(f=>document.fonts.load('40px "'+f+'"').catch(()=>0)));
  window.__WM='soft';window.__CAP={};window.download=async(blob,name)=>{window.__CAP.blob=blob;window.__CAP.name=name};
  const O=window.jspdf.jsPDF;window.jspdf={...window.jspdf,jsPDF:function(...a){const q=new O(...a);const oa=q.addImage.bind(q);q.addImage=(d,...r)=>{(window.__CAP.pdfimgs=window.__CAP.pdfimgs||[]).push(d);return oa(d,...r)};return q}}});
 const ids=only.length?only:await p.evaluate(()=>TEMPLATES.map(t=>t.id));
@@ -16,7 +16,7 @@ for(const id of ids){
  await p.evaluate(id=>{state.foto=null;state.touched=false;selectTpl(id)},id);
  if(SOLO!=='video'){
  const W=await p.evaluate(()=>{const c=fullCanvas();window.__C=c;window.__CAP.pdfimgs=[];return 1});
- if(!SOLO)fs.writeFileSync(`${repo}/muestras/d/${id}.jpg`,await b64(()=>window.__C.toDataURL('image/jpeg',.88)));
+ if(!SOLO)fs.writeFileSync(`${repo}/muestras/d/${id}.jpg`,await b64(()=>window.__C.toDataURL('image/jpeg',.95)));
  if(!SOLO)fs.writeFileSync(`${repo}/img/t-${id}.jpg`,await b64(()=>{const c=document.createElement('canvas');c.width=540;c.height=960;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(window.__C,0,0,540,960);return c.toDataURL('image/jpeg',.86)}));
  // pdf
  await p.evaluate(()=>exportPdf());
