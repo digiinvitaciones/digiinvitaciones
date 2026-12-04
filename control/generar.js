@@ -16,7 +16,7 @@ for(const id of ids){
  await p.evaluate(id=>{state.foto=null;state.touched=false;selectTpl(id)},id);
  if(SOLO!=='video'){
  const W=await p.evaluate(()=>{const c=fullCanvas();window.__C=c;window.__CAP.pdfimgs=[];return 1});
- if(!SOLO)fs.writeFileSync(`${repo}/muestras/d/${id}.jpg`,await b64(()=>window.__C.toDataURL('image/jpeg',.88)));
+ if(!SOLO)fs.writeFileSync(`${repo}/muestras/d/${id}.jpg`,await b64(()=>window.__C.toDataURL('image/jpeg',.95)));
  if(!SOLO)fs.writeFileSync(`${repo}/img/t-${id}.jpg`,await b64(()=>{const c=document.createElement('canvas');c.width=540;c.height=960;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(window.__C,0,0,540,960);return c.toDataURL('image/jpeg',.86)}));
  // pdf
  await p.evaluate(()=>exportPdf());
