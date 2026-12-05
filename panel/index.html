@@ -1946,7 +1946,7 @@ function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl
   const it=c.items||[],pr=priced();if(!it.length)add(2,'No está marcado qué compra (paso 1).');
   const noVa=it.filter(i=>!pr.find(p=>p.id===i));if(noVa.length)add(2,'Hay formatos marcados que no van con este diseño: '+noVa.map(i=>(SET.products.find(p=>p.id===i)||{n:i}).n).join(', ')+'.',()=>{c.items=c.items.filter(i=>pr.find(p=>p.id===i));renderItems();renderMsg()},'Sacarlos');
   {const m=String($('c_pedido').value||'').match(/total[^\n\d$]*\$?\s*([\d.,]+)/i);if(m&&it.length){const tc=+m[1].replace(/[.,]/g,''),tp=totals().now;if(tc&&tc!==tp)add(1,'El cliente vio un total de '+money(tc)+' y el panel da '+money(tp)+'. Revisá formatos y precios antes de cobrar.')}}
-  if(fin&&!/pagado|entregado/.test(c.estado||''))add(1,'El pedido no está marcado como "Pagado" (paso 5). La entrega final va después del pago del resto.');
+  if(fin&&!/pagado|entregado/.test(c.estado||''))add(1,'El pedido no está marcado como "Pagado" (paso 5). La entrega final va después del pago completo.');
   // invitación: textos
   const nom=(d.nombre||'').trim();
   if(!nom)add(2,'Falta el nombre en la invitación (paso 3).');
