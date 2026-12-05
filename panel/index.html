@@ -105,6 +105,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(214,174,90,.35
 .quote b{font-family:"Cormorant Garamond",serif;font-size:30px;color:#f3d58c;font-variant-numeric:tabular-nums}
 .pedidoRes{font-size:13px;line-height:1.6;margin-top:10px}
 .pedidoRes .ok{color:#9fd8a6}.pedidoRes .no{color:#f0a3a3}
+.ctrlBox{margin:10px auto 0;max-width:520px;font-size:13px}.ctrlBox details{background:rgba(255,255,255,.05);border:1px solid rgba(243,213,140,.25);border-radius:14px;padding:8px 12px}.ctrlBox summary{cursor:pointer;color:#f3e6c4;font-weight:600}.ctrlBox summary b{margin-left:6px;font-weight:600}.ctrlBox ul{list-style:none;margin:8px 0 2px;padding:0;display:flex;flex-direction:column;gap:7px}.ctrlBox li{display:flex;gap:8px;align-items:center;justify-content:space-between;line-height:1.45;padding-left:16px;position:relative}.ctrlBox li:before{content:'●';position:absolute;left:0;top:0}.ctrlBox .c0{color:#9fe0b0}.ctrlBox .c1{color:#f5c76a}.ctrlBox .c2{color:#ff9a9a}.ctrlBox li .btn{flex:none;white-space:nowrap}
 .priceEd{display:grid;gap:8px}
 .priceRow,.priceHead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}.priceHead span{font-size:11px;color:var(--muted);line-height:1.3}.priceRow .pp{display:grid;grid-template-columns:1fr 1fr;gap:4px}.priceRow label{font-size:10px;color:var(--muted)}.priceRow .pp input{padding:8px 6px;font-size:13px}@media(max-width:520px){.priceRow,.priceHead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.priceRow .pn{grid-column:1/-1}.priceHead span:first-child{display:none}}
 .priceRow input{padding:10px;font-size:14px}
@@ -160,6 +161,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     </div>
     <div id="status"></div>
     <div id="webBox"></div>
+    <div id="ctrlBox" class="ctrlBox"></div>
   </section>
 
   <section>
@@ -524,7 +526,7 @@ function setFont(ctx,style,size,fam){ctx.font=`${style} ${Math.round(size)}px ${
 function spacedWidth(ctx,txt,sp){let w=0;for(const ch of txt)w+=ctx.measureText(ch).width;return w+sp*Math.max(0,[...txt].length-1)}
 function drawSpaced(ctx,txt,cx,y,sp){const w=spacedWidth(ctx,txt,sp);let x=cx-w/2;const al=ctx.textAlign;ctx.textAlign='left';for(const ch of txt){ctx.fillText(ch,x,y);x+=ctx.measureText(ch).width+sp}ctx.textAlign=al;return w}
 function goldGrad(ctx,x0,x1,y,stops){const g=ctx.createLinearGradient(x0,y-40,x1,y+40);stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c));return g}
-function fitSize(ctx,txt,style,size,fam,maxW,sp=0){if(txt&&state.data&&txt===state.data.nombre)size*=(+state.data.tamNombre||100)/100;let s=size;for(let i=0;i<40;i++){setFont(ctx,style,s,fam);const w=sp?spacedWidth(ctx,txt,sp*s/size):ctx.measureText(txt).width;if(w<=maxW)break;s*=.95}return s}
+function fitSize(ctx,txt,style,size,fam,maxW,sp=0){if(txt&&state.data&&txt===state.data.nombre)size*=(+state.data.tamNombre||100)/100;let s=size;for(let i=0;i<40;i++){setFont(ctx,style,s,fam);const w=sp?spacedWidth(ctx,txt,sp*s/size):ctx.measureText(txt).width;if(w<=maxW)break;s*=.95}if(txt&&state.data&&txt===state.data.nombre)window.__nomFit=s/size;return s}
 function wrap(ctx,txt,maxW){const words=txt.split(/\s+/);const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
 
 /* ============ estilos con personalidad (look) ============ */
@@ -1936,6 +1938,66 @@ $('armar').onclick=()=>armarPedido(false);
 let armT=null;$('c_pedido').addEventListener('input',()=>{clearTimeout(armT);armT=setTimeout(()=>{const v=$('c_pedido').value;if(v===FORM_TXT||!/\S/.test(v))return;armarPedido(true)},700)});
 $('c_pedido').addEventListener('paste',()=>{clearTimeout(armT);armT=setTimeout(()=>armarPedido(true),150)});
 
+/* ===== Control de datos (5/12, Sandra): revisa TODO antes de la muestra y de la entrega final. Rojo = no deja avanzar ===== */
+function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl()||{},td=t.d||{},hoy=new Date();hoy.setHours(0,0,0,0);
+  const add=(n,txt,fix,fixTxt)=>R.push({n,txt,fix,fixTxt});const fin=fase==='final';
+  const ev=fecha=>{const x=parseDate(fecha);return x&&!isNaN(x)?x:null};
+  const telOk=v=>/^549\d{10}$/.test(pPhone(v));
+  // cliente y pedido
+  if(!(c.nombre||'').trim())add(1,'Falta el nombre del cliente (paso 1).');
+  if(!(c.tel||'').trim())add(1,'Falta el WhatsApp del cliente (paso 1).');else if(!telOk(c.tel))add(2,'El WhatsApp del cliente parece mal escrito: '+c.tel+'. Tiene que tener código de área + número (10 números).');
+  const it=c.items||[],pr=priced();if(!it.length)add(2,'No está marcado qué compra (paso 1).');
+  const noVa=it.filter(i=>!pr.find(p=>p.id===i));if(noVa.length)add(2,'Hay formatos marcados que no van con este diseño: '+noVa.map(i=>(SET.products.find(p=>p.id===i)||{n:i}).n).join(', ')+'.',()=>{c.items=c.items.filter(i=>pr.find(p=>p.id===i));renderItems();renderMsg()},'Sacarlos');
+  {const m=String($('c_pedido').value||'').match(/total[^\n\d$]*\$?\s*([\d.,]+)/i);if(m&&it.length){const tc=+m[1].replace(/[.,]/g,''),tp=totals().now;if(tc&&tc!==tp)add(1,'El cliente vio un total de '+money(tc)+' y el panel da '+money(tp)+'. Revisá formatos y precios antes de cobrar.')}}
+  if(fin&&!/pagado|entregado/.test(c.estado||''))add(1,'El pedido no está marcado como "Pagado" (paso 5). La entrega final va después del pago completo.');
+  // invitación: textos
+  const nom=(d.nombre||'').trim();
+  if(!nom)add(2,'Falta el nombre en la invitación (paso 3).');
+  else{if(/\s{2,}/.test(d.nombre)||d.nombre!==nom)add(1,'El nombre tiene espacios de más.',()=>{d.nombre=nom.replace(/\s{2,}/g,' ')},'Arreglar');
+    if(nom===nom.toLowerCase()||nom===nom.toUpperCase()&&nom.length>3&&/[a-zñ]/i.test(nom)&&t.ev!=='15 años')add(1,'El nombre está todo en '+(nom===nom.toLowerCase()?'minúscula':'mayúscula')+'.',()=>{d.nombre=nom.toLowerCase().replace(/(^|[\s&-])(\p{L})/gu,(a,b,l)=>b+l.toUpperCase()).replace(/\b(Y|De|Del)\b/g,s=>s.toLowerCase())},'Poner mayúscula inicial');
+    if(window.__nomFit&&window.__nomFit<.62)add(1,'El nombre es largo y en la imagen sale muy chiquito. Mirá la vista previa; si hace falta, usá solo los nombres de pila.');}
+  if(/\[|\]|completar|xxx|\.\.\.$/i.test(['nombre','lugar','direccion','titulo','frase','lugar2','direccion2'].map(k=>d[k]||'').join(' ')))add(2,'Quedó un texto sin completar (con [ ], "completar" o "xxx").');
+  // datos de ejemplo que quedaron
+  {const ej=[['nombre','el nombre'],['lugar','el lugar'],['direccion','la dirección'],['wa','el WhatsApp de confirmación'],['alias','el alias'],['programa','el programa'],['lugar2','el lugar de la fiesta']].filter(([k])=>d[k]&&td[k]&&String(d[k]).trim()===String(td[k]).trim()).map(x=>x[1]);if(ej.length)add(2,'Sigue el dato de ejemplo del diseño en '+ej.join(', ')+'. Cambialo por el del cliente o borralo.')}
+  if(d.wa&&/^5491155555555$|^549\d{2}5555/.test(pPhone(d.wa)))add(2,'El WhatsApp de confirmación es el de ejemplo (5555).');
+  // fecha y hora
+  const f=ev(d.fecha);
+  if(!d.fecha)add(2,'Falta la fecha del evento.');
+  else if(f){const dif=(f-hoy)/864e5;const ds=f.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    if(dif<0){const nf=new Date(f);nf.setFullYear(hoy.getFullYear()+(new Date(hoy.getFullYear(),f.getMonth(),f.getDate())<hoy?1:0));add(2,'La fecha ya pasó ('+ds+'). Seguro el cliente puso mal el año.',()=>{d.fecha=nf.getFullYear()+'-'+String(nf.getMonth()+1).padStart(2,'0')+'-'+String(nf.getDate()).padStart(2,'0')},'Pasar a '+nf.getFullYear())}
+    else if(dif>730)add(1,'La fecha es dentro de más de 2 años ('+ds+'). Revisá el año.');
+    else{add(0,'Fecha: '+ds+'. Confirmá con el cliente que el día de la semana es correcto.');if(dif<2)add(1,'El evento es en menos de 2 días: avisale al cliente que la entrega es en 48 hs hábiles.')}}
+  if(!d.hora)add(2,'Falta la hora.');else{const h=+d.hora.split(':')[0];if(h>=1&&h<8)add(1,'La hora es '+d.hora+' (de madrugada). ¿No será '+String(h+12).padStart(2,'0')+':'+d.hora.split(':')[1]+'?',()=>{d.hora=String(h+12).padStart(2,'0')+':'+d.hora.split(':')[1]},'Cambiar a '+(h+12)+' hs')}
+  if(d.hora2&&d.hora&&d.lugar2&&d.hora2<d.hora&&+d.hora2.split(':')[0]>8)add(1,'La fiesta ('+d.hora2+') empieza antes que la ceremonia ('+d.hora+').');
+  if(d.limite){const l=ev(d.limite);if(l&&f&&l>f)add(2,'"Confirmar antes del" es después del evento.');else if(l&&l<hoy)add(1,'"Confirmar antes del" ya pasó.')}
+  // lugar y links
+  if(!(d.lugar||'').trim())add(2,'Falta el lugar.');
+  if(!(d.direccion||'').trim())add(1,'Falta la dirección: el botón del mapa va a buscar solo por el nombre del lugar.');
+  const linkOk=u=>/^https?:\/\/(www\.)?(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.|waze\.com|ul\.waze\.com)/i.test((u||'').trim());
+  if(d.mapa&&!linkOk(d.mapa))add(2,'El link de ubicación no es de Google Maps ni de Waze: '+String(d.mapa).slice(0,60));
+  if(d.mapa2&&!linkOk(d.mapa2))add(2,'El link de ubicación de la fiesta no es de Google Maps ni de Waze.');
+  if(d.lugar2&&!d.hora2)add(1,'Falta la hora de la fiesta.');
+  if(d.fotos&&!/^https:\/\/(photos\.app\.goo\.gl|photos\.google\.com|drive\.google\.com)/i.test(d.fotos.trim()))add(1,'El link del álbum de fotos no es de Google Fotos ni de Drive.');
+  if(!d.wa)add(it.some(i=>/^web|pdf/.test(i))?2:1,'Falta el WhatsApp para confirmar asistencia (lo usan el PDF y la web).');else if(!telOk(d.wa))add(2,'El WhatsApp para confirmar asistencia parece mal escrito: '+d.wa+'.');
+  // evento y diseño
+  if(t.ev==='15 años'&&d.numero&&!/^(xv|15)$/i.test(d.numero.trim()))add(1,'Es un diseño de 15 y el número grande dice "'+d.numero+'".');
+  {const ed=(String($('c_pedido').value||'').match(/edad[^:\n]*:\s*(\d+)/i)||[])[1];if(ed&&d.titulo&&/\d/.test(d.titulo)&&!new RegExp('\\b'+ed+'\\b').test(d.titulo)&&!(ed==='1'&&/primer/i.test(d.titulo)))add(2,'El cliente dijo que cumple '+ed+' y el título dice "'+d.titulo+'".')}
+  if(t.photo&&!state.foto)add(fin?2:1,'Este diseño lleva foto y todavía tiene la de ejemplo. Subí la del cliente (paso 3).');
+  if(state.blank)add(2,'Todavía no hay diseño elegido.');
+  return R}
+function ctrlRender(){const box=$('ctrlBox');if(!box)return;if(state.blank&&!(state.client.nombre||state.client.tel)){box.innerHTML='';return}
+  const R=ctrlCheck(/pagado|entregado/.test(state.client.estado||'')?'final':'muestra');const r=R.filter(x=>x.n===2).length,a=R.filter(x=>x.n===1).length;
+  const head=r?`<b class="c2">● ${r} error${r>1?'es':''}</b>${a?` <b class="c1">● ${a} para revisar</b>`:''}`:a?`<b class="c1">● ${a} para revisar</b>`:'<b class="c0">● Todo en orden</b>';
+  const op=box.querySelector('details')?box.querySelector('details').open:!!r;
+  box.innerHTML=`<details${op?' open':''}><summary>Control de datos: ${head}</summary><ul>${R.sort((x,y)=>y.n-x.n).map((x,i)=>`<li class="c${x.n}"><span>${esc(x.txt)}</span>${x.fix?`<button class="btn small ghost" data-fix="${i}" type="button">${esc(x.fixTxt)}</button>`:''}</li>`).join('')}</ul></details>`;box._R=R}
+let ctrlT=0;function ctrlSoon(){clearTimeout(ctrlT);ctrlT=setTimeout(ctrlRender,350)}
+document.addEventListener('input',ctrlSoon);document.addEventListener('change',ctrlSoon);document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(b){const x=($('ctrlBox')._R||[])[+b.dataset.fix];if(x&&x.fix){x.fix();fillForm();redraw();updateWebUI&&updateWebUI();toast('Arreglado.')}}ctrlSoon()});
+{const _rd=redraw;redraw=function(){_rd();ctrlSoon()}}
+/* antes de la muestra y de la entrega: rojo no deja avanzar; ámbar pide tocar de nuevo */
+let ctrlOk={};function revisar(fase,fn){return()=>{if(state.blank)return fn();const R=ctrlCheck(fase),r=R.filter(x=>x.n===2),a=R.filter(x=>x.n===1);ctrlRender();const box=$('ctrlBox');const show=()=>{const dd=box.querySelector('details');if(dd)dd.open=true;scrollTo({top:Math.max(0,box.getBoundingClientRect().top+scrollY-90),behavior:'smooth'})};
+  if(r.length){show();toast('No se puede '+(fase==='final'?'entregar':'mandar la muestra')+': hay '+r.length+' error'+(r.length>1?'es':'')+'. Mirá el Control de datos.',5000);return}
+  const k=fase+'|'+a.map(x=>x.txt).join('|');if(a.length&&!(ctrlOk[k]>Date.now())){ctrlOk={[k]:Date.now()+15000};show();toast('Hay '+a.length+' cosa'+(a.length>1?'s':'')+' para revisar. Si está bien, tocá el botón otra vez.',5000);return}
+  return fn()}}
 /* mensajes de WhatsApp */
 let msgKind='presupuesto';
 function evTxt(){const t=curTpl();const n=state.data.nombre;const E={'Bodas':'el casamiento','15 años':'la fiesta de 15','18 años':'la fiesta de 18','Infantiles':'el cumpleaños','Primer año':'el primer añito','Cumpleaños':'el cumpleaños','Bautismo':'el bautismo','Baby shower':'el baby shower','Comunión':'la comunión','Navidad':'la Navidad','Año nuevo':'el Año Nuevo','Despedida':'la despedida','Graduación':'la graduación'};const ev=E[t.ev]||('el festejo');return ev+(n?' de '+n:'')}
@@ -1987,15 +2049,15 @@ $('m_add').onclick=async()=>{const file=$('m_file').files[0];if(!file)return toa
 
 /* ============ botones ============ */
 function guard(fn){return async()=>{try{await fn()}catch(e){console.error(e);status('');toast('Algo falló: '+(e.message||e))}}}
-$('exPng').onclick=needDesign(guard(exportPng));$('exPdf').onclick=needDesign(guard(exportPdf));$('exVid').onclick=needDesign(guard(exportVideo));$('exVidL').onclick=needDesign(guard(exportVideoLargo));$('exWeb').onclick=needDesign(guard(()=>state.web?exportWebPremium():exportWeb()));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevBtn3').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
-$('exMuestra').onclick=needDesign(guard(exportMuestra));$('exMuestraPdf').onclick=needDesign(guard(muestraDe(exportPdf)));$('exMuestraVid').onclick=needDesign(guard(muestraDe(exportVideo)));$('exMuestraVidL').onclick=needDesign(guard(muestraDe(exportVideoLargo)));$('exMuestraWeb').onclick=needDesign(guard(()=>publicarWeb(true)));$('exPubWeb').onclick=needDesign(guard(()=>publicarWeb(false)));$('exShare').onclick=needDesign(guard(exportShare));$('shareQuick').onclick=needDesign(guard(exportShare));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
+$('exPng').onclick=needDesign(revisar('final',guard(exportPng)));$('exPdf').onclick=needDesign(revisar('final',guard(exportPdf)));$('exVid').onclick=needDesign(revisar('final',guard(exportVideo)));$('exVidL').onclick=needDesign(revisar('final',guard(exportVideoLargo)));$('exWeb').onclick=needDesign(revisar('final',guard(()=>state.web?exportWebPremium():exportWeb())));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevBtn3').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
+$('exMuestra').onclick=needDesign(revisar('muestra',guard(exportMuestra)));$('exMuestraPdf').onclick=needDesign(revisar('muestra',guard(muestraDe(exportPdf))));$('exMuestraVid').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideo))));$('exMuestraVidL').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideoLargo))));$('exMuestraWeb').onclick=needDesign(revisar('muestra',guard(()=>publicarWeb(true))));$('exPubWeb').onclick=needDesign(revisar('final',guard(()=>publicarWeb(false))));$('exShare').onclick=needDesign(revisar('final',guard(exportShare)));$('shareQuick').onclick=needDesign(revisar('final',guard(exportShare)));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
 $('fab').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').addEventListener('click',()=>{d._user=true});d.addEventListener('toggle',()=>{if(!d.open)return;document.querySelectorAll('details.acc').forEach(o=>{if(o!==d)o.open=false});if(d._user){d._user=false;/* al cerrarse el paso de arriba la página se achica: llevar la vista al paso que se abrió */requestAnimationFrame(()=>{const hd=document.querySelector('header');const y=d.getBoundingClientRect().top+scrollY-((hd&&hd.offsetHeight)||0)-10;scrollTo({top:Math.max(0,y),behavior:'smooth'})})}})});
 
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v69';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v70';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
