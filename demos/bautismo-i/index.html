@@ -258,7 +258,7 @@ h2{max-width:74%;margin-left:auto;margin-right:auto;text-wrap:balance}h2.sc{max-
 </head>
 <body class="lock">
 
-<div id="proto" aria-label="Controles del prototipo">
+<div id="proto" aria-label="Controles del prototipo" style="display:none" hidden>
   <span>PALETA</span>
   <button class="dot on" data-pal="cielo" style="background:#2f78c9" aria-label="Cielo"></button>
   <button class="dot" data-pal="rosa" style="background:#c9568a" aria-label="Rosa"></button>
@@ -448,6 +448,7 @@ var fx=60;
 
 /* paletas */
 $$('#proto .dot').forEach(function(b){b.addEventListener('click',function(){document.documentElement.setAttribute('data-pal',b.dataset.pal);$$('#proto .dot').forEach(function(x){x.classList.toggle('on',x===b)})})});
+(function(){var m=/[?&#]pal=(cielo|rosa|verde|lavanda)/.exec(location.search+location.hash);if(m){var b=document.querySelector('#proto .dot[data-pal="'+m[1]+'"]');if(b)b.click()}})();
 $('#fxr').addEventListener('input',function(e){fx=+e.target.value});
 
 /* escala del texto de la portada según el ancho */
