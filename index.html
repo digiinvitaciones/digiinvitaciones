@@ -402,7 +402,7 @@ footer .fLogo .fi{font:600 1em var(--play);background:linear-gradient(100deg,#f6
     <h3 class="fmtLujo">Webs de lujo</h3>
     <div class="fmtGrid fmtGrid2">
       <div class="fmt"><div class="media"><span class="num">6 · Web Premium</span><img loading="lazy" src="img/t-web-comunion.jpg" alt="Ejemplo de invitación web premium"></div><h3>Web Premium</h3><p>Diseño propio, hecha a mano: cada una es distinta, con sus propios efectos, galería y detalles.</p><div class="from" data-from="premium"></div><a class="cta ghost" href="demos/comunion/" target="_blank" rel="noopener">Ver ejemplo</a></div>
-      <div class="fmt"><div class="media"><span class="num">7 · Holográfica</span><img loading="lazy" src="img/t-xv-holo.jpg" alt="Ejemplo de invitación web"></div><h3>Web Holográfica</h3><p>Nuestra invitación más impactante: sello que se rompe y efectos especiales que sorprenden.</p><div class="from" data-from="holo"></div><a class="cta ghost" href="demos/xv-holografica/" target="_blank" rel="noopener">Ver ejemplo</a></div>
+      <div class="fmt"><div class="media"><span class="num">7 · Gala</span><img loading="lazy" src="img/t-xv-holo.jpg" alt="Ejemplo de invitación web"></div><h3>Web Gala</h3><p>Nuestra invitación más impactante: sello que se rompe y efectos especiales que sorprenden.</p><div class="from" data-from="holo"></div><a class="cta ghost" href="demos/xv-holografica/" target="_blank" rel="noopener">Ver ejemplo</a></div>
     </div></div>
   </section>
 
@@ -505,9 +505,9 @@ var FORMATOS=[
  {k:'videol',n:'Video',d:'45 segundos con música suave: fecha, programa, lugar y confirmación'},
  {k:'web',n:'Web Clásica',d:'Página completa con cuenta regresiva y confirmación'},
  {k:'premium',n:'Web Premium',d:'Web con diseño propio, hecha a mano: cada una es distinta'},
- {k:'holo',n:'Web Holográfica',d:'Nuestra web más impactante, con efectos especiales que sorprenden'}
+ {k:'holo',n:'Web Gala',d:'Nuestra web más impactante, con efectos especiales que sorprenden'}
 ];
-/* diseños con versión holográfica: su web es la Web Holográfica */
+/* diseños con versión holográfica: su web es la Web Gala */
 function esHolo(d){return !!(d&&(d.holo||/holografic/.test(d.demo||'')))}
 /* Web Premium = webs con diseño propio (las que armó Sandra: tienen demo propia o paleta propia); el resto usa la Web Clásica */
 function esPrem(d){return !!(d&&!esHolo(d)&&(d.demo||d.pal))}
@@ -544,14 +544,14 @@ var DISENOS=[
  {ev:'Bodas',tipo:'tarjeta',n:'Champagne',d:'Marfil champagne con detalles dorados',img:'img/t-boda-foto.jpg'},
  {ev:'Bodas',tipo:'tarjeta',n:'Marfil y oro',d:'Arco dorado con sus iniciales',img:'img/t-boda-marfil.jpg'},
  {ev:'Bodas',tipo:'tarjeta',n:'Anillos · noche',d:'Azul noche y anillos dorados',img:'img/t-boda-anillos.jpg'},
- {ev:'15 años',tipo:'web',n:'XV Holográfica',d:'Sello que se rompe, pase VIP y fuegos artificiales',img:'img/t-xv-holo.jpg',demo:'demos/xv-holografica/'},
+ {ev:'15 años',tipo:'web',n:'XV Aurora',d:'Sello que se rompe, pase VIP y fuegos artificiales',img:'img/t-xv-holo.jpg',demo:'demos/xv-holografica/'},
  {ev:'15 años',tipo:'tarjeta',n:'Vestido soñado',d:'Azul noche con vestido de gala y luces doradas',img:'img/t-xv-vestido.jpg'},
  {ev:'15 años',tipo:'tarjeta',n:'Zapato de cristal',d:'Rosa y dorado con zapato de cristal',img:'img/t-xv-zapato.jpg'},
  {ev:'15 años',tipo:'tarjeta',n:'Cajita musical',d:'Cajita con bailarina, rosas y perlas',img:'img/t-xv-cajita.jpg'},
  {ev:'15 años',tipo:'tarjeta',n:'Carruaje de cristal',d:'Carruaje de cuento en noche azul',img:'img/t-xv-carruaje.jpg'},
  {ev:'15 años',tipo:'tarjeta',n:'Trono de la quinceañera',d:'Sillón dorado con rosas y luces',img:'img/t-xv-trono.jpg'},
  {ev:'15 años',tipo:'tarjeta',n:'Corona de princesa',d:'Violeta y dorado con corona de diamantes',img:'img/t-xv-corona.jpg'},
- {ev:'15 años',tipo:'web',n:'Mariposas 360°',d:'Mariposas plateadas y fuegos artificiales',img:'img/t-xv-mariposas.jpg',demo:'demos/xv-mariposas-360/'},
+ {ev:'15 años',tipo:'web',n:'Mariposas de plata',d:'Mariposas plateadas y fuegos artificiales',img:'img/t-xv-mariposas.jpg',demo:'demos/xv-mariposas-360/'},
  {ev:'15 años',tipo:'web',last:true,n:'XV Medianoche',d:'Brillo de medianoche y reloj de las 00:00',img:'img/t-xv-medianoche.jpg',demo:'demos/xv-medianoche/'},
  {ev:'15 años',tipo:'tarjeta',n:'Noche azul',d:'JPG, imagen animada, PDF y web',img:'img/t-xv-medianoche.jpg'},
  {ev:'15 años',tipo:'tarjeta',n:'Bordó y oro',d:'JPG, imagen animada, PDF y web',img:'img/t-xv-bordo.jpg'},
@@ -655,7 +655,7 @@ function doShare(title,text,url){if(navigator.share){navigator.share({title:titl
 function shareD(d){var c=codDe(d);doShare('DIGI INVITACIONES · '+d.n,'Mirá esta invitación de '+d.ev+': "'+d.n+'"'+(c?' (código '+c+')':'')+'. Está en el catálogo de DIGI INVITACIONES:',baseUrl()+'#'+(c||encodeURIComponent(d.ev)))}
 function shareP(){doShare('DIGI INVITACIONES','Mirá el catálogo de invitaciones digitales de DIGI INVITACIONES: bodas, 15 años, infantiles, bautismos y más. Imagen, PDF, imagen animada y web.',baseUrl())}
 /* tabla de precios y "desde" de los formatos */
-$('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Precio</span></div>'+porPrecio('Infantiles',FORMATOS).map(function(f){return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(f.k==='holo'?' · en los diseños holográficos':'')+'</small></span><span class="v">'+priceHTML(PRECIOS.normal[f.k])+'</span></div>'}).join('')+'<div class="prow"><span class="f">Web Exclusiva<small>Próximamente · nuestro diseño más exclusivo, con detalles únicos</small></span><span class="v"><b style="font-size:15px">Próximamente</b></span></div>';
+$('ptable').innerHTML='<div class="prow h"><span>Formato</span><span class="v">Precio</span></div>'+porPrecio('Infantiles',FORMATOS).map(function(f){return '<div class="prow"><span class="f">'+esc(f.n)+'<small>'+esc(f.d)+(f.k==='holo'?' · en los diseños Gala':'')+'</small></span><span class="v">'+priceHTML(PRECIOS.normal[f.k])+'</span></div>'}).join('')+'<div class="prow"><span class="f">Web Exclusiva<small>Próximamente · nuestro diseño más exclusivo, con detalles únicos</small></span><span class="v"><b style="font-size:15px">Próximamente</b></span></div>';
 [].forEach.call(document.querySelectorAll('[data-from]'),function(e){var k=e.dataset.from,a=Math.min(PRECIOS.normal[k][1],PRECIOS.gala[k][1]);e.innerHTML='desde <b>'+money(a)+'</b>'});
 $('exPdf').onclick=function(){$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · PDF · deslizá ↓';$('vBox').classList.add('pdfv');$('vBox').scrollTop=0;$('vVid').hidden=true;$('vImg').hidden=false;$('vImg').src='muestras/d/xv-holo-pdf.jpg';$('vImg').alt='Ejemplo de PDF';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
 $('exImg').onclick=function(){$('vBox').classList.remove('pdfv');$('vWant').textContent='Consultar por WhatsApp';$('vCap').textContent='Ejemplo · imagen JPG';$('vImg').src='muestras/d/xv-holo.jpg';$('vImg').alt='Ejemplo de imagen';$('vWant').onclick=null;$('vWant').href=wa('¡Hola! Quiero consultar por una invitación digital.');openV()};
