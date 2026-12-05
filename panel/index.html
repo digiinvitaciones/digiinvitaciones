@@ -250,7 +250,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div><label>Alias o CBU para regalos <small>(opcional)</small></label><input id="f_alias"></div>
         </div>
         <div class="fields" style="margin-top:12px;display:none"><div><label><input type="checkbox" id="f_premium" style="width:auto;margin-right:8px;vertical-align:middle">Web Premium <small>(sobre que se abre, la canción elegida y botón para subir fotos)</small></label></div></div>
-        <div class="fields two" style="margin-top:12px;display:none" id="premBox">
+        <div class="fields two" style="margin-top:12px;display:none!important" id="premBox">
           <div><label>Canción <small>(MP3 que te manda el cliente; si no hay, no aparece el botón de música)</small></label><input type="file" accept="audio/*" id="f_musica"><small id="musInfo" class="hint"></small></div>
           <div><label>Link del álbum para subir fotos <small>(Google Fotos o Drive compartido)</small></label><input id="f_fotos" placeholder="https://photos.app.goo.gl/..."><small class="hint" style="display:block;margin-top:6px">Lo crea el cliente gratis en Google Fotos: "Nuevo", "Álbum compartido", "Compartir" y copia el link. Las fotos de los invitados quedan en su álbum. Si no lo manda, pedíselo con el mensaje "Presupuesto".</small></div>
         </div>
@@ -1068,7 +1068,7 @@ function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,
 let VIDEO_MODO=false;
 /* música de la imagen animada: piano suave original (elegido por Sandra el 3/12) */
 let _musV={};const esCumple=t=>/Infantiles|Primer año/.test((t&&t.ev)||'');/* cumpleaños de chicos: 'Cumpleaños feliz' en piano (pedido de Sandra 3/12); el resto, piano suave */
-async function musicaVideo(){const t=curTpl();const key=esCumple(t)?'cumple':((t&&t.ev)==='15 años'?'video':((t&&t.ev)==='Bodas'?'boda':''));if(!key)return null; /* 4/12 Sandra: música SOLO donde ella la eligió (15 años y cumpleaños infantil); el resto sin música hasta que elija */if(_musV[key])return _musV[key];let r=null;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const ab=await (await fetch('musica-'+key+'.m4a')).arrayBuffer();const ac=new AC();r={ac,buf:await ac.decodeAudioData(ab)}}catch(e){r=null}if(r)_musV[key]=r;return r}
+async function musicaVideo(){const t=curTpl();const key=esCumple(t)?'cumple':((t&&t.ev)==='15 años'?'video':((t&&t.ev)==='Bodas'?'boda':((t&&t.ev)==='Comunión'?'comunion':'')));if(!key)return null; /* 4/12 Sandra: música SOLO donde ella la eligió (15 años y cumpleaños infantil); el resto sin música hasta que elija */if(_musV[key])return _musV[key];let r=null;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const ab=await (await fetch('musica-'+key+'.m4a')).arrayBuffer();const ac=new AC();r={ac,buf:await ac.decodeAudioData(ab)}}catch(e){r=null}if(r)_musV[key]=r;return r}
 const VID_X=1.3;
 function videoEscenas(tpl,d){VIDEO_MODO=true;let hojas;try{hojas=pdfHojas(tpl,d,true)}finally{VIDEO_MODO=false}
   const T=pdfTema(tpl,d),E=[{portada:true,dur:8.6,img:tpl.noText?hojas[0].c:null}];
@@ -1434,9 +1434,8 @@ async function exportWeb(ret){
   const evShort=L.evName.replace(/^Mis? /,'');
   const z=tpl.zone||[.3,.7];const zc=tpl.coverY||Math.round(Math.min(72,Math.max(30,(z[0]+z[1])/2*100)));
   const hx=(tpl.page||'#fffaf4').replace('#','');const hr=parseInt(hx.slice(0,2),16),hg=parseInt(hx.slice(2,4),16),hb=parseInt(hx.slice(4,6),16);
-  const prem=!!d.premium;const aURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});let mus=prem&&state.musicaBlob?await aURL(state.musicaBlob):'';if(!mus&&tpl.ev==='Bodas'){try{mus=await aURL(await (await fetch('musica-boda.m4a')).blob())}catch(e){mus=''}} /* 4/12 Sandra eligió la Marcha Nupcial (versión 10) para videos y webs de casamiento; el botón ♪ la pausa */
-  const fotosUrl=prem?((d.fotos||'').trim()||'https://photos.google.com/'):'';
-  if(prem&&(!state.musicaBlob||!(d.fotos||'').trim()))toast('Web Premium: '+[!state.musicaBlob?'falta la canción':'',!(d.fotos||'').trim()?'falta el link del álbum de fotos':''].filter(Boolean).join(' y ')+'. Pedíselo al cliente y volvé a descargar.');
+  const prem=!!d.premium;const aURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});let mus='';const MUS_EV={'Bodas':'boda','Comunión':'comunion'};if(!mus&&MUS_EV[tpl.ev]){try{mus=await aURL(await (await fetch('musica-'+MUS_EV[tpl.ev]+'.m4a')).blob())}catch(e){mus=''}} /* comunión: piano (opción 3) elegida por Sandra 5/12 */ /* 4/12 Sandra eligió la Marcha Nupcial (versión 10) para videos y webs de casamiento; el botón ♪ la pausa */
+  const fotosUrl=''; /* 5/12 Sandra: por ahora la Premium NO pide fotos ni canción al cliente */
   const ini=(()=>{const ps=String(d.nombre||'').split(/\s*(?:&|\by\b)\s*/).filter(Boolean);return ps.length>=2?esc(ps[0].trim()[0]||'')+'<i>&amp;</i>'+esc(ps[1].trim()[0]||''):esc(String(d.nombre||'').trim()[0]||'')})();
   const halo=dark?'rgba(0,0,0,.42)':`rgba(${hr},${hg},${hb},.82)`,halo2=dark?'rgba(0,0,0,.22)':`rgba(${hr},${hg},${hb},.45)`;
   // 3/12 Sandra: cada web sigue SU portada (colores, letra y estilo propio por evento), no el mismo dorado en todas.
@@ -1577,7 +1576,7 @@ ${mus?`<audio id="mus" src="${mus}" loop preload="auto"></audio><button id="musb
 <div class="wrap">
 <img class="card zoomin" src="${img}" alt="Invitación de ${esc(d.nombre)}">
 ${d.frase?`<section class="reveal msg"><div class="orn">✦</div><div class="k">${esc(d.kicker||'Con mucha alegría')}</div><p class="big">“${esc(d.frase)}”</p><div class="line"></div></section>`:''}
-${prem?`<section class="reveal fotos"><div class="orn">✦</div><div class="k">Compartí el momento</div><h2>Subí tus fotos de la fiesta</h2><p class="small">Queremos ver este día con tus ojos. Subí acá tus fotos y videos para que quede todo en un mismo álbum.</p><a class="btn full" href="${esc(fotosUrl)}" target="_blank" rel="noopener">Subir mis fotos</a></section>`:''}
+${fotosUrl?`<section class="reveal fotos"><div class="orn">✦</div><div class="k">Compartí el momento</div><h2>Subí tus fotos de la fiesta</h2><p class="small">Queremos ver este día con tus ojos. Subí acá tus fotos y videos para que quede todo en un mismo álbum.</p><a class="btn full" href="${esc(fotosUrl)}" target="_blank" rel="noopener">Subir mis fotos</a></section>`:''}
 ${target?`<section class="reveal"><div class="k">${kid?'¡Falta poquito!':'Falta muy poco'}</div><h2>${kid?'¿Cuánto falta?':'Cuenta regresiva'}</h2><div class="rings" id="cd">${[['D','días',365],['H','horas',24],['M','min',60],['S','seg',60]].map(([k,n,m])=>`<div class="ring" data-max="${m}"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="pr" id="pr${k}" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><b id="cd${k}">0</b><span>${n}</span></div>`).join('')}</div></section>`:''}
 ${fd?(()=>{const y=fd.getFullYear(),m=fd.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();let c='';for(let i=0;i<first;i++)c+='<i></i>';for(let k=1;k<=days;k++)c+=k===fd.getDate()?`<i class="hit"><b>${k}</b></i>`:`<i>${k}</i>`;return `<section class="reveal"><div class="k">Agendá la fecha</div><h2>${MESES[m].charAt(0).toUpperCase()+MESES[m].slice(1)} ${y}</h2><div class="cal"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>${c}</div>${L.cal?`<div class="btns"><a class="btn full" href="${L.cal}" target="_blank" rel="noopener">Agendar en mi calendario</a></div>`:''}</section>`})():''}
 <section class="reveal"><div class="k">Cuándo y dónde</div><h2>${esc(d.titulo||'La celebración')}</h2><div class="line"></div>
@@ -1995,7 +1994,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v66';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v67';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
