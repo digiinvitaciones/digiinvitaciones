@@ -632,8 +632,8 @@ function card(d){var i=list.push(d)-1;
    '<div class="price"><small>desde </small><b>'+money(pr(d.ev,'imagen')[1])+'</b></div>'+
    '<div class="acts"><button class="cta" type="button" data-pick="'+i+'">Elegir este</button><button class="dshare" type="button" data-share="'+i+'">'+SHARE_ICO+' Compartir este diseño</button></div></article>'}
 function showFmt(d,f){var t=tplOf(d);
- if((f==='web'||f==='premium')&&d.pal){openW('demos/comunion/',d,d.pal);return}
- if(f==='web'||f==='premium'){openW(d.demo||('muestras/d/'+t+'.html'),d);return}
+ if((f==='web'||f==='premium'||f==='holo')&&d.pal){openW('demos/comunion/',d,d.pal);return}
+ if(f==='web'||f==='premium'||f==='holo'){openW(d.demo||('muestras/d/'+t+'.html'),d);return}
  var v=$('vVid'),im=$('vImg');$('vCap').textContent=d.n+(f==='video'?' · imagen animada':f==='videol'?' · video con música':f==='pdf'?' · PDF · deslizá ↓':' · imagen JPG');$('vBox').classList.toggle('pdfv',f==='pdf');$('vBox').scrollTop=0;
  if(f==='video'||f==='videol'){var L=f==='videol';im.hidden=true;v.hidden=false;v.muted=!L;v.controls=L;v.src='muestras/d/'+t+(L?'-video':'')+'.mp4?v=0312';v.play().catch(function(){v.muted=true;v.play().catch(function(){})})}
  else{v.pause();v.muted=true;v.controls=false;v.hidden=true;v.removeAttribute('src');im.hidden=false;im.src=t?'muestras/d/'+t+(f==='pdf'?'-pdf':'')+'.jpg?v=2911b':d.img;/* ?v= para que el celu no muestre una copia vieja */im.alt=d.n}
@@ -676,15 +676,16 @@ function closeV(fromPop){if(!$('viewer').classList.contains('on'))return;$('vBox
 $('vClose').onclick=$('vX').onclick=function(){closeV()};$('viewer').addEventListener('click',function(e){if(e.target.id==='viewer'||(e.target.id==='vImg'&&!$('vBox').classList.contains('pdfv')))closeV()});window.addEventListener('popstate',function(){closeV(true)});document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeW();closeV();closeO()}});
 var P=null,psel=[];
 var FDESC={imagen:'Para chats, estados y redes',pdf:'Interactivo: se toca y abre Maps o Waze, agenda la fecha y confirma por WhatsApp. Varias hojas con todo el detalle',video:'Tu invitación con movimiento, para estados y reels',videol:'Video de 45 segundos con música suave de piano: recorre fecha, programa, lugar y confirmación con transiciones elegantes',web:'Página completa con cuenta regresiva y confirmación'};
-var FK={imagen:'jpg',pdf:'pdf',video:'video',videol:'videol',web:'web'};
+var FK={imagen:'jpg',pdf:'pdf',video:'video',videol:'videol',web:'web',premium:'premium',holo:'holo'};/* cada formato tiene que tener su vista: si falta, "Ver" mostraba la imagen JPG (Sandra 4/12) */
 function pick(d){P=d;var okK=fmts(d.ev,d).map(function(f){return f.k});psel=psel.map(function(k){return k==='web'&&esHolo(d)?'holo':k==='holo'&&!esHolo(d)?'web':k}).filter(function(k){return okK.indexOf(k)>=0});var t=tplOf(d);
  $('p3eb').textContent='Paso 3 de 4';$('p3t').textContent='¿En qué formato la querés?';$('p3s').textContent='Tocá "Ver" para mirar cada formato de este diseño y marcá los que querés. Podés elegir varios.';
  $('fmtInfo').hidden=true;var k=$('pick');k.hidden=false;
  k.innerHTML='<div class="pickHead"><img src="'+d.img+'" alt=""><div><b>'+esc(d.n)+'</b><small>'+esc(d.ev)+'</small></div></div><div class="fmtGrid">'+fmts(d.ev,d).map(function(f){var a=pr(d.ev,f.k),on=psel.indexOf(f.k)>=0;
-  return '<div class="fmt'+(on?' on':'')+'" data-k="'+f.k+'"><div class="media"><img loading="lazy" src="img/t-'+t+'.jpg" alt=""><span class="num">'+esc(f.n)+'</span></div><h3>'+esc(f.n)+'</h3><p>'+esc(FDESC[f.k])+'</p><div class="pr2">'+priceHTML(a)+'</div><div class="row"><button class="cta ghost" type="button" data-see="'+f.k+'">Ver</button><button class="cta'+(on?' gold':' ghost')+'" type="button" data-tog="'+f.k+'">'+(on?'✓ Lo quiero':'Lo quiero')+'</button></div></div>'}).join('')+'</div>';
+  return '<div class="fmt'+(on?' on':'')+'" data-k="'+f.k+'"><div class="media"><img loading="lazy" src="img/t-'+t+'.jpg" alt=""><span class="num">'+esc(f.n)+'</span></div><h3>'+esc(f.n)+'</h3><p>'+esc(FDESC[f.k]||f.d)+'</p><div class="pr2">'+priceHTML(a)+'</div><div class="row"><button class="cta ghost" type="button" data-see="'+f.k+'">Ver</button><button class="cta'+(on?' gold':' ghost')+'" type="button" data-tog="'+f.k+'">'+(on?'✓ Lo quiero':'Lo quiero')+'</button></div></div>'}).join('')+'</div>';
  [].forEach.call(k.querySelectorAll('[data-see]'),function(b){b.onclick=function(){showFmt(P,FK[b.dataset.see])}});
  [].forEach.call(k.querySelectorAll('[data-tog]'),function(b){b.onclick=function(){var x=b.dataset.tog;psel=psel.indexOf(x)>=0?psel.filter(function(y){return y!==x}):psel.concat(x);pick(P);}});
  sum();$('pedido').hidden=false;}
+window.digiVer={pick:function(d){pick(d)},tpl:tplOf,cerrar:function(){closeV(true);closeW(true)}};/* para el chequeo automático de los botones Ver */
 function pickAndGo(d){psel=[];pick(d);setTimeout(function(){$('formatos').scrollIntoView({behavior:'smooth'})},60)}
 function sum(){var t=0,o=0;$('sum').innerHTML='<div class="sumRow"><b>'+esc(P.n)+'</b><span style="font:500 13px var(--sans);color:var(--muted)">'+esc(P.ev)+'</span></div>'+FORMATOS.filter(function(f){return psel.indexOf(f.k)>=0}).map(function(f){var a=pr(P.ev,f.k);t+=a[1];o+=Math.max(a[0],a[1]);return '<div class="sumRow"><span>'+esc(f.n)+'</span><span>'+money(a[1])+'</span></div>'}).join('')+(psel.length?'':'<p class="gsub" style="margin:12px 0">Marcá al menos un formato en el paso 3.</p>');
  $('sTot').textContent=money(t);$('sOld').textContent=o>t?money(o):'';$('sSend').href=want(P,psel);$('sSend').setAttribute('aria-disabled',psel.length?'false':'true');;[].forEach.call(document.querySelectorAll('.selAviso'),function(x){x.hidden=true});$('sSend').classList.add('gold')}

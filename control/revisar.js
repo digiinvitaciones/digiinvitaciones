@@ -49,6 +49,27 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
     if(!ab.length||!/wa\.me/.test(ab[0])){const msg=await m.evaluate(()=>document.querySelector('#fMsg').innerText);mal('Recorrido','"Enviar mi pedido por WhatsApp" no abre WhatsApp: '+msg.slice(0,200))}}
   }catch(x){mal('Recorrido','se cortó: '+x.message.split('\n')[0])}
   if(me.length)mal('Recorrido','errores en la página: '+me.join(' | ').slice(0,300));await cx.close()}
+ // ---------- botón "Ver" de cada formato, en cada diseño (Sandra 4/12: "Ver" de Web Premium mostraba la imagen JPG) ----------
+ {await page.goto(URL);await page.waitForTimeout(1500);
+  const vr=await page.evaluate(()=>{const out=[],abiertas=[];const $=id=>document.getElementById(id);
+   const V=window.digiVer;if(!V)return{out:['falta window.digiVer (gancho de prueba de los botones Ver)'],abiertas:[]};for(const d of DISENOS){V.pick(d);const t=V.tpl(d);
+    for(const b of [...document.querySelectorAll('#pick [data-see]')]){const k=b.dataset.see;V.cerrar();$('wFr').src='about:blank';b.click();
+     const vOn=$('viewer').classList.contains('on'),wOn=$('webv').classList.contains('on'),img=$('vImg'),vid=$('vVid'),fr=$('wFr').getAttribute('src')||'';
+     const S=(e)=>(e.getAttribute('src')||'').split('?')[0];let ok;
+     if(k==='imagen')ok=vOn&&!wOn&&!img.hidden&&S(img)==='muestras/d/'+t+'.jpg';
+     else if(k==='pdf')ok=vOn&&!wOn&&!img.hidden&&S(img)==='muestras/d/'+t+'-pdf.jpg';
+     else if(k==='video')ok=vOn&&!wOn&&!vid.hidden&&S(vid)==='muestras/d/'+t+'.mp4';
+     else if(k==='videol')ok=vOn&&!wOn&&!vid.hidden&&S(vid)==='muestras/d/'+t+'-video.mp4';
+     else if(k==='web')ok=wOn&&!vOn&&fr===(d.demo||'muestras/d/'+t+'.html');
+     else if(k==='premium'||k==='holo')ok=wOn&&!vOn&&!!fr&&fr===(d.pal?'demos/comunion/':d.demo||'muestras/d/'+t+'.html')&&!/\.(jpe?g|png|mp4)$/.test(fr);
+     else ok=false;
+     if(!ok)out.push(d.n+' ('+d.ev+'): "Ver" de '+b.closest('.fmt').querySelector('h3').textContent+' no abre lo que corresponde ('+(wOn?'web '+fr:vOn?(img.hidden?'video '+S(vid):'imagen '+S(img)):'nada')+')');
+     if(wOn)abiertas.push(fr)}
+    V.cerrar()}
+   return{out,abiertas}});
+  vr.out.forEach(x=>mal('Catálogo',x));
+  for(const u of new Set(vr.abiertas))if(!EX(u.replace(/\/$/,'/index.html')))mal('Catálogo','"Ver" abre una web que no existe: '+u);
+  console.log('Botones "Ver" probados: '+vr.abiertas.length+' webs y todos los formatos de '+(await page.evaluate(()=>DISENOS.length))+' diseños')}
  // ---------- panel ----------
  await page.goto(URL+'panel/');await page.waitForTimeout(3000);
  const P=await page.evaluate(()=>({t:TEMPLATES.map(t=>({id:t.id,ev:t.ev,photo:!!t.photo,kind:t.kind,d:t.d,noText:!!t.noText,datos:!!t.datos})),g:typeof TPL_G!=='undefined'?TPL_G:{},open:[...document.querySelectorAll('details[open]')].map(d=>d.id||d.className)}));
