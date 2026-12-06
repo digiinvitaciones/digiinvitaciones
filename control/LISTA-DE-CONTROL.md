@@ -33,6 +33,7 @@ Se publica recién cuando `revisar.js` muestra **"✓ Todo cumple la lista de co
 - Dorado oficial (el del catálogo): #b8913f, #f6dc94, #d6ae5a, #f3d58c y #b38a3a. Nunca el cobrizo (#c98f48, #e2b676, #f7dcae).
 - Sin recuadros de vidrio esmerilado sobre los diseños: el texto va directo sobre el fondo.
 - Texto nunca encimado ni cortado. Los nombres de portada entran completos.
+- (6/12, Sandra) Texto SIEMPRE sobre zona limpia y con aire: nunca encima de nubes, ondas, cunas, estrellas, brillos ni dibujos. Se controla solo con `control/texto-limpio.js` (lo corre revisar.js) en cada plantilla nueva: si el `zone` de la plantilla pisa el dibujo, se corre la zona, no se achica el dibujo.
 - Sello de muestra suave: una firma chica.
 - Nunca usar el efecto de rayos de sol que giran en las portadas, ni en ningún lado. Usar otros efectos: luces que flotan, brillo que pasa, destellos.
 
