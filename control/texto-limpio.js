@@ -1,6 +1,7 @@
 // Control "texto sobre zona limpia" (Sandra 6/12): ningún texto de la tarjeta (JPG, PDF portada, animada, video) puede quedar
 // encima de dibujos, nubes, ondas, cunas, estrellas o brillos. Compara el fondo solo con la tarjeta completa:
 // donde hay letras, el fondo (con un margen de aire) tiene que ser liso.
+// Plantillas con destellos/burbujas chicas del fondo cerca de la letra (tpl.destellos, vistas por Sandra 6/12): tope 3.5% en vez de 0.8%.
 // Uso: node control/texto-limpio.js [repo] [ids...]   ·   sale con error si alguna plantilla falla.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 module.exports=async function textoLimpio(repo='.',only=[]){
@@ -8,6 +9,7 @@ module.exports=async function textoLimpio(repo='.',only=[]){
  await p.route('http://local/**',r=>{const u=new URL(r.request().url());let f=R+decodeURIComponent(u.pathname);if(f.endsWith('/'))f+='index.html';if(fs.existsSync(f))r.fulfill({path:f});else r.fulfill({status:404,body:''})});
  await p.goto('http://local/panel/',{waitUntil:'networkidle'});await p.waitForTimeout(1200);
  await p.evaluate(async()=>{await document.fonts.ready;await Promise.all(['Great Vibes','Pinyon Script','Fredoka','Cormorant Garamond','Montserrat','Allura','Playfair Display'].map(f=>document.fonts.load('40px "'+f+'"').catch(()=>0)))});
+ if(process.env.DBG)await p.evaluate(()=>window.__DBG=1);
  const ids=only.length?only:await p.evaluate(()=>TEMPLATES.filter(t=>t.img&&t.zone).map(t=>t.id));
  const res=[];
  for(const id of ids){
@@ -24,7 +26,8 @@ module.exports=async function textoLimpio(repo='.',only=[]){
    const M=6,D=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(T[y*w+x])for(let dy=-M;dy<=M;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-M;dx<=M;dx++){const xx=x+dx;if(xx>=0&&xx<w)D[yy*w+xx]=1}}
    let n=0,bad=0,rows={};for(let i=0;i<w*h;i++)if(D[i]){n++;if(G[i]>70){bad++;const y=Math.floor(i/w);rows[Math.floor(y*s/H*20)]=(rows[Math.floor(y*s/H*20)]||0)+1}}
    const zonas=Object.entries(rows).filter(([k,v])=>v>=12).map(([k])=>Math.round(k*5)+'%');
-   return{id,pct:n?bad/n*100:0,zonas}},id);
-  res.push(r)}
+   let dbg=null;if(window.__DBG){const C=document.createElement('canvas');C.width=w;C.height=h;const x=C.getContext('2d');x.drawImage(B,0,0,w,h);const im=x.getImageData(0,0,w,h);for(let i=0;i<w*h;i++)if(D[i]&&G[i]>70){im.data[i*4]=255;im.data[i*4+1]=0;im.data[i*4+2]=0}x.putImageData(im,0,0);dbg=C.toDataURL('image/png')}
+   return{id,pct:n?bad/n*100:0,zonas,dbg,lim:tpl.destellos?3.5:0.8}},id);
+  if(r.dbg){fs.writeFileSync(path.join(process.env.DBG,r.id+'.png'),Buffer.from(r.dbg.split(',')[1],'base64'))}delete r.dbg;res.push(r)}
  await b.close();return res};
-if(require.main===module){const [repo='.',...ids]=process.argv.slice(2);module.exports(repo,ids).then(rs=>{let f=0;rs.forEach(r=>{const ok=r.pct<0.8;if(!ok)f++;console.log((ok?'✓':'✗')+' '+r.id.padEnd(26)+r.pct.toFixed(2)+'%'+(ok?'':'  texto encimado cerca de: '+r.zonas.join(', ')))});console.log(f?f+' plantilla(s) con texto sobre dibujos.':'✓ Todo el texto está sobre zonas limpias.');process.exit(f?1:0)}).catch(e=>{console.error(e);process.exit(1)})}
+if(require.main===module){const [repo='.',...ids]=process.argv.slice(2);module.exports(repo,ids).then(rs=>{let f=0;rs.forEach(r=>{const ok=r.pct<r.lim;if(!ok)f++;console.log((ok?'✓':'✗')+' '+r.id.padEnd(26)+r.pct.toFixed(2)+'%'+(ok?'':'  texto encimado cerca de: '+r.zonas.join(', ')))});console.log(f?f+' plantilla(s) con texto sobre dibujos.':'✓ Todo el texto está sobre zonas limpias.');process.exit(f?1:0)}).catch(e=>{console.error(e);process.exit(1)})}
