@@ -837,9 +837,15 @@ function stepUI(){try{sueltosUI();const c=state.client||{},d=state.data||{},e=c.
     3:faltan3.length?(act?'Falta: '+faltan3.join(', '):null):'Listo: '+d.nombre+' · '+(fiso(d.fecha)||''),
     4:(c.muestraEl||(+c.cambios>0)||pag)?'Listo: muestra enviada':null,5:pag?'Listo: pagado':null,6:e==='entregado'?'Listo: entregado':null};
   for(let i=1;i<=6;i++){const acc=['accClient','accDesign','accData','accSample','accPay','accExport'][i-1],sm=$(acc).querySelector('summary'),n=sm.querySelector('.n'),v=S[i],ok=!!v&&v!=='no'&&!/^Falta/.test(v);
-    sm.classList.toggle('done',ok);n.textContent=ok?'✓':String(i);
+    STEP_OK[i]=ok;sm.classList.toggle('done',ok);n.textContent=ok?'✓':String(i);
     if(i===2){const x=$('dsgState');if(v==='no'){x.className='bad';x.textContent='Falta elegir el diseño'}continue}
     const st=$('st'+i);st.className=ok?'ok':v?'bad':'';st.textContent=ok?'✓ '+v:v||st.dataset.def}}catch(err){}}
+var STEP_OK={};
+/* 6/12 Sandra: el panel pasa solo al próximo paso que falta, con su botón listo */
+function goNext(){setTimeout(()=>{stepUI();const ids=['accClient','accDesign','accData','accSample','accPay','accExport'];let i=1;while(i<=6&&STEP_OK[i])i++;
+  ids.forEach(id=>{$(id).open=false});if(i>6){toast('¡Pedido terminado! 🎉 Queda guardado en Mis clientes.',5000);return}
+  const a=$(ids[i-1]);a.open=true;const btn={4:'exDemo',5:'msgOpen',6:'exTodo'}[i];if(i===5)showMsg('pago');
+  setTimeout(()=>{const el=(btn&&$(btn)&&$(btn).offsetParent)?$(btn):a;el.scrollIntoView({behavior:'smooth',block:btn?'center':'start'})},250)},120)}
 let stepT=0;document.addEventListener('input',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});document.addEventListener('change',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});
 function dsgState(){const e=$('dsgState');if(!e)return;const w=state.web&&typeof webById==='function'&&webById(state.web);const t=curTpl();if(state.blank||!t){e.className='';e.textContent='Si pegaste el pedido del cliente, ya queda elegido solo'}else{e.className='ok';const ci=w?'w-'+w.dir:t.id;const cc=Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]===ci)||Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]==='w-'+Object.keys(DEMO_PAIR).find(x=>DEMO_PAIR[x]===t.id));e.textContent='✓ Ya elegido: '+(w?'invitación web '+w.name:t.name)+(cc?' · '+cc:'')+'. Tocá solo si querés cambiarlo.'}}
 function draw(){dsgState();stepUI();if(anim)return;pctx.setTransform(1,0,0,1,0,0);pctx.clearRect(0,0,W,H);if(state.blank)return drawEmpty(pctx);render(pctx,curTpl(),state.data)}
@@ -1862,7 +1868,7 @@ $('c_pedido').addEventListener('input',draftSoon);
 function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+n+'</b> de 2 sin cargo'+(n>2?' · <span class="warn">'+(n-2)+' con cargo ($'+((n-2)*2000).toLocaleString('es-AR')+')</span>':n===2?' · <span class="warn">el próximo cuesta $2.000</span>':'')}
 $('cambMas').onclick=()=>{state.client.cambios=(+state.client.cambios||0)+1;cambUI();if(state.jobId)saveJob(true)};$('cambMenos').onclick=()=>{state.client.cambios=Math.max(0,(+state.client.cambios||0)-1);cambUI();if(state.jobId)saveJob(true)};
 function setEstadoUI(){cambUI();stepUI();document.querySelectorAll('.estados .chip').forEach(b=>b.classList.toggle('sel',b.dataset.estado===state.client.estado))}
-document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl)state.client.senadoEl=hoy;if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.');if(b.dataset.estado==='pagado'){$('accExport').open=true;setTimeout(()=>$('exTodo').scrollIntoView({behavior:'smooth',block:'center'}),250)}}));
+document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl)state.client.senadoEl=hoy;if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.');goNext()}));
 $('newClient').onclick=()=>{state.jobId=null;state.blank=true;state.web=null;state.client=NEW_CLIENT();state.foto=null;state.fotoBlob=null;state.musicaBlob=null;state.touched=false;const t=curTpl();state.data={...BASE,...t.d};$('c_pedido').value='';$('pedidoRes').innerHTML='';fillForm();fillClient();updatePhotoUI();buildPicker();updateWebUI();redraw();try{localStorage.removeItem(DRAFT_K)}catch(e){}toast('Listo: panel limpio para un cliente nuevo.')};
 
 /* formulario que se le manda al cliente */
@@ -1948,7 +1954,7 @@ function armarPedido(auto){
   state.data=d;state.touched=true;state.blank=false;
   buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();
   $('pedidoRes').innerHTML='<div class="ok">Cargado: '+ok.map(esc).join(', ')+'</div>'+(no.length?'<div class="no">Falta o revisá: '+no.map(esc).join(', ')+'</div>':'');
-  toast('¡Invitación armada! Mirá la vista previa.');
+  toast('¡Invitación armada! Mirá la vista previa.');goNext();
   if(fromForm){state.client.estado=state.client.estado||'pedido';setEstadoUI&&setEstadoUI();saveJob(true).then(()=>{toast('¡Pedido cargado y cliente guardado!');bkCheck()})}
   if(auto&&innerWidth<900)setTimeout(()=>scrollTo({top:0,behavior:'smooth'}),400)
 }
@@ -2078,7 +2084,7 @@ async function mandarDemo(){const c=state.client,res=$('exDemoRes'),b=$('exDemo'
     if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+'. El mensaje quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos.','ok')}
     else msg('¡Demo enviada!','ok');
     if(!/senado|pagado|entregado/.test(c.estado||'')){c.estado='senado';c.senadoEl=c.senadoEl||new Date().toISOString().slice(0,10);setEstadoUI()}
-    await saveJob(true);demoFiles=null;sueltosUI();return}
+    await saveJob(true);demoFiles=null;sueltosUI();goNext();return}
   const it=c.items||[],has=id=>it.includes(id),web=it.some(i=>/^web/.test(i));const hechos=[],faltan=[];b.disabled=true;
   try{COLLECT=[];MUESTRA=true;
     if(has('tarjeta')||!it.length){await exportMuestra();hechos.push('imagen')}
@@ -2098,7 +2104,7 @@ async function entregarTodo(){const c=state.client,res=$('exTodoRes'),b=$('exTod
     if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+'. El mensaje de entrega quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos.','ok');}
     else msg('¡Entregado! Se mandaron '+files.length+' archivo'+(files.length>1?'s':'')+' con el mensaje de entrega.','ok');
     if(c.estado!=='entregado'){c.estado='entregado';c.entregadoEl=c.entregadoEl||new Date().toISOString().slice(0,10);setEstadoUI();await saveJob(true)}
-    todoFiles=null;sueltosUI();return}
+    todoFiles=null;sueltosUI();goNext();return}
   if(!/pagado|entregado/.test(c.estado||'')){toast('Primero tocá "Pagado" en el paso 5, cuando te llega el comprobante.',5000);$('accPay').open=true;$('accPay').scrollIntoView({behavior:'smooth',block:'start'});return}
   const it=c.items||[],has=id=>it.includes(id),web=has('web')||has('webh')||has('webp');const hechos=[],faltan=[];b.disabled=true;
   try{COLLECT=[];
@@ -2120,7 +2126,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v76';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v77';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
