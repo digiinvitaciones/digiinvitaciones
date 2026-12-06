@@ -38,6 +38,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;max-
 .quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .btn{appearance:none;border:1px solid rgba(255,235,200,.55);background:var(--goldfoil);color:#2a1d0c;font:600 14px/1 Montserrat,sans-serif;letter-spacing:.04em;padding:13px 16px;border-radius:18px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 14px rgba(214,174,90,.28);min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn:active{transform:translateY(1px)}
+details.sueltos{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:0 14px}details.sueltos>summary{cursor:pointer;padding:14px 0;color:var(--gold);font-weight:600;list-style-position:inside}details.sueltos>summary small{color:var(--muted);font-weight:400}details.sueltos[open]{padding-bottom:14px}
 .btn.ghost{background:transparent;color:var(--gold);border-color:var(--line);box-shadow:none}
 .btn.small{min-height:36px;padding:8px 12px;font-size:12px;border-radius:14px}
 .btn[disabled]{opacity:.55;cursor:wait}
@@ -72,7 +73,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(214,174,90,.35
 .exports{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .exports .btn{flex-direction:column;gap:6px;padding:16px 10px;min-height:86px;font-size:14px}
 .exports .btn small{font:500 11px Montserrat;opacity:.75;letter-spacing:0}
-.exports .wide{grid-column:1/-1}
+.exports .wide,details.sueltos .exports .btn{grid-column:1/-1}
 #status{min-height:22px;font-size:13px;color:#f3d58c;text-align:center}
 .jobs{display:flex;flex-direction:column;gap:8px}
 .job{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(214,174,90,.22);border-radius:14px}
@@ -270,16 +271,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     <details class="acc" id="accSample">
       <summary><span class="n">4</span><span class="stx">Mandar la muestra<small id="st4" data-def="Demo gratis con marca de agua, antes de pagar">Demo gratis con marca de agua, antes de pagar</small></span></summary>
       <div class="accBody">
+        <div class="exports"><button class="btn wide" id="exDemo">Mandar la demo<small id="exDemoSub">con marca de agua, por WhatsApp</small></button>
+          <p class="hint" id="exDemoRes" style="grid-column:1/-1;margin:0"></p></div>
+        <details class="sueltos"><summary>Demos sueltas <small>(solo si querés mandar una por separado)</small></summary>
         <div class="exports"><button class="btn wide" id="exMuestraWeb" style="display:none">Enviar la muestra de la web<small>la sube con marca de agua y pone el link en el mensaje, que se envía directo al chat del cliente</small></button><button class="btn wide" id="exMuestraPdf" style="display:none">Enviar la muestra del PDF<small>el PDF interactivo con marca de agua en todas las hojas y el mensaje ya escrito</small></button><button class="btn wide" id="exMuestraVid" style="display:none">Enviar la muestra de la imagen animada<small>con marca de agua y el mensaje ya escrito · tarda unos 10 segundos</small></button><button class="btn wide" id="exMuestraVidL" style="display:none">Enviar la muestra del video<small>con marca de agua, música y el mensaje ya escrito · tarda unos 45 segundos</small></button><button class="btn wide" id="exMuestra">Enviar la muestra en imagen (JPG)<small>con marca de agua y el mensaje ya escrito. En el celu se abre directo, sin buscar en la galería</small></button><button class="btn wide" id="webPrevBtn3" style="display:none">Ver la invitación web<small>con marca de agua, así la ve el cliente</small></button></div>
+        </details>
         <p class="hint" id="muestraWebRes" style="margin-top:10px"></p>
-        <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
-        <div class="chips msgTabs"><button class="chip" data-msg="muestra">Demo gratis</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
-        <div class="msgSpot"></div>
         <div class="groupTitle">Cambios de la muestra</div>
         <div class="camb"><span id="cambTxt"></span><button class="btn small ghost" id="cambMas" type="button">+1 cambio</button><button class="btn small ghost" id="cambMenos" type="button">−1</button></div>
+        <details class="sueltos"><summary>Mensaje, recordatorio y estado <small>(el botón de arriba ya manda el mensaje)</small></summary>
+        <div class="chips msgTabs"><button class="chip" data-msg="muestra">Demo gratis</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
+        <div class="msgSpot"></div>
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando le mandás la demo, tocá "Demo enviada".</p>
         <div class="chips estados"><button class="chip" data-estado="senado">Demo enviada</button></div>
+        </details>
       </div>
     </details>
 
@@ -300,6 +306,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
       <div class="accBody">
         <div class="groupTitle" style="margin-top:0;border:0;padding-top:0">Archivos finales, sin marca</div>
         <div class="exports">
+          <button class="btn wide" id="exTodo">Entregar todo de una vez<small id="exTodoSub">arma todo lo que compró, sin marca, y lo manda por WhatsApp</small></button>
+          <p class="hint" id="exTodoRes" style="grid-column:1/-1;margin:0"></p>
+        </div>
+        <details class="sueltos" id="exSueltos"><summary>Archivos sueltos <small>(solo si querés mandar uno por separado)</small></summary>
+        <div class="exports">
           <button class="btn wide" id="exShare">Enviar imagen por WhatsApp<small>en el celu abre la lista para compartir</small></button>
           <button class="btn" id="exPng">Imagen PNG<small>para estados y chats</small></button>
           <button class="btn" id="exPdf">PDF interactivo<small>varias hojas con botones</small></button>
@@ -309,8 +320,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <button class="btn wide" id="webPrevBtn2" style="display:none">Ver la invitación web<small>así la va a ver el cliente</small></button>
           <button class="btn wide" id="exPubWeb">Publicar la web y copiar el link<small>queda online hasta 3 meses después del evento y se borra sola</small></button>
         </div>
+        <p class="hint" id="exBotHint" style="margin-top:14px">El PDF y la página web traen los botones <b>Google Maps</b>, <b>Waze</b>, <b>Agendar en mi calendario</b> y <b>Confirmar por WhatsApp</b>.</p>
+        </details>
         <p class="hint" id="pubWebRes" style="margin-top:10px"></p>
-        <p class="hint" style="margin-top:14px">El PDF y la página web traen los botones <b>Google Maps</b>, <b>Waze</b>, <b>Agendar en mi calendario</b> y <b>Confirmar por WhatsApp</b>.</p>
+        <details class="sueltos"><summary>Mensaje de entrega y estado <small>(el botón de arriba ya lo hace solo)</small></summary>
         <div class="fields"><div><label>Link de la página web <small>(se completa solo al publicarla)</small></label><input id="c_link" placeholder="https://…"></div>
           <div><label>Otros links entregados <small>(Drive, video, PDF… uno por renglón)</small></label><textarea id="c_links" style="min-height:64px" placeholder="https://…"></textarea></div></div>
         <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
@@ -319,6 +332,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando le mandaste todo, tocá "Entregado".</p>
         <div class="chips estados"><button class="chip" data-estado="entregado">Entregado</button></div>
+        </details>
         <div class="row" style="margin-top:14px"><button class="btn ghost" id="saveJob">Guardar cliente</button></div>
       </div>
     </details>
@@ -811,7 +825,10 @@ const pv=$('preview'),pctx=pv.getContext('2d');
 let anim=null;
 function curTpl(){const t=tplById(state.tpl);if(t)return t;try{return customTpls.find(x=>x.id===state.tpl)}catch(e){}}
 /* estado de cada paso: verde con tilde cuando está completo, rojo con lo que falta */
-function stepUI(){try{const c=state.client||{},d=state.data||{},e=c.estado||'pedido';{const it=c.items||[],w=it.some(i=>/^web/.test(i)),p=it.includes('pdf'),v=it.includes('video'),vl=it.includes('videol'),j=it.includes('tarjeta')||!(w||p||v||vl),sh=(id,on)=>{const b=$(id);if(b)b.style.display=on?'':'none'};sh('exMuestraWeb',w);sh('exMuestraPdf',p);sh('exMuestraVid',v);sh('exMuestraVidL',vl);sh('exMuestra',j)}const act=!state.blank||!!(c.nombre||c.tel);
+/* 6/12 Sandra: en "Archivos sueltos" solo los botones de lo que compró el cliente */
+function sueltosUI(){const it=(state.client&&state.client.items)||[],has=id=>it.includes(id),web=has('web')||has('webh')||has('webp');const M={exShare:has('tarjeta'),exPng:false,exPdf:has('pdf'),exVid:has('video'),exVidL:has('videol'),exWeb:web,exPubWeb:web,exBotHint:has('pdf')||web};let n=0;for(const k in M){const e=$(k);if(e){e.style.display=(M[k]||(!it.length&&k!=='exPng'))?'':'none';if(M[k])n++}}{const q=[];if(has('tarjeta')||!it.length)q.push('imagen');if(has('pdf'))q.push('PDF');if(has('video'))q.push('imagen animada');if(has('videol'))q.push('video con música');if(web)q.push('web');const b=$('exDemo');if(b&&!demoFiles){b.firstChild.textContent=q.length===1?'Mandar la demo '+(q[0]==='PDF'?'del PDF':q[0]==='web'?'de la web':q[0]==='video con música'?'del video':'de la '+q[0]):'Mandar toda la demo';$('exDemoSub').textContent=q.join(', ')+', con marca de agua, por WhatsApp'}}
+  if(!todoFiles){const q=[];if(has('tarjeta'))q.push('imagen');if(has('pdf'))q.push('PDF');if(has('video'))q.push('imagen animada');if(has('videol'))q.push('video con música');if(web)q.push('web');const b=$('exTodo');if(b){b.firstChild.textContent=q.length===1?'Entregar '+(q[0]==='PDF'?'el PDF':q[0]==='web'?'la web':q[0]==='video con música'?'el video':'la '+q[0]):'Entregar todo de una vez';$('exTodoSub').textContent=(q.length?q.join(', ')+', ':'')+'sin marca, por WhatsApp'}}}
+function stepUI(){try{sueltosUI();const c=state.client||{},d=state.data||{},e=c.estado||'pedido';{const it=c.items||[],w=it.some(i=>/^web/.test(i)),p=it.includes('pdf'),v=it.includes('video'),vl=it.includes('videol'),j=it.includes('tarjeta')||!(w||p||v||vl),sh=(id,on)=>{const b=$(id);if(b)b.style.display=on?'':'none'};sh('exMuestraWeb',w);sh('exMuestraPdf',p);sh('exMuestraVid',v);sh('exMuestraVidL',vl);sh('exMuestra',j)}const act=!state.blank||!!(c.nombre||c.tel);
   const faltan1=[!c.nombre&&'nombre del cliente',!c.tel&&'WhatsApp del cliente',!(c.items&&c.items.length)&&'qué compra'].filter(Boolean);
   const faltan3=state.blank?['elegir el diseño primero']:(()=>{const T=(curTpl()||{}).d||{},m=k=>!d[k]||d[k]===T[k];/* lo que quedó igual al ejemplo del diseño cuenta como que falta */return [m('nombre')&&'nombre',m('fecha')&&'fecha',m('hora')&&'hora',m('lugar')&&'lugar',m('direccion')&&'dirección'].filter(Boolean)})();
   const pag=e==='pagado'||e==='entregado';
@@ -820,9 +837,15 @@ function stepUI(){try{const c=state.client||{},d=state.data||{},e=c.estado||'ped
     3:faltan3.length?(act?'Falta: '+faltan3.join(', '):null):'Listo: '+d.nombre+' · '+(fiso(d.fecha)||''),
     4:(c.muestraEl||(+c.cambios>0)||pag)?'Listo: muestra enviada':null,5:pag?'Listo: pagado':null,6:e==='entregado'?'Listo: entregado':null};
   for(let i=1;i<=6;i++){const acc=['accClient','accDesign','accData','accSample','accPay','accExport'][i-1],sm=$(acc).querySelector('summary'),n=sm.querySelector('.n'),v=S[i],ok=!!v&&v!=='no'&&!/^Falta/.test(v);
-    sm.classList.toggle('done',ok);n.textContent=ok?'✓':String(i);
+    STEP_OK[i]=ok;sm.classList.toggle('done',ok);n.textContent=ok?'✓':String(i);
     if(i===2){const x=$('dsgState');if(v==='no'){x.className='bad';x.textContent='Falta elegir el diseño'}continue}
     const st=$('st'+i);st.className=ok?'ok':v?'bad':'';st.textContent=ok?'✓ '+v:v||st.dataset.def}}catch(err){}}
+var STEP_OK={};
+/* 6/12 Sandra: el panel pasa solo al próximo paso que falta, con su botón listo */
+function goNext(){setTimeout(()=>{stepUI();const ids=['accClient','accDesign','accData','accSample','accPay','accExport'];let i=1;while(i<=6&&STEP_OK[i])i++;
+  ids.forEach(id=>{$(id).open=false});if(i>6){toast('¡Pedido terminado! 🎉 Queda guardado en Mis clientes.',5000);return}
+  const a=$(ids[i-1]);a.open=true;const btn={4:'exDemo',5:'msgOpen',6:'exTodo'}[i];if(i===5)showMsg('pago');
+  setTimeout(()=>{const el=(btn&&$(btn)&&$(btn).offsetParent)?$(btn):a;el.scrollIntoView({behavior:'smooth',block:btn?'center':'start'})},250)},120)}
 let stepT=0;document.addEventListener('input',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});document.addEventListener('change',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});
 function dsgState(){const e=$('dsgState');if(!e)return;const w=state.web&&typeof webById==='function'&&webById(state.web);const t=curTpl();if(state.blank||!t){e.className='';e.textContent='Si pegaste el pedido del cliente, ya queda elegido solo'}else{e.className='ok';const ci=w?'w-'+w.dir:t.id;const cc=Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]===ci)||Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]==='w-'+Object.keys(DEMO_PAIR).find(x=>DEMO_PAIR[x]===t.id));e.textContent='✓ Ya elegido: '+(w?'invitación web '+w.name:t.name)+(cc?' · '+cc:'')+'. Tocá solo si querés cambiarlo.'}}
 function draw(){dsgState();stepUI();if(anim)return;pctx.setTransform(1,0,0,1,0,0);pctx.clearRect(0,0,W,H);if(state.blank)return drawEmpty(pctx);render(pctx,curTpl(),state.data)}
@@ -924,7 +947,8 @@ async function download(blob,name){const dl=await getDL();if(dl){try{await dl.sa
 function plainDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* en el celu se abre "Compartir" con el archivo de ESTE cliente (sin pasar por la galería): se elige WhatsApp y el chat del cliente */
 function listoTxt(r,que){const n=(state.client.nombre||'').split(' ')[0];return r==='share'?'¡Listo! En WhatsApp elegí el chat de '+(n||'tu cliente')+'.':(que||'El archivo')+' se descargó.'}
-async function shareOrDownload(blob,name,text){toast('Se abre Compartir: elegí WhatsApp y después el chat de '+((state.client.nombre||'').split(' ')[0]||'tu cliente')+'.');const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return 'share'}catch(e){if(e.name==='AbortError')return 'abort'}}await download(blob,name);return 'download'}
+var COLLECT=null;
+async function shareOrDownload(blob,name,text){if(COLLECT){COLLECT.push(new File([blob],name,{type:blob.type}));return 'share'}toast('Se abre Compartir: elegí WhatsApp y después el chat de '+((state.client.nombre||'').split(' ')[0]||'tu cliente')+'.');const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return 'share'}catch(e){if(e.name==='AbortError')return 'abort'}}await download(blob,name);return 'download'}
 
 function links(d){
   const q=[d.lugar,d.direccion].filter(Boolean).join(', ');
@@ -1844,7 +1868,7 @@ $('c_pedido').addEventListener('input',draftSoon);
 function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+n+'</b> de 2 sin cargo'+(n>2?' · <span class="warn">'+(n-2)+' con cargo ($'+((n-2)*2000).toLocaleString('es-AR')+')</span>':n===2?' · <span class="warn">el próximo cuesta $2.000</span>':'')}
 $('cambMas').onclick=()=>{state.client.cambios=(+state.client.cambios||0)+1;cambUI();if(state.jobId)saveJob(true)};$('cambMenos').onclick=()=>{state.client.cambios=Math.max(0,(+state.client.cambios||0)-1);cambUI();if(state.jobId)saveJob(true)};
 function setEstadoUI(){cambUI();stepUI();document.querySelectorAll('.estados .chip').forEach(b=>b.classList.toggle('sel',b.dataset.estado===state.client.estado))}
-document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl)state.client.senadoEl=hoy;if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.')}));
+document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl)state.client.senadoEl=hoy;if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.');goNext()}));
 $('newClient').onclick=()=>{state.jobId=null;state.blank=true;state.web=null;state.client=NEW_CLIENT();state.foto=null;state.fotoBlob=null;state.musicaBlob=null;state.touched=false;const t=curTpl();state.data={...BASE,...t.d};$('c_pedido').value='';$('pedidoRes').innerHTML='';fillForm();fillClient();updatePhotoUI();buildPicker();updateWebUI();redraw();try{localStorage.removeItem(DRAFT_K)}catch(e){}toast('Listo: panel limpio para un cliente nuevo.')};
 
 /* formulario que se le manda al cliente */
@@ -1930,7 +1954,7 @@ function armarPedido(auto){
   state.data=d;state.touched=true;state.blank=false;
   buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();
   $('pedidoRes').innerHTML='<div class="ok">Cargado: '+ok.map(esc).join(', ')+'</div>'+(no.length?'<div class="no">Falta o revisá: '+no.map(esc).join(', ')+'</div>':'');
-  toast('¡Invitación armada! Mirá la vista previa.');
+  toast('¡Invitación armada! Mirá la vista previa.');goNext();
   if(fromForm){state.client.estado=state.client.estado||'pedido';setEstadoUI&&setEstadoUI();saveJob(true).then(()=>{toast('¡Pedido cargado y cliente guardado!');bkCheck()})}
   if(auto&&innerWidth<900)setTimeout(()=>scrollTo({top:0,behavior:'smooth'}),400)
 }
@@ -2105,6 +2129,51 @@ $('m_add').onclick=async()=>{const file=$('m_file').files[0];if(!file)return toa
 /* ============ botones ============ */
 function guard(fn){return async()=>{try{await fn()}catch(e){console.error(e);status('');toast('Algo falló: '+(e.message||e))}}}
 $('exPng').onclick=needDesign(revisar('final',guard(exportPng)));$('exPdf').onclick=needDesign(revisar('final',guard(exportPdf)));$('exVid').onclick=needDesign(revisar('final',guard(exportVideo)));$('exVidL').onclick=needDesign(revisar('final',guard(exportVideoLargo)));$('exWeb').onclick=needDesign(revisar('final',guard(()=>state.web?exportWebPremium():exportWeb())));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevBtn3').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
+/* 6/12 Sandra: al recibir el pago, entregar TODO con un toque. Paso 1 arma los archivos; paso 2 (otro toque, el celu lo exige) abre Compartir con todo junto y el mensaje de entrega */
+var todoFiles=null,demoFiles=null;
+/* 6/12 Sandra: la demo también con un solo botón: arma la muestra de todo lo que pidió (con marca) y la manda junta */
+async function mandarDemo(){const c=state.client,res=$('exDemoRes'),b=$('exDemo'),sub=$('exDemoSub');const msg=(t,k)=>{res.innerHTML=t;res.className='hint '+(k||'')};
+  if(demoFiles){const files=demoFiles,text=buildMsg('muestra');try{await navigator.clipboard.writeText(text)}catch(e){}
+    let ok=false;if(files.length&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,text});ok=true}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar la demo" de nuevo cuando quieras.');return}}}
+    if(!files.length){const tel=pPhone(c.tel);window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(text),'_blank');ok=true}
+    if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+'. El mensaje quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos.','ok')}
+    else msg('¡Demo enviada!','ok');
+    if(!/senado|pagado|entregado/.test(c.estado||'')){c.estado='senado';c.senadoEl=c.senadoEl||new Date().toISOString().slice(0,10);setEstadoUI()}
+    await saveJob(true);demoFiles=null;sueltosUI();goNext();return}
+  const it=c.items||[],has=id=>it.includes(id),web=it.some(i=>/^web/.test(i));const hechos=[],faltan=[];b.disabled=true;
+  try{COLLECT=[];MUESTRA=true;
+    if(has('tarjeta')||!it.length){await exportMuestra();hechos.push('imagen')}
+    if(has('pdf')){await exportPdf();hechos.push('PDF')}
+    if(has('video')){await exportVideo();hechos.push('imagen animada')}
+    if(has('videol')){await exportVideoLargo();hechos.push('video con música')}
+    MUESTRA=false;
+    if(web){await publicarWeb(true);if(c.muestraLink)hechos.push('web (link en el mensaje)');else faltan.push('la web (mirá el aviso de abajo)')}
+  }finally{MUESTRA=false;demoFiles=COLLECT;COLLECT=null;b.disabled=false;status('')}
+  if(!demoFiles.length&&!c.muestraLink){demoFiles=null;msg('No se pudo armar la demo. Revisá el paso 1 (qué pidió).','no');return}
+  b.firstChild.textContent='Enviar la demo por WhatsApp';sub.textContent='se abre '+(demoFiles.length?'Compartir: elegí WhatsApp y el chat de ':'el chat de ')+((c.nombre||'').split(' ')[0]||'tu cliente');
+  msg('Lista: '+hechos.join(', ')+'.'+(faltan.length?' <b>Falta:</b> '+faltan.join(', ')+'.':'')+' Ahora tocá <b>Enviar la demo por WhatsApp</b>.',faltan.length?'no':'ok');b.scrollIntoView({behavior:'smooth',block:'center'})}
+$('exDemo').onclick=needDesign(()=>demoFiles?guard(mandarDemo)():revisar('muestra',guard(mandarDemo))());
+async function entregarTodo(){const c=state.client,res=$('exTodoRes'),b=$('exTodo'),sub=$('exTodoSub');const msg=(t,k)=>{res.innerHTML=t;res.className='hint '+(k||'')};
+  if(todoFiles){const files=todoFiles,text=buildMsg('entrega');try{await navigator.clipboard.writeText(text)}catch(e){}
+    let ok=false;if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,text});ok=true}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar todo" de nuevo cuando quieras.');return}}}
+    if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+'. El mensaje de entrega quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos.','ok');}
+    else msg('¡Entregado! Se mandaron '+files.length+' archivo'+(files.length>1?'s':'')+' con el mensaje de entrega.','ok');
+    if(c.estado!=='entregado'){c.estado='entregado';c.entregadoEl=c.entregadoEl||new Date().toISOString().slice(0,10);setEstadoUI();await saveJob(true)}
+    todoFiles=null;sueltosUI();goNext();return}
+  if(!/pagado|entregado/.test(c.estado||'')){toast('Primero tocá "Pagado" en el paso 5, cuando te llega el comprobante.',5000);$('accPay').open=true;$('accPay').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const it=c.items||[],has=id=>it.includes(id),web=has('web')||has('webh')||has('webp');const hechos=[],faltan=[];b.disabled=true;
+  try{COLLECT=[];
+    if(has('tarjeta')||!it.length){status('Armando la imagen…');await exportShare();hechos.push('imagen')}
+    if(has('pdf')){await exportPdf();hechos.push('PDF')}
+    if(has('video')){await exportVideo();hechos.push('imagen animada')}
+    if(has('videol')){await exportVideoLargo();hechos.push('video con música')}
+    if(web&&!c.link){await publicarWeb(false);if(c.link)hechos.push('web publicada');else faltan.push('la web (mirá el aviso de abajo)')}else if(web)hechos.push('web');
+  }finally{todoFiles=COLLECT;COLLECT=null;b.disabled=false;status('')}
+  if(!todoFiles.length&&!c.link){todoFiles=null;msg('No se pudo armar nada. Revisá el paso 1 (qué compró).','no');return}
+  b.firstChild.textContent='Enviar todo por WhatsApp';sub.textContent='se abre Compartir: elegí WhatsApp y el chat de '+((c.nombre||'').split(' ')[0]||'tu cliente');
+  msg('Listo: '+hechos.join(', ')+'.'+(faltan.length?' <b>Falta:</b> '+faltan.join(', ')+'.':'')+' Ahora tocá <b>Enviar todo por WhatsApp</b>.',faltan.length?'no':'ok');
+  b.scrollIntoView({behavior:'smooth',block:'center'})}
+$('exTodo').onclick=needDesign(()=>todoFiles?guard(entregarTodo)():revisar('final',guard(entregarTodo))());
 $('exMuestra').onclick=needDesign(revisar('muestra',guard(exportMuestra)));$('exMuestraPdf').onclick=needDesign(revisar('muestra',guard(muestraDe(exportPdf))));$('exMuestraVid').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideo))));$('exMuestraVidL').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideoLargo))));$('exMuestraWeb').onclick=needDesign(revisar('muestra',guard(()=>publicarWeb(true))));$('exPubWeb').onclick=needDesign(revisar('final',guard(()=>publicarWeb(false))));$('exShare').onclick=needDesign(revisar('final',guard(exportShare)));$('shareQuick').onclick=needDesign(revisar('final',guard(exportShare)));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
 $('fab').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').addEventListener('click',()=>{d._user=true});d.addEventListener('toggle',()=>{if(!d.open)return;document.querySelectorAll('details.acc').forEach(o=>{if(o!==d)o.open=false});if(d._user){d._user=false;/* al cerrarse el paso de arriba la página se achica: llevar la vista al paso que se abrió */requestAnimationFrame(()=>{const hd=document.querySelector('header');const y=d.getBoundingClientRect().top+scrollY-((hd&&hd.offsetHeight)||0)-10;scrollTo({top:Math.max(0,y),behavior:'smooth'})})}})});
@@ -2112,7 +2181,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v72';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v78';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
