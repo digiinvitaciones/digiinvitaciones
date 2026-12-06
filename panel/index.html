@@ -793,7 +793,7 @@ function render(ctx,tpl,d,t=null,opt={}){
   items.forEach((it,i)=>{const y=it._y,s=it._s;
     let a=1,dy=0,shine=null;
     if(t!=null){const st=.7+i*.42;const p=ease((t-st)/1.1);a=p;dy=(1-p)*40;if(it.name){const sh=(t-(st+1.6))/1.4;if(sh>0&&sh<1)shine=sh}}
-    if(a>0){ctx.save();ctx.globalAlpha=a;if(it.pop&&t!=null){const st=.7+i*.42,q=Math.max(0,Math.min(1,(t-st)/.7));const k=q<1?(1-Math.pow(1-q,3))*(1+.18*Math.sin(q*Math.PI)):1;const cy=y+it._h*s/2,cxp=W*(tpl.cx||.5);ctx.translate(cxp,cy);ctx.scale(.55+.45*k,.55+.45*k);ctx.translate(-cxp,-cy)}else ctx.translate(0,dy);it.draw(y,s,shine);ctx.restore()}
+    if(a>0){ctx.save();ctx.globalAlpha=a;if(it.pop&&t!=null){const st=.7+i*.42,q=Math.max(0,Math.min(1,(t-st)/.7));const k=q<1?(1-Math.pow(1-q,3))*(1+.18*Math.sin(q*Math.PI)):1;const cy=y+it._h*s/2,cxp=W*(tpl.cx||.5);ctx.translate(cxp,cy);ctx.scale(.55+.45*k,.55+.45*k);ctx.translate(-cxp,-cy)}else ctx.translate(0,dy);ctx.__it=i;it.draw(y,s,shine);ctx.restore()}
   });
   if(window.__WM)drawWM(ctx);
   ctx.restore();
@@ -1938,6 +1938,54 @@ $('armar').onclick=()=>armarPedido(false);
 let armT=null;$('c_pedido').addEventListener('input',()=>{clearTimeout(armT);armT=setTimeout(()=>{const v=$('c_pedido').value;if(v===FORM_TXT||!/\S/.test(v))return;armarPedido(true)},700)});
 $('c_pedido').addEventListener('paste',()=>{clearTimeout(armT);armT=setTimeout(()=>armarPedido(true),150)});
 
+/* ===== Filtros de diseño (6/12, Sandra): la invitación pasa por control antes de la muestra y la entrega ===== */
+function lumOf(r,g,b){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+function colorLum(c){if(typeof c!=='string')return null;const x=document.createElement('canvas').getContext('2d');x.fillStyle='#000';x.fillStyle=c;const v=x.fillStyle;let m=v.match(/^#([0-9a-f]{6})$/i);if(m){const n=parseInt(m[1],16);return lumOf(n>>16,n>>8&255,n&255)}m=v.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);if(m&&(m[4]==null||+m[4]>.5))return lumOf(+m[1],+m[2],+m[3]);return null}
+function disenoImagen(){const R=[],t=curTpl();if(!t||state.blank||t.noText)return R;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');
+  const bg=document.createElement('canvas');bg.width=W;bg.height=H;const bx=bg.getContext('2d');
+  try{bx.save();drawBackground(bx,t,state.data,null);bx.restore()}catch(e){}
+  const boxes=[];const of=cx.fillText.bind(cx);
+  cx.fillText=function(txt,x,y,mw){of(txt,x,y,mw);txt=String(txt);if(!txt.trim()||txt.length<2&&!/\w/.test(txt))return;const m=cx.measureText(txt),tr=cx.getTransform(),al=cx.textAlign;let w=m.width;const x0=al==='center'?x-w/2:al==='right'||al==='end'?x-w:x;const a=m.actualBoundingBoxAscent||0,dsc=m.actualBoundingBoxDescent||0;
+    const p1=tr.transformPoint(new DOMPoint(x0,y-a)),p2=tr.transformPoint(new DOMPoint(x0+w,y+dsc));boxes.push({it:cx.__it,txt,x:Math.min(p1.x,p2.x),y:Math.min(p1.y,p2.y),x2:Math.max(p1.x,p2.x),y2:Math.max(p1.y,p2.y),col:cx.fillStyle,ga:cx.globalAlpha,fs:(parseFloat((cx.font.match(/([\d.]+)px/)||[])[1])||0)*Math.hypot(tr.a,tr.b)})};
+  const wm=window.__WM;window.__WM=false;try{render(cx,t,state.data)}finally{window.__WM=wm}
+  if(!boxes.length)return R;
+  // agrupar por renglón de cada elemento (las letras espaciadas se dibujan una por una)
+  const G={};boxes.filter(b=>b.ga>.6).forEach(b=>{const k=b.it+'|'+Math.round(b.y/6);const g=G[k]||(G[k]={it:b.it,txt:'',x:1e9,y:1e9,x2:-1e9,y2:-1e9,cols:[],fs:1e9});g.fs=Math.min(g.fs,b.fs);g.txt+=b.txt;g.x=Math.min(g.x,b.x);g.y=Math.min(g.y,b.y);g.x2=Math.max(g.x2,b.x2);g.y2=Math.max(g.y2,b.y2);g.cols.push(b.col)});
+  const L=Object.values(G).filter(g=>g.x2>g.x&&g.y2>g.y);const M=18;
+  const corta=L.filter(g=>g.x<M||g.x2>W-M||g.y<M||g.y2>H-M);if(corta.length)add2(R,2,'En la imagen hay texto que se sale o toca el borde: "'+corta.map(g=>g.txt.slice(0,30)).join('", "')+'".');
+  const enc=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.it===b.it)continue;const ix=Math.min(a.x2,b.x2)-Math.max(a.x,b.x),iy=Math.min(a.y2,b.y2)-Math.max(a.y,b.y);if(ix>8&&iy>Math.min(a.y2-a.y,b.y2-b.y)*.3)enc.push('"'+a.txt.slice(0,24)+'" con "'+b.txt.slice(0,24)+'"')}
+  if(enc.length)add2(R,2,'En la imagen hay textos encimados: '+enc.slice(0,3).join('; ')+'. Acortá el texto o bajá el tamaño del nombre.');
+  // que se lea: contraste entre la letra y el fondo que tiene detrás
+  const img=bx.getImageData(0,0,W,H).data;const malos=[];
+  const capa=g=>L.some(o=>o!==g&&o.it===g.it&&Math.min(o.x2,g.x2)-Math.max(o.x,g.x)>4&&Math.min(o.y2,g.y2)-Math.max(o.y,g.y)>4);L.forEach(g=>{if(g.cols.some(c=>typeof c!=='string')||capa(g))return;const lt=colorLum(g.cols[g.cols.length-1]);if(lt==null)return;let s=0,n=0;const st=Math.max(2,Math.round((g.x2-g.x)/40));for(let yy=Math.max(0,g.y|0);yy<Math.min(H,g.y2);yy+=st)for(let xx=Math.max(0,g.x|0);xx<Math.min(W,g.x2);xx+=st){const k=(yy*W+xx)*4;s+=lumOf(img[k],img[k+1],img[k+2]);n++}if(!n)return;const lb=s/n;const cr=(Math.max(lt,lb)+.05)/(Math.min(lt,lb)+.05);if(cr<1.7)malos.push(g.txt.slice(0,28))});
+  if(malos.length)add2(R,1,'Puede costar leer en la imagen (poco contraste con el fondo): "'+malos.slice(0,3).join('", "')+'". Mirala en la vista previa.');
+  {const ch=L.filter(g=>g.fs<window.__MINH&&/[a-z0-9]{3}/i.test(g.txt));if(ch.length)add2(R,1,'En la imagen hay texto muy chiquito que en el celu no se va a leer: "'+ch.slice(0,3).map(g=>g.txt.slice(0,34)).join('", "')+'". Acortalo (por ejemplo, el nombre del lugar).')}
+  return R}
+function add2(R,n,txt){R.push({n,txt})}window.__MINH=15;
+/* web: se arma en un marco oculto, en tamaño celu y compu, y se mira si algo se corta o se sale */
+async function disenoWeb(){const it=(state.client||{}).items||[];if(!it.some(i=>/^web/.test(i))||state.blank)return [];
+  let html;try{html=state.web?await buildWebInv(webById(state.web),state.data):await exportWeb(true)}catch(e){return [{n:1,txt:'No pude armar la web para revisarla: '+(e.message||e)}]}
+  if(!html)return [];const nom=(state.data.nombre||'').trim();const R=[];
+  for(const [w,h,dn] of [[390,844,'celular'],[1280,800,'computadora']]){
+    const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-same-origin');f.style.cssText=`position:fixed;left:-3000px;top:0;width:${w}px;height:${h}px;border:0;visibility:hidden`;document.body.appendChild(f);
+    try{await new Promise(r=>{f.onload=r;f.srcdoc=html;setTimeout(r,6000)});await new Promise(r=>setTimeout(r,1800));
+      const D=f.contentDocument,Wn=f.contentWindow;if(!D||!D.body)continue;
+      try{const op=[...D.querySelectorAll('button,a,[role=button],.open,#open')].find(e=>/abrir|abr[ií] la|entrar|ver invitaci/i.test(e.textContent||''));if(op){op.click();await new Promise(r=>setTimeout(r,1600))}}catch(e){}
+      const res=Wn.eval(`(()=>{const W=innerWidth,out={sale:[],nom:false,hay:false};const nom=${JSON.stringify(nom)};const parts=nom.split(/\\s+(?:y|&)\\s+|\\s+/).filter(p=>p.length>2);
+        const vis=e=>{for(let x=e;x&&x!==document.body;x=x.parentElement){const s=getComputedStyle(x);if(s.display==='none'||s.visibility==='hidden'||+s.opacity<.05)return false}return true};
+        const caja=e=>{let x=e.parentElement;while(x&&x!==document.body){const r=x.getBoundingClientRect();if(r.width>=W*.6)return r;x=x.parentElement}return {left:0,right:W}};
+        const mueve=e=>{for(let x=e;x&&x!==document.body;x=x.parentElement){const t=getComputedStyle(x).transform;if(t&&t!=='none'&&!/^matrix\\(1, 0, -?[\\d.]+, 1, 0, 0\\)$/.test(t))return true}return false};
+        const corta=e=>{const r=e.getBoundingClientRect(),c=caja(e);if(c.left<-2||c.right>W+2||mueve(e))return false;/* sección corrida (carrusel u hoja que entra): no cuenta */
+          return (r.left<-2&&r.right>2)||(r.right>W+2&&r.left<W-2)||(e.scrollWidth>e.clientWidth+3&&/hidden|clip/.test(getComputedStyle(e).overflowX))};
+        document.querySelectorAll('h1,h2,h3,h4,p,span,div,a,b,strong,em,small,li,button,label').forEach(e=>{const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>1);if(!own)return;const r=e.getBoundingClientRect();if(!r.width||!r.height||!vis(e))return;
+          const t=e.textContent.trim();const esNom=parts.length&&parts.some(p=>t.includes(p))&&t.length<nom.length+40&&!/^#/.test(t);if(esNom)out.hay=true;
+          if(corta(e)){if(esNom)out.nom=true;else out.sale.push(t.slice(0,30))}});
+        return out})()`);
+      if(res.nom)R.push({n:2,txt:'En la web, en '+dn+', el nombre se corta o se sale de la pantalla. Probá con los nombres de pila solos.'});
+            if(res.sale.length)R.push({n:1,txt:'En la web, en '+dn+', hay texto que se sale de la pantalla: "'+[...new Set(res.sale)].slice(0,3).join('", "')+'".'});
+    }catch(e){}finally{f.remove()}}
+  return R}
 /* ===== Control de datos (5/12, Sandra): revisa TODO antes de la muestra y de la entrega final. Rojo = no deja avanzar ===== */
 function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl()||{},td=t.d||{},hoy=new Date();hoy.setHours(0,0,0,0);
   const add=(n,txt,fix,fixTxt)=>R.push({n,txt,fix,fixTxt});const fin=fase==='final';
@@ -1984,18 +2032,20 @@ function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl
   {const ed=(String($('c_pedido').value||'').match(/edad[^:\n]*:\s*(\d+)/i)||[])[1];if(ed&&d.titulo&&/\d/.test(d.titulo)&&!new RegExp('\\b'+ed+'\\b').test(d.titulo)&&!(ed==='1'&&/primer/i.test(d.titulo)))add(2,'El cliente dijo que cumple '+ed+' y el título dice "'+d.titulo+'".')}
   if(t.photo&&!state.foto)add(fin?2:1,'Este diseño lleva foto y todavía tiene la de ejemplo. Subí la del cliente (paso 3).');
   if(state.blank)add(2,'Todavía no hay diseño elegido.');
+  try{disenoImagen().forEach(x=>add(x.n,x.txt))}catch(e){console.warn(e)}
+  (window.__webR||[]).forEach(x=>add(x.n,x.txt));
   return R}
 function ctrlRender(){const box=$('ctrlBox');if(!box)return;if(state.blank&&!(state.client.nombre||state.client.tel)){box.innerHTML='';return}
   const R=ctrlCheck(/pagado|entregado/.test(state.client.estado||'')?'final':'muestra');const r=R.filter(x=>x.n===2).length,a=R.filter(x=>x.n===1).length;
   const head=r?`<b class="c2">● ${r} error${r>1?'es':''}</b>${a?` <b class="c1">● ${a} para revisar</b>`:''}`:a?`<b class="c1">● ${a} para revisar</b>`:'<b class="c0">● Todo en orden</b>';
   const op=box.querySelector('details')?box.querySelector('details').open:!!r;
-  box.innerHTML=`<details${op?' open':''}><summary>Control de datos: ${head}</summary><ul>${R.sort((x,y)=>y.n-x.n).map((x,i)=>`<li class="c${x.n}"><span>${esc(x.txt)}</span>${x.fix?`<button class="btn small ghost" data-fix="${i}" type="button">${esc(x.fixTxt)}</button>`:''}</li>`).join('')}</ul></details>`;box._R=R}
+  box.innerHTML=`<details${op?' open':''}><summary>Control de calidad: ${head}</summary><ul>${R.sort((x,y)=>y.n-x.n).map((x,i)=>`<li class="c${x.n}"><span>${esc(x.txt)}</span>${x.fix?`<button class="btn small ghost" data-fix="${i}" type="button">${esc(x.fixTxt)}</button>`:''}</li>`).join('')}</ul></details>`;box._R=R}
 let ctrlT=0;function ctrlSoon(){clearTimeout(ctrlT);ctrlT=setTimeout(ctrlRender,350)}
 document.addEventListener('input',ctrlSoon);document.addEventListener('change',ctrlSoon);document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(b){const x=($('ctrlBox')._R||[])[+b.dataset.fix];if(x&&x.fix){x.fix();fillForm();redraw();updateWebUI&&updateWebUI();toast('Arreglado.')}}ctrlSoon()});
 {const _rd=redraw;redraw=function(){_rd();ctrlSoon()}}
 /* antes de la muestra y de la entrega: rojo no deja avanzar; ámbar pide tocar de nuevo */
-let ctrlOk={};function revisar(fase,fn){return()=>{if(state.blank)return fn();const R=ctrlCheck(fase),r=R.filter(x=>x.n===2),a=R.filter(x=>x.n===1);ctrlRender();const box=$('ctrlBox');const show=()=>{const dd=box.querySelector('details');if(dd)dd.open=true;scrollTo({top:Math.max(0,box.getBoundingClientRect().top+scrollY-90),behavior:'smooth'})};
-  if(r.length){show();toast('No se puede '+(fase==='final'?'entregar':'mandar la muestra')+': hay '+r.length+' error'+(r.length>1?'es':'')+'. Mirá el Control de datos.',5000);return}
+let ctrlOk={};function revisar(fase,fn){return async()=>{if(state.blank)return fn();status('Revisando la invitación…');try{window.__webR=await disenoWeb()}catch(e){window.__webR=[]}status('');const R=ctrlCheck(fase),r=R.filter(x=>x.n===2),a=R.filter(x=>x.n===1);ctrlRender();const box=$('ctrlBox');const show=()=>{const dd=box.querySelector('details');if(dd)dd.open=true;scrollTo({top:Math.max(0,box.getBoundingClientRect().top+scrollY-90),behavior:'smooth'})};
+  if(r.length){show();toast('No se puede '+(fase==='final'?'entregar':'mandar la muestra')+': hay '+r.length+' error'+(r.length>1?'es':'')+'. Mirá el Control de calidad.',5000);return}
   const k=fase+'|'+a.map(x=>x.txt).join('|');if(a.length&&!(ctrlOk[k]>Date.now())){ctrlOk={[k]:Date.now()+15000};show();toast('Hay '+a.length+' cosa'+(a.length>1?'s':'')+' para revisar. Si está bien, tocá el botón otra vez.',5000);return}
   return fn()}}
 /* mensajes de WhatsApp */
@@ -2057,7 +2107,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v71';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v72';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
