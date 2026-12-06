@@ -189,6 +189,8 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(!/hasta 3 meses después del evento/.test(cat))fallas.push('Catálogo: falta aclarar que la web queda online hasta 3 meses después del evento');
   if(!/id="exPubWeb"/.test(pan)||!/digi-vence/.test(pan))fallas.push('Panel: falta el botón "Publicar la web y copiar el link" con fecha de vencimiento');
   if(!fs.existsSync(path.join(__dirname,'..','.github','workflows','borrar-vencidas.yml')))fallas.push('Falta la tarea diaria que borra las webs vencidas')}
+ // texto sobre zona limpia (Sandra 6/12): ninguna letra encima de dibujos, nubes, ondas, cunas o brillos (control/texto-limpio.js)
+ {  const rs=await require('./texto-limpio.js')(path.join(__dirname,'..'));rs.filter(r=>r.pct>=r.lim).forEach(r=>fallas.push('Plantilla '+r.id+': texto encimado sobre el dibujo cerca de '+r.zonas.join(', ')+' del alto'))}
  if(!process.env.SIN_PEDIDOS){const r=await require('./pedidos.js')(URL);r.fallas.forEach(f=>fallas.push(f));console.log('Pedidos probados del catálogo al panel: '+r.total)}
  await b.close();
  console.log(fallas.length?fallas.join('\n')+`\n\n${fallas.length} cosa(s) para corregir.`:'✓ Todo cumple la lista de control.');
