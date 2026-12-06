@@ -238,7 +238,7 @@ footer a u{text-decoration-color:#e2b676;text-underline-offset:4px;text-decorati
 </head>
 <body class="lock">
 
-<div id="proto" aria-label="Controles del prototipo">
+<div id="proto" aria-label="Controles del prototipo" style="display:none" hidden>
   <span>PALETA</span>
   <button class="dot on" data-pal="varon" style="background:#8fbbe0" aria-label="Varón"></button>
   <button class="dot" data-pal="nena" style="background:#e7b3bd" aria-label="Nena"></button>
@@ -473,6 +473,7 @@ var fx=60;
 function setPal(p){document.documentElement.setAttribute('data-pal',p);$$('#proto .dot').forEach(function(x){x.classList.toggle('on',x.dataset.pal===p)});
  var n=NAMES[p];$$('.js-first').forEach(function(e){e.textContent=n});$('#hash').textContent='#PrimeraComuniónDe'+n;fitAll();layoutCover();calLink()}
 $$('#proto .dot').forEach(function(b){b.addEventListener('click',function(){setPal(b.dataset.pal)})});
+(function(){var m=/[?&#]pal=(varon|nena|neutro)/.exec(location.search+location.hash);if(m)setPal(m[1])})();
 $('#fxr').addEventListener('input',function(e){fx=+e.target.value});
 
 /* escala y ajuste del nombre */
