@@ -300,6 +300,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
       <div class="accBody">
         <div class="groupTitle" style="margin-top:0;border:0;padding-top:0">Archivos finales, sin marca</div>
         <div class="exports">
+          <button class="btn wide" id="exTodo">Entregar todo de una vez<small id="exTodoSub">arma todo lo que compró, sin marca, y lo manda por WhatsApp</small></button>
+          <p class="hint" id="exTodoRes" style="grid-column:1/-1;margin:0"></p>
           <button class="btn wide" id="exShare">Enviar imagen por WhatsApp<small>en el celu abre la lista para compartir</small></button>
           <button class="btn" id="exPng">Imagen PNG<small>para estados y chats</small></button>
           <button class="btn" id="exPdf">PDF interactivo<small>varias hojas con botones</small></button>
@@ -924,7 +926,8 @@ async function download(blob,name){const dl=await getDL();if(dl){try{await dl.sa
 function plainDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* en el celu se abre "Compartir" con el archivo de ESTE cliente (sin pasar por la galería): se elige WhatsApp y el chat del cliente */
 function listoTxt(r,que){const n=(state.client.nombre||'').split(' ')[0];return r==='share'?'¡Listo! En WhatsApp elegí el chat de '+(n||'tu cliente')+'.':(que||'El archivo')+' se descargó.'}
-async function shareOrDownload(blob,name,text){toast('Se abre Compartir: elegí WhatsApp y después el chat de '+((state.client.nombre||'').split(' ')[0]||'tu cliente')+'.');const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return 'share'}catch(e){if(e.name==='AbortError')return 'abort'}}await download(blob,name);return 'download'}
+let COLLECT=null;
+async function shareOrDownload(blob,name,text){if(COLLECT){COLLECT.push(new File([blob],name,{type:blob.type}));return 'share'}toast('Se abre Compartir: elegí WhatsApp y después el chat de '+((state.client.nombre||'').split(' ')[0]||'tu cliente')+'.');const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return 'share'}catch(e){if(e.name==='AbortError')return 'abort'}}await download(blob,name);return 'download'}
 
 function links(d){
   const q=[d.lugar,d.direccion].filter(Boolean).join(', ');
@@ -1844,7 +1847,7 @@ $('c_pedido').addEventListener('input',draftSoon);
 function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+n+'</b> de 2 sin cargo'+(n>2?' · <span class="warn">'+(n-2)+' con cargo ($'+((n-2)*2000).toLocaleString('es-AR')+')</span>':n===2?' · <span class="warn">el próximo cuesta $2.000</span>':'')}
 $('cambMas').onclick=()=>{state.client.cambios=(+state.client.cambios||0)+1;cambUI();if(state.jobId)saveJob(true)};$('cambMenos').onclick=()=>{state.client.cambios=Math.max(0,(+state.client.cambios||0)-1);cambUI();if(state.jobId)saveJob(true)};
 function setEstadoUI(){cambUI();stepUI();document.querySelectorAll('.estados .chip').forEach(b=>b.classList.toggle('sel',b.dataset.estado===state.client.estado))}
-document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl)state.client.senadoEl=hoy;if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.')}));
+document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl)state.client.senadoEl=hoy;if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.');if(b.dataset.estado==='pagado'){$('accExport').open=true;setTimeout(()=>$('exTodo').scrollIntoView({behavior:'smooth',block:'center'}),250)}}));
 $('newClient').onclick=()=>{state.jobId=null;state.blank=true;state.web=null;state.client=NEW_CLIENT();state.foto=null;state.fotoBlob=null;state.musicaBlob=null;state.touched=false;const t=curTpl();state.data={...BASE,...t.d};$('c_pedido').value='';$('pedidoRes').innerHTML='';fillForm();fillClient();updatePhotoUI();buildPicker();updateWebUI();redraw();try{localStorage.removeItem(DRAFT_K)}catch(e){}toast('Listo: panel limpio para un cliente nuevo.')};
 
 /* formulario que se le manda al cliente */
@@ -2050,6 +2053,29 @@ $('m_add').onclick=async()=>{const file=$('m_file').files[0];if(!file)return toa
 /* ============ botones ============ */
 function guard(fn){return async()=>{try{await fn()}catch(e){console.error(e);status('');toast('Algo falló: '+(e.message||e))}}}
 $('exPng').onclick=needDesign(revisar('final',guard(exportPng)));$('exPdf').onclick=needDesign(revisar('final',guard(exportPdf)));$('exVid').onclick=needDesign(revisar('final',guard(exportVideo)));$('exVidL').onclick=needDesign(revisar('final',guard(exportVideoLargo)));$('exWeb').onclick=needDesign(revisar('final',guard(()=>state.web?exportWebPremium():exportWeb())));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevBtn3').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
+/* 6/12 Sandra: al recibir el pago, entregar TODO con un toque. Paso 1 arma los archivos; paso 2 (otro toque, el celu lo exige) abre Compartir con todo junto y el mensaje de entrega */
+let todoFiles=null;
+async function entregarTodo(){const c=state.client,res=$('exTodoRes'),b=$('exTodo'),sub=$('exTodoSub');const msg=(t,k)=>{res.innerHTML=t;res.className='hint '+(k||'')};
+  if(todoFiles){const files=todoFiles,text=buildMsg('entrega');try{await navigator.clipboard.writeText(text)}catch(e){}
+    let ok=false;if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,text});ok=true}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar todo" de nuevo cuando quieras.');return}}}
+    if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+'. El mensaje de entrega quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos.','ok');}
+    else msg('¡Entregado! Se mandaron '+files.length+' archivo'+(files.length>1?'s':'')+' con el mensaje de entrega.','ok');
+    if(c.estado!=='entregado'){c.estado='entregado';c.entregadoEl=c.entregadoEl||new Date().toISOString().slice(0,10);setEstadoUI();await saveJob(true)}
+    todoFiles=null;b.firstChild.textContent='Entregar todo de una vez';sub.textContent='arma todo lo que compró, sin marca, y lo manda por WhatsApp';return}
+  if(!/pagado|entregado/.test(c.estado||'')){toast('Primero tocá "Pagado" en el paso 5, cuando te llega el comprobante.',5000);$('accPay').open=true;$('accPay').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const it=c.items||[],has=id=>it.includes(id),web=has('web')||has('webh')||has('webp');const hechos=[],faltan=[];b.disabled=true;
+  try{COLLECT=[];
+    if(has('tarjeta')||!it.length){status('Armando la imagen…');await exportShare();hechos.push('imagen')}
+    if(has('pdf')){await exportPdf();hechos.push('PDF')}
+    if(has('video')){await exportVideo();hechos.push('imagen animada')}
+    if(has('videol')){await exportVideoLargo();hechos.push('video con música')}
+    if(web&&!c.link){await publicarWeb(false);if(c.link)hechos.push('web publicada');else faltan.push('la web (mirá el aviso de abajo)')}else if(web)hechos.push('web');
+  }finally{todoFiles=COLLECT;COLLECT=null;b.disabled=false;status('')}
+  if(!todoFiles.length&&!c.link){todoFiles=null;msg('No se pudo armar nada. Revisá el paso 1 (qué compró).','no');return}
+  b.firstChild.textContent='Enviar todo por WhatsApp';sub.textContent='se abre Compartir: elegí WhatsApp y el chat de '+((c.nombre||'').split(' ')[0]||'tu cliente');
+  msg('Listo: '+hechos.join(', ')+'.'+(faltan.length?' <b>Falta:</b> '+faltan.join(', ')+'.':'')+' Ahora tocá <b>Enviar todo por WhatsApp</b>.',faltan.length?'no':'ok');
+  b.scrollIntoView({behavior:'smooth',block:'center'})}
+$('exTodo').onclick=needDesign(()=>todoFiles?guard(entregarTodo)():revisar('final',guard(entregarTodo))());
 $('exMuestra').onclick=needDesign(revisar('muestra',guard(exportMuestra)));$('exMuestraPdf').onclick=needDesign(revisar('muestra',guard(muestraDe(exportPdf))));$('exMuestraVid').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideo))));$('exMuestraVidL').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideoLargo))));$('exMuestraWeb').onclick=needDesign(revisar('muestra',guard(()=>publicarWeb(true))));$('exPubWeb').onclick=needDesign(revisar('final',guard(()=>publicarWeb(false))));$('exShare').onclick=needDesign(revisar('final',guard(exportShare)));$('shareQuick').onclick=needDesign(revisar('final',guard(exportShare)));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
 $('fab').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').addEventListener('click',()=>{d._user=true});d.addEventListener('toggle',()=>{if(!d.open)return;document.querySelectorAll('details.acc').forEach(o=>{if(o!==d)o.open=false});if(d._user){d._user=false;/* al cerrarse el paso de arriba la página se achica: llevar la vista al paso que se abrió */requestAnimationFrame(()=>{const hd=document.querySelector('header');const y=d.getBoundingClientRect().top+scrollY-((hd&&hd.offsetHeight)||0)-10;scrollTo({top:Math.max(0,y),behavior:'smooth'})})}})});
@@ -2057,7 +2083,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v71';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v72';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
