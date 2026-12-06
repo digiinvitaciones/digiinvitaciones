@@ -38,6 +38,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;max-
 .quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .btn{appearance:none;border:1px solid rgba(255,235,200,.55);background:var(--goldfoil);color:#2a1d0c;font:600 14px/1 Montserrat,sans-serif;letter-spacing:.04em;padding:13px 16px;border-radius:18px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 14px rgba(214,174,90,.28);min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn:active{transform:translateY(1px)}
+details.sueltos{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:0 14px}details.sueltos>summary{cursor:pointer;padding:14px 0;color:var(--gold);font-weight:600;list-style-position:inside}details.sueltos>summary small{color:var(--muted);font-weight:400}details.sueltos[open]{padding-bottom:14px}
 .btn.ghost{background:transparent;color:var(--gold);border-color:var(--line);box-shadow:none}
 .btn.small{min-height:36px;padding:8px 12px;font-size:12px;border-radius:14px}
 .btn[disabled]{opacity:.55;cursor:wait}
@@ -72,7 +73,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(214,174,90,.35
 .exports{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .exports .btn{flex-direction:column;gap:6px;padding:16px 10px;min-height:86px;font-size:14px}
 .exports .btn small{font:500 11px Montserrat;opacity:.75;letter-spacing:0}
-.exports .wide{grid-column:1/-1}
+.exports .wide,details.sueltos .exports .btn{grid-column:1/-1}
 #status{min-height:22px;font-size:13px;color:#f3d58c;text-align:center}
 .jobs{display:flex;flex-direction:column;gap:8px}
 .job{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(214,174,90,.22);border-radius:14px}
@@ -105,7 +106,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(214,174,90,.35
 .quote b{font-family:"Cormorant Garamond",serif;font-size:30px;color:#f3d58c;font-variant-numeric:tabular-nums}
 .pedidoRes{font-size:13px;line-height:1.6;margin-top:10px}
 .pedidoRes .ok{color:#9fd8a6}.pedidoRes .no{color:#f0a3a3}
-.ctrlBox{margin:10px auto 0;max-width:520px;font-size:13px}.ctrlBox details{background:rgba(255,255,255,.05);border:1px solid rgba(243,213,140,.25);border-radius:14px;padding:8px 12px}.ctrlBox summary{cursor:pointer;color:#f3e6c4;font-weight:600}.ctrlBox summary b{margin-left:6px;font-weight:600}.ctrlBox ul{list-style:none;margin:8px 0 2px;padding:0;display:flex;flex-direction:column;gap:7px}.ctrlBox li{display:flex;gap:8px;align-items:center;justify-content:space-between;line-height:1.45;padding-left:16px;position:relative}.ctrlBox li:before{content:'●';position:absolute;left:0;top:0}.ctrlBox .c0{color:#9fe0b0}.ctrlBox .c1{color:#f5c76a}.ctrlBox .c2{color:#ff9a9a}.ctrlBox li .btn{flex:none;white-space:nowrap}
+.ctrlBox{margin:10px auto 0;max-width:520px;font-size:13px}.ctrlBox details{background:rgba(255,255,255,.05);border:1px solid rgba(243,213,140,.25);border-radius:14px;padding:8px 12px}.ctrlBox summary{cursor:pointer;color:#f3e6c4;font-weight:600}.ctrlBox summary b{margin-left:6px;font-weight:600}.ctrlBox ul{list-style:none;margin:8px 0 2px;padding:0;display:flex;flex-direction:column;gap:7px}.ctrlBox li{display:flex;gap:8px;align-items:center;justify-content:space-between;line-height:1.45;padding-left:16px;position:relative}.ctrlBox li:before{content:'●';position:absolute;left:0;top:0}.ctrlBox .c0{color:#9fe0b0}.ctrlBox .c1{color:#f5c76a}.ctrlBox .c2{color:#ff9a9a}.ctrlBox li .btn{flex:none;white-space:nowrap}.ctrlHi{outline:3px solid #ff9a9a!important;outline-offset:3px;border-radius:10px;transition:outline .3s}
 .priceEd{display:grid;gap:8px}
 .priceRow,.priceHead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}.priceHead span{font-size:11px;color:var(--muted);line-height:1.3}.priceRow .pp{display:grid;grid-template-columns:1fr 1fr;gap:4px}.priceRow label{font-size:10px;color:var(--muted)}.priceRow .pp input{padding:8px 6px;font-size:13px}@media(max-width:520px){.priceRow,.priceHead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.priceRow .pn{grid-column:1/-1}.priceHead span:first-child{display:none}}
 .priceRow input{padding:10px;font-size:14px}
@@ -270,16 +271,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     <details class="acc" id="accSample">
       <summary><span class="n">4</span><span class="stx">Mandar la muestra<small id="st4" data-def="Demo gratis con marca de agua, antes de pagar">Demo gratis con marca de agua, antes de pagar</small></span></summary>
       <div class="accBody">
+        <div class="exports"><button class="btn wide" id="exDemo">Mandar la demo<small id="exDemoSub">con marca de agua, por WhatsApp</small></button>
+          <p class="hint" id="exDemoRes" style="grid-column:1/-1;margin:0"></p></div>
+        <details class="sueltos"><summary>Demos sueltas <small>(solo si querés mandar una por separado)</small></summary>
         <div class="exports"><button class="btn wide" id="exMuestraWeb" style="display:none">Enviar la muestra de la web<small>la sube con marca de agua y pone el link en el mensaje, que se envía directo al chat del cliente</small></button><button class="btn wide" id="exMuestraPdf" style="display:none">Enviar la muestra del PDF<small>el PDF interactivo con marca de agua en todas las hojas y el mensaje ya escrito</small></button><button class="btn wide" id="exMuestraVid" style="display:none">Enviar la muestra de la imagen animada<small>con marca de agua y el mensaje ya escrito · tarda unos 10 segundos</small></button><button class="btn wide" id="exMuestraVidL" style="display:none">Enviar la muestra del video<small>con marca de agua, música y el mensaje ya escrito · tarda unos 45 segundos</small></button><button class="btn wide" id="exMuestra">Enviar la muestra en imagen (JPG)<small>con marca de agua y el mensaje ya escrito. En el celu se abre directo, sin buscar en la galería</small></button><button class="btn wide" id="webPrevBtn3" style="display:none">Ver la invitación web<small>con marca de agua, así la ve el cliente</small></button></div>
+        </details>
         <p class="hint" id="muestraWebRes" style="margin-top:10px"></p>
-        <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
-        <div class="chips msgTabs"><button class="chip" data-msg="muestra">Demo gratis</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
-        <div class="msgSpot"></div>
         <div class="groupTitle">Cambios de la muestra</div>
         <div class="camb"><span id="cambTxt"></span><button class="btn small ghost" id="cambMas" type="button">+1 cambio</button><button class="btn small ghost" id="cambMenos" type="button">−1</button></div>
+        <details class="sueltos"><summary>Mensaje, recordatorio y estado <small>(el botón de arriba ya manda el mensaje)</small></summary>
+        <div class="chips msgTabs"><button class="chip" data-msg="muestra">Demo gratis</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
+        <div class="msgSpot"></div>
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando le mandás la demo, tocá "Demo enviada".</p>
         <div class="chips estados"><button class="chip" data-estado="senado">Demo enviada</button></div>
+        </details>
       </div>
     </details>
 
@@ -300,6 +306,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
       <div class="accBody">
         <div class="groupTitle" style="margin-top:0;border:0;padding-top:0">Archivos finales, sin marca</div>
         <div class="exports">
+          <button class="btn wide" id="exTodo">Entregar todo de una vez<small id="exTodoSub">arma todo lo que compró, sin marca, y lo manda por WhatsApp</small></button>
+          <p class="hint" id="exTodoRes" style="grid-column:1/-1;margin:0"></p>
+        </div>
+        <details class="sueltos" id="exSueltos"><summary>Archivos sueltos <small>(solo si querés mandar uno por separado)</small></summary>
+        <div class="exports">
           <button class="btn wide" id="exShare">Enviar imagen por WhatsApp<small>en el celu abre la lista para compartir</small></button>
           <button class="btn" id="exPng">Imagen PNG<small>para estados y chats</small></button>
           <button class="btn" id="exPdf">PDF interactivo<small>varias hojas con botones</small></button>
@@ -309,8 +320,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <button class="btn wide" id="webPrevBtn2" style="display:none">Ver la invitación web<small>así la va a ver el cliente</small></button>
           <button class="btn wide" id="exPubWeb">Publicar la web y copiar el link<small>queda online hasta 3 meses después del evento y se borra sola</small></button>
         </div>
+        <p class="hint" id="exBotHint" style="margin-top:14px">El PDF y la página web traen los botones <b>Google Maps</b>, <b>Waze</b>, <b>Agendar en mi calendario</b> y <b>Confirmar por WhatsApp</b>.</p>
+        </details>
         <p class="hint" id="pubWebRes" style="margin-top:10px"></p>
-        <p class="hint" style="margin-top:14px">El PDF y la página web traen los botones <b>Google Maps</b>, <b>Waze</b>, <b>Agendar en mi calendario</b> y <b>Confirmar por WhatsApp</b>.</p>
+        <details class="sueltos"><summary>Mensaje de entrega y estado <small>(el botón de arriba ya lo hace solo)</small></summary>
         <div class="fields"><div><label>Link de la página web <small>(se completa solo al publicarla)</small></label><input id="c_link" placeholder="https://…"></div>
           <div><label>Otros links entregados <small>(Drive, video, PDF… uno por renglón)</small></label><textarea id="c_links" style="min-height:64px" placeholder="https://…"></textarea></div></div>
         <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
@@ -319,6 +332,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando le mandaste todo, tocá "Entregado".</p>
         <div class="chips estados"><button class="chip" data-estado="entregado">Entregado</button></div>
+        </details>
         <div class="row" style="margin-top:14px"><button class="btn ghost" id="saveJob">Guardar cliente</button></div>
       </div>
     </details>
@@ -438,15 +452,15 @@ const D_BABY={programa:'16:00 Bienvenida\n16:30 Merienda\n17:15 Juegos del baby 
 const D_CUMPLE={programa:'21:00 Recepción\n22:00 Cena\n00:00 Brindis y torta\n00:30 Fiesta',kicker:'Te invito a mi',titulo:'Cumpleaños',nombre:'Lucas',numero:'40',frase:'Brindemos juntos por una nueva década',fecha:'2027-06-12',hora:'21:00',lugar:'Terraza Palermo',direccion:'Honduras 5800, CABA',wa:'5491155555555',limite:'2027-06-01',dress:'Elegante sport'};
 
 const TEMPLATES=[
- {id:'bau-paloma-celeste',ev:'Bautismo',name:'Paloma · celeste',img:'paloma-celeste',zone:[.54,.955],maxW:.84,ink:'#1d3b57',soft:'#335a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.55)',page:'#e3f0f8',d:{...D_BAU,nombre:'Mateo'}},
- {id:'bau-i-web',hidden:true,ev:'Bautismo',name:'Bautismo I (web)',img:'paloma-celeste',zone:[.54,.955],maxW:.84,ink:'#1d3b57',soft:'#335a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.55)',page:'#e3f0f8',d:{...D_BAU,nombre:'Nombre',fecha:'2027-01-16',hora:'15:00',lugar:'Parroquia Nuestra Señora',direccion:'Av. San Martín 1234',hora2:'17:00',lugar2:'Salón Los Jardines',direccion2:'Calle Las Rosas 567',alias:'nombre.bautismo'}},
- {id:'bau-paloma-rosa',ev:'Bautismo',name:'Paloma · rosa',img:'paloma-rosa',zone:[.54,.955],maxW:.84,ink:'#5a2430',soft:'#7a3a45',gold:GOLD_DEEP,glow:'rgba(255,255,255,.55)',page:'#fbe9e8',d:{...D_BAU,nombre:'Valentina',alias:'vale.bautismo'}},
- {id:'bau-cuna-celeste',ev:'Bautismo',name:'Cuna · celeste',img:'cuna-celeste',zone:[.045,.485],maxW:.64,ink:'#1d3b57',soft:'#335a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.6)',page:'#e3f0f8',d:{...D_BAU,nombre:'Mateo'}},
- {id:'bau-cuna-rosa',ev:'Bautismo',name:'Cuna · rosa',img:'cuna-rosa',zone:[.045,.485],maxW:.64,ink:'#5a2430',soft:'#7a3a45',gold:GOLD_DEEP,glow:'rgba(255,255,255,.6)',page:'#fbe9e8',d:{...D_BAU,nombre:'Valentina',alias:'vale.bautismo'}},
+ {id:'bau-paloma-celeste',ev:'Bautismo',name:'Paloma · celeste',img:'paloma-celeste',zone:[.605,.955],maxW:.84,ink:'#1d3b57',soft:'#335a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.55)',page:'#e3f0f8',d:{...D_BAU,nombre:'Mateo'}},
+ {id:'bau-i-web',hidden:true,ev:'Bautismo',name:'Bautismo I (web)',img:'paloma-celeste',zone:[.605,.955],maxW:.84,ink:'#1d3b57',soft:'#335a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.55)',page:'#e3f0f8',d:{...D_BAU,nombre:'Nombre',fecha:'2027-01-16',hora:'15:00',lugar:'Parroquia Nuestra Señora',direccion:'Av. San Martín 1234',hora2:'17:00',lugar2:'Salón Los Jardines',direccion2:'Calle Las Rosas 567',alias:'nombre.bautismo'}},
+ {id:'bau-paloma-rosa',ev:'Bautismo',name:'Paloma · rosa',img:'paloma-rosa',zone:[.635,.955],maxW:.84,ink:'#5a2430',soft:'#7a3a45',gold:GOLD_DEEP,glow:'rgba(255,255,255,.55)',page:'#fbe9e8',d:{...D_BAU,nombre:'Valentina',alias:'vale.bautismo'}},
+ {id:'bau-cuna-celeste',ev:'Bautismo',name:'Cuna · celeste',img:'cuna-celeste',zone:[.035,.405],maxW:.58,ink:'#1d3b57',soft:'#335a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.6)',page:'#e3f0f8',d:{...D_BAU,nombre:'Mateo'}},
+ {id:'bau-cuna-rosa',ev:'Bautismo',name:'Cuna · rosa',img:'cuna-rosa',zone:[.035,.42],maxW:.58,ink:'#5a2430',soft:'#7a3a45',gold:GOLD_DEEP,glow:'rgba(255,255,255,.6)',page:'#fbe9e8',d:{...D_BAU,nombre:'Valentina',alias:'vale.bautismo'}},
  {id:'bau-paloma-verde',ev:'Bautismo',name:'Paloma · verde',img:'paloma-verde',zone:[.635,.965],maxW:.84,ink:'#1f4a3c',soft:'#3a6b5a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.55)',page:'#e3f3ec',d:{...D_BAU,nombre:'Nombre'}},
- {id:'bau-paloma-lila',ev:'Bautismo',name:'Paloma · lila',img:'paloma-lila',zone:[.635,.965],maxW:.84,ink:'#3a2050',soft:'#4d3366',gold:GOLD_DEEP,glow:'rgba(255,255,255,.8)',page:'#efe6f3',d:{...D_BAU,nombre:'Valentina'}},
- {id:'bau-cuna-verde',ev:'Bautismo',name:'Cuna · verde',img:'cuna-verde',zone:[.045,.485],maxW:.64,ink:'#1f4a3c',soft:'#3a6b5a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.6)',page:'#e3f3ec',d:{...D_BAU,nombre:'Nombre'}},
- {id:'bau-cuna-lila',ev:'Bautismo',name:'Cuna · lila',img:'cuna-lila',zone:[.045,.485],maxW:.64,ink:'#3a2050',soft:'#4d3366',gold:GOLD_DEEP,glow:'rgba(255,255,255,.8)',page:'#efe6f3',d:{...D_BAU,nombre:'Valentina'}},
+ {id:'bau-paloma-lila',ev:'Bautismo',name:'Paloma · lila',img:'paloma-lila',zone:[.665,.965],maxW:.84,ink:'#3a2050',soft:'#4d3366',gold:GOLD_DEEP,glow:'rgba(255,255,255,.8)',page:'#efe6f3',d:{...D_BAU,nombre:'Valentina'}},
+ {id:'bau-cuna-verde',ev:'Bautismo',name:'Cuna · verde',img:'cuna-verde',zone:[.035,.425],maxW:.58,ink:'#1f4a3c',soft:'#3a6b5a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.6)',page:'#e3f3ec',d:{...D_BAU,nombre:'Nombre'}},
+ {id:'bau-cuna-lila',ev:'Bautismo',name:'Cuna · lila',img:'cuna-lila',zone:[.035,.40],maxW:.58,ink:'#3a2050',soft:'#4d3366',gold:GOLD_DEEP,glow:'rgba(255,255,255,.8)',page:'#efe6f3',d:{...D_BAU,nombre:'Valentina'}},
  {id:'com-celeste',ev:'Comunión',name:'Cáliz · celeste',img:'com-celeste',zone:[.07,.46],maxW:.8,ink:'#1d4468',soft:'#335f8a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.7)',page:'#e3f0f8',d:{...D_COM,nombre:'Nombre'}},
  {id:'com-rosa',ev:'Comunión',name:'Cáliz · rosa',img:'com-rosa',zone:[.07,.46],maxW:.8,ink:'#6b2c45',soft:'#9a5468',gold:GOLD_DEEP,glow:'rgba(255,255,255,.7)',page:'#fbe9e8',d:{...D_COM,nombre:'Nombre'}},
  {id:'com-marfil',ev:'Comunión',name:'Cáliz · marfil y salvia',img:'com-marfil',zone:[.07,.46],maxW:.8,ink:'#3f4a37',soft:'#667455',gold:GOLD_DEEP,glow:'rgba(255,255,255,.7)',page:'#f6efdc',d:{...D_COM,nombre:'Nombre'}},
@@ -472,26 +486,26 @@ const TEMPLATES=[
  {id:'boda-saten-verde',ev:'Bodas',name:'Satén',img:'saten',noCard:true,zone:[.16,.71],maxW:.6,ink:'#f4ecd6',soft:'#cfd9c4',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.35)',page:'#03170f',dark:true,d:{...D_BODA,nombre:'Sofía & Mateo',fecha:'2027-03-20',hora:'19:00',lugar:'Estancia Los Aromos',direccion:'Pilar, Buenos Aires',alias:'sofia.mateo.boda'}},
  {id:'boda-esmeralda',ev:'Bodas',name:'Esmeralda',kind:'gala',deco:true,bgA:'#167a5a',bgB:'#03170f',zone:[.12,.93],maxW:.8,ink:'#f4ecd6',soft:'#cfd9c4',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.4)',page:'#03170f',dark:true,d:{...D_BODA,nombre:'Valentina & Joaquín',numero:'',fecha:'2027-10-09',hora:'20:30',lugar:'Finca Las Magnolias',direccion:'Ruta 40 km 8',alias:'vale.joaco.boda'}},
  {id:'baby-globo',noCard:true,ev:'Baby shower',name:'Globo (Baby shower III)',img:'baby-globo',zone:[.33,.70],maxW:.48,ink:'#2f5a4c',soft:'#4a7566',gold:GOLD_DEEP,glow:'rgba(255,255,255,.8)',page:'#dcefe6',d:{...D_BABY,nombre:'Nombre'}},
- {id:'baby-telon',noCard:true,ev:'Baby shower',name:'Telón (Baby shower IV)',img:'baby-telon',zone:[.22,.72],maxW:.48,ink:'#f4ecd6',soft:'#d7e6dc',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.45)',page:'#0b3b33',dark:true,d:{...D_BABY,nombre:'Nombre'}},
+ {id:'baby-telon',destellos:true,noCard:true,ev:'Baby shower',name:'Telón (Baby shower IV)',img:'baby-telon',zone:[.25,.69],maxW:.38,ink:'#f4ecd6',soft:'#d7e6dc',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.45)',page:'#0b3b33',dark:true,d:{...D_BABY,nombre:'Nombre'}},
  {id:'web-bloques',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Bloques (web)',img:'web-bloques',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#1f5fe0',dark:true,d:{...D_INF,nombre:'Mateo',fecha:'2026-12-12',hora:'16:00',lugar:'Salón Mundo Bloques'}},
  {id:'web-pixeles',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Pixeles (web)',img:'web-pixeles',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#5aa9e6',d:{...D_INF,nombre:'Mateo',fecha:'2026-12-12',hora:'16:00',lugar:'Salón Mundo Cubos'}},
  {id:'web-autos',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Autos (web)',img:'web-autos',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#1c1c22',dark:true,d:{...D_INF,nombre:'Mateo'}},
  {id:'web-estrellas',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Estrellas (web)',img:'web-estrellas',zone:[.1,.9],maxW:.8,ink:'#6b2a5a',soft:'#8a4a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#e3b0e6',d:{...D_INF,nombre:'Sofía'}},
  {id:'web-sheriff',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Sheriff (web)',img:'web-sheriff',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#2f7fd1',dark:true,d:{...D_INF,nombre:'Marcos'}},
  {id:'web-gamer',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Batalla gamer (web)',img:'web-gamer',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#1a0a5c',dark:true,d:{...D_INF,nombre:'Mateo'}},
- {id:'xv-holo',look:'premium',accent:'#c86bff',coverY:23,ev:'15 años',name:'XV Aurora',img:'xv-corona',noCard:true,zone:[.05,.44],maxW:.76,ink:'#fbf2ff',soft:'#e6d3f0',gold:GOLD_LIGHT,glow:'rgba(40,5,40,.85)',page:'#3a0d3a',dark:true,d:{...D_XV,nombre:'Emilia',alias:'emi.xv.2027'}},
+ {id:'xv-holo',destellos:true,look:'premium',accent:'#c86bff',coverY:23,ev:'15 años',name:'XV Aurora',img:'xv-corona',noCard:true,zone:[.05,.405],maxW:.76,ink:'#fbf2ff',soft:'#e6d3f0',gold:GOLD_LIGHT,glow:'rgba(40,5,40,.85)',page:'#3a0d3a',dark:true,d:{...D_XV,nombre:'Emilia',alias:'emi.xv.2027'}},
  {id:'xv-vestido',coverY:24,ev:'15 años',name:'Vestido soñado',img:'xv-vestido',noCard:true,zone:[.05,.45],maxW:.76,ink:'#f7f1ff',soft:'#d8cfee',gold:GOLD_LIGHT,glow:'rgba(8,8,30,.85)',page:'#0d0f2a',dark:true,d:{...D_XV}},
  {id:'xv-zapato',coverY:26,ev:'15 años',name:'Zapato de cristal',img:'xv-zapato',noCard:true,zone:[.06,.5],maxW:.76,ink:'#6a2f3a',soft:'#86505a',gold:GOLD_DEEP,glow:'rgba(255,240,235,.95)',page:'#f3c9bf',d:{...D_XV,nombre:'Martina'}},
  {id:'xv-cajita',coverY:21,ev:'15 años',name:'Cajita musical',img:'xv-cajita',noCard:true,zone:[.04,.42],maxW:.76,ink:'#6a2f3a',soft:'#86505a',gold:GOLD_DEEP,glow:'rgba(255,240,235,.95)',page:'#f1d3cc',d:{...D_XV,nombre:'Catalina'}},
  {id:'xv-carruaje',coverY:26,ev:'15 años',name:'Carruaje de cristal',img:'xv-carruaje',noCard:true,zone:[.07,.5],maxW:.76,ink:'#f2f5ff',soft:'#cdd8f0',gold:GOLD_LIGHT,glow:'rgba(4,14,45,.85)',page:'#0a1d4a',dark:true,d:{...D_XV,nombre:'Isabella'}},
  {id:'xv-trono',coverY:22,ev:'15 años',name:'Trono de la quinceañera',img:'xv-trono',noCard:true,zone:[.05,.44],maxW:.76,ink:'#fff6e6',soft:'#f0dfc4',gold:GOLD_LIGHT,glow:'rgba(40,20,5,.8)',page:'#6f5137',dark:true,d:{...D_XV,nombre:'Sofía'}},
- {id:'xv-corona',coverY:23,ev:'15 años',name:'Corona de princesa',img:'xv-corona',noCard:true,zone:[.05,.44],maxW:.76,ink:'#fbf2ff',soft:'#e6d3f0',gold:GOLD_LIGHT,glow:'rgba(40,5,40,.85)',page:'#3a0d3a',dark:true,d:{...D_XV,nombre:'Emilia'}},
+ {id:'xv-corona',destellos:true,coverY:23,ev:'15 años',name:'Corona de princesa',img:'xv-corona',noCard:true,zone:[.05,.405],maxW:.76,ink:'#fbf2ff',soft:'#e6d3f0',gold:GOLD_LIGHT,glow:'rgba(40,5,40,.85)',page:'#3a0d3a',dark:true,d:{...D_XV,nombre:'Emilia'}},
  {id:'xv-mariposas',ev:'15 años',name:'Mariposas de plata',img:'xv-mariposas',noCard:true,silver:true,holo:true,noBox:true,zone:[.24,.84],maxW:.74,ink:'#ffffff',soft:'#f1e8ff',gold:['#ffffff','#f1e6ff','#ffffff','#e6f2ff','#ffffff'],glow:'rgba(20,10,50,.6)',page:'#1b1230',dark:true,d:{...D_XV,letra:'Pinyon Script',kicker:'Te invito a celebrar',titulo:'Mis XV años',nombre:'Valentina',frase:'Te invito a celebrar este día conmigo',fecha:'2027-03-20',hora:'20:00',lugar:'Salón Los Jardines',direccion:'Av. Libertador 1234',alias:'valen.xv.2027'}},
  {id:'xv-medianoche',ev:'15 años',name:'Medianoche',kind:'gala',bgA:'#1c2c5e',bgB:'#060b1e',zone:[.12,.93],maxW:.8,ink:'#f4ecdf',soft:'#c9bfae',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.4)',page:'#0a1128',dark:true,d:{...D_XV,nombre:'Camila',fecha:'2027-04-17',hora:'20:30',lugar:'Salón Los Robles',direccion:'Av. Libertador 1234',alias:'camila.quince.xv'}},
  {id:'xv-bordo',ev:'15 años',name:'Bordó y oro',kind:'gala',bgA:'#5c1626',bgB:'#1e050b',zone:[.12,.93],maxW:.8,ink:'#f8ede4',soft:'#d9c3b6',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.4)',page:'#22060c',dark:true,d:{...D_XV,nombre:'Martina'}},
  {id:'cumple-negro',ev:'Cumpleaños',name:'Negro y dorado',kind:'gala',deco:true,bgA:'#24201a',bgB:'#080706',zone:[.12,.93],maxW:.8,ink:'#f4ecdf',soft:'#c9bfae',gold:GOLD_LIGHT,glow:'rgba(0,0,0,.4)',page:'#0c0b0a',dark:true,d:{...D_CUMPLE}},
  {id:'cumple-marfil',ev:'Cumpleaños',name:'Marfil clásico',kind:'gala',deco:true,light:true,bgA:'#fbf7ef',bgB:'#efe4d0',zone:[.12,.93],maxW:.8,ink:'#3b2f24',soft:'#6b5845',gold:GOLD_DEEP,glow:'rgba(255,255,255,0)',page:'#f5efe4',d:{...D_CUMPLE,nombre:'Ana María',numero:'60',frase:'Celebremos juntos esta vida hermosa'}},
- {id:'inf-mariposas',ev:'Infantiles',name:'Mariposas',img:'inf-mariposas',zone:[0.13, 0.9],cx:0.5,maxW:0.58,ink:'#5a2f45',soft:'#7d5566',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_INF,nombre:'Martina'}},
+ {id:'inf-mariposas',ev:'Infantiles',name:'Mariposas',img:'inf-mariposas',zone:[.13,.85],cx:0.5,maxW:.50,ink:'#5a2f45',soft:'#7d5566',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_INF,nombre:'Martina'}},
  {id:'inf-ballet',ev:'Infantiles',name:'Bailarina',img:'inf-ballet',zone:[0.2, 0.9],cx:0.6,maxW:0.42,ink:'#6b2f45',soft:'#8a5566',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_INF,nombre:'Isabella'}},
  {id:'inf-pasteleria',ev:'Infantiles',name:'Pastelería',img:'inf-pasteleria',zone:[0.26, 0.76],cx:0.52,maxW:0.6,ink:'#6b3a3a',soft:'#8a5a55',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#d2557a',nameW:'600',d:{...D_INF,nombre:'Sofía',letra:'Fredoka'}},
  {id:'inf-autos',ev:'Infantiles',name:'Autos de carrera',img:'inf-autos',zone:[0.06,0.5],cx:0.5,maxW:0.78,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#d62828',nameW:'600',d:{...D_INF,nombre:'Benja',letra:'Fredoka'}},
@@ -500,20 +514,20 @@ const TEMPLATES=[
  {id:'inf-futbol',ev:'Infantiles',name:'Fútbol',img:'inf-futbol',zone:[0.2, 0.62],cx:0.5,maxW:0.74,ink:'#0d3b66',soft:'#1d5c8f',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#1f8a3a',nameW:'600',d:{...D_INF,nombre:'Bauti',letra:'Fredoka'}},
  {id:'inf-granja',ev:'Infantiles',name:'Granja',img:'inf-granja',zone:[0.28, 0.7],cx:0.5,maxW:0.7,ink:'#5a3a1a',soft:'#7a5a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#c0392b',nameW:'600',d:{...D_INF,nombre:'Nombre',letra:'Fredoka'}},
  {id:'inf-dinosaurios',ev:'Infantiles',name:'Dinosaurios',img:'inf-dinosaurios',zone:[0.12, 0.58],cx:0.55,maxW:0.5,ink:'#2f4a1d',soft:'#4f6b2f',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#2e7d32',nameW:'600',d:{...D_INF,nombre:'Lucas',letra:'Fredoka'}},
- {id:'inf-piratas',ev:'Infantiles',name:'Piratas',img:'inf-piratas',zone:[0.12, 0.6],cx:0.55,maxW:0.52,ink:'#3b2410',soft:'#5c3d1e',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#8b1e1e',nameW:'600',d:{...D_INF,nombre:'Joaquín',letra:'Fredoka'}},
- {id:'inf-bloques',ev:'Infantiles',name:'Bloques',img:'inf-bloques',zone:[0.13, 0.6],cx:0.5,maxW:0.66,ink:'#12324a',soft:'#1d4f73',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#2e7d32',nameW:'600',d:{...D_INF,nombre:'Santi',letra:'Fredoka'}},
+ {id:'inf-piratas',ev:'Infantiles',name:'Piratas',img:'inf-piratas',zone:[.178,.6],cx:.53,maxW:.46,ink:'#3b2410',soft:'#5c3d1e',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#8b1e1e',nameW:'600',d:{...D_INF,nombre:'Joaquín',letra:'Fredoka'}},
+ {id:'inf-bloques',ev:'Infantiles',name:'Bloques',img:'inf-bloques',zone:[.175,.6],cx:0.5,maxW:0.66,ink:'#12324a',soft:'#1d4f73',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#2e7d32',nameW:'600',d:{...D_INF,nombre:'Santi',letra:'Fredoka'}},
  {id:'inf-princesa',ev:'Infantiles',name:'Princesa',img:'inf-princesa',zone:[0.2, 0.62],cx:0.5,maxW:0.58,ink:'#6b2f5a',soft:'#8a4f78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_INF,nombre:'Catalina'}},
- {id:'inf-sirenas',ev:'Infantiles',name:'Sirenas',img:'inf-sirenas',zone:[0.12, 0.6],cx:0.55,maxW:0.6,ink:'#155e63',soft:'#2a7a80',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#7b3fa0',d:{...D_INF,nombre:'Valentina'}},
+ {id:'inf-sirenas',ev:'Infantiles',name:'Sirenas',img:'inf-sirenas',zone:[.155,.56],cx:.575,maxW:.5,ink:'#155e63',soft:'#2a7a80',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#7b3fa0',d:{...D_INF,nombre:'Valentina'}},
  {id:'inf-superheroe',ev:'Infantiles',name:'Superhéroe',img:'inf-superheroe',zone:[0.4, 0.8],cx:0.5,maxW:0.46,ink:'#0d2b6b',soft:'#1d4fa0',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#d62828',nameW:'600',d:{...D_INF,nombre:'Tomi',letra:'Fredoka'}},
  {id:'inf-unicornio',ev:'Infantiles',name:'Unicornio',img:'inf-unicornio',zone:[0.2, 0.58],cx:0.52,maxW:0.62,ink:'#6b2f5a',soft:'#8a4f78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#c2549b',d:{...D_INF,nombre:'Emma'}},
  {id:'inf-invierno',ev:'Infantiles',name:'Invierno mágico',img:'inf-invierno',zone:[0.1, 0.5],cx:0.5,maxW:0.66,ink:'#24386b',soft:'#3d5a99',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',nameColor:'#3d5a99',d:{...D_INF,nombre:'Olivia'}},
  {id:'inf-primer-luna',icons:true,noCard:true,ev:'Primer año',name:'Luna y conejito',img:'inf-primer-luna',zone:[.215,.495],cx:0.506,maxW:0.5,ink:'#3f4f63',soft:'#5f6f83',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_PRIMER,nombre:'Benjamín'}},
- {id:'inf-primer-ciervo',icons:true,noCard:true,ev:'Primer año',name:'Ciervo y flores',img:'inf-primer-ciervo',zone:[.335,.575],cx:0.51,maxW:0.43,ink:'#5a4636',soft:'#7a6656',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_PRIMER,nombre:'Emma'}},
+ {id:'inf-primer-ciervo',icons:true,noCard:true,ev:'Primer año',name:'Ciervo y flores',img:'inf-primer-ciervo',zone:[.36,.555],cx:0.51,maxW:.40,ink:'#5a4636',soft:'#7a6656',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_PRIMER,nombre:'Emma'}},
  {id:'inf-primer-ovejita',icons:true,noCard:true,ev:'Primer año',name:'Ovejita y arcoíris',img:'inf-primer-ovejita',zone:[.335,.62],cx:0.5,maxW:0.52,ink:'#5a4636',soft:'#7a6656',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_PRIMER,nombre:'Mía'}},
  {id:'inf-osito',icons:true,noCard:true,ev:'Primer año',name:'Osito y globos',img:'inf-osito',zone:[.17,.39],cx:.565,maxW:.40,zone2:[.655,.9],cx2:.5,maxW2:.8,ink:'#3f4f63',soft:'#5f6f83',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_PRIMER,nombre:'Felipe'}},
  {id:'inf-primer-ositos',icons:true,noCard:true,ev:'Primer año',name:'Osita y conejita',img:'inf-primer-ositos',zone:[.36,.578],cx:0.503,maxW:0.43,ink:'#6b3a4a',soft:'#8a5a65',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_PRIMER,nombre:'Alma'}},
- {id:'inf-safari',icons:true,noCard:true,ev:'Primer año',name:'Safari',img:'inf-safari',zone:[.205,.415],cx:.494,maxW:.40,zone2:[.63,.88],cx2:.5,maxW2:.72,ink:'#4a4a2f',soft:'#6b6b4a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_PRIMER,nombre:'Lorenzo'}},
- {id:'inf-osito-cumple',noCard:true,ev:'Infantiles',name:'Osito de cumple',img:'inf-osito-cumple',zone:[.11,.48],cx:.5,maxW:.78,ink:'#6b4a2b',soft:'#8a6a4a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.95)',page:'#fdf1e6',nameColor:'#b0703a',nameW:'600',d:{...D_INF,nombre:'Nombre',letra:'Fredoka'}},
+ {id:'inf-safari',icons:true,noCard:true,ev:'Primer año',name:'Safari',img:'inf-safari',zone:[.205,.415],cx:.525,maxW:.28,zone2:[.62,.82],cx2:.5,maxW2:.72,ink:'#4a4a2f',soft:'#6b6b4a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#fffaf4',d:{...D_PRIMER,nombre:'Lorenzo'}},
+ {id:'inf-osito-cumple',destellos:true,noCard:true,ev:'Infantiles',name:'Osito de cumple',img:'inf-osito-cumple',zone:[.12,.44],cx:.5,maxW:.78,ink:'#6b4a2b',soft:'#8a6a4a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.95)',page:'#fdf1e6',nameColor:'#b0703a',nameW:'600',d:{...D_INF,nombre:'Nombre',letra:'Fredoka'}},
 ];
 const tplById=id=>TEMPLATES.find(t=>t.id===id);
 
@@ -793,7 +807,7 @@ function render(ctx,tpl,d,t=null,opt={}){
   items.forEach((it,i)=>{const y=it._y,s=it._s;
     let a=1,dy=0,shine=null;
     if(t!=null){const st=.7+i*.42;const p=ease((t-st)/1.1);a=p;dy=(1-p)*40;if(it.name){const sh=(t-(st+1.6))/1.4;if(sh>0&&sh<1)shine=sh}}
-    if(a>0){ctx.save();ctx.globalAlpha=a;if(it.pop&&t!=null){const st=.7+i*.42,q=Math.max(0,Math.min(1,(t-st)/.7));const k=q<1?(1-Math.pow(1-q,3))*(1+.18*Math.sin(q*Math.PI)):1;const cy=y+it._h*s/2,cxp=W*(tpl.cx||.5);ctx.translate(cxp,cy);ctx.scale(.55+.45*k,.55+.45*k);ctx.translate(-cxp,-cy)}else ctx.translate(0,dy);it.draw(y,s,shine);ctx.restore()}
+    if(a>0){ctx.save();ctx.globalAlpha=a;if(it.pop&&t!=null){const st=.7+i*.42,q=Math.max(0,Math.min(1,(t-st)/.7));const k=q<1?(1-Math.pow(1-q,3))*(1+.18*Math.sin(q*Math.PI)):1;const cy=y+it._h*s/2,cxp=W*(tpl.cx||.5);ctx.translate(cxp,cy);ctx.scale(.55+.45*k,.55+.45*k);ctx.translate(-cxp,-cy)}else ctx.translate(0,dy);ctx.__it=i;it.draw(y,s,shine);ctx.restore()}
   });
   if(window.__WM)drawWM(ctx);
   ctx.restore();
@@ -811,7 +825,10 @@ const pv=$('preview'),pctx=pv.getContext('2d');
 let anim=null;
 function curTpl(){const t=tplById(state.tpl);if(t)return t;try{return customTpls.find(x=>x.id===state.tpl)}catch(e){}}
 /* estado de cada paso: verde con tilde cuando está completo, rojo con lo que falta */
-function stepUI(){try{const c=state.client||{},d=state.data||{},e=c.estado||'pedido';{const it=c.items||[],w=it.some(i=>/^web/.test(i)),p=it.includes('pdf'),v=it.includes('video'),vl=it.includes('videol'),j=it.includes('tarjeta')||!(w||p||v||vl),sh=(id,on)=>{const b=$(id);if(b)b.style.display=on?'':'none'};sh('exMuestraWeb',w);sh('exMuestraPdf',p);sh('exMuestraVid',v);sh('exMuestraVidL',vl);sh('exMuestra',j)}const act=!state.blank||!!(c.nombre||c.tel);
+/* 6/12 Sandra: en "Archivos sueltos" solo los botones de lo que compró el cliente */
+function sueltosUI(){const it=(state.client&&state.client.items)||[],has=id=>it.includes(id),web=has('web')||has('webh')||has('webp');const M={exShare:has('tarjeta'),exPng:false,exPdf:has('pdf'),exVid:has('video'),exVidL:has('videol'),exWeb:web,exPubWeb:web,exBotHint:has('pdf')||web};let n=0;for(const k in M){const e=$(k);if(e){e.style.display=(M[k]||(!it.length&&k!=='exPng'))?'':'none';if(M[k])n++}}{const q=[];if(has('tarjeta')||!it.length)q.push('imagen');if(has('pdf'))q.push('PDF');if(has('video'))q.push('imagen animada');if(has('videol'))q.push('video con música');if(web)q.push('web');const b=$('exDemo');if(b&&!demoFiles){b.firstChild.textContent=q.length===1?'Mandar la demo '+(q[0]==='PDF'?'del PDF':q[0]==='web'?'de la web':q[0]==='video con música'?'del video':'de la '+q[0]):'Mandar toda la demo';$('exDemoSub').textContent=q.join(', ')+', con marca de agua, por WhatsApp'}}
+  if(!todoFiles){const q=[];if(has('tarjeta'))q.push('imagen');if(has('pdf'))q.push('PDF');if(has('video'))q.push('imagen animada');if(has('videol'))q.push('video con música');if(web)q.push('web');const b=$('exTodo');if(b){b.firstChild.textContent=q.length===1?'Entregar '+(q[0]==='PDF'?'el PDF':q[0]==='web'?'la web':q[0]==='video con música'?'el video':'la '+q[0]):'Entregar todo de una vez';$('exTodoSub').textContent=(q.length?q.join(', ')+', ':'')+'sin marca, por WhatsApp'}}}
+function stepUI(){try{sueltosUI();const c=state.client||{},d=state.data||{},e=c.estado||'pedido';{const it=c.items||[],w=it.some(i=>/^web/.test(i)),p=it.includes('pdf'),v=it.includes('video'),vl=it.includes('videol'),j=it.includes('tarjeta')||!(w||p||v||vl),sh=(id,on)=>{const b=$(id);if(b)b.style.display=on?'':'none'};sh('exMuestraWeb',w);sh('exMuestraPdf',p);sh('exMuestraVid',v);sh('exMuestraVidL',vl);sh('exMuestra',j)}const act=!state.blank||!!(c.nombre||c.tel);
   const faltan1=[!c.nombre&&'nombre del cliente',!c.tel&&'WhatsApp del cliente',!(c.items&&c.items.length)&&'qué compra'].filter(Boolean);
   const faltan3=state.blank?['elegir el diseño primero']:(()=>{const T=(curTpl()||{}).d||{},m=k=>!d[k]||d[k]===T[k];/* lo que quedó igual al ejemplo del diseño cuenta como que falta */return [m('nombre')&&'nombre',m('fecha')&&'fecha',m('hora')&&'hora',m('lugar')&&'lugar',m('direccion')&&'dirección'].filter(Boolean)})();
   const pag=e==='pagado'||e==='entregado';
@@ -820,9 +837,15 @@ function stepUI(){try{const c=state.client||{},d=state.data||{},e=c.estado||'ped
     3:faltan3.length?(act?'Falta: '+faltan3.join(', '):null):'Listo: '+d.nombre+' · '+(fiso(d.fecha)||''),
     4:(c.muestraEl||(+c.cambios>0)||pag)?'Listo: muestra enviada':null,5:pag?'Listo: pagado':null,6:e==='entregado'?'Listo: entregado':null};
   for(let i=1;i<=6;i++){const acc=['accClient','accDesign','accData','accSample','accPay','accExport'][i-1],sm=$(acc).querySelector('summary'),n=sm.querySelector('.n'),v=S[i],ok=!!v&&v!=='no'&&!/^Falta/.test(v);
-    sm.classList.toggle('done',ok);n.textContent=ok?'✓':String(i);
+    STEP_OK[i]=ok;sm.classList.toggle('done',ok);n.textContent=ok?'✓':String(i);
     if(i===2){const x=$('dsgState');if(v==='no'){x.className='bad';x.textContent='Falta elegir el diseño'}continue}
     const st=$('st'+i);st.className=ok?'ok':v?'bad':'';st.textContent=ok?'✓ '+v:v||st.dataset.def}}catch(err){}}
+var STEP_OK={};
+/* 6/12 Sandra: el panel pasa solo al próximo paso que falta, con su botón listo */
+function goNext(){setTimeout(()=>{stepUI();const ids=['accClient','accDesign','accData','accSample','accPay','accExport'];let i=1;while(i<=6&&STEP_OK[i])i++;
+  ids.forEach(id=>{$(id).open=false});if(i>6){toast('¡Pedido terminado! 🎉 Queda guardado en Mis clientes.',5000);return}
+  const a=$(ids[i-1]);a.open=true;const btn={4:'exDemo',5:'msgOpen',6:'exTodo'}[i];if(i===5)showMsg('pago');
+  setTimeout(()=>{const el=(btn&&$(btn)&&$(btn).offsetParent)?$(btn):a;el.scrollIntoView({behavior:'smooth',block:btn?'center':'start'})},250)},120)}
 let stepT=0;document.addEventListener('input',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});document.addEventListener('change',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});
 function dsgState(){const e=$('dsgState');if(!e)return;const w=state.web&&typeof webById==='function'&&webById(state.web);const t=curTpl();if(state.blank||!t){e.className='';e.textContent='Si pegaste el pedido del cliente, ya queda elegido solo'}else{e.className='ok';const ci=w?'w-'+w.dir:t.id;const cc=Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]===ci)||Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]==='w-'+Object.keys(DEMO_PAIR).find(x=>DEMO_PAIR[x]===t.id));e.textContent='✓ Ya elegido: '+(w?'invitación web '+w.name:t.name)+(cc?' · '+cc:'')+'. Tocá solo si querés cambiarlo.'}}
 function draw(){dsgState();stepUI();if(anim)return;pctx.setTransform(1,0,0,1,0,0);pctx.clearRect(0,0,W,H);if(state.blank)return drawEmpty(pctx);render(pctx,curTpl(),state.data)}
@@ -924,7 +947,8 @@ async function download(blob,name){const dl=await getDL();if(dl){try{await dl.sa
 function plainDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 /* en el celu se abre "Compartir" con el archivo de ESTE cliente (sin pasar por la galería): se elige WhatsApp y el chat del cliente */
 function listoTxt(r,que){const n=(state.client.nombre||'').split(' ')[0];return r==='share'?'¡Listo! En WhatsApp elegí el chat de '+(n||'tu cliente')+'.':(que||'El archivo')+' se descargó.'}
-async function shareOrDownload(blob,name,text){toast('Se abre Compartir: elegí WhatsApp y después el chat de '+((state.client.nombre||'').split(' ')[0]||'tu cliente')+'.');const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return 'share'}catch(e){if(e.name==='AbortError')return 'abort'}}await download(blob,name);return 'download'}
+var COLLECT=null;
+async function shareOrDownload(blob,name,text){if(COLLECT){COLLECT.push(new File([blob],name,{type:blob.type}));return 'share'}toast('Se abre Compartir: elegí WhatsApp y después el chat de '+((state.client.nombre||'').split(' ')[0]||'tu cliente')+'.');const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return 'share'}catch(e){if(e.name==='AbortError')return 'abort'}}await download(blob,name);return 'download'}
 
 function links(d){
   const q=[d.lugar,d.direccion].filter(Boolean).join(', ');
@@ -1844,7 +1868,7 @@ $('c_pedido').addEventListener('input',draftSoon);
 function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+n+'</b> de 2 sin cargo'+(n>2?' · <span class="warn">'+(n-2)+' con cargo ($'+((n-2)*2000).toLocaleString('es-AR')+')</span>':n===2?' · <span class="warn">el próximo cuesta $2.000</span>':'')}
 $('cambMas').onclick=()=>{state.client.cambios=(+state.client.cambios||0)+1;cambUI();if(state.jobId)saveJob(true)};$('cambMenos').onclick=()=>{state.client.cambios=Math.max(0,(+state.client.cambios||0)-1);cambUI();if(state.jobId)saveJob(true)};
 function setEstadoUI(){cambUI();stepUI();document.querySelectorAll('.estados .chip').forEach(b=>b.classList.toggle('sel',b.dataset.estado===state.client.estado))}
-document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl)state.client.senadoEl=hoy;if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.')}));
+document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl)state.client.senadoEl=hoy;if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.');goNext()}));
 $('newClient').onclick=()=>{state.jobId=null;state.blank=true;state.web=null;state.client=NEW_CLIENT();state.foto=null;state.fotoBlob=null;state.musicaBlob=null;state.touched=false;const t=curTpl();state.data={...BASE,...t.d};$('c_pedido').value='';$('pedidoRes').innerHTML='';fillForm();fillClient();updatePhotoUI();buildPicker();updateWebUI();redraw();try{localStorage.removeItem(DRAFT_K)}catch(e){}toast('Listo: panel limpio para un cliente nuevo.')};
 
 /* formulario que se le manda al cliente */
@@ -1930,7 +1954,7 @@ function armarPedido(auto){
   state.data=d;state.touched=true;state.blank=false;
   buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();
   $('pedidoRes').innerHTML='<div class="ok">Cargado: '+ok.map(esc).join(', ')+'</div>'+(no.length?'<div class="no">Falta o revisá: '+no.map(esc).join(', ')+'</div>':'');
-  toast('¡Invitación armada! Mirá la vista previa.');
+  toast('¡Invitación armada! Mirá la vista previa.');goNext();
   if(fromForm){state.client.estado=state.client.estado||'pedido';setEstadoUI&&setEstadoUI();saveJob(true).then(()=>{toast('¡Pedido cargado y cliente guardado!');bkCheck()})}
   if(auto&&innerWidth<900)setTimeout(()=>scrollTo({top:0,behavior:'smooth'}),400)
 }
@@ -1938,6 +1962,55 @@ $('armar').onclick=()=>armarPedido(false);
 let armT=null;$('c_pedido').addEventListener('input',()=>{clearTimeout(armT);armT=setTimeout(()=>{const v=$('c_pedido').value;if(v===FORM_TXT||!/\S/.test(v))return;armarPedido(true)},700)});
 $('c_pedido').addEventListener('paste',()=>{clearTimeout(armT);armT=setTimeout(()=>armarPedido(true),150)});
 
+/* ===== Filtros de diseño (6/12, Sandra): la invitación pasa por control antes de la muestra y la entrega ===== */
+function lumOf(r,g,b){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+function colorLum(c){if(typeof c!=='string')return null;const x=document.createElement('canvas').getContext('2d');x.fillStyle='#000';x.fillStyle=c;const v=x.fillStyle;let m=v.match(/^#([0-9a-f]{6})$/i);if(m){const n=parseInt(m[1],16);return lumOf(n>>16,n>>8&255,n&255)}m=v.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);if(m&&(m[4]==null||+m[4]>.5))return lumOf(+m[1],+m[2],+m[3]);return null}
+function disenoImagen(){const R=[],t=curTpl();if(!t||state.blank||t.noText)return R;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');
+  const bg=document.createElement('canvas');bg.width=W;bg.height=H;const bx=bg.getContext('2d');
+  try{bx.save();drawBackground(bx,t,state.data,null);bx.restore()}catch(e){}
+  const boxes=[];const of=cx.fillText.bind(cx);
+  cx.fillText=function(txt,x,y,mw){of(txt,x,y,mw);txt=String(txt);if(!txt.trim()||txt.length<2&&!/\w/.test(txt))return;const m=cx.measureText(txt),tr=cx.getTransform(),al=cx.textAlign;let w=m.width;const x0=al==='center'?x-w/2:al==='right'||al==='end'?x-w:x;const a=m.actualBoundingBoxAscent||0,dsc=m.actualBoundingBoxDescent||0;
+    const p1=tr.transformPoint(new DOMPoint(x0,y-a)),p2=tr.transformPoint(new DOMPoint(x0+w,y+dsc));boxes.push({it:cx.__it,txt,x:Math.min(p1.x,p2.x),y:Math.min(p1.y,p2.y),x2:Math.max(p1.x,p2.x),y2:Math.max(p1.y,p2.y),col:cx.fillStyle,ga:cx.globalAlpha,fs:(parseFloat((cx.font.match(/([\d.]+)px/)||[])[1])||0)*Math.hypot(tr.a,tr.b)})};
+  const wm=window.__WM;window.__WM=false;try{render(cx,t,state.data)}finally{window.__WM=wm}
+  if(!boxes.length)return R;
+  // agrupar por renglón de cada elemento (las letras espaciadas se dibujan una por una)
+  const G={};boxes.filter(b=>b.ga>.6).forEach(b=>{const k=b.it+'|'+Math.round(b.y/6);const g=G[k]||(G[k]={it:b.it,txt:'',x:1e9,y:1e9,x2:-1e9,y2:-1e9,cols:[],fs:1e9});g.fs=Math.min(g.fs,b.fs);g.txt+=b.txt;g.x=Math.min(g.x,b.x);g.y=Math.min(g.y,b.y);g.x2=Math.max(g.x2,b.x2);g.y2=Math.max(g.y2,b.y2);g.cols.push(b.col)});
+  const L=Object.values(G).filter(g=>g.x2>g.x&&g.y2>g.y);const M=18;
+  const corta=L.filter(g=>g.x<M||g.x2>W-M||g.y<M||g.y2>H-M);if(corta.length)add2(R,2,'En la imagen hay texto que se sale o toca el borde: "'+corta.map(g=>g.txt.slice(0,30)).join('", "')+'".');
+  const enc=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.it===b.it)continue;const ix=Math.min(a.x2,b.x2)-Math.max(a.x,b.x),iy=Math.min(a.y2,b.y2)-Math.max(a.y,b.y);if(ix>8&&iy>Math.min(a.y2-a.y,b.y2-b.y)*.3)enc.push('"'+a.txt.slice(0,24)+'" con "'+b.txt.slice(0,24)+'"')}
+  if(enc.length)add2(R,2,'En la imagen hay textos encimados: '+enc.slice(0,3).join('; ')+'. Acortá el texto o bajá el tamaño del nombre.');
+  // que se lea: contraste entre la letra y el fondo que tiene detrás
+  const img=bx.getImageData(0,0,W,H).data;const malos=[];
+  const capa=g=>L.some(o=>o!==g&&o.it===g.it&&Math.min(o.x2,g.x2)-Math.max(o.x,g.x)>4&&Math.min(o.y2,g.y2)-Math.max(o.y,g.y)>4);L.forEach(g=>{if(g.cols.some(c=>typeof c!=='string')||capa(g))return;const lt=colorLum(g.cols[g.cols.length-1]);if(lt==null)return;let s=0,n=0;const st=Math.max(2,Math.round((g.x2-g.x)/40));for(let yy=Math.max(0,g.y|0);yy<Math.min(H,g.y2);yy+=st)for(let xx=Math.max(0,g.x|0);xx<Math.min(W,g.x2);xx+=st){const k=(yy*W+xx)*4;s+=lumOf(img[k],img[k+1],img[k+2]);n++}if(!n)return;const lb=s/n;const cr=(Math.max(lt,lb)+.05)/(Math.min(lt,lb)+.05);if(cr<1.7)malos.push(g.txt.slice(0,28))});
+  if(malos.length)add2(R,1,'Puede costar leer en la imagen (poco contraste con el fondo): "'+malos.slice(0,3).join('", "')+'". Mirala en la vista previa.');
+  {const ch=L.filter(g=>g.fs<window.__MINH&&/[a-z0-9]{3}/i.test(g.txt));if(ch.length)add2(R,1,'En la imagen hay texto muy chiquito que en el celu no se va a leer: "'+ch.slice(0,3).map(g=>g.txt.slice(0,34)).join('", "')+'". Acortalo (por ejemplo, el nombre del lugar).')}
+  return R}
+function add2(R,n,txt){R.push({n,txt})}
+function nombrePila(ver){const n=(state.data.nombre||'').trim();const c=n.split(/\s+(y|&)\s+/i).filter((x,i)=>i%2===0).map(x=>x.split(/\s+/)[0]).join(n.includes('&')?' & ':' y ');if(ver===true)return '"'+c+'"';state.data.nombre=c;window.__webR=(window.__webR||[]).filter(x=>!/nombre se corta/.test(x.txt))}window.__MINH=15;
+/* web: se arma en un marco oculto, en tamaño celu y compu, y se mira si algo se corta o se sale */
+async function disenoWeb(){const it=(state.client||{}).items||[];if(!it.some(i=>/^web/.test(i))||state.blank)return [];
+  let html;try{html=state.web?await buildWebInv(webById(state.web),state.data):await exportWeb(true)}catch(e){return [{n:1,txt:'No pude armar la web para revisarla: '+(e.message||e)}]}
+  if(!html)return [];const nom=(state.data.nombre||'').trim();const R=[];
+  for(const [w,h,dn] of [[390,844,'celular'],[1280,800,'computadora']]){
+    const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-same-origin');f.style.cssText=`position:fixed;left:-3000px;top:0;width:${w}px;height:${h}px;border:0;visibility:hidden`;document.body.appendChild(f);
+    try{await new Promise(r=>{f.onload=r;f.srcdoc=html;setTimeout(r,6000)});await new Promise(r=>setTimeout(r,1800));
+      const D=f.contentDocument,Wn=f.contentWindow;if(!D||!D.body)continue;
+      try{const op=[...D.querySelectorAll('button,a,[role=button],.open,#open')].find(e=>/abrir|abr[ií] la|entrar|ver invitaci/i.test(e.textContent||''));if(op){op.click();await new Promise(r=>setTimeout(r,1600))}}catch(e){}
+      const res=Wn.eval(`(()=>{const W=innerWidth,out={sale:[],nom:false,hay:false};const nom=${JSON.stringify(nom)};const parts=nom.split(/\\s+(?:y|&)\\s+|\\s+/).filter(p=>p.length>2);
+        const vis=e=>{for(let x=e;x&&x!==document.body;x=x.parentElement){const s=getComputedStyle(x);if(s.display==='none'||s.visibility==='hidden'||+s.opacity<.05)return false}return true};
+        const caja=e=>{let x=e.parentElement;while(x&&x!==document.body){const r=x.getBoundingClientRect();if(r.width>=W*.6)return r;x=x.parentElement}return {left:0,right:W}};
+        const mueve=e=>{for(let x=e;x&&x!==document.body;x=x.parentElement){const t=getComputedStyle(x).transform;if(t&&t!=='none'&&!/^matrix\\(1, 0, -?[\\d.]+, 1, 0, 0\\)$/.test(t))return true}return false};
+        const corta=e=>{const r=e.getBoundingClientRect(),c=caja(e);if(c.left<-2||c.right>W+2||mueve(e))return false;/* sección corrida (carrusel u hoja que entra): no cuenta */
+          return (r.left<-2&&r.right>2)||(r.right>W+2&&r.left<W-2)||(e.scrollWidth>e.clientWidth+3&&/hidden|clip/.test(getComputedStyle(e).overflowX))};
+        document.querySelectorAll('h1,h2,h3,h4,p,span,div,a,b,strong,em,small,li,button,label').forEach(e=>{const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>1);if(!own)return;const r=e.getBoundingClientRect();if(!r.width||!r.height||!vis(e))return;
+          const t=e.textContent.trim();const esNom=parts.length&&parts.some(p=>t.includes(p))&&t.length<nom.length+40&&!/^#/.test(t);if(esNom)out.hay=true;
+          if(corta(e)){if(esNom)out.nom=true;else out.sale.push(t.slice(0,30))}});
+        return out})()`);
+      if(res.nom)R.push({n:2,txt:'En la web, en '+dn+', el nombre se corta o se sale de la pantalla.',fix:nombrePila,fixTxt:'Dejar solo '+nombrePila(true)});
+            if(res.sale.length)R.push({n:1,txt:'En la web, en '+dn+', hay texto que se sale de la pantalla: "'+[...new Set(res.sale)].slice(0,3).join('", "')+'".'});
+    }catch(e){}finally{f.remove()}}
+  return R}
 /* ===== Control de datos (5/12, Sandra): revisa TODO antes de la muestra y de la entrega final. Rojo = no deja avanzar ===== */
 function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl()||{},td=t.d||{},hoy=new Date();hoy.setHours(0,0,0,0);
   const add=(n,txt,fix,fixTxt)=>R.push({n,txt,fix,fixTxt});const fin=fase==='final';
@@ -1958,7 +2031,7 @@ function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl
     if(window.__nomFit&&window.__nomFit<.62)add(1,'El nombre es largo y en la imagen sale muy chiquito. Mirá la vista previa; si hace falta, usá solo los nombres de pila.');}
   if(/\[|\]|completar|xxx|\.\.\.$/i.test(['nombre','lugar','direccion','titulo','frase','lugar2','direccion2'].map(k=>d[k]||'').join(' ')))add(2,'Quedó un texto sin completar (con [ ], "completar" o "xxx").');
   // datos de ejemplo que quedaron
-  {const ej=[['nombre','el nombre'],['lugar','el lugar'],['direccion','la dirección'],['wa','el WhatsApp de confirmación'],['alias','el alias'],['programa','el programa'],['lugar2','el lugar de la fiesta']].filter(([k])=>d[k]&&td[k]&&String(d[k]).trim()===String(td[k]).trim()).map(x=>x[1]);if(ej.length)add(2,'Sigue el dato de ejemplo del diseño en '+ej.join(', ')+'. Cambialo por el del cliente o borralo.')}
+  {const ej=[['nombre','el nombre'],['lugar','el lugar'],['direccion','la dirección'],['wa','el WhatsApp de confirmación'],['alias','el alias'],['programa','el programa'],['lugar2','el lugar de la fiesta']].filter(([k])=>d[k]&&td[k]&&String(d[k]).trim()===String(td[k]).trim()&&!String($('c_pedido').value||'').includes(String(d[k]).trim())).map(x=>x[1]);if(ej.length)add(2,'Sigue el dato de ejemplo del diseño en '+ej.join(', ')+'. Cambialo por el del cliente o borralo.')}
   if(d.wa&&/^5491155555555$|^549\d{2}5555/.test(pPhone(d.wa)))add(2,'El WhatsApp de confirmación es el de ejemplo (5555).');
   // fecha y hora
   const f=ev(d.fecha);
@@ -1984,18 +2057,24 @@ function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl
   {const ed=(String($('c_pedido').value||'').match(/edad[^:\n]*:\s*(\d+)/i)||[])[1];if(ed&&d.titulo&&/\d/.test(d.titulo)&&!new RegExp('\\b'+ed+'\\b').test(d.titulo)&&!(ed==='1'&&/primer/i.test(d.titulo)))add(2,'El cliente dijo que cumple '+ed+' y el título dice "'+d.titulo+'".')}
   if(t.photo&&!state.foto)add(fin?2:1,'Este diseño lleva foto y todavía tiene la de ejemplo. Subí la del cliente (paso 3).');
   if(state.blank)add(2,'Todavía no hay diseño elegido.');
+  try{disenoImagen().forEach(x=>add(x.n,x.txt))}catch(e){console.warn(e)}
+  (window.__webR||[]).forEach(x=>add(x.n,x.txt,x.fix,x.fixTxt));
   return R}
 function ctrlRender(){const box=$('ctrlBox');if(!box)return;if(state.blank&&!(state.client.nombre||state.client.tel)){box.innerHTML='';return}
   const R=ctrlCheck(/pagado|entregado/.test(state.client.estado||'')?'final':'muestra');const r=R.filter(x=>x.n===2).length,a=R.filter(x=>x.n===1).length;
   const head=r?`<b class="c2">● ${r} error${r>1?'es':''}</b>${a?` <b class="c1">● ${a} para revisar</b>`:''}`:a?`<b class="c1">● ${a} para revisar</b>`:'<b class="c0">● Todo en orden</b>';
   const op=box.querySelector('details')?box.querySelector('details').open:!!r;
-  box.innerHTML=`<details${op?' open':''}><summary>Control de datos: ${head}</summary><ul>${R.sort((x,y)=>y.n-x.n).map((x,i)=>`<li class="c${x.n}"><span>${esc(x.txt)}</span>${x.fix?`<button class="btn small ghost" data-fix="${i}" type="button">${esc(x.fixTxt)}</button>`:''}</li>`).join('')}</ul></details>`;box._R=R}
+  box.innerHTML=`<details${op?' open':''}><summary>Control de calidad: ${head}</summary><ul>${R.sort((x,y)=>y.n-x.n).map((x,i)=>`<li class="c${x.n}"><span>${esc(x.txt)}</span>${x.fix?`<button class="btn small ghost" data-fix="${i}" type="button">${esc(x.fixTxt)}</button>`:x.n&&ctrlCampo(x.txt)?`<button class="btn small ghost" data-ir="${ctrlCampo(x.txt)}" type="button">Corregir</button>`:''}</li>`).join('')}</ul></details>`;box._R=R}
+/* "Corregir": lleva al casillero del aviso (Sandra 6/12: el panel es el último filtro y se arregla ahí) */
+const CTRL_CAMPO=[[/nombre del cliente/i,'c_nombre'],[/WhatsApp del cliente/i,'c_tel'],[/formatos|total de|qué compra/i,'items'],[/"Pagado"/,'accPay'],[/Confirmar antes/i,'f_limite'],[/link de ubicación de la fiesta/i,'f_mapa2'],[/link de ubicación/i,'f_mapa'],[/álbum/i,'f_fotos'],[/WhatsApp (para confirmar|de confirmación)/i,'f_wa'],[/hora de la fiesta|La fiesta \(/i,'f_hora2'],[/encimad|borde|nombre (es largo|se corta)/i,'f_nombre'],[/número grande/i,'f_numero'],[/título/i,'f_titulo'],[/foto/i,'photoBox'],[/dato de ejemplo/i,'f_lugar'],[/sin completar/i,'f_nombre'],[/fecha/i,'f_fecha'],[/hora/i,'f_hora'],[/dirección/i,'f_direccion'],[/lugar|chiquito/i,'f_lugar'],[/nombre/i,'f_nombre'],[/costar leer/i,'accDesign']];
+function ctrlCampo(txt){const m=CTRL_CAMPO.find(([r])=>r.test(txt));return m?m[1]:null}
+function irCampo(id){const e=$(id);if(!e)return;for(let x=e;x;x=x.parentElement)if(x.tagName==='DETAILS')x.open=true;setTimeout(()=>{e.scrollIntoView({behavior:'smooth',block:'center'});if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))setTimeout(()=>e.focus({preventScroll:true}),450);e.classList.add('ctrlHi');setTimeout(()=>e.classList.remove('ctrlHi'),2200)},120)}
 let ctrlT=0;function ctrlSoon(){clearTimeout(ctrlT);ctrlT=setTimeout(ctrlRender,350)}
-document.addEventListener('input',ctrlSoon);document.addEventListener('change',ctrlSoon);document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(b){const x=($('ctrlBox')._R||[])[+b.dataset.fix];if(x&&x.fix){x.fix();fillForm();redraw();updateWebUI&&updateWebUI();toast('Arreglado.')}}ctrlSoon()});
+document.addEventListener('input',ctrlSoon);document.addEventListener('change',ctrlSoon);document.addEventListener('click',e=>{const ir=e.target.closest('[data-ir]');if(ir){irCampo(ir.dataset.ir);return}const b=e.target.closest('[data-fix]');if(b){const x=($('ctrlBox')._R||[])[+b.dataset.fix];if(x&&x.fix){x.fix();fillForm();redraw();updateWebUI&&updateWebUI();toast('Arreglado.')}}ctrlSoon()});
 {const _rd=redraw;redraw=function(){_rd();ctrlSoon()}}
 /* antes de la muestra y de la entrega: rojo no deja avanzar; ámbar pide tocar de nuevo */
-let ctrlOk={};function revisar(fase,fn){return()=>{if(state.blank)return fn();const R=ctrlCheck(fase),r=R.filter(x=>x.n===2),a=R.filter(x=>x.n===1);ctrlRender();const box=$('ctrlBox');const show=()=>{const dd=box.querySelector('details');if(dd)dd.open=true;scrollTo({top:Math.max(0,box.getBoundingClientRect().top+scrollY-90),behavior:'smooth'})};
-  if(r.length){show();toast('No se puede '+(fase==='final'?'entregar':'mandar la muestra')+': hay '+r.length+' error'+(r.length>1?'es':'')+'. Mirá el Control de datos.',5000);return}
+let ctrlOk={};function revisar(fase,fn){return async()=>{if(state.blank)return fn();status('Revisando la invitación…');try{window.__webR=await disenoWeb()}catch(e){window.__webR=[]}status('');const R=ctrlCheck(fase),r=R.filter(x=>x.n===2),a=R.filter(x=>x.n===1);ctrlRender();const box=$('ctrlBox');const show=()=>{const dd=box.querySelector('details');if(dd)dd.open=true;scrollTo({top:Math.max(0,box.getBoundingClientRect().top+scrollY-90),behavior:'smooth'})};
+  if(r.length){show();toast('No se puede '+(fase==='final'?'entregar':'mandar la muestra')+': hay '+r.length+' error'+(r.length>1?'es':'')+'. Mirá el Control de calidad.',5000);return}
   const k=fase+'|'+a.map(x=>x.txt).join('|');if(a.length&&!(ctrlOk[k]>Date.now())){ctrlOk={[k]:Date.now()+15000};show();toast('Hay '+a.length+' cosa'+(a.length>1?'s':'')+' para revisar. Si está bien, tocá el botón otra vez.',5000);return}
   return fn()}}
 /* mensajes de WhatsApp */
@@ -2050,6 +2129,51 @@ $('m_add').onclick=async()=>{const file=$('m_file').files[0];if(!file)return toa
 /* ============ botones ============ */
 function guard(fn){return async()=>{try{await fn()}catch(e){console.error(e);status('');toast('Algo falló: '+(e.message||e))}}}
 $('exPng').onclick=needDesign(revisar('final',guard(exportPng)));$('exPdf').onclick=needDesign(revisar('final',guard(exportPdf)));$('exVid').onclick=needDesign(revisar('final',guard(exportVideo)));$('exVidL').onclick=needDesign(revisar('final',guard(exportVideoLargo)));$('exWeb').onclick=needDesign(revisar('final',guard(()=>state.web?exportWebPremium():exportWeb())));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevBtn3').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
+/* 6/12 Sandra: al recibir el pago, entregar TODO con un toque. Paso 1 arma los archivos; paso 2 (otro toque, el celu lo exige) abre Compartir con todo junto y el mensaje de entrega */
+var todoFiles=null,demoFiles=null;
+/* 6/12 Sandra: la demo también con un solo botón: arma la muestra de todo lo que pidió (con marca) y la manda junta */
+async function mandarDemo(){const c=state.client,res=$('exDemoRes'),b=$('exDemo'),sub=$('exDemoSub');const msg=(t,k)=>{res.innerHTML=t;res.className='hint '+(k||'')};
+  if(demoFiles){const files=demoFiles,text=buildMsg('muestra');try{await navigator.clipboard.writeText(text)}catch(e){}
+    let ok=false;if(files.length&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,text});ok=true}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar la demo" de nuevo cuando quieras.');return}}}
+    if(!files.length){const tel=pPhone(c.tel);window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(text),'_blank');ok=true}
+    if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+'. El mensaje quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos.','ok')}
+    else msg('¡Demo enviada!','ok');
+    if(!/senado|pagado|entregado/.test(c.estado||'')){c.estado='senado';c.senadoEl=c.senadoEl||new Date().toISOString().slice(0,10);setEstadoUI()}
+    await saveJob(true);demoFiles=null;sueltosUI();goNext();return}
+  const it=c.items||[],has=id=>it.includes(id),web=it.some(i=>/^web/.test(i));const hechos=[],faltan=[];b.disabled=true;
+  try{COLLECT=[];MUESTRA=true;
+    if(has('tarjeta')||!it.length){await exportMuestra();hechos.push('imagen')}
+    if(has('pdf')){await exportPdf();hechos.push('PDF')}
+    if(has('video')){await exportVideo();hechos.push('imagen animada')}
+    if(has('videol')){await exportVideoLargo();hechos.push('video con música')}
+    MUESTRA=false;
+    if(web){await publicarWeb(true);if(c.muestraLink)hechos.push('web (link en el mensaje)');else faltan.push('la web (mirá el aviso de abajo)')}
+  }finally{MUESTRA=false;demoFiles=COLLECT;COLLECT=null;b.disabled=false;status('')}
+  if(!demoFiles.length&&!c.muestraLink){demoFiles=null;msg('No se pudo armar la demo. Revisá el paso 1 (qué pidió).','no');return}
+  b.firstChild.textContent='Enviar la demo por WhatsApp';sub.textContent='se abre '+(demoFiles.length?'Compartir: elegí WhatsApp y el chat de ':'el chat de ')+((c.nombre||'').split(' ')[0]||'tu cliente');
+  msg('Lista: '+hechos.join(', ')+'.'+(faltan.length?' <b>Falta:</b> '+faltan.join(', ')+'.':'')+' Ahora tocá <b>Enviar la demo por WhatsApp</b>.',faltan.length?'no':'ok');b.scrollIntoView({behavior:'smooth',block:'center'})}
+$('exDemo').onclick=needDesign(()=>demoFiles?guard(mandarDemo)():revisar('muestra',guard(mandarDemo))());
+async function entregarTodo(){const c=state.client,res=$('exTodoRes'),b=$('exTodo'),sub=$('exTodoSub');const msg=(t,k)=>{res.innerHTML=t;res.className='hint '+(k||'')};
+  if(todoFiles){const files=todoFiles,text=buildMsg('entrega');try{await navigator.clipboard.writeText(text)}catch(e){}
+    let ok=false;if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,text});ok=true}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar todo" de nuevo cuando quieras.');return}}}
+    if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+'. El mensaje de entrega quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos.','ok');}
+    else msg('¡Entregado! Se mandaron '+files.length+' archivo'+(files.length>1?'s':'')+' con el mensaje de entrega.','ok');
+    if(c.estado!=='entregado'){c.estado='entregado';c.entregadoEl=c.entregadoEl||new Date().toISOString().slice(0,10);setEstadoUI();await saveJob(true)}
+    todoFiles=null;sueltosUI();goNext();return}
+  if(!/pagado|entregado/.test(c.estado||'')){toast('Primero tocá "Pagado" en el paso 5, cuando te llega el comprobante.',5000);$('accPay').open=true;$('accPay').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const it=c.items||[],has=id=>it.includes(id),web=has('web')||has('webh')||has('webp');const hechos=[],faltan=[];b.disabled=true;
+  try{COLLECT=[];
+    if(has('tarjeta')||!it.length){status('Armando la imagen…');await exportShare();hechos.push('imagen')}
+    if(has('pdf')){await exportPdf();hechos.push('PDF')}
+    if(has('video')){await exportVideo();hechos.push('imagen animada')}
+    if(has('videol')){await exportVideoLargo();hechos.push('video con música')}
+    if(web&&!c.link){await publicarWeb(false);if(c.link)hechos.push('web publicada');else faltan.push('la web (mirá el aviso de abajo)')}else if(web)hechos.push('web');
+  }finally{todoFiles=COLLECT;COLLECT=null;b.disabled=false;status('')}
+  if(!todoFiles.length&&!c.link){todoFiles=null;msg('No se pudo armar nada. Revisá el paso 1 (qué compró).','no');return}
+  b.firstChild.textContent='Enviar todo por WhatsApp';sub.textContent='se abre Compartir: elegí WhatsApp y el chat de '+((c.nombre||'').split(' ')[0]||'tu cliente');
+  msg('Listo: '+hechos.join(', ')+'.'+(faltan.length?' <b>Falta:</b> '+faltan.join(', ')+'.':'')+' Ahora tocá <b>Enviar todo por WhatsApp</b>.',faltan.length?'no':'ok');
+  b.scrollIntoView({behavior:'smooth',block:'center'})}
+$('exTodo').onclick=needDesign(()=>todoFiles?guard(entregarTodo)():revisar('final',guard(entregarTodo))());
 $('exMuestra').onclick=needDesign(revisar('muestra',guard(exportMuestra)));$('exMuestraPdf').onclick=needDesign(revisar('muestra',guard(muestraDe(exportPdf))));$('exMuestraVid').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideo))));$('exMuestraVidL').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideoLargo))));$('exMuestraWeb').onclick=needDesign(revisar('muestra',guard(()=>publicarWeb(true))));$('exPubWeb').onclick=needDesign(revisar('final',guard(()=>publicarWeb(false))));$('exShare').onclick=needDesign(revisar('final',guard(exportShare)));$('shareQuick').onclick=needDesign(revisar('final',guard(exportShare)));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
 $('fab').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').addEventListener('click',()=>{d._user=true});d.addEventListener('toggle',()=>{if(!d.open)return;document.querySelectorAll('details.acc').forEach(o=>{if(o!==d)o.open=false});if(d._user){d._user=false;/* al cerrarse el paso de arriba la página se achica: llevar la vista al paso que se abrió */requestAnimationFrame(()=>{const hd=document.querySelector('header');const y=d.getBoundingClientRect().top+scrollY-((hd&&hd.offsetHeight)||0)-10;scrollTo({top:Math.max(0,y),behavior:'smooth'})})}})});
@@ -2057,7 +2181,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v71';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+const PANEL_V='panel-v78';$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
