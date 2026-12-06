@@ -1962,7 +1962,8 @@ function disenoImagen(){const R=[],t=curTpl();if(!t||state.blank||t.noText)retur
   if(malos.length)add2(R,1,'Puede costar leer en la imagen (poco contraste con el fondo): "'+malos.slice(0,3).join('", "')+'". Mirala en la vista previa.');
   {const ch=L.filter(g=>g.fs<window.__MINH&&/[a-z0-9]{3}/i.test(g.txt));if(ch.length)add2(R,1,'En la imagen hay texto muy chiquito que en el celu no se va a leer: "'+ch.slice(0,3).map(g=>g.txt.slice(0,34)).join('", "')+'". Acortalo (por ejemplo, el nombre del lugar).')}
   return R}
-function add2(R,n,txt){R.push({n,txt})}window.__MINH=15;
+function add2(R,n,txt){R.push({n,txt})}
+function nombrePila(ver){const n=(state.data.nombre||'').trim();const c=n.split(/\s+(y|&)\s+/i).filter((x,i)=>i%2===0).map(x=>x.split(/\s+/)[0]).join(n.includes('&')?' & ':' y ');if(ver===true)return '"'+c+'"';state.data.nombre=c;window.__webR=(window.__webR||[]).filter(x=>!/nombre se corta/.test(x.txt))}window.__MINH=15;
 /* web: se arma en un marco oculto, en tamaño celu y compu, y se mira si algo se corta o se sale */
 async function disenoWeb(){const it=(state.client||{}).items||[];if(!it.some(i=>/^web/.test(i))||state.blank)return [];
   let html;try{html=state.web?await buildWebInv(webById(state.web),state.data):await exportWeb(true)}catch(e){return [{n:1,txt:'No pude armar la web para revisarla: '+(e.message||e)}]}
@@ -1982,7 +1983,7 @@ async function disenoWeb(){const it=(state.client||{}).items||[];if(!it.some(i=>
           const t=e.textContent.trim();const esNom=parts.length&&parts.some(p=>t.includes(p))&&t.length<nom.length+40&&!/^#/.test(t);if(esNom)out.hay=true;
           if(corta(e)){if(esNom)out.nom=true;else out.sale.push(t.slice(0,30))}});
         return out})()`);
-      if(res.nom)R.push({n:2,txt:'En la web, en '+dn+', el nombre se corta o se sale de la pantalla. Probá con los nombres de pila solos.'});
+      if(res.nom)R.push({n:2,txt:'En la web, en '+dn+', el nombre se corta o se sale de la pantalla.',fix:nombrePila,fixTxt:'Dejar solo '+nombrePila(true)});
             if(res.sale.length)R.push({n:1,txt:'En la web, en '+dn+', hay texto que se sale de la pantalla: "'+[...new Set(res.sale)].slice(0,3).join('", "')+'".'});
     }catch(e){}finally{f.remove()}}
   return R}
@@ -2033,7 +2034,7 @@ function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl
   if(t.photo&&!state.foto)add(fin?2:1,'Este diseño lleva foto y todavía tiene la de ejemplo. Subí la del cliente (paso 3).');
   if(state.blank)add(2,'Todavía no hay diseño elegido.');
   try{disenoImagen().forEach(x=>add(x.n,x.txt))}catch(e){console.warn(e)}
-  (window.__webR||[]).forEach(x=>add(x.n,x.txt));
+  (window.__webR||[]).forEach(x=>add(x.n,x.txt,x.fix,x.fixTxt));
   return R}
 function ctrlRender(){const box=$('ctrlBox');if(!box)return;if(state.blank&&!(state.client.nombre||state.client.tel)){box.innerHTML='';return}
   const R=ctrlCheck(/pagado|entregado/.test(state.client.estado||'')?'final':'muestra');const r=R.filter(x=>x.n===2).length,a=R.filter(x=>x.n===1).length;
