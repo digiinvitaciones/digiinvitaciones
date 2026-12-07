@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Allura&family=Playfair+Display:wght@700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Fredoka:wght@400;600;700&family=Parisienne&family=Pinyon+Script&display=swap" rel="stylesheet">
-<style>
+<style>[hidden]{display:none!important}
 :root{
   --bg:#08060e;--panel:#120e20;--panel2:#191329;--aqua:#9fe8de;--ink:#f4ecdf;--muted:#b9ab93;
   --gold:#d6ae5a;--gold2:#b38a3a;--goldfoil:linear-gradient(100deg,#b8913f 0%,#f6dc94 38%,#d6ae5a 58%,#f3d58c 78%,#b38a3a 100%);
@@ -295,6 +295,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="chips estados"><button class="chip" data-estado="senado">Demo enviada</button></div>
         </details>
         <div class="decide"><span class="paraVos">👤 PARA VOS</span><p>¿Qué te contestó el cliente sobre la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p4si">Le gustó: armar la final y cobrar</button><button class="btn ghost" type="button" data-dec="p4no">Pide cambios</button><button class="btn ghost" type="button" data-dec="p4dis">Quiere otro diseño</button><button class="btn ghost" type="button" data-dec="p4pen">Lo está pensando</button><button class="btn ghost" type="button" data-dec="p4nc">No contesta</button><button class="btn ghost" type="button" data-dec="rec" id="recDemo" hidden>No contesta: recordarle</button></div></div>
+        <div class="decide" id="cambBox" hidden><span class="paraVos">👤 PARA VOS</span><p>¿Qué cambio pidió?</p><textarea id="cambPide" rows="3" placeholder="Ej.: la hora es 21:30, no 21:00"></textarea><p class="hint" id="cambAviso"></p><div class="drow"><button class="btn" type="button" id="cambOk">Guardar y corregir</button><button class="btn ghost" type="button" id="cambPreg">Preguntarle qué cambio quiere</button></div></div>
       </div>
     </details>
 
@@ -879,7 +880,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(
   case 'p2si':if(state.blank){toast('Primero elegí un diseño.');return}abrirPaso('accData');break;
   case 'p3si':if(faltaPaso(3))return;avisarYArmar();break;
   case 'p4si':if(!c.muestraEl&&!/senado|pagado|entregado/.test(c.estado||'')){toast('Primero mandale la demo.');return}showMsg('pago');abrirPaso('accPay','msgOpen');toast('Tocá "Enviar por WhatsApp": le llegan el total y los datos de pago.',5000);break;
-  case 'p4no':state.client.cambios=(+c.cambios||0)+1;cambUI();saveJob(true);abrirPaso('accData');toast('Corregí lo que pidió y después volvé a tocar "Mandar la demo".',5000);break;
+  case 'p4no':{const n=+c.cambios||0,bx=$('cambBox');bx.hidden=false;$('cambAviso').innerHTML=n>=2?'<b style="color:#ffb3c4">Ya usó los 2 cambios sin cargo: este tiene costo.</b> Avisale antes de hacerlo.':'Este es el cambio '+(n+1)+' de 2 sin cargo.';setTimeout(()=>{bx.scrollIntoView({behavior:'smooth',block:'center'});$('cambPide').focus()},200);break}
   case 'p4dis':state.client.cambios=(+c.cambios||0)+1;cambUI();saveJob(true);abrirPaso('accDesign');toast('Elegí el otro diseño; los datos quedan cargados. Después volvé a mandar la demo.',5000);break;
   case 'p4pen':case 'p4nc':{const d=new Date();d.setDate(d.getDate()+2);c.recordarEl=d.toISOString().slice(0,10);saveJob(true);toast('Listo: en 2 días, cuando abras el panel, te pregunto por '+((c.nombre||'').split(' ')[0]||'este cliente')+'.',5000);break}
   case 'p5si':marcar('pagado');abrirPaso('accExport','exTodo');toast('¡Pagado! Ahora tocá "Entregar todo de una vez".',5000);break;
@@ -1798,7 +1799,7 @@ function fichaHTML(j,t){const c=j.client||{},d=j.data||{},k=j.compra;let w=null;
   sec('Pedido');add('Evento',esc(((w&&w.ev)||(t?t.ev:''))+(d.nombre?' de '+d.nombre:'')));add('Diseño',esc(t?t.name:''));add('Web',esc(w?w.name:''));
   if(k&&k.items&&k.items.length)add('Formatos',k.items.map(i=>esc(i.n)+' · '+money(i.precio)).join('<br>')+`<br><span class="tot">Total ${money(k.total)}</span>`);
   else if(c.items&&c.items.length)add('Formatos',esc(c.items.map(id=>{const p=SET.products.find(x=>x.id===id);return p?p.n:id}).join(', ')));
-  add('Cambios pedidos',+c.cambios?String(+c.cambios):'');
+  add('Cambios pedidos',+c.cambios?String(+c.cambios)+((c.cambiosLista||[]).length?'<br>'+c.cambiosLista.map(x=>fiso(x.f)+': '+esc(x.t)).join('<br>'):''):'');
   sec('La fiesta');add('Fecha',esc([fiso(d.fecha),d.hora?fmtHora(d.hora):''].filter(Boolean).join(' · ')));add('Lugar',esc(d.lugar||''));add('Dirección',esc(d.direccion||''));
   if(d.lugar2)add('Después',esc([d.lugar2,d.hora2?fmtHora(d.hora2):'',d.direccion2].filter(Boolean).join(' · ')));add('Confirmar al',esc(d.wa||''));
   sec('Links');if(c.muestraLink)add('Demo',linkA(c.muestraLink)+' <small>(dura 2 horas)</small>');if(c.link)add('Web final',linkA(c.link));if(c.webVence)add('En línea',`<b>desde el ${fechaTxt(c.webDesde||c.entregadoEl||'')||'día que se publicó'} hasta el ${fechaTxt(c.webVence)}</b>`);
@@ -1932,6 +1933,11 @@ function fillClient(){const c=state.client;CFIELDS.forEach(([id,k])=>$(id).value
 CFIELDS.forEach(([id,k])=>$(id).addEventListener('input',e=>{state.client[k]=e.target.value;renderMsg();draftSoon()}));
 $('c_pedido').addEventListener('input',draftSoon);
 function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+n+'</b> de 2 sin cargo'+(n>2?' · <span class="warn">'+(n-2)+' con cargo ($'+((n-2)*2000).toLocaleString('es-AR')+')</span>':n===2?' · <span class="warn">el próximo cuesta $2.000</span>':'')}
+/* 7/12 Sandra: "Pide cambios" anota qué pidió (historial), suma 1 cambio y lleva al paso 3 */
+$('cambOk').onclick=()=>{const c=state.client,t=$('cambPide').value.trim();if(!t){toast('Escribí qué cambio pidió, o tocá "Preguntarle qué cambio quiere".',4500);return}
+  c.cambiosLista=(c.cambiosLista||[]).concat([{f:new Date().toISOString().slice(0,10),t}]);c.cambios=(+c.cambios||0)+1;cambUI();saveJob(true);$('cambPide').value='';$('cambBox').hidden=true;abrirPaso('accData');toast('Corregí lo que pidió y después tocá "Armar la demo" (al final del paso 3): sale un link nuevo por 2 horas.',6000)};
+$('cambPreg').onclick=()=>{const c=state.client,tel=pPhone(c.tel);if(!tel){toast('Falta el WhatsApp del cliente (paso 1).');abrirPaso('accClient');return}const pn=(c.nombre||'').trim().split(/\s+/)[0]||'';
+  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent('¡Hola'+(pn?' '+pn[0].toUpperCase()+pn.slice(1):'')+'! ¿Qué te gustaría cambiar de la demo? Contame y te mando la nueva.'),'_blank')};
 $('cambMas').onclick=()=>{state.client.cambios=(+state.client.cambios||0)+1;cambUI();if(state.jobId)saveJob(true)};$('cambMenos').onclick=()=>{state.client.cambios=Math.max(0,(+state.client.cambios||0)-1);cambUI();if(state.jobId)saveJob(true)};
 function setEstadoUI(){cambUI();stepUI();document.querySelectorAll('.estados .chip').forEach(b=>b.classList.toggle('sel',b.dataset.estado===state.client.estado))}
 document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);if(b.dataset.estado==='senado'&&!state.client.senadoEl)state.client.senadoEl=hoy;if(b.dataset.estado==='pagado'&&!state.client.pagadoEl)state.client.pagadoEl=hoy;if(b.dataset.estado==='entregado'&&!state.client.entregadoEl)state.client.entregadoEl=hoy;setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.');goNext()}));
@@ -2326,7 +2332,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v99';
+const PANEL_V='panel-v100';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
