@@ -308,7 +308,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando te llega el comprobante del pago completo, tocá "Pagado".</p>
         <div class="chips estados"><button class="chip" data-estado="pagado">Pagado</button></div>
-        <div class="decide" data-opc="pago"></div>
+        <div class="decide" data-opc="pago"></div><div class="decide" id="compBox" hidden><span class="paraVos">👤 PARA VOS</span><p>¿Llegó el comprobante?</p><p class="hint">Revisá que el pago esté en tu cuenta. Si querés, guardá la foto o el PDF del comprobante en la ficha del cliente.</p><input type="file" id="compFile" accept="image/*,application/pdf" hidden><div class="drow"><button class="btn" type="button" id="compAdj">📎 Adjuntar el comprobante</button><button class="btn ghost" type="button" id="compSin">Ya pagó, seguir sin adjuntar</button></div></div>
       </div>
     </details>
 
@@ -869,37 +869,42 @@ function avisarYArmar(){const c=state.client,tel=pPhone(c.tel);abrirPaso('accSam
   const vis=()=>{if(document.visibilityState==='visible')arrancar()};document.addEventListener('visibilitychange',vis);
   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(txt),'_blank');toast('Mandale el aviso al cliente y volvé al panel: la demo se arma sola.',6000);
   setTimeout(()=>{if(document.visibilityState==='visible'&&!document.hidden&&!go&&document.hasFocus())arrancar()},2500)}
-function recordarCliente(){const tel=pPhone(state.client.tel);if(!tel){toast('Falta el WhatsApp del cliente (paso 1).');abrirPaso('accClient');return}window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(buildMsg('recordar')),'_blank')}
+function recordarCliente(){const tel=pPhone(state.client.tel);if(!tel){toast('Falta el WhatsApp del cliente (paso 1).');abrirPaso('accClient');return}hito('Recordatorio enviado');saveJob(true);window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(buildMsg('recordar')),'_blank')}
 function recUI(){const c=state.client||{},b=$('recDemo');if(!b)return;const d=c.muestraEl?(Date.now()-Date.parse(c.muestraEl+'T12:00:00'))/864e5:0;b.hidden=!(d>=2&&!/pagado|entregado/.test(c.estado||''))}
 /* 7/12 Sandra: CIRCUITO. Las opciones que recibe el cliente por WhatsApp y los botones del panel salen de ACÁ (una sola fuente). [dec, lo que contesta el cliente, qué pasa] */
 const OPC={
   pedido:{q:'¿Qué te contestó el cliente?',o:[['p1si','Sí, armame la demo','sigue con el diseño'],['cerr','Ahora no, gracias','queda como "No siguió"']],x:[['p1no','No contesta: recordarle']]},
   demo:{q:'¿Qué te contestó el cliente sobre la demo?',o:[['p4si','Me gusta, quiero mi invitación final','le mandás el total y los datos de pago'],['p4no','Quiero hacer un cambio','anotás o pegás el cambio'],['p4pen','Lo voy a pensar','te lo recuerdo en 2 días'],['p4otra','Mandame la demo de nuevo','link nuevo por 2 horas'],['cerr','Ya no, gracias','queda como "No siguió"']],x:[['p4dis','Quiere otro diseño'],['p4nc','No contesta'],['rec','No contesta: recordarle']]},
   pago:{q:'¿Qué te contestó el cliente?',o:[['p5si','Ya pagué, te mando el comprobante','cuando ves el comprobante: entregar'],['p5dud','Tengo una duda con el pago','le contestás por WhatsApp']],x:[['p5no','No pagó todavía: recordarle']]},
-  entrega:{q:'¿Qué te dijo de la invitación?',o:[['p6si','¡Me encantó!','le mandás el saludo de despedida y termina el pedido'],['p6aj','Necesito un ajuste','corregís y le mandás de nuevo']],x:[]}};
+  entrega:{q:'¿Qué te dijo de la invitación?',o:[['p6si','¡Me encantó!','le mandás el saludo de despedida y termina el pedido'],['p6re','No me llegó o no puedo abrir algo','le reenviás todo'],['p6con','Tengo una consulta','le contestás por WhatsApp'],['p6baja','Ya descargué todo','se da de baja el link de descargas']],x:[]}};
 function opcLista(k,n){return OPC[k].o.slice(0,n||99).map((o,i)=>(i+1)+'️⃣ '+o[1]).join('\n')}
 function opcTxt(k,n){return '\n\nRespondeme con el número:\n'+opcLista(k,n)}
 function opcRender(){document.querySelectorAll('.decide[data-opc]').forEach(el=>{const O=OPC[el.dataset.opc];
   el.innerHTML='<span class="paraVos">👤 PARA VOS</span><p>'+O.q+'</p><div class="drow">'+O.o.map((o,i)=>`<button class="btn optB${i?' ghost':''}" type="button" data-dec="${o[0]}"><span>${i+1} · ${esc(o[1])}</span><small>${esc(o[2])}</small></button>`).join('')+O.x.map(o=>`<button class="btn ghost" type="button" data-dec="${o[0]}"${o[0]==='rec'?' id="recDemo" hidden':''}>${esc(o[1])}</button>`).join('')+'</div>'})}
 opcRender();
+/* 7/12 Sandra: cada paso queda en la ficha del cliente con fecha y hora (va en el respaldo con el cliente) */
+function hito(t,c){c=c||state.client;(c.hist=c.hist||[]).push({t:new Date().toISOString(),e:String(t)})}
+function histTxt(c){return (c.hist||[]).map(h=>{const d=new Date(h.t);return d.getDate()+'/'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+h.e})}
 function abrirPaso(id,btn){['accClient','accDesign','accData','accSample','accPay','accExport'].forEach(x=>{$(x).open=x===id});setTimeout(()=>{const el=btn&&$(btn)&&$(btn).offsetParent?$(btn):$(id);el.scrollIntoView({behavior:'smooth',block:btn?'center':'start'})},250)}
 function marcar(e){const c=state.client,hoy=new Date().toISOString().slice(0,10);c.estado=e;const k={senado:'senadoEl',pagado:'pagadoEl',entregado:'entregadoEl'}[e];if(k&&!c[k])c[k]=hoy;setEstadoUI();saveJob(true)}
 function faltaPaso(i){stepUI();if(STEP_OK[i])return false;const st=$('st'+i)||$('dsgState');toast((st&&/Falta/.test(st.textContent)?st.textContent:'Todavía falta completar este paso')+'.',4500);abrirPaso(['accClient','accDesign','accData'][i-1]||'accClient');return true}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(!b)return;const c=state.client;if(b.dataset.dec!=='cerr'&&c.cerrado)c.cerrado=false;switch(b.dataset.dec){
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(!b)return;const c=state.client;{const k=b.dataset.dec;let lb='';for(const g in OPC){const o=OPC[g].o.concat(OPC[g].x).find(x=>x[0]===k);if(o){lb=o[1];break}}if(lb&&!['p5si'].includes(k))hito((/^(rec|p1no|p5no|p4nc|p4dis)$/.test(k)?'Vos: ':'Cliente: ')+lb)}if(b.dataset.dec!=='cerr'&&c.cerrado)c.cerrado=false;switch(b.dataset.dec){
   case 'p1si':if(faltaPaso(1))return;if(!c.estado)marcar('pedido');abrirPaso('accDesign');break;
   case 'p1no':case 'p5no':case 'rec':recordarCliente();break;
   case 'p2si':if(state.blank){toast('Primero elegí un diseño.');return}abrirPaso('accData');break;
   case 'p3si':if(faltaPaso(3))return;avisarYArmar();break;
-  case 'p4si':if(!c.muestraEl&&!/senado|pagado|entregado/.test(c.estado||'')){toast('Primero mandale la demo.');return}showMsg('pago');abrirPaso('accPay','msgOpen');toast('Tocá "Enviar por WhatsApp": le llegan el total y los datos de pago.',5000);break;
+  case 'p4si':if(!c.muestraEl&&!/senado|pagado|entregado/.test(c.estado||'')){toast('Primero mandale la demo.');return}showMsg('pago');abrirPaso('accPay','msgOpen');toast('Tocá "Enviar por WhatsApp": le llegan el total y los datos de pago.',5000);hito('Le pasás el total y los datos de pago: '+money(totals().now));saveJob(true);break;
   case 'p4no':{const n=+c.cambios||0,bx=$('cambBox');bx.hidden=false;$('cambAviso').innerHTML=n>=2?'<b style="color:#ffb3c4">Ya usó los 2 cambios sin cargo: este tiene costo.</b> Avisale antes de hacerlo.':'Este es el cambio '+(n+1)+' de 2 sin cargo.';setTimeout(()=>{bx.scrollIntoView({behavior:'smooth',block:'center'});$('cambPide').focus()},200);break}
   case 'p4otra':abrirPaso('accSample','exDemo');toast('Tocá "Mandar la demo": sale un link nuevo por 2 horas.',5000);break;
   case 'cerr':c.cerrado=true;saveJob(true);toast('Listo: queda como "No siguió". Ya no te pregunto por este cliente.',5000);break;
   case 'p5dud':{const tel=pPhone(c.tel);if(tel)window.open('https://wa.me/'+tel,'_blank');toast('Contestale la duda por WhatsApp. Cuando pague, tocá "1".',5000);break}
-  case 'p6aj':c.estado='pagado';setEstadoUI();saveJob(true);abrirPaso('accData');toast('Corregí lo que pidió y después tocá "Entregar todo de una vez" otra vez.',6000);break;
+  case 'p6baja':c.descargoEl=new Date().toISOString();saveJob(true);bajaEntrega();break;
+  case 'p6re':abrirPaso('accExport','exTodo');toast('Tocá "Entregar todo de una vez" y mandáselo de nuevo. Si es la web, el link es el mismo.',6000);break;
+  case 'p6con':{const tel=pPhone(c.tel);if(tel)window.open('https://wa.me/'+tel,'_blank');toast('Contestale la consulta por WhatsApp. Cuando quede conforme, tocá "1".',5000);break}
   case 'p4dis':state.client.cambios=(+c.cambios||0)+1;cambUI();saveJob(true);abrirPaso('accDesign');toast('Elegí el otro diseño; los datos quedan cargados. Después volvé a mandar la demo.',5000);break;
   case 'p4pen':case 'p4nc':{const d=new Date();d.setDate(d.getDate()+2);c.recordarEl=d.toISOString().slice(0,10);saveJob(true);toast('Listo: en 2 días, cuando abras el panel, te pregunto por '+((c.nombre||'').split(' ')[0]||'este cliente')+'.',5000);break}
-  case 'p5si':marcar('pagado');abrirPaso('accExport','exTodo');toast('¡Pagado! Ahora tocá "Entregar todo de una vez".',5000);break;
-  case 'p6si':{marcar('entregado');const tel=pPhone(c.tel);window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(buildMsg('despedida')),'_blank');goNext();break}}});
+  case 'p5si':{const bx=$('compBox');bx.hidden=false;setTimeout(()=>bx.scrollIntoView({behavior:'smooth',block:'center'}),200);break}
+  case 'p6si':{marcar('entregado');hito('Le mandaste la despedida y el link al catálogo');const tel=pPhone(c.tel);window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(buildMsg('despedida')),'_blank');goNext();break}}});
 /* 6/12 Sandra: el panel pasa solo al próximo paso que falta, con su botón listo */
 function goNext(){setTimeout(()=>{stepUI();const ids=['accClient','accDesign','accData','accSample','accPay','accExport'];let i=1;while(i<=6&&STEP_OK[i])i++;
   ids.forEach(id=>{$(id).open=false});if(i>6){toast('¡Pedido terminado! 🎉 Queda guardado en Mis clientes.',5000);return}
@@ -1804,6 +1809,7 @@ const ESTADO_TXT={pedido:'pedido',senado:'demo enviada',pagado:'pagado',entregad
 function sinResp(j){const e=(j.client&&j.client.estado)||'pedido';return (e==='pedido'||e==='senado')&&Date.now()-(j.at||0)>2*864e5}
 function msgRecordar(c,d,t){const pn=(c.nombre||'').trim().split(/\s+/)[0]||'',hola='¡Hola'+(pn?' '+pn[0].toUpperCase()+pn.slice(1):'')+'!';const e=c.estado||'pedido';
   const de=d&&d.nombre?' de '+d.nombre:'';return e==='senado'?hola+' ¿Pudiste ver la demo de la invitación'+de+'? ¿Qué te pareció?'+opcTxt('demo')+'\n\n'+(SET.marca||''):hola+' ¿Seguimos con la invitación'+de+'? Todavía estás a tiempo del precio de lanzamiento. Te armo la demo gratis 😊'+opcTxt('pedido')+'\n\n'+(SET.marca||'')}
+function fdh(ms){if(!ms)return '';const d=new Date(ms);return fdate(ms)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function fdate(ms){if(!ms)return '';const d=new Date(ms);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
 function fiso(s){const d=parseDate(s);return d?d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear():''}
 function linkA(u){u=String(u||'').trim();if(!u)return '';const ok=/^https?:\/\//i.test(u);return ok?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(u)}
@@ -1817,9 +1823,15 @@ function fichaHTML(j,t){const c=j.client||{},d=j.data||{},k=j.compra;let w=null;
   add('Cambios pedidos',+c.cambios?String(+c.cambios)+((c.cambiosLista||[]).length?'<br>'+c.cambiosLista.map(x=>fiso(x.f)+': '+esc(x.t)).join('<br>'):''):'');
   sec('La fiesta');add('Fecha',esc([fiso(d.fecha),d.hora?fmtHora(d.hora):''].filter(Boolean).join(' · ')));add('Lugar',esc(d.lugar||''));add('Dirección',esc(d.direccion||''));
   if(d.lugar2)add('Después',esc([d.lugar2,d.hora2?fmtHora(d.hora2):'',d.direccion2].filter(Boolean).join(' · ')));add('Confirmar al',esc(d.wa||''));
-  sec('Links');if(c.muestraLink)add('Demo',linkA(c.muestraLink)+' <small>(dura 2 horas)</small>');if(c.link)add('Web final',linkA(c.link));if(c.webVence)add('En línea',`<b>desde el ${fechaTxt(c.webDesde||c.entregadoEl||'')||'día que se publicó'} hasta el ${fechaTxt(c.webVence)}</b>`);
+  const fh=v=>{if(!v)return '';const d=new Date(v);if(isNaN(d))return fiso(v);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+(String(v).includes('T')?' a las '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'')};
+  const ven=v=>v?' <small>'+(Date.parse(v)<Date.now()?'<b style="color:#ffb3c4">venció el '+fh(v)+'</b>':'vence el '+fh(v))+'</small>':'';
+  sec('Links');if(c.muestraLink)add('Demo',linkA(c.muestraLink)+(c.muestraVence?ven(c.muestraVence):' <small>(dura 2 horas)</small>'));
+  if(c.entregaLink)add('Entrega final',linkA(c.entregaLink)+(c.entregaBaja?' <small><b>dado de baja el '+fiso(c.entregaBaja)+' (ya descargó)</b></small>':ven(c.entregaVence)));
+  if(c.entregaLink||c.descargoEl){const it=(c.items||[]).filter(i=>!/^web/.test(i)).map(id=>{const p=SET.products.find(x=>x.id===id);return p?p.n:id});if(it.length)add('Descargas',esc(it.join(', '))+' · '+(c.descargoEl?'<b>el cliente avisó que descargó todo ('+fh(c.descargoEl)+')</b>':'todavía no avisó que descargó'))}if(c.link)add('Web final',linkA(c.link));if(c.webVence)add('En línea',`<b>desde el ${fechaTxt(c.webDesde||c.entregadoEl||'')||'día que se publicó'} hasta el ${fechaTxt(c.webVence)}</b>`);
   if(d.mapa)add('Mapa',linkA(d.mapa));if(d.mapa2)add('Mapa fiesta',linkA(d.mapa2));const ls=String(c.links||'').split(/\n+/).filter(x=>x&&x.trim());if(ls.length)add('Otros',ls.map(linkA).join('<br>'));
-  sec('Historial');add('Pedido',fdate(j.creado||j.at));add('Demo enviada',fiso(c.muestraEl||c.senadoEl));add('Preguntarme el',c.recordarEl?fiso(c.recordarEl):'');add('Pagó',fiso(c.pagadoEl));add('Entregado',fiso(c.entregadoEl));add('Último cambio',fdate(j.at));
+  if((c.hist||[]).length){sec('Paso a paso');rows.push(`<dd class="full">${histTxt(c).map(esc).join('<br>')}</dd>`)}
+  if(c.comprobante&&c.comprobante.data)add('Comprobante',`<a href="${c.comprobante.data}" download="${esc(c.comprobante.name||'comprobante')}" target="_blank">Ver comprobante</a> <small>(${fiso(c.comprobante.f)})</small>`);
+  sec('Historial');add('Pedido',fdh(j.creado||j.at));add('Demo enviada',fiso(c.muestraEl||c.senadoEl));add('Preguntarme el',c.recordarEl?fiso(c.recordarEl):'');add('Pagó',fiso(c.pagadoEl));add('Entregado',fiso(c.entregadoEl));add('Último cambio',fdh(j.at));
   if(c.notas){sec('Notas');rows.push(`<dd class="full">${esc(c.notas).replace(/\n/g,'<br>')}</dd>`)}
   if(rows.length)out.push(rows);return out.filter(r=>r.length>1).map(r=>`<h4>${r[0]}</h4><dl>${r.slice(1).join('')}</dl>`).join('')}
 $('jobSearch').addEventListener('input',()=>listJobs());
@@ -1950,16 +1962,22 @@ $('c_pedido').addEventListener('input',draftSoon);
 function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+n+'</b> de 2 sin cargo'+(n>2?' · <span class="warn">'+(n-2)+' con cargo ($'+((n-2)*2000).toLocaleString('es-AR')+')</span>':n===2?' · <span class="warn">el próximo cuesta $2.000</span>':'')}
 /* 7/12 Sandra: "Pide cambios" anota qué pidió (historial), suma 1 cambio y lleva al paso 3 */
 $('cambOk').onclick=()=>{const c=state.client,t=$('cambPide').value.trim();if(!t){toast('Escribí qué cambio pidió, o tocá "Preguntarle qué cambio quiere".',4500);return}
-  c.cambiosLista=(c.cambiosLista||[]).concat([{f:new Date().toISOString().slice(0,10),t}]);c.cambios=(+c.cambios||0)+1;cambUI();saveJob(true);$('cambPide').value='';$('cambBox').hidden=true;abrirPaso('accData');toast('Corregí lo que pidió y después tocá "Armar la demo" (al final del paso 3): sale un link nuevo por 2 horas.',6000)};
+  c.cambiosLista=(c.cambiosLista||[]).concat([{f:new Date().toISOString().slice(0,10),t}]);c.cambios=(+c.cambios||0)+1;hito('Cambio '+c.cambios+' de 2 sin cargo: '+t);cambUI();saveJob(true);$('cambPide').value='';$('cambBox').hidden=true;abrirPaso('accData');toast('Corregí lo que pidió y después tocá "Armar la demo" (al final del paso 3): sale un link nuevo por 2 horas.',6000)};
 $('cambPegar').onclick=async()=>{const c=state.client;let t='';try{t=await navigator.clipboard.readText()}catch(e){}
   const cam=String(t).split('\n').filter(l=>/^\s*✏️/.test(l)).map(l=>l.replace(/^\s*✏️\s*/,'').trim());
   abrirPaso('accClient');$('c_pedido').focus();
   if(!t||!/fecha|lugar|nombre/i.test(t)){toast('Copiá el mensaje del cliente en WhatsApp (mantené apretado → Copiar) y pegalo en este recuadro.',6000);return}
-  $('c_pedido').value=t;c.cambiosLista=(c.cambiosLista||[]).concat([{f:new Date().toISOString().slice(0,10),t:cam.length?cam.join(' · '):'cambios desde la demo'}]);c.cambios=(+c.cambios||0)+1;cambUI();$('cambBox').hidden=true;
+  $('c_pedido').value=t;c.cambiosLista=(c.cambiosLista||[]).concat([{f:new Date().toISOString().slice(0,10),t:cam.length?cam.join(' · '):'cambios desde la demo'}]);c.cambios=(+c.cambios||0)+1;hito('Cambio '+c.cambios+' de 2 sin cargo (desde la demo): '+(cam.join(' · ')||'ver mensaje'));cambUI();$('cambBox').hidden=true;
   armarPedido();toast('Cambios cargados. Revisá la vista previa y tocá "Armar la demo": sale un link nuevo por 2 horas.',6000)};
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-pegar-falta]'))return;let t='';try{t=await navigator.clipboard.readText()}catch(x){}
   if(!t||!/:/.test(t)){abrirPaso('accClient');$('c_pedido').focus();toast('Copiá la respuesta del cliente en WhatsApp (mantené apretado → Copiar) y pegala en este recuadro.',6000);return}
-  $('c_pedido').value=t;armarPedido();toast('Datos sumados. Mirá la vista previa.',4000)});
+  $('c_pedido').value=t;armarPedido();hito('Datos recibidos del cliente');saveJob(true);toast('Datos sumados. Mirá la vista previa.',4000)});
+function pagoListo(){const c=state.client;$('compBox').hidden=true;hito('Llegó el comprobante: pagó '+money(totals().now)+(c.comprobante?' (adjunto en la ficha)':''));marcar('pagado');abrirPaso('accExport','exTodo');toast('¡Pagado! Ahora tocá "Entregar todo de una vez".',5000)}
+$('compSin').onclick=pagoListo;$('compAdj').onclick=()=>$('compFile').click();
+$('compFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let data='';
+  try{if(/^image\//.test(f.type)){const im=await createImageBitmap(f);const k=Math.min(1,1400/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);data=cv.toDataURL('image/jpeg',.75)}
+    else{if(f.size>3e6){toast('El PDF pesa mucho (más de 3 MB). Mandalo como foto o seguí sin adjuntar.',6000);return}data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(f)})}}catch(x){toast('No pude leer ese archivo. Probá con una foto.',5000);return}
+  state.client.comprobante={name:f.name,type:f.type,f:new Date().toISOString().slice(0,10),data};toast('Comprobante guardado en la ficha.',3000);pagoListo()};
 $('cambPreg').onclick=()=>{const c=state.client,tel=pPhone(c.tel);if(!tel){toast('Falta el WhatsApp del cliente (paso 1).');abrirPaso('accClient');return}const pn=(c.nombre||'').trim().split(/\s+/)[0]||'';
   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent('¡Hola'+(pn?' '+pn[0].toUpperCase()+pn.slice(1):'')+'! ¿Qué te gustaría cambiar de la demo? Contame y te mando la nueva.'),'_blank')};
 $('cambMas').onclick=()=>{state.client.cambios=(+state.client.cambios||0)+1;cambUI();if(state.jobId)saveJob(true)};$('cambMenos').onclick=()=>{state.client.cambios=Math.max(0,(+state.client.cambios||0)-1);cambUI();if(state.jobId)saveJob(true)};
@@ -2054,6 +2072,7 @@ function armarPedido(auto){
   if(parcial){no.length=0;const sk=['Evento','Diseño'];for(let i=ok.length-1;i>=0;i--)if(sk.some(x=>ok[i].startsWith(x)))ok.splice(i,1)}
   $('pedidoRes').innerHTML='<div class="ok">'+(parcial?'Se sumó a lo que ya tenías: ':'Cargado: ')+ok.map(esc).join(', ')+'</div>'+(no.length?'<div class="no">Falta o revisá: '+no.map(esc).join(', ')+'</div>':'');
   toast('¡Invitación armada! Mirá la vista previa.');goNext();
+  if(!parcial)hito('Pedido cargado'+(fromForm?' desde el formulario':''));
   if(fromForm){state.client.estado=state.client.estado||'pedido';setEstadoUI&&setEstadoUI();saveJob(true).then(()=>{toast('¡Pedido cargado y cliente guardado!');bkCheck()})}
   if(auto&&innerWidth<900)setTimeout(()=>scrollTo({top:0,behavior:'smooth'}),400)
 }
@@ -2172,7 +2191,7 @@ function resumen3(R){const box=$('resumen3');if(!box)return;const d=state.data||
   const RENG={'el nombre del festejado':'Nombre del festejado/a o de los novios:','la fecha del evento':'Fecha (día/mes/año):','la hora':'Hora:','la hora de la fiesta':'Después festejamos en (lugar, dirección y hora):','el nombre del lugar':'Lugar:','la dirección':'Dirección:','un WhatsApp para que los invitados confirmen':'WhatsApp para confirmar asistencia:','el link de Google Maps del lugar':'Link de ubicación:','el link de Google Maps del lugar de la fiesta':'Link de ubicación de la fiesta:','la fecha completa (con el año)':'Fecha (día/mes/año):'};
   const reng=[...new Set(pide.map(x=>RENG[x]).filter(Boolean))];
   const pedTxt=pide.length?'¡Hola'+(pM?' '+pM:'')+'! Para terminar tu demo me falta '+(pide.length>1?pide.slice(0,-1).join(', ')+' y '+pide[pide.length-1]:pide[0])+'.'+(reng.length?' Copiá este mensaje, completá al lado de cada renglón y mandámelo:\n\n'+reng.join('\n'):' ¿Me lo pasás? 😊')+'\n\n'+(SET.marca||'DIGI INVITACIONES'):'';
-  const pedir=pide.length?`<div class="paraCli" style="margin-top:4px">💬 Mensaje para el cliente</div><div class="qc" style="margin-top:0;border-top-left-radius:0;border-top-right-radius:0">${esc(pedTxt).replace(/\n/g,'<br>')}<br><a class="btn small" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${encodeURIComponent(pedTxt)}">Pedirle el dato por WhatsApp</a><p class="hint" style="margin:8px 0 4px">Cuando te conteste, copiá su mensaje y tocá:</p><button class="btn small" type="button" data-pegar-falta>Pegar la respuesta del cliente</button></div>`:'';
+  const pedir=pide.length?`<div class="paraCli" style="margin-top:4px">💬 Mensaje para el cliente</div><div class="qc" style="margin-top:0;border-top-left-radius:0;border-top-right-radius:0">${esc(pedTxt).replace(/\n/g,'<br>')}<br><a class="btn small" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${encodeURIComponent(pedTxt)}" onclick="hito('Datos pedidos al cliente: ${esc(pide.join(', ')).replace(/'/g,'')}');saveJob(true)">Pedirle el dato por WhatsApp</a><p class="hint" style="margin:8px 0 4px">Cuando te conteste, copiá su mensaje y tocá:</p><button class="btn small" type="button" data-pegar-falta>Pegar la respuesta del cliente</button></div>`:'';
   const op=box.querySelector('details')&&box.querySelector('details').open;
   box.innerHTML='<div class="qc">'+(P.length?'<b>'+(P.some(x=>x.n===2)?'Faltó o hay que corregir:':'Mirá esto (no frena):')+'</b><ul>'+P.slice(0,6).map(x=>`<li><span>${x.n===2?'🔴':'🟡'} ${esc(x.txt)}</span>${ctrlCampo(x.txt)?`<button class="btn small ghost" type="button" data-ir="${ctrlCampo(x.txt)}">Corregir</button>`:''}</li>`).join('')+'</ul>':'<span class="ok">Datos del formulario leídos ✓ No falta nada.</span>')+'</div>'+pedir+'<details class="more"'+(op?' open':'')+'><summary>Ver los datos que se cargaron</summary><dl style="margin-top:8px">'+rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl></details>'}
 function ctrlRender(){const box=$('ctrlBox');if(!box)return;if(state.blank&&!(state.client.nombre||state.client.tel)){box.innerHTML='';return}
@@ -2203,12 +2222,13 @@ function buildMsg(k){const c=state.client,pn=(c.nombre||'').trim().split(/\s+/)[
   if(k==='presupuesto'){const uno=t.sel.length===1;const lines=t.sel.map(p=>'• '+p.n+(uno?'':': '+money(p.now)));const desc=t.old>t.now;
     return hola+' Te paso el presupuesto para '+quien+' ✨\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\n'+(desc?'Precio normal: '+money(t.old)+'\n🎉 *Precio de lanzamiento: '+money(t.now)+'*':'Total: *'+money(t.now)+'*')
     
-    +'\n\nPrimero te mando una *demo gratis* para que veas cómo queda. Pagás recién cuando la invitación final está lista.'+(desc?' El descuento es por tiempo limitado.':'')+'\n¿Te la armo? 😊'+opcTxt('pedido')+firma}
-  if(k==='muestra')return hola+' ¡Ya está lista tu demo gratis! ✨'+(c.muestraLink?'\n'+((c.items||[]).length>1?'Ahí podés ver todos los formatos':'Mirala acá')+': '+c.muestraLink+'\n⏳ La demo está disponible por '+DEMO_HS+' horas.\nSi al abrirla te aparece un error (404), esperá unos minutos y volvé a tocar el link: se está publicando.':'')+'\nProbala y revisá nombres, fecha, hora y dirección. Si hay algo para corregir, avisame.\nCuando la veas, tocá un botón de la demo o respondeme con el número:\n'+opcLista('demo',3)+firma;
+    +'\n\n*Así trabajamos:*\n1. Te mando una *demo gratis* con marca de agua (la ves durante 2 horas).\n2. Cuando te gusta, pagás el total.\n3. Te entrego todo sin marca en un link: tenés 3 días para descargar los archivos y la web queda en línea hasta 3 meses después del evento.'+(desc?' El descuento es por tiempo limitado.':'')+'\n¿Te la armo? 😊'+opcTxt('pedido')+firma}
+  if(k==='muestra')return hola+' ¡Ya está lista tu demo gratis! ✨'+(c.muestraLink?'\n'+((c.items||[]).length>1?'Ahí podés ver todos los formatos':'Mirala acá')+': '+c.muestraLink+'\n⏳ La demo está disponible por '+DEMO_HS+' horas.\nSi al abrirla te aparece un error (404), esperá unos minutos y volvé a tocar el link: se está publicando.':'')+'\nProbala y revisá nombres, fecha, hora y dirección. Si hay algo para corregir, avisame.\nCuando me confirmes, te paso el total y, con el pago, te entrego todo sin marca de agua.\nCuando la veas, tocá un botón de la demo o respondeme con el número:\n'+opcLista('demo',3)+firma;
   if(k==='recordar')return msgRecordar(c,state.data,curTpl());
   if(k==='despedida')return '¡Qué alegría que te encantó'+nom+'! 💛 Gracias por elegirnos.\nQue disfruten muchísimo '+quien+' 🎉\n\nSi te gustó, ¿nos recomendás? Podés pasarle nuestro catálogo a quien quieras:\nhttps://digiinvitaciones.github.io/digiinvitaciones/'+firma;
-  if(k==='pago')return '¡Tu invitación final ya está lista'+nom+'! 🎉\n\nTotal: *'+money(t.now)+'*'+datos+'\n\nEnviame el comprobante por este chat y te la entrego al instante, sin marca de agua.'+opcTxt('pago')+firma;
+  if(k==='pago')return '¡Tu invitación final ya está lista'+nom+'! 🎉\n\nTotal: *'+money(t.now)+'*'+datos+'\n\nEnviame el comprobante por este chat y te mando al instante un link con todo, sin marca de agua.\n📥 Vas a tener '+FINAL_DIAS+' días para descargar los archivos'+((c.items||[]).some(i=>/^web/.test(i))?' y la web queda en línea hasta 3 meses después del evento':'')+'.'+opcTxt('pago')+firma;
   if(k==='entrega'){const has=id=>c.items.includes(id);const parts=[];if(has('tarjeta')||!c.items.length)parts.push('• La imagen, para mandar por WhatsApp o subir a estados.');if(has('pdf'))parts.push('• El PDF: tocando los botones se abre la ubicación en Google Maps o Waze, se agenda en el calendario y se confirma la asistencia por WhatsApp.');if(has('video'))parts.push('• La imagen animada, ideal para estados.');if(has('videol'))parts.push('• El video con música, ideal para estados.');if(c.link)parts.push('• Tu página web: '+c.link+(c.webVence?'\n  (en línea desde el '+fechaTxt(c.webDesde||new Date().toISOString().slice(0,10))+' hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''));else if(has('web')||has('webh')||has('webp')||has('esencial')||has('plus')||has('exclusiva'))parts.push('• Tu página web (te paso el link cuando esté online).');
+    if(c.entregaLink)return hola+' ¡Tu invitación ya está lista! 🎉\n\nAcá tenés todo, sin marca de agua, para ver y descargar:\n'+c.entregaLink+'\n📥 Tenés '+FINAL_DIAS+' días para descargar los archivos: hasta el '+fechaTxt(String(c.entregaVence||'').slice(0,10))+'. Después el link se borra solo. Cuando los tengas, avisame con el 4.'+(c.link?'\n\nLink de tu invitación web para mandarle a tus invitados:\n'+c.link+(c.webVence?'\n(en línea hasta el '+fechaTxt(c.webVence)+')':''):'')+'\n\n¡Gracias por elegirnos! 💛'+opcTxt('entrega')+firma;
     return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+opcTxt('entrega')+firma}
   return ''}
 function renderMsg(){$('msgBox').value=buildMsg(msgKind);document.querySelectorAll('.msgTabs .chip').forEach(b=>b.classList.toggle('sel',b.dataset.msg===msgKind&&b.parentNode.nextElementSibling.contains($('msgWrap'))));const tel=pPhone(state.client.tel);const a=$('msgOpen');const nm=(state.client.nombre||'').split(' ')[0];if(tel){a.href='https://wa.me/'+tel+'?text='+encodeURIComponent($('msgBox').value);a.style.opacity='';a.removeAttribute('aria-disabled');a.textContent='Enviar por WhatsApp a '+(nm||'el cliente')}else{a.href='https://wa.me/?text='+encodeURIComponent($('msgBox').value);a.style.opacity='.7';a.textContent='Enviar por WhatsApp (falta el número del cliente en el paso 1)'}}
@@ -2254,10 +2274,10 @@ $('exPng').onclick=needDesign(revisar('final',guard(exportPng)));$('exPdf').oncl
 const DEMO_HS=2,DIGI_WA='5492646280242';function venceDemo(){return new Date(Date.now()+DEMO_HS*36e5).toISOString().slice(0,16)+'Z'}
 const VENCE_JS=`<script>document.addEventListener('DOMContentLoaded',function(){var v=document.querySelector('meta[name=digi-vence]');if(v&&v.content.indexOf('T')>0&&Date.now()>Date.parse(v.content)){document.title='Demo vencida';document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#140b22;color:#f3d58c;font:20px Georgia,serif;text-align:center;padding:30px;z-index:2147483647">Esta demo ya venció.<br>Pedí una nueva por WhatsApp a DIGI INVITACIONES.</div>'}})<\/script>`;
 /* 7/12 Sandra: el botón de enviar se habilita recién cuando el link ya abre (GitHub tarda 1 a 3 min en publicarlo) */
-async function esperarOnline(url,b,msg){const t0=Date.now(),max=6*60e3;b.disabled=true;b.firstChild.textContent='Publicando la demo…';
+async function esperarOnline(url,b,msg,que){que=que||'la demo';const t0=Date.now(),max=6*60e3;b.disabled=true;b.firstChild.textContent='Publicando '+que+'…';
   const ok=async()=>{try{const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});return r.ok}catch(e){return false}};
-  while(Date.now()-t0<max){if(await ok()){b.disabled=false;return true}const sg=Math.round((Date.now()-t0)/1000);msg('⏳ Publicando la demo… esperá 1 o 2 minutos ('+sg+' s). El botón se habilita solo cuando el link ya abre.');await new Promise(r=>setTimeout(r,6000))}
-  b.disabled=false;msg('GitHub está tardando más de lo normal. Podés mandarla igual; si el cliente ve un error, decile que espere 1 o 2 minutos y vuelva a tocar el link.','no');return false}
+  while(Date.now()-t0<max){if(await ok()){b.disabled=false;return true}const sg=Math.round((Date.now()-t0)/1000);msg('⏳ Publicando '+que+'… esperá 1 o 2 minutos ('+sg+' s). El botón se habilita solo cuando el link ya abre.');await new Promise(r=>setTimeout(r,6000))}
+  b.disabled=false;msg('GitHub está tardando más de lo normal. Podés mandar'+(que==='la demo'?'la':'lo')+' igual; si el cliente ve un error, decile que espere unos minutos y vuelva a tocar el link.','no');return false}
 function blobB64(b){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>ko(r.error);r.readAsDataURL(b)})}
 /* 7/12 Sandra: "Quiero hacer un cambio" abre el formulario de la página con los datos de este pedido; el cliente corrige y manda el mensaje que lee el panel */
 function cambioDatos(){const c=state.client,d=state.data,t=curTpl();let w=null;try{w=state.web&&webById(state.web)}catch(e){}
@@ -2294,22 +2314,49 @@ function demoPagina(F,webOk,vence){const c=state.client,quien=evTxt(),pn=(c.nomb
 ${dec}
 <div class="ft">MUESTRA · DIGI INVITACIONES</div>
 <script>document.addEventListener('contextmenu',function(e){e.preventDefault()});(function(){var v=Date.parse('${vence}'),r=document.getElementById('reloj');function f(){var m=Math.ceil((v-Date.now())/6e4);if(m<=0){clearInterval(t);document.title='Demo vencida';document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#140b22;color:#f3d58c;font:20px Georgia,serif;text-align:center;padding:30px;z-index:2147483647">Esta demo ya venció.<br>Pedí una nueva por WhatsApp a DIGI INVITACIONES.</div>';return}r.textContent='Te quedan '+(m>=60?Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':''):m+' min')+' para ver la demo'}var t=setInterval(f,2e4);f()})()<\/script></body></html>`}
-async function subirDemo(files){const tok=ghTok();if(!tok)return false;const c=state.client;
+/* 7/12 Sandra: la ENTREGA FINAL es como la demo: un solo link con todo SIN marca y con DESCARGAR. Los archivos quedan 30 días; la web, hasta 3 meses después del evento (su propio link) */
+const FINAL_DIAS=3;function venceFinal(){return new Date(Date.now()+FINAL_DIAS*864e5).toISOString().slice(0,16)+'Z'}
+function finalPagina(F,vence){const c=state.client,quien=evTxt(),pn=(c.nombre||'').trim().split(/\s+/)[0]||'',pM=pn?pn[0].toUpperCase()+pn.slice(1):'';
+  const css=demoPagina([],false,'2099-01-01T00:00Z').match(/<style>[\s\S]*?<\/style>/)[0];const hasta=fechaTxt(vence.slice(0,10));
+  const tipo=f=>/\.pdf$/i.test(f.name)?'pdf':/^video\//.test(f.type)||/\.(mp4|webm)$/i.test(f.name)?(/video-/.test(f.name)?'videol':'video'):'img';
+  const T={img:['Imagen','Para mandar por WhatsApp o subir a estados.'],video:['Imagen animada','Ideal para estados.'],videol:['Video con música','Subí el volumen para escucharlo.'],pdf:['PDF interactivo','Con botones para ver la ubicación, agendar y confirmar.']};
+  const ord={img:1,pdf:2,video:3,videol:4};const L=F.slice().sort((a,b)=>ord[tipo(a)]-ord[tipo(b)]);
+  const card=f=>{const t=tipo(f),[h,p]=T[t],u=encodeURIComponent(f.name);const media=t==='img'?`<img src="${u}" alt="${h}" loading="lazy">`:t==='pdf'?`<a class="pdf" href="${u}" target="_blank" rel="noopener"><span>PDF</span>Tocá para verlo</a>`:`<video src="${u}" controls playsinline preload="metadata"${t==='video'?' muted loop autoplay':''}></video>`;
+    return `<section class="c"><h2>${h}</h2><p>${p}</p><div class="m">${media}</div><a class="b" href="${u}" download="${esc(f.name)}">📥 Descargar</a></section>`};
+  const web=c.link?`<section class="c w"><h2>Invitación web</h2><p>Este es el link para mandarle a tus invitados${c.webVence?' (queda en línea hasta el '+fechaTxt(c.webVence)+')':''}:</p><p style="word-break:break-all;color:#f3d58c">${esc(c.link)}</p><a class="b big" href="${esc(c.link)}" target="_blank" rel="noopener">Ver la invitación web</a></section>`:'';
+  const wa=t=>'https://wa.me/'+DIGI_WA+'?text='+encodeURIComponent(t);const O=OPC.entrega.o,yo=pM?' (soy '+pM+')':'',ic=['💛','📩','💬','✅'];
+  const dec=`<div class="fin"><p class="q">¿Te llegó todo bien?</p>`+O.map((o,i)=>`<a class="b big${i?' b2':''}" href="${wa((i+1)+'️⃣ '+o[1]+' Invitación para '+quien+yo+'.')}" target="_blank" rel="noopener">${ic[i]||''} ${esc(o[1])}</a>`).join('')+`</div>`;
+  return `<!doctype html><html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta name="digi-vence" content="${vence}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tu invitación · DIGI INVITACIONES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+${css}<style>.ft a{color:#f3d58c;text-decoration:none}</style></head><body>
+<div class="reloj">📥 Tenés ${FINAL_DIAS} días para descargar: hasta el ${hasta}</div><div class="top"><div class="brand">DIGI INVITACIONES</div><h1>${pM?'¡'+esc(pM)+', tu invitación está lista!':'¡Tu invitación está lista!'}</h1><p>Acá tenés todo para ${esc(quien)}, sin marca de agua. Descargá cada archivo y guardalo en tu celu: <b style="color:#f3d58c">este link se borra en ${FINAL_DIAS} días</b>. Cuando los tengas, tocá "Ya descargué todo".${c.link?' La web queda en línea para tus invitados'+(c.webVence?' hasta el '+fechaTxt(c.webVence):'')+'.':''}</p></div>
+<div class="g">${web}${L.map(card).join('')}</div>
+${dec}
+<div class="ft">Creada con <a href="${SITE}" target="_blank" rel="noopener">DIGI INVITACIONES</a></div>
+<script>(function(){var v=Date.parse('${vence}');if(Date.now()>v){document.title='Link vencido';document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#140b22;color:#f3d58c;font:20px Georgia,serif;text-align:center;padding:30px">Este link de descarga ya venció.<br>Si necesitás tus archivos, escribinos por WhatsApp a DIGI INVITACIONES.</div>'}})()<\/script></body></html>`}
+async function bajaEntrega(){const c=state.client,tok=ghTok();const fs=c.entregaFiles||[];if(!fs.length||!tok){toast('No hay link de descargas para dar de baja.',4000);return}
+  const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','Content-Type':'application/json'};const A='https://api.github.com/repos/'+GH_REPO+'/git/';
+  const j=async(r,q)=>{const x=await fetch(A+r,q?{method:q.m||'POST',headers:H,body:JSON.stringify(q.b)}:{headers:H,cache:'no-store'});if(!x.ok)throw new Error('GitHub no dejó borrar ('+x.status+').');return x.json()};
+  try{status('Dando de baja el link…');for(let k=0;k<3;k++){const ref=await j('ref/heads/main');const base=ref.object.sha;const cm=await j('commits/'+base);
+    const t=await j('trees',{b:{base_tree:cm.tree.sha,tree:fs.map(path=>({path,mode:'100644',type:'blob',sha:null}))}});const nc=await j('commits',{b:{message:'Baja de entrega descargada por el cliente',tree:t.sha,parents:[base]}});
+    const u=await fetch(A+'refs/heads/main',{method:'PATCH',headers:H,body:JSON.stringify({sha:nc.sha})});if(u.ok){hito('Link de descargas dado de baja (el cliente ya descargó)');c.entregaFiles=[];c.entregaBaja=new Date().toISOString().slice(0,10);await saveJob(true);status('');toast('Listo: el link de descargas se dio de baja. La web sigue en línea.',5000);return}}
+    throw new Error('GitHub estaba ocupado. Tocá el botón otra vez.')}catch(e){status('');toast(e.message||String(e),6000)}}
+async function subirDemo(files,fin){const tok=ghTok();if(!tok)return false;const c=state.client;
   const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','Content-Type':'application/json'};const A='https://api.github.com/repos/'+GH_REPO+'/git/';
   const j=async(r,q)=>{const x=await fetch(A+r,q?{method:q.m||'POST',headers:H,body:JSON.stringify(q.b)}:{headers:H,cache:'no-store'});if(x.status===401)throw new Error('La clave para publicar no es correcta o venció. Cargala de nuevo en "Mis precios y datos de cobro".');if(!x.ok)throw new Error('GitHub no dejó subir la demo ('+x.status+').');return x.json()};
-  const vence=venceDemo();
+  const vence=fin?venceFinal():venceDemo();
   /* cada vez que se manda la demo, link nuevo por 2 horas (si el cliente la vuelve a pedir, se toca el botón otra vez) */
-  const dir=fileBase().replace(/^invitacion-/,'')+'-muestra-'+Math.random().toString(36).slice(2,6);
+  const dir=fileBase().replace(/^invitacion-/,'')+(fin?'-final-':'-muestra-')+Math.random().toString(36).slice(2,6);
   const meta=`<meta name="robots" content="noindex,nofollow"><meta name="digi-vence" content="${vence}">`+VENCE_JS;
-  const items=[];const web=(c.items||[]).some(i=>/^web/.test(i));
+  const items=[];const web=!fin&&(c.items||[]).some(i=>/^web/.test(i));
   if(web){status('Armando la web de la demo…');let html=state.web?await buildWebInv(webById(state.web),state.data):await exportWeb(true);html=marcaWeb(html);html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+meta):meta+html;items.push(['web/index.html',b64(html)])}
   for(let i=0;i<files.length;i++){status('Subiendo la demo… '+(i+1)+' de '+(files.length+1));items.push([files[i].name,await blobB64(files[i])])}
-  items.push(['index.html',b64(demoPagina(files,web,vence))]);
+  items.push(['index.html',b64(fin?finalPagina(files,vence):demoPagina(files,web,vence))]);
   const tree=[];for(const [p,content] of items){tree.push({path:'i/'+dir+'/'+p,mode:'100644',type:'blob',sha:(await j('blobs',{b:{content,encoding:'base64'}})).sha})}
   status('Publicando la demo…');
   for(let k=0;k<3;k++){const ref=await j('ref/heads/main');const base=ref.object.sha;const cm=await j('commits/'+base);
-    const t=await j('trees',{b:{base_tree:cm.tree.sha,tree}});const nc=await j('commits',{b:{message:'Muestra demo de cliente (vence '+vence+')',tree:t.sha,parents:[base]}});
-    const u=await fetch(A+'refs/heads/main',{method:'PATCH',headers:H,body:JSON.stringify({sha:nc.sha})});if(u.ok){c.muestraDir=dir;c.muestraLink=SITE+'i/'+dir+'/';c.muestraEl=c.muestraEl||new Date().toISOString().slice(0,10);await saveJob(true);status('');return true}
+    const t=await j('trees',{b:{base_tree:cm.tree.sha,tree}});const nc=await j('commits',{b:{message:(fin?'Entrega final de cliente':'Muestra demo de cliente')+' (vence '+vence+')',tree:t.sha,parents:[base]}});
+    const u=await fetch(A+'refs/heads/main',{method:'PATCH',headers:H,body:JSON.stringify({sha:nc.sha})});if(u.ok){if(fin){c.entregaLink=SITE+'i/'+dir+'/';c.entregaVence=vence;c.entregaFiles=tree.map(x=>x.path)}else{c.muestraDir=dir;c.muestraVence=vence;c.muestraLink=SITE+'i/'+dir+'/';c.muestraEl=c.muestraEl||new Date().toISOString().slice(0,10)}await saveJob(true);status('');return true}
     if(u.status!==422)throw new Error('GitHub no dejó publicar la demo ('+u.status+').')}
   throw new Error('GitHub estaba ocupado. Tocá el botón otra vez.')}
 var todoFiles=null,demoFiles=null;
@@ -2325,6 +2372,7 @@ async function mandarDemo(){const c=state.client,res=$('exDemoRes'),b=$('exDemo'
     if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+' (están en Descargas). El mensaje quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos con el clip.','no')}
     else if(rest.length)msg('Se mandó la demo, pero '+rest.map(f=>f.name).join(', ')+' no se pudo compartir: quedó en Descargas. Adjuntalo en el chat con el clip.','no');
     else msg('¡Demo enviada!','ok');
+    hito('Demo enviada: '+(c.muestraLink||'archivos')+' (vence en '+DEMO_HS+' h)');
     if(!/senado|pagado|entregado/.test(c.estado||'')){c.estado='senado';c.senadoEl=c.senadoEl||new Date().toISOString().slice(0,10);setEstadoUI()}
     await saveJob(true);demoFiles=null;sueltosUI();stepUI();abrirPaso('accSample');setTimeout(()=>{const q=document.querySelector('#accSample .decide[data-opc="demo"]');if(q)q.scrollIntoView({behavior:'smooth',block:'center'})},400);toast('Cuando te conteste, tocá acá lo que te dijo.',5000);return}
   const it=c.items||[],has=id=>it.includes(id),web=it.some(i=>/^web/.test(i));const hechos=[],faltan=[];b.disabled=true;
@@ -2344,15 +2392,19 @@ async function mandarDemo(){const c=state.client,res=$('exDemoRes'),b=$('exDemo'
   if(online)msg('Lista y online: '+hechos.join(', ')+'.'+(faltan.length?' <b>Falta:</b> '+faltan.join(', ')+'.':'')+' Ahora tocá <b>Enviar la demo por WhatsApp</b>.',faltan.length?'no':'ok');b.scrollIntoView({behavior:'smooth',block:'center'})}
 $('exDemo').onclick=needDesign(()=>demoFiles?guard(mandarDemo)():revisar('muestra',guard(mandarDemo))());
 async function entregarTodo(){const c=state.client,res=$('exTodoRes'),b=$('exTodo'),sub=$('exTodoSub');const msg=(t,k)=>{res.innerHTML=t;res.className='hint '+(k||'')};
+  if(todoFiles&&!todoFiles.length&&c.entregaLink){const tel=pPhone(c.tel);window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(buildMsg('entrega')),'_blank');msg('¡Entregado! Le llegó el link con todo.','ok');hito('Entrega enviada: '+c.entregaLink+' (descargas hasta el '+fechaTxt(String(c.entregaVence).slice(0,10))+')'+(c.link?' · web '+c.link:''));
+    if(c.estado!=='entregado'){c.estado='entregado';c.entregadoEl=c.entregadoEl||new Date().toISOString().slice(0,10);setEstadoUI();await saveJob(true)}
+    todoFiles=null;sueltosUI();stepUI();abrirPaso('accExport');setTimeout(()=>{const q=document.querySelector('#accExport .decide[data-opc="entrega"]');if(q)q.scrollIntoView({behavior:'smooth',block:'center'})},400);toast('Cuando te conteste, tocá acá lo que te dijo.',5000);return}
   if(todoFiles){const files=todoFiles,text=buildMsg('entrega');try{await navigator.clipboard.writeText(text)}catch(e){}
     let ok=false,rest=[];try{const r=await compartirArchivos(files,text);ok=r.ok;rest=r.rest}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar todo" de nuevo cuando quieras.');return}}
     if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+' (están en Descargas). El mensaje de entrega quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos con el clip.','no');}
     else if(rest.length)msg('Se entregó, pero '+rest.map(f=>f.name).join(', ')+' no se pudo compartir: quedó en Descargas. Adjuntalo en el chat con el clip.','no');
     else msg('¡Entregado! Se mandaron '+files.length+' archivo'+(files.length>1?'s':'')+' con el mensaje de entrega.','ok');
+    hito('Entrega enviada por WhatsApp ('+files.length+' archivos)');
     if(c.estado!=='entregado'){c.estado='entregado';c.entregadoEl=c.entregadoEl||new Date().toISOString().slice(0,10);setEstadoUI();await saveJob(true)}
     todoFiles=null;sueltosUI();goNext();return}
   if(!/pagado|entregado/.test(c.estado||'')){toast('Primero tocá "Pagado" en el paso 5, cuando te llega el comprobante.',5000);$('accPay').open=true;$('accPay').scrollIntoView({behavior:'smooth',block:'start'});return}
-  const it=c.items||[],has=id=>it.includes(id),web=has('web')||has('webh')||has('webp');const hechos=[],faltan=[];b.disabled=true;
+  const it=c.items||[],has=id=>it.includes(id),web=has('web')||has('webh')||has('webp');const hechos=[],faltan=[];b.disabled=true;const link0=c.link;
   try{COLLECT=[];
     if(has('tarjeta')||!it.length){status('Armando la imagen…');await exportShare();hechos.push('imagen')}
     if(has('pdf')){await exportPdf();hechos.push('PDF')}
@@ -2360,8 +2412,10 @@ async function entregarTodo(){const c=state.client,res=$('exTodoRes'),b=$('exTod
     if(has('videol')){await exportVideoLargo();hechos.push('video con música')}
     if(web&&!c.link){await publicarWeb(false);if(c.link)hechos.push('web publicada');else faltan.push('la web (mirá el aviso de abajo)')}else if(web)hechos.push('web');
   }finally{todoFiles=COLLECT;COLLECT=null;b.disabled=false;status('')}
-  if(!todoFiles.length&&!c.link){todoFiles=null;msg('No se pudo armar nada. Revisá el paso 1 (qué compró).','no');return}
-  b.firstChild.textContent='Enviar todo por WhatsApp';sub.textContent='se abre Compartir: elegí WhatsApp y el chat de '+((c.nombre||'').split(' ')[0]||'tu cliente');
+  if(ghTok()&&todoFiles&&todoFiles.length){try{if(await subirDemo(todoFiles,true)){todoFiles=[];hechos.push('todo en un solo link para descargar')}}catch(e){msg(esc(e.message||e),'no')}}
+  if(!todoFiles.length&&!c.link&&!c.entregaLink){todoFiles=null;msg('No se pudo armar nada. Revisá el paso 1 (qué compró).','no');return}
+  for(const u of [c.link!==link0?c.link:'',todoFiles&&!todoFiles.length?c.entregaLink:''].filter(Boolean)){const ok=await esperarOnline(u,b,t=>msg(t),'la entrega');if(!ok){b.firstChild.textContent='Enviar todo por WhatsApp';return}}
+  b.firstChild.textContent='Enviar todo por WhatsApp';sub.textContent=(todoFiles.length?'se abre Compartir: elegí WhatsApp y el chat de ':'un solo link para ver y descargar, directo al chat de ')+((c.nombre||'').split(' ')[0]||'tu cliente');
   msg('Listo: '+hechos.join(', ')+'.'+(faltan.length?' <b>Falta:</b> '+faltan.join(', ')+'.':'')+' Ahora tocá <b>Enviar todo por WhatsApp</b>.',faltan.length?'no':'ok');
   b.scrollIntoView({behavior:'smooth',block:'center'})}
 $('exTodo').onclick=needDesign(()=>todoFiles?guard(entregarTodo)():revisar('final',guard(entregarTodo))());
@@ -2372,7 +2426,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v105';
+const PANEL_V='panel-v106';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
