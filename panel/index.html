@@ -2083,8 +2083,8 @@ let ctrlOk={};function revisar(fase,fn){return async()=>{if(state.blank)return f
 /* mensajes de WhatsApp */
 let msgKind='presupuesto';
 function evTxt(){const t=curTpl();const n=state.data.nombre;const E={'Bodas':'el casamiento','15 años':'la fiesta de 15','18 años':'la fiesta de 18','Infantiles':'el cumpleaños','Primer año':'el primer añito','Cumpleaños':'el cumpleaños','Bautismo':'el bautismo','Baby shower':'el baby shower','Comunión':'la comunión','Navidad':'la Navidad','Año nuevo':'el Año Nuevo','Despedida':'la despedida','Graduación':'la graduación'};const ev=E[t.ev]||('el festejo');return ev+(n?' de '+n:'')}
-function buildMsg(k){const c=state.client,hola='¡Hola'+(c.nombre?' '+c.nombre.split(' ')[0]:'')+'!';const firma='\n\n'+(SET.marca||'');const t=totals();
-  const quien=evTxt();const nom=c.nombre?', '+c.nombre.split(' ')[0]:'';
+function buildMsg(k){const c=state.client,pn=(c.nombre||'').trim().split(/\s+/)[0]||'',pM=pn?pn[0].toUpperCase()+pn.slice(1):'',hola='¡Hola'+(pM?' '+pM:'')+'!';const firma='\n\n'+(SET.marca||'');const t=totals();
+  const quien=evTxt();const nom=pM?', '+pM:'';
   const datos='\n\n*Datos para transferir*\nAlias: '+(SET.cobro||'[cargá tu alias en Mis precios y datos de cobro]')+(SET.cvu?'\nCVU: '+SET.cvu:'')+(SET.titular?'\nTitular: '+SET.titular:'');
   if(k==='presupuesto'){const uno=t.sel.length===1;const lines=t.sel.map(p=>'• '+p.n+(uno?'':': '+money(p.now)));const desc=t.old>t.now;
     return hola+' Te paso el presupuesto para '+quien+' ✨\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\n'+(desc?'Precio normal: '+money(t.old)+'\n🎉 *Precio de lanzamiento: '+money(t.now)+'*':'Total: *'+money(t.now)+'*')
@@ -2134,12 +2134,17 @@ function guard(fn){return async()=>{try{await fn()}catch(e){console.error(e);sta
 $('exPng').onclick=needDesign(revisar('final',guard(exportPng)));$('exPdf').onclick=needDesign(revisar('final',guard(exportPdf)));$('exVid').onclick=needDesign(revisar('final',guard(exportVideo)));$('exVidL').onclick=needDesign(revisar('final',guard(exportVideoLargo)));$('exWeb').onclick=needDesign(revisar('final',guard(()=>state.web?exportWebPremium():exportWeb())));$('webPrevBtn').onclick=guard(previewWeb);$('webPrevBtn2').onclick=guard(previewWeb);$('webPrevBtn3').onclick=guard(previewWeb);$('webPrevClose').onclick=closeWebPrev;$('webPrevDl').onclick=guard(exportWebPremium);
 /* 6/12 Sandra: al recibir el pago, entregar TODO con un toque. Paso 1 arma los archivos; paso 2 (otro toque, el celu lo exige) abre Compartir con todo junto y el mensaje de entrega */
 var todoFiles=null,demoFiles=null;
+/* 7/12: si el celu no deja compartir todos juntos, se comparten los que sí puede y el resto se descarga (antes se descargaba todo sin avisar y solo salía el texto) */
+async function compartirArchivos(files,text){const can=x=>{try{return !!(navigator.canShare&&navigator.canShare({files:x}))}catch(e){return false}};let sh=files.length&&can(files)?files:files.filter(f=>can([f]));const rest=files.filter(f=>!sh.includes(f));
+  if(sh.length){await navigator.share({files:sh,text})}
+  for(const f of rest)await download(f,f.name);return {ok:!!sh.length,rest}}
 /* 6/12 Sandra: la demo también con un solo botón: arma la muestra de todo lo que pidió (con marca) y la manda junta */
 async function mandarDemo(){const c=state.client,res=$('exDemoRes'),b=$('exDemo'),sub=$('exDemoSub');const msg=(t,k)=>{res.innerHTML=t;res.className='hint '+(k||'')};
   if(demoFiles){const files=demoFiles,text=buildMsg('muestra');try{await navigator.clipboard.writeText(text)}catch(e){}
-    let ok=false;if(files.length&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,text});ok=true}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar la demo" de nuevo cuando quieras.');return}}}
+    let ok=false,rest=[];if(files.length){try{const r=await compartirArchivos(files,text);ok=r.ok;rest=r.rest}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar la demo" de nuevo cuando quieras.');return}}}
     if(!files.length){const tel=pPhone(c.tel);window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(text),'_blank');ok=true}
-    if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+'. El mensaje quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos.','ok')}
+    if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+' (están en Descargas). El mensaje quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos con el clip.','no')}
+    else if(rest.length)msg('Se mandó la demo, pero '+rest.map(f=>f.name).join(', ')+' no se pudo compartir: quedó en Descargas. Adjuntalo en el chat con el clip.','no');
     else msg('¡Demo enviada!','ok');
     if(!/senado|pagado|entregado/.test(c.estado||'')){c.estado='senado';c.senadoEl=c.senadoEl||new Date().toISOString().slice(0,10);setEstadoUI()}
     await saveJob(true);demoFiles=null;sueltosUI();goNext();return}
@@ -2158,8 +2163,9 @@ async function mandarDemo(){const c=state.client,res=$('exDemoRes'),b=$('exDemo'
 $('exDemo').onclick=needDesign(()=>demoFiles?guard(mandarDemo)():revisar('muestra',guard(mandarDemo))());
 async function entregarTodo(){const c=state.client,res=$('exTodoRes'),b=$('exTodo'),sub=$('exTodoSub');const msg=(t,k)=>{res.innerHTML=t;res.className='hint '+(k||'')};
   if(todoFiles){const files=todoFiles,text=buildMsg('entrega');try{await navigator.clipboard.writeText(text)}catch(e){}
-    let ok=false;if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,text});ok=true}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar todo" de nuevo cuando quieras.');return}}}
-    if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+'. El mensaje de entrega quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos.','ok');}
+    let ok=false,rest=[];try{const r=await compartirArchivos(files,text);ok=r.ok;rest=r.rest}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar todo" de nuevo cuando quieras.');return}}
+    if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+' (están en Descargas). El mensaje de entrega quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos con el clip.','no');}
+    else if(rest.length)msg('Se entregó, pero '+rest.map(f=>f.name).join(', ')+' no se pudo compartir: quedó en Descargas. Adjuntalo en el chat con el clip.','no');
     else msg('¡Entregado! Se mandaron '+files.length+' archivo'+(files.length>1?'s':'')+' con el mensaje de entrega.','ok');
     if(c.estado!=='entregado'){c.estado='entregado';c.entregadoEl=c.entregadoEl||new Date().toISOString().slice(0,10);setEstadoUI();await saveJob(true)}
     todoFiles=null;sueltosUI();goNext();return}
