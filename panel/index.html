@@ -38,6 +38,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;max-
 .quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .btn{appearance:none;border:1px solid rgba(255,235,200,.55);background:var(--goldfoil);color:#2a1d0c;font:600 14px/1 Montserrat,sans-serif;letter-spacing:.04em;padding:13px 16px;border-radius:18px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 14px rgba(214,174,90,.28);min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn:active{transform:translateY(1px)}
+.pendBox{margin:14px 0;padding:14px;border:1px solid rgba(214,174,90,.55);border-radius:18px;background:rgba(214,174,90,.08)}.pendBox h3{margin:0 0 8px;font:600 20px "Cormorant Garamond",Georgia,serif;color:var(--gold)}.pendIt{padding:10px 0;border-top:1px solid rgba(214,174,90,.2)}.pendIt p{margin:0 0 8px}.pendIt small{color:#bfb3d6}.pendIt .drow{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
 .decide{margin-top:20px;padding:14px;border:1px solid rgba(214,174,90,.5);border-radius:16px;background:rgba(214,174,90,.07)}.decide p{margin:0 0 10px;font-weight:600;color:var(--gold)}.decide .drow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 details.sueltos{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:0 14px}details.sueltos>summary{cursor:pointer;padding:14px 0;color:var(--gold);font-weight:600;list-style-position:inside}details.sueltos>summary small{color:var(--muted);font-weight:400}details.sueltos[open]{padding-bottom:14px}
 .btn.ghost{background:transparent;color:var(--gold);border-color:var(--line);box-shadow:none}
@@ -153,6 +154,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
   <button class="btn small" id="installBtn">Instalar app</button>
 </header>
 <main>
+  <div class="pendBox" id="pendHoy" hidden></div>
   <div class="bkBanner" id="bkBanner" hidden><span>Hace más de una semana que no guardás el <b>respaldo de tus clientes</b>. Si se te rompe o cambiás el celu, lo necesitás.</span><button class="btn small" id="bkNow" type="button">Guardar respaldo ahora</button></div>
   <section class="previewCol" id="top">
     <div class="phone"><canvas id="preview" width="1080" height="1920" aria-label="Vista previa de la invitación"></canvas></div>
@@ -289,7 +291,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <p class="hint">Cuando le mandás la demo, tocá "Demo enviada".</p>
         <div class="chips estados"><button class="chip" data-estado="senado">Demo enviada</button></div>
         </details>
-        <div class="decide"><p>¿Qué te contestó el cliente sobre la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p4si">Le gustó: armar la final y cobrar</button><button class="btn ghost" type="button" data-dec="p4no">Pide cambios</button><button class="btn ghost" type="button" data-dec="rec" id="recDemo" hidden>No contesta: recordarle</button></div></div>
+        <div class="decide"><p>¿Qué te contestó el cliente sobre la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p4si">Le gustó: armar la final y cobrar</button><button class="btn ghost" type="button" data-dec="p4no">Pide cambios</button><button class="btn ghost" type="button" data-dec="p4dis">Quiere otro diseño</button><button class="btn ghost" type="button" data-dec="p4pen">Lo está pensando</button><button class="btn ghost" type="button" data-dec="p4nc">No contesta</button><button class="btn ghost" type="button" data-dec="rec" id="recDemo" hidden>No contesta: recordarle</button></div></div>
       </div>
     </details>
 
@@ -871,6 +873,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(
   case 'p3si':if(faltaPaso(3))return;avisarYArmar();break;
   case 'p4si':if(!c.muestraEl&&!/senado|pagado|entregado/.test(c.estado||'')){toast('Primero mandale la demo.');return}showMsg('pago');abrirPaso('accPay','msgOpen');toast('Tocá "Enviar por WhatsApp": le llegan el total y los datos de pago.',5000);break;
   case 'p4no':state.client.cambios=(+c.cambios||0)+1;cambUI();saveJob(true);abrirPaso('accData');toast('Corregí lo que pidió y después volvé a tocar "Mandar la demo".',5000);break;
+  case 'p4dis':state.client.cambios=(+c.cambios||0)+1;cambUI();saveJob(true);abrirPaso('accDesign');toast('Elegí el otro diseño; los datos quedan cargados. Después volvé a mandar la demo.',5000);break;
+  case 'p4pen':case 'p4nc':{const d=new Date();d.setDate(d.getDate()+2);c.recordarEl=d.toISOString().slice(0,10);saveJob(true);toast('Listo: en 2 días, cuando abras el panel, te pregunto por '+((c.nombre||'').split(' ')[0]||'este cliente')+'.',5000);break}
   case 'p5si':marcar('pagado');abrirPaso('accExport','exTodo');toast('¡Pagado! Ahora tocá "Entregar todo de una vez".',5000);break;
   case 'p6si':marcar('entregado');goNext();break}});
 /* 6/12 Sandra: el panel pasa solo al próximo paso que falta, con su botón listo */
@@ -1754,10 +1758,25 @@ async function listJobs(){
     const ver=document.createElement('button');ver.className='btn small ghost';ver.textContent='Ficha';ver.onclick=()=>card.classList.toggle('open');
     const bx=document.createElement('span');bx.className='jbtns';if(sinResp(j)&&c.tel){const rc=document.createElement('a');rc.className='btn small';rc.textContent='Recordar';rc.target='_blank';rc.rel='noopener';rc.href='https://wa.me/'+pPhone(c.tel)+'?text='+encodeURIComponent(msgRecordar(c,j.data||{},t));rc.onclick=()=>{j.at=Date.now();DB.put('trabajos',j).then(listJobs)};bx.append(rc)}bx.append(ver,o,dl);el.append(bx);card.appendChild(el);const f=document.createElement('div');f.className='ficha';f.innerHTML=fichaHTML(j,t);card.appendChild(f);box.appendChild(card)});
 }
+/* 7/12 Sandra: al abrir el panel, "Pendientes de hoy": te pregunta por cada cliente que quedó esperando */
+function abrirJobId(id){return DB.all('trabajos').then(async all=>{const j=all.find(x=>x.id===id);if(!j)return;const t=tplById(j.tpl)||customTpls.find(x=>x.id===j.tpl);if(!t)return toast('Ese diseño ya no está.');state.tpl=j.tpl;state.blank=false;state.web=j.web||null;state.data={...BASE,...j.data};state.client={...NEW_CLIENT(),...(j.client||{})};state.jobId=j.id;state.touched=true;state.fotoBlob=j.foto||null;state.musicaBlob=j.musica||null;state.foto=j.foto?await loadImg(URL.createObjectURL(j.foto)):null;buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();goNext();toast('Cliente abierto.')})}
+function pendMotivo(j){const c=j.client||{},e=c.estado||'pedido',hoy=new Date().toISOString().slice(0,10),dias=Math.floor((Date.now()-(j.at||0))/864e5);if(e==='entregado'||c.cerrado)return null;
+  if(c.recordarEl&&c.recordarEl>hoy)return null;if(c.recordarEl)return 'Me pediste que te lo recordara. '+(e==='senado'?'Tiene la demo.':'');
+  if(e==='senado'&&dias>=2)return 'Le mandaste la demo hace '+dias+' días. ¿Respondió?';if(e==='pedido'&&dias>=2)return 'Quedó en el presupuesto hace '+dias+' días. ¿Respondió?';if(e==='pagado'&&dias>=1)return 'Ya pagó y falta entregarle la invitación final.';return null}
+async function pendientesHoy(){const box=$('pendHoy');if(!box)return;let all=[];try{all=await DB.all('trabajos')}catch(e){}
+  const L=all.map(j=>({j,m:pendMotivo(j)})).filter(x=>x.m).sort((a,b)=>(a.j.at||0)-(b.j.at||0)).slice(0,5);if(!L.length){box.hidden=true;return}
+  const yo=((SET.titular||'').trim().split(/\s+/)[0])||'';box.hidden=false;
+  box.innerHTML='<h3>Pendientes de hoy</h3>'+L.map(({j,m})=>{const c=j.client||{},n=(c.nombre||j.data.nombre||'tu cliente').split(' ')[0],N=n[0].toUpperCase()+n.slice(1),pag=c.estado==='pagado';
+    return `<div class="pendIt"><p>${yo?esc(yo)+', ¿':'¿'}qué pasó con la invitación de <b>${esc(N)}</b>?<br><small>${esc(m)}</small></p><div class="drow"><button class="btn small" type="button" data-pend="abrir" data-id="${j.id}">${pag?'Abrir y entregar':'Respondió: abrir'}</button>${pag?'':`<button class="btn small ghost" type="button" data-pend="rec" data-id="${j.id}">No respondió: recordarle</button>`}<button class="btn small ghost" type="button" data-pend="fin" data-id="${j.id}">Ya no sigue</button></div></div>`}).join('')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pend]');if(!b)return;const all=await DB.all('trabajos'),j=all.find(x=>x.id===b.dataset.id);if(!j)return;const c=j.client=j.client||{};
+  if(b.dataset.pend==='abrir'){delete c.recordarEl;await DB.put('trabajos',j);await abrirJobId(j.id);pendientesHoy();return}
+  if(b.dataset.pend==='rec'){const tel=pPhone(c.tel);if(!tel)return toast('Ese cliente no tiene WhatsApp cargado.');window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msgRecordar(c,j.data||{},tplById(j.tpl))),'_blank');const d=new Date();d.setDate(d.getDate()+2);c.recordarEl=d.toISOString().slice(0,10);j.at=Date.now()}
+  if(b.dataset.pend==='fin'){c.cerrado=true;toast('Listo, ya no te pregunto por este cliente.')}
+  await DB.put('trabajos',j);pendientesHoy();listJobs()});
 const ESTADO_TXT={pedido:'pedido',senado:'demo enviada',pagado:'pagado',entregado:'entregado'};
 /* sin respuesta: pedido o demo enviada (estado 'senado', nombre viejo) sin novedades hace 2 días o más */
 function sinResp(j){const e=(j.client&&j.client.estado)||'pedido';return (e==='pedido'||e==='senado')&&Date.now()-(j.at||0)>2*864e5}
-function msgRecordar(c,d,t){const hola='¡Hola'+(c.nombre?' '+c.nombre.split(' ')[0]:'')+'!';const e=c.estado||'pedido';
+function msgRecordar(c,d,t){const pn=(c.nombre||'').trim().split(/\s+/)[0]||'',hola='¡Hola'+(pn?' '+pn[0].toUpperCase()+pn.slice(1):'')+'!';const e=c.estado||'pedido';
   const de=d&&d.nombre?' de '+d.nombre:'';return e==='senado'?hola+' ¿Pudiste probar la demo de la invitación'+de+'? Si querés cambiar algo, contame. Si está todo bien, armo la invitación final.\n\n'+(SET.marca||''):hola+' ¿Seguimos con la invitación'+de+'? Todavía estás a tiempo del precio de lanzamiento. Si querés, te armo la demo gratis 😊\n\n'+(SET.marca||'')}
 function fdate(ms){if(!ms)return '';const d=new Date(ms);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
 function fiso(s){const d=parseDate(s);return d?d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear():''}
@@ -2276,7 +2295,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v90';
+const PANEL_V='panel-v91';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
@@ -2294,7 +2313,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===wind
   try{await Promise.all(['400 80px "Great Vibes"','400 80px Allura','400 80px "Pinyon Script"','400 80px Parisienne','600 80px Fredoka','400 80px Fredoka','italic 500 60px "Cormorant Garamond"','600 60px "Cormorant Garamond"','italic 400 40px "Cormorant Garamond"','500 30px Montserrat','600 30px Montserrat'].map(f=>document.fonts.load(f)));await document.fonts.ready}catch(e){}
   await loadCustom();
   const volvio=loadDraft();draftOn=true;
-  buildPicker();fillForm();renderPriceEd();fillClient();updatePhotoUI();draw();listJobs();bkCheck();if(volvio){try{updateWebUI()}catch(e){}toast('Recuperé lo que estabas haciendo')}
+  buildPicker();fillForm();renderPriceEd();fillClient();updatePhotoUI();draw();listJobs();bkCheck();pendientesHoy();if(volvio){try{updateWebUI()}catch(e){}toast('Recuperé lo que estabas haciendo')}
   document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{redraw();thumbQueue.length=0;buildPicker()});
 })();
 </script>
