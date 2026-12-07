@@ -2082,7 +2082,7 @@ let ctrlOk={};function revisar(fase,fn){return async()=>{if(state.blank)return f
   return fn()}}
 /* mensajes de WhatsApp */
 let msgKind='presupuesto';
-function evTxt(){const t=curTpl();const n=state.data.nombre;const E={'Bodas':'el casamiento','15 años':'la fiesta de 15','18 años':'la fiesta de 18','Infantiles':'el cumpleaños','Primer año':'el primer añito','Cumpleaños':'el cumpleaños','Bautismo':'el bautismo','Baby shower':'el baby shower','Comunión':'la comunión','Navidad':'la Navidad','Año nuevo':'el Año Nuevo','Despedida':'la despedida','Graduación':'la graduación'};const ev=E[t.ev]||('el festejo');return ev+(n?' de '+n:'')}
+function evTxt(){const t=curTpl();const n=state.data.nombre;const E={'Bodas':'el casamiento','15 años':'la fiesta de 15','18 años':'la fiesta de 18','Infantiles':'el cumpleaños','Primer año':'el primer añito','Cumpleaños':'el cumpleaños','Bautismo':'el bautismo','Baby shower':'el baby shower','Comunión':'la comunión','Navidad':'la Navidad','Año nuevo':'el Año Nuevo','Despedida':'la despedida','Graduación':'la graduación'};let wev=null;try{wev=state.web&&(webById(state.web)||{}).ev}catch(e){}const ev=E[wev||t.ev]||('el festejo');return ev+(n?' de '+n:'')}
 function buildMsg(k){const c=state.client,pn=(c.nombre||'').trim().split(/\s+/)[0]||'',pM=pn?pn[0].toUpperCase()+pn.slice(1):'',hola='¡Hola'+(pM?' '+pM:'')+'!';const firma='\n\n'+(SET.marca||'');const t=totals();
   const quien=evTxt();const nom=pM?', '+pM:'';
   const datos='\n\n*Datos para transferir*\nAlias: '+(SET.cobro||'[cargá tu alias en Mis precios y datos de cobro]')+(SET.cvu?'\nCVU: '+SET.cvu:'')+(SET.titular?'\nTitular: '+SET.titular:'');
@@ -2239,7 +2239,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v84';
+const PANEL_V='panel-v85';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
