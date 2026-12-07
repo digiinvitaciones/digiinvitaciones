@@ -180,7 +180,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     <details class="acc" id="accClient">
       <summary><span class="n">1</span><span class="stx">Cargar el pedido<small id="st1" data-def="Datos del cliente, qué compra y presupuesto">Datos del cliente, qué compra y presupuesto</small></span></summary>
       <div class="accBody">
-        <div class="row" style="margin-bottom:12px"><button class="btn small" id="newClient">Limpiar todo y empezar cliente nuevo</button></div>
+        <div class="row" style="margin-bottom:12px"><button class="btn small ghost" id="newClient">Limpiar todo y empezar cliente nuevo</button></div>
         <div class="fields two">
           <div><label>Nombre del cliente</label><input id="c_nombre" placeholder="Quién te compra"></div>
           <div><label>WhatsApp del cliente</label><input id="c_tel" inputmode="tel" placeholder="11 5555 5555"></div>
@@ -192,11 +192,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div><label>Cómo te conoció <small>(opcional)</small></label><input id="c_origen" placeholder="Instagram, recomendación…"></div>
         </div>
         <div class="fields"><div><label>Notas del cliente <small>(gustos, pedidos especiales…)</small></label><textarea id="c_notas" style="min-height:70px" placeholder="Ej.: quiere tonos rosa viejo"></textarea></div></div></details>
-        <div class="groupTitle">Pedido por WhatsApp</div>
+        <details class="sub" id="pedWrap" open style="margin-top:14px"><summary>Pedido por WhatsApp <span>pegar el pedido o datos nuevos</span></summary><div style="padding:0 14px 14px">
         <p class="hint">Pegá acá lo que te manda el cliente: el mensaje de "Quiero este" de la página (elige el diseño y los formatos) o el formulario completo (arma la invitación sola).</p>
         <div class="row"><button class="btn small ghost" id="copyForm">Copiar formulario para el cliente</button></div>
         <textarea id="c_pedido" style="margin-top:10px;min-height:120px" placeholder="Evento: Bautismo&#10;Nombre: Mateo&#10;Fecha: 13/03/2027&#10;Hora: 11:00&#10;Lugar: …"></textarea>
         <div class="row" style="margin-top:10px"><button class="btn" id="armar">Cargar datos del pedido</button></div>
+        </div></details>
         <div id="pedidoRes" class="pedidoRes"></div>
         <div class="groupTitle">Qué compra</div>
         <div id="items" class="items"></div>
@@ -206,8 +207,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="chips msgTabs"><button class="chip" data-msg="presupuesto">Presupuesto</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
         <div class="msgSpot"><div id="msgWrap"><div class="paraCli">💬 Mensaje para el cliente · esto le llega por WhatsApp</div><textarea id="msgBox" style="min-height:170px;margin-top:10px"></textarea>
         <div class="row msgBtns" style="margin-top:10px"><a class="btn" id="msgOpen" target="_blank" rel="noopener" href="#">Enviar por WhatsApp al cliente</a><a class="btn ghost" id="aliasSolo" target="_blank" rel="noopener" href="#" hidden>2.º mensaje: solo el alias</a><button class="btn ghost" id="msgCopy" hidden>Copiar mensaje</button></div></div></div>
-        <div class="groupTitle">Estado del pedido</div>
-        <p class="hint">Se marca solo cuando respondés la pregunta de abajo.</p>
+        <div class="groupTitle" hidden>Estado del pedido</div>
+        <p class="hint" hidden>Se marca solo cuando respondés la pregunta de abajo.</p>
         <div class="chips estados" hidden><button class="chip" data-estado="pedido">Pedido</button></div>
         <div class="row" style="margin-top:14px" hidden><button class="btn ghost" id="saveJob2">Guardar cliente</button></div>
         <div class="decide" data-opc="pedido"></div>
@@ -297,8 +298,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <details class="sueltos" hidden><summary>Mensaje, recordatorio y estado <small>(el botón de arriba ya manda el mensaje)</small></summary>
         <div class="chips msgTabs"><button class="chip" data-msg="muestra">Demo gratis</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
         <div class="msgSpot"></div>
-        <div class="groupTitle">Estado del pedido</div>
-        <p class="hint">Se marca solo cuando mandás la demo.</p>
+        <div class="groupTitle" hidden>Estado del pedido</div>
+        <p class="hint" hidden>Se marca solo cuando mandás la demo.</p>
         <div class="chips estados" hidden><button class="chip" data-estado="senado">Demo enviada</button></div>
         </details>
         <div class="decide" data-opc="demo"></div>
@@ -312,8 +313,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="groupTitle">💬 Mensaje para el cliente <small style="font-weight:400;opacity:.75">(esto le llega a él por WhatsApp)</small></div>
         <div class="chips msgTabs"><button class="chip" data-msg="pago">Final lista: datos de pago</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
         <div class="msgSpot"></div>
-        <div class="groupTitle">Estado del pedido</div>
-        <p class="hint">Se marca solo cuando tocás "Llegó el comprobante".</p>
+        <div class="groupTitle" hidden>Estado del pedido</div>
+        <p class="hint" hidden>Se marca solo cuando tocás "Llegó el comprobante".</p>
         <div class="chips estados" hidden><button class="chip" data-estado="pagado">Pagado</button></div>
         <div class="decide" data-opc="pago"></div><div class="decide" id="compBox" hidden><span class="paraVos">👤 PARA VOS</span><p>¿Llegó el comprobante?</p><p class="hint">Revisá que el pago esté en tu cuenta. Si querés, guardá la foto o el PDF del comprobante en la ficha. Después se abre WhatsApp con el aviso de que recibiste el pago.</p><input type="file" id="compFile" accept="image/*,application/pdf" hidden><div class="drow"><button class="btn" type="button" id="compAdj">📎 Adjuntar el comprobante</button><button class="btn ghost" type="button" id="compSin">Ya pagó, seguir sin adjuntar</button></div></div>
       </div>
@@ -2013,7 +2014,7 @@ $('items').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)ret
 
 /* ============ cliente ============ */
 const CFIELDS=[['c_nombre','nombre'],['c_tel','tel'],['c_email','email'],['c_dni','dni'],['c_ciudad','ciudad'],['c_origen','origen'],['c_notas','notas'],['c_link','link'],['c_links','links']];
-function fillClient(){const c=state.client;CFIELDS.forEach(([id,k])=>$(id).value=c[k]||'');renderItems();setEstadoUI();renderMsg()}
+function fillClient(){const c=state.client;/* 7/12: con el pedido ya cargado, el cuadro de pegar queda cerrado */if($('pedWrap'))$('pedWrap').open=!(c.nombre||c.tel||(c.items||[]).length);CFIELDS.forEach(([id,k])=>$(id).value=c[k]||'');renderItems();setEstadoUI();renderMsg()}
 CFIELDS.forEach(([id,k])=>$(id).addEventListener('input',e=>{state.client[k]=e.target.value;renderMsg();draftSoon()}));
 $('c_pedido').addEventListener('input',draftSoon);
 function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+n+'</b> de 2 sin cargo'+(n>2?' · <span class="warn">'+(n-2)+' con cargo ($'+((n-2)*2000).toLocaleString('es-AR')+')</span>':n===2?' · <span class="warn">el próximo cuesta $2.000</span>':'')}
@@ -2504,7 +2505,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v129';
+const PANEL_V='panel-v130';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
