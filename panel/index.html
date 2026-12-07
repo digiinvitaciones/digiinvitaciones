@@ -2160,6 +2160,11 @@ $('exPng').onclick=needDesign(revisar('final',guard(exportPng)));$('exPdf').oncl
 /* la demo dura 2 horas (Sandra 7/12): pasado ese tiempo el link muestra 'Esta demo ya venció' y GitHub la borra en la hora siguiente */
 const DEMO_HS=2,DIGI_WA='5492646280242';function venceDemo(){return new Date(Date.now()+DEMO_HS*36e5).toISOString().slice(0,16)+'Z'}
 const VENCE_JS=`<script>document.addEventListener('DOMContentLoaded',function(){var v=document.querySelector('meta[name=digi-vence]');if(v&&v.content.indexOf('T')>0&&Date.now()>Date.parse(v.content)){document.title='Demo vencida';document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#140b22;color:#f3d58c;font:20px Georgia,serif;text-align:center;padding:30px;z-index:2147483647">Esta demo ya venció.<br>Pedí una nueva por WhatsApp a DIGI INVITACIONES.</div>'}})<\/script>`;
+/* 7/12 Sandra: el botón de enviar se habilita recién cuando el link ya abre (GitHub tarda 1 a 3 min en publicarlo) */
+async function esperarOnline(url,b,msg){const t0=Date.now(),max=6*60e3;b.disabled=true;b.firstChild.textContent='Publicando la demo…';
+  const ok=async()=>{try{const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});return r.ok}catch(e){return false}};
+  while(Date.now()-t0<max){if(await ok()){b.disabled=false;return true}const sg=Math.round((Date.now()-t0)/1000);msg('⏳ Publicando la demo… esperá 1 o 2 minutos ('+sg+' s). El botón se habilita solo cuando el link ya abre.');await new Promise(r=>setTimeout(r,6000))}
+  b.disabled=false;msg('GitHub está tardando más de lo normal. Podés mandarla igual: el mensaje le avisa al cliente que espere 1 o 2 minutos si le da error.','no');return false}
 function blobB64(b){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>ko(r.error);r.readAsDataURL(b)})}
 function demoPagina(F,webOk,vence){const c=state.client,quien=evTxt(),pn=(c.nombre||'').trim().split(/\s+/)[0]||'',pM=pn?pn[0].toUpperCase()+pn.slice(1):'';
   const tipo=f=>/\.pdf$/i.test(f.name)?'pdf':/^video\//.test(f.type)||/\.(mp4|webm)$/i.test(f.name)?(/video-/.test(f.name)?'videol':'video'):'img';
@@ -2229,8 +2234,9 @@ async function mandarDemo(){const c=state.client,res=$('exDemoRes'),b=$('exDemo'
     else if(web){await publicarWeb(true);if(c.muestraLink)hechos.push('web (link en el mensaje)');else faltan.push('la web (mirá el aviso de abajo)')}
   }finally{MUESTRA=false;demoFiles=COLLECT||[];COLLECT=null;b.disabled=false;status('')}
   if(!demoFiles.length&&!c.muestraLink){demoFiles=null;msg('No se pudo armar la demo. Revisá el paso 1 (qué pidió).','no');return}
+  const online=!demoFiles.length&&c.muestraLink?await esperarOnline(c.muestraLink,b,msg):true;
   b.firstChild.textContent='Enviar la demo por WhatsApp';sub.textContent='se abre '+(demoFiles.length?'Compartir: elegí WhatsApp y el chat de ':'el chat de ')+((c.nombre||'').split(' ')[0]||'tu cliente');
-  msg('Lista: '+hechos.join(', ')+'.'+(faltan.length?' <b>Falta:</b> '+faltan.join(', ')+'.':'')+' Ahora tocá <b>Enviar la demo por WhatsApp</b>.',faltan.length?'no':'ok');b.scrollIntoView({behavior:'smooth',block:'center'})}
+  if(online)msg('Lista y online: '+hechos.join(', ')+'.'+(faltan.length?' <b>Falta:</b> '+faltan.join(', ')+'.':'')+' Ahora tocá <b>Enviar la demo por WhatsApp</b>.',faltan.length?'no':'ok');b.scrollIntoView({behavior:'smooth',block:'center'})}
 $('exDemo').onclick=needDesign(()=>demoFiles?guard(mandarDemo)():revisar('muestra',guard(mandarDemo))());
 async function entregarTodo(){const c=state.client,res=$('exTodoRes'),b=$('exTodo'),sub=$('exTodoSub');const msg=(t,k)=>{res.innerHTML=t;res.className='hint '+(k||'')};
   if(todoFiles){const files=todoFiles,text=buildMsg('entrega');try{await navigator.clipboard.writeText(text)}catch(e){}
@@ -2261,7 +2267,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v88';
+const PANEL_V='panel-v89';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
