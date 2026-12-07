@@ -38,6 +38,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;max-
 .quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .btn{appearance:none;border:1px solid rgba(255,235,200,.55);background:var(--goldfoil);color:#2a1d0c;font:600 14px/1 Montserrat,sans-serif;letter-spacing:.04em;padding:13px 16px;border-radius:18px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 14px rgba(214,174,90,.28);min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn:active{transform:translateY(1px)}
+.decide{margin-top:20px;padding:14px;border:1px solid rgba(214,174,90,.5);border-radius:16px;background:rgba(214,174,90,.07)}.decide p{margin:0 0 10px;font-weight:600;color:var(--gold)}.decide .drow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 details.sueltos{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:0 14px}details.sueltos>summary{cursor:pointer;padding:14px 0;color:var(--gold);font-weight:600;list-style-position:inside}details.sueltos>summary small{color:var(--muted);font-weight:400}details.sueltos[open]{padding-bottom:14px}
 .btn.ghost{background:transparent;color:var(--gold);border-color:var(--line);box-shadow:none}
 .btn.small{min-height:36px;padding:8px 12px;font-size:12px;border-radius:14px}
@@ -200,12 +201,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <p class="hint">Cuando el cliente te manda los datos, tocá "Pedido".</p>
         <div class="chips estados"><button class="chip" data-estado="pedido">Pedido</button></div>
         <div class="row" style="margin-top:14px"><button class="btn ghost" id="saveJob2">Guardar cliente</button></div>
+        <div class="decide"><p>¿El cliente te mandó los datos y quiere la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p1si">Sí, seguir con el diseño</button><button class="btn ghost" type="button" data-dec="p1no">Todavía no: recordarle</button></div></div>
       </div>
     </details>
 
     <details class="acc" id="accDesign">
       <summary><span class="n">2</span><span class="stx">Elegir el diseño<small id="dsgState">Si pegaste el pedido del cliente, ya queda elegido solo</small></span></summary>
-      <div class="accBody" id="designBody"></div>
+      <div class="accBody" id="designBody"></div><div class="accBody" style="padding-top:0"><div class="decide"><p>¿Es el diseño que eligió el cliente?</p><div class="drow"><button class="btn" type="button" data-dec="p2si">Sí, completar la invitación</button></div></div></div>
     </details>
 
     <details class="acc" id="accData">
@@ -265,6 +267,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div class="photoPrev"><img id="photoThumb" alt="" hidden><input type="file" accept="image/*" id="f_foto" style="flex:1"></div>
           <div class="row" style="margin-top:10px"><button class="btn small ghost" id="clearFoto">Quitar foto</button></div>
         </div>
+        <div class="decide"><p>¿Revisaste nombre, fecha, hora y lugar en la vista previa?</p><div class="drow"><button class="btn" type="button" data-dec="p3si">Sí, mandar la demo</button></div></div>
       </div>
     </details>
 
@@ -286,6 +289,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <p class="hint">Cuando le mandás la demo, tocá "Demo enviada".</p>
         <div class="chips estados"><button class="chip" data-estado="senado">Demo enviada</button></div>
         </details>
+        <div class="decide"><p>¿Qué te contestó el cliente sobre la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p4si">Le gustó: armar la final y cobrar</button><button class="btn ghost" type="button" data-dec="p4no">Pide cambios</button></div></div>
       </div>
     </details>
 
@@ -298,6 +302,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando te llega el comprobante del pago completo, tocá "Pagado".</p>
         <div class="chips estados"><button class="chip" data-estado="pagado">Pagado</button></div>
+        <div class="decide"><p>¿Te llegó el comprobante del pago completo?</p><div class="drow"><button class="btn" type="button" data-dec="p5si">Sí, ya pagó: entregar</button><button class="btn ghost" type="button" data-dec="p5no">Todavía no: recordarle</button></div></div>
       </div>
     </details>
 
@@ -333,6 +338,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <p class="hint">Cuando le mandaste todo, tocá "Entregado".</p>
         <div class="chips estados"><button class="chip" data-estado="entregado">Entregado</button></div>
         </details>
+        <div class="decide"><p>¿Ya le llegó todo al cliente?</p><div class="drow"><button class="btn" type="button" data-dec="p6si">Sí, pedido terminado</button></div></div>
         <div class="row" style="margin-top:14px"><button class="btn ghost" id="saveJob">Guardar cliente</button></div>
       </div>
     </details>
@@ -842,6 +848,20 @@ function stepUI(){try{sueltosUI();const c=state.client||{},d=state.data||{},e=c.
     if(i===2){const x=$('dsgState');if(v==='no'){x.className='bad';x.textContent='Falta elegir el diseño'}continue}
     const st=$('st'+i);st.className=ok?'ok':v?'bad':'';st.textContent=ok?'✓ '+v:v||st.dataset.def}}catch(err){}}
 var STEP_OK={};
+/* 7/12 Sandra: al final de cada paso, una pregunta con la respuesta del cliente; el botón marca el estado y lleva al paso que sigue */
+function abrirPaso(id,btn){['accClient','accDesign','accData','accSample','accPay','accExport'].forEach(x=>{$(x).open=x===id});setTimeout(()=>{const el=btn&&$(btn)&&$(btn).offsetParent?$(btn):$(id);el.scrollIntoView({behavior:'smooth',block:btn?'center':'start'})},250)}
+function marcar(e){const c=state.client,hoy=new Date().toISOString().slice(0,10);c.estado=e;const k={senado:'senadoEl',pagado:'pagadoEl',entregado:'entregadoEl'}[e];if(k&&!c[k])c[k]=hoy;setEstadoUI();saveJob(true)}
+function faltaPaso(i){stepUI();if(STEP_OK[i])return false;const st=$('st'+i)||$('dsgState');toast((st&&/Falta/.test(st.textContent)?st.textContent:'Todavía falta completar este paso')+'.',4500);abrirPaso(['accClient','accDesign','accData'][i-1]||'accClient');return true}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(!b)return;const c=state.client;switch(b.dataset.dec){
+  case 'p1si':if(faltaPaso(1))return;if(!c.estado)marcar('pedido');abrirPaso('accDesign');break;
+  case 'p1no':showMsg('recordar');abrirPaso('accClient','msgOpen');toast('Te dejé el recordatorio listo: tocá "Enviar por WhatsApp".');break;
+  case 'p2si':if(state.blank){toast('Primero elegí un diseño.');return}abrirPaso('accData');break;
+  case 'p3si':if(faltaPaso(3))return;abrirPaso('accSample','exDemo');break;
+  case 'p4si':if(!c.muestraEl&&!/senado|pagado|entregado/.test(c.estado||'')){toast('Primero mandale la demo.');return}showMsg('pago');abrirPaso('accPay','msgOpen');toast('Tocá "Enviar por WhatsApp": le llegan el total y los datos de pago.',5000);break;
+  case 'p4no':state.client.cambios=(+c.cambios||0)+1;cambUI();saveJob(true);abrirPaso('accData');toast('Corregí lo que pidió y después volvé a tocar "Mandar la demo".',5000);break;
+  case 'p5si':marcar('pagado');abrirPaso('accExport','exTodo');toast('¡Pagado! Ahora tocá "Entregar todo de una vez".',5000);break;
+  case 'p5no':showMsg('recordar');abrirPaso('accPay','msgOpen');toast('Te dejé el recordatorio listo: tocá "Enviar por WhatsApp".');break;
+  case 'p6si':marcar('entregado');goNext();break}});
 /* 6/12 Sandra: el panel pasa solo al próximo paso que falta, con su botón listo */
 function goNext(){setTimeout(()=>{stepUI();const ids=['accClient','accDesign','accData','accSample','accPay','accExport'];let i=1;while(i<=6&&STEP_OK[i])i++;
   ids.forEach(id=>{$(id).open=false});if(i>6){toast('¡Pedido terminado! 🎉 Queda guardado en Mis clientes.',5000);return}
@@ -2239,7 +2259,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v85';
+const PANEL_V='panel-v86';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
