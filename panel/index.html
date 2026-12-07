@@ -151,6 +151,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
 .pubBox{margin-top:14px;padding-top:14px;border-top:1px solid rgba(214,174,90,.16)}
 #msgWrap .msgBtns{flex-direction:column;gap:10px}#msgWrap .msgBtns .btn{flex:none;width:100%;min-height:52px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.25;padding:12px 16px}
 .descEst{margin:14px 0 0;padding:12px 14px;border-radius:14px;font-weight:600;border:1px solid rgba(243,213,140,.5);color:#f3d58c;background:rgba(243,213,140,.08)}.descEst.ok{color:#9be3b0;border-color:rgba(155,227,176,.5);background:rgba(155,227,176,.08)}.optB.hecho{opacity:.75;border-color:rgba(155,227,176,.6)!important}.optB.hecho span{color:#9be3b0}
+#planilla{position:fixed;inset:0;z-index:9000;background:#0d0817;display:flex;flex-direction:column;padding:12px}#planilla[hidden]{display:none!important}.plTop{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--gold);font-size:16px}.plTop span{display:flex;gap:6px;flex-shrink:0}.plTop .btn{padding:8px 12px;font-size:12px}.plHint{margin:6px 0 8px}.plWrap{flex:1;overflow:auto;border:1px solid var(--line);border-radius:12px}.plWrap table{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}.plWrap th,.plWrap td{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top;text-align:left;white-space:nowrap}.plWrap td.lg{white-space:normal;min-width:230px;max-width:320px}.plWrap td.lg div{max-height:58px;overflow:auto}.plWrap th{position:sticky;top:0;background:#1d1230;color:var(--gold);z-index:2;white-space:nowrap}.plWrap td:first-child,.plWrap th:first-child{position:sticky;left:0;background:#160e26;z-index:1;font-weight:600;min-width:96px;box-shadow:3px 0 6px rgba(0,0,0,.5)}.plWrap th:first-child{z-index:3}.plWrap .rojo{color:#ffb3c4;font-weight:600}.plWrap .verde{color:#9be3b0}.plWrap a{color:#f3d58c}
 </style>
 </head>
 <body>
@@ -368,7 +369,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <button class="chip" data-f="todos">Todos</button>
         </div>
         <input id="jobSearch" type="search" placeholder="Buscar por nombre, teléfono o festejado" style="margin-top:12px">
+        <button class="btn wide" type="button" id="verPlanilla" style="margin-top:12px">📋 Ver planilla de clientes<small>todos los datos en una tabla, sin descargar nada</small></button>
         <div class="jobs" id="jobs" style="margin-top:12px"></div>
+        <div id="planilla" hidden><div class="plTop"><b>Planilla</b><span><button class="btn small ghost" type="button" id="plCsv">Descargar para Excel</button> <button class="btn small" type="button" id="plCerrar">Cerrar</button></span></div><p class="hint plHint">Deslizá de costado para ver todas las columnas. En rojo, lo pendiente.</p><div class="plWrap" id="plWrap"></div></div>
         <div class="groupTitle">Respaldo de tus clientes</div>
         <p class="hint">Tus clientes quedan guardados solo en este equipo. Descargá un respaldo cada tanto (y antes de cambiar de celu). Para tenerlos en el celu y en la compu, descargá el respaldo en uno y cargalo en el otro: se suman sin borrar nada.</p>
         <div class="row"><button class="btn small" id="bkSave">Descargar respaldo</button><label class="btn small ghost" for="bkFile" style="cursor:pointer;text-transform:none;letter-spacing:normal">Cargar respaldo</label><input id="bkFile" type="file" accept=".json,application/json" hidden><button class="btn small ghost" id="bkCsv">Planilla para Excel</button></div>
@@ -1875,9 +1878,21 @@ $('bkSave').onclick=async()=>{try{localStorage.setItem('digi_last_backup',Date.n
 $('bkFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const js=JSON.parse(await f.text());const list=js.trabajos||[];let nuevos=0,act=0;const have=await DB.all('trabajos');
   for(const j of list){if(!j||!j.id)continue;const old=have.find(x=>x.id===j.id);if(old&&(old.at||0)>=(j.at||0))continue;if(typeof j.foto==='string'&&j.foto.startsWith('data:')){j.foto=await (await fetch(j.foto)).blob()}if(typeof j.musica==='string'&&j.musica.startsWith('data:')){j.musica=await (await fetch(j.musica)).blob()}await DB.put('trabajos',j);old?act++:nuevos++}
   toast(nuevos+' clientes nuevos y '+act+' actualizados.');listJobs()}catch(err){toast('Ese archivo no es un respaldo del panel.')}e.target.value=''});
-$('bkCsv').onclick=async()=>{const all=(await DB.all('trabajos')).sort((a,b)=>(a.creado||a.at)-(b.creado||b.at));const H=['Pedido','Cliente','WhatsApp','Email','DNI/CUIT','Ciudad','Evento','Festejado','Fecha evento','Compró','Total','Estado','Pagó','Entregado','Links','Notas'];
-  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=all.map(j=>{const c=j.client||{},d=j.data||{},t=tplById(j.tpl)||customTpls.find(x=>x.id===j.tpl),k=j.compra||{};return [fdate(j.creado||j.at),c.nombre,c.tel,c.email,c.dni,c.ciudad,t?t.ev:'',d.nombre,fiso(d.fecha),(k.items||[]).map(i=>i.n).join(' + '),k.total||'',c.estado||'pedido',fiso(c.pagadoEl),fiso(c.entregadoEl),[c.link,c.links].filter(Boolean).join(' '),c.notas].map(q).join(';')});
-  await download(new Blob(['\ufeff'+[H.map(q).join(';'),...rows].join('\r\n')],{type:'text/csv'}),'clientes.csv')};
+/* 7/12 Sandra: planilla = una sola fuente para la tabla en pantalla y el CSV */
+function planilla(all){const H=['Cliente','WhatsApp','Pedido','Evento','Festejado','Fecha evento','Diseño','Formatos y precios','Total','Estado','Cambios','Demo','Demo vence','Pagó','Comprobante','Entrega (descargas)','Entrega vence','Descargas','Web final','Web en línea hasta','Entregado','Email','DNI/CUIT','Ciudad','Notas','Paso a paso'];
+  const rows=all.slice().sort((a,b)=>(b.creado||b.at)-(a.creado||a.at)).map(j=>{const c=j.client||{},d=j.data||{},t=tplById(j.tpl)||customTpls.find(x=>x.id===j.tpl),k=j.compra||{};let w=null;try{w=j.web&&webById(j.web)}catch(e){}
+    const ds=descSt(c),venc=v=>v?(Date.parse(v)<Date.now()?'venció el ':'')+fechaHora(v):'';const dsg=[t?t.name:'',w?w.name:''].filter(Boolean).join(' + ');
+    return [{v:c.nombre||''},{v:c.tel||''},{v:fdate(j.creado||j.at)},{v:(w&&w.ev)||(t?t.ev:'')},{v:d.nombre||''},{v:[fiso(d.fecha),d.hora?fmtHora(d.hora):''].filter(Boolean).join(' ')},{v:dsg},
+      {v:(k.items||[]).map(i=>i.n+' '+money(i.precio)).join(' + ')},{v:k.total?money(k.total):''},{v:etiqueta(j)},{v:+c.cambios?String(+c.cambios)+((c.cambiosLista||[]).length?': '+c.cambiosLista.map(x=>x.t).join(' / '):''):''},
+      {v:c.muestraLink||'',u:1},{v:venc(c.muestraVence)},{v:(c.pagadoElH||c.pagadoEl)?fechaHora(c.pagadoElH||c.pagadoEl+'T12:00'):'',r:c.pagoPedidoEl&&!c.pagadoEl&&c.estado!=='entregado'?'falta pagar':''},{v:c.comprobante&&c.comprobante.data?'sí ('+fiso(c.comprobante.f)+')':''},
+      {v:c.entregaLink||'',u:1},{v:c.entregaBaja?'dado de baja':venc(c.entregaVence)},{v:ds?ds.t:'',cls:ds?(ds.ok?'verde':'rojo'):''},{v:c.link||'',u:1},{v:c.webVence?fechaTxt(c.webVence):''},{v:(c.entregadoElH||c.entregadoEl)?fechaHora(c.entregadoElH||c.entregadoEl+'T12:00'):''},
+      {v:c.email||''},{v:c.dni||''},{v:c.ciudad||''},{v:c.notas||''},{v:histTodo(j,c.muestraAt||'').join(' | ')}]});
+  return {H,rows}}
+async function verPlanilla(){const {H,rows}=planilla(await DB.all('trabajos'));const LG=new Set([7,10,17,24,25]);const cel=(x,i)=>{const v=esc(x.v||''),cl=(x.cls||(x.r?'rojo':''))+(LG.has(i)?' lg':'');return `<td${cl.trim()?` class="${cl.trim()}"`:''}>${LG.has(i)?'<div>':''}${x.u&&x.v?`<a href="${v}" target="_blank" rel="noopener">${v.replace(/^https?:\/\/[^/]+\/[^/]+\//,'…/')}</a>`:v||(x.r?esc(x.r):'')}${LG.has(i)?'</div>':''}</td>`};
+  $('plWrap').innerHTML=rows.length?`<table><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>cel(x,i)).join('')}</tr>`).join('')}</tbody></table>`:'<p class="hint" style="padding:14px">Todavía no hay clientes guardados.</p>';const pl=$('planilla');if(pl.parentNode!==document.body)document.body.appendChild(pl);pl.hidden=false;document.body.style.overflow='hidden'}
+$('verPlanilla').onclick=verPlanilla;$('plCerrar').onclick=()=>{$('planilla').hidden=true;document.body.style.overflow=''};$('plCsv').onclick=()=>$('bkCsv').click();
+$('bkCsv').onclick=async()=>{const {H,rows}=planilla(await DB.all('trabajos'));const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  await download(new Blob(['﻿'+[H.map(q).join(';'),...rows.map(r=>r.map(x=>q(x.v||x.r||'')).join(';'))].join('\r\n')],{type:'text/csv'}),'clientes.csv')};
 $('jobFilter').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;jobFilter=b.dataset.f;$('jobFilter').querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel',c===b));listJobs()});
 
 /* ============ precios y ajustes ============ */
@@ -2477,7 +2492,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v122';
+const PANEL_V='panel-v123';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
