@@ -1918,7 +1918,7 @@ async function publicarWeb(muestra){
     const link=SITE+'i/'+carpeta+'/';
     if(muestra){state.client.muestraDir=carpeta;state.client.muestraLink=link;state.client.muestraVence=vence;state.client.muestraAt=new Date().toISOString();state.client.muestraEl=state.client.muestraEl||new Date().toISOString().slice(0,10);hito('Demo web publicada: '+link+' (vence en '+DEMO_HS+' h)');await saveJob(true);showMsg('muestra');stepUI();webMsg(`¡Listo! La muestra web con marca de agua está en <a href="${link}" target="_blank" rel="noopener">${link}</a> (online en 1 o 2 minutos). El link ya está en el mensaje: tocá <b>Enviar por WhatsApp</b> y se abre el chat del cliente.`,'ok');return}
     state.client.webDir=carpeta;state.client.webVence=vence;state.client.webDesde=state.client.webDesde||new Date().toISOString().slice(0,10);state.client.link=link;$('c_link').value=link;
-    try{await navigator.clipboard.writeText(link)}catch(e){}
+    await copiaCallada(link)
     await saveJob(true);renderMsg();
     webMsg(`¡Listo! Link copiado: <a href="${link}" target="_blank" rel="noopener">${link}</a><br>Va a estar online en 1 o 2 minutos. Se borra sola el ${fechaTxt(vence)}. Ya está en el mensaje de "Entrega".`,'ok');toast('Link copiado')
   }catch(e){webMsg(/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'No hay conexión con GitHub desde acá. Probá desde el panel de la página con internet.':e.message,'no')}
@@ -2016,6 +2016,8 @@ Vestimenta:
 Alias para regalos: 
 Frase: 
 Comentarios: `;
+/* 7/12: copiar sin que el celu pida permiso: solo si viene de un toque reciente (si no, Android muestra el cartel del portapapeles) */
+async function copiaCallada(t){try{if(navigator.userActivation&&!navigator.userActivation.isActive)return false;await navigator.clipboard.writeText(t);return true}catch(e){return false}}
 async function copyText(t,ta){try{await navigator.clipboard.writeText(t);toast('Copiado. Pegalo en WhatsApp.');return true}catch(e){if(ta){ta.focus();ta.select()}toast('Seleccioná el texto y copialo a mano.');return false}}
 $('copyForm').onclick=()=>{$('c_pedido').value=FORM_TXT;copyText(FORM_TXT,$('c_pedido'))};
 
@@ -2378,7 +2380,7 @@ async function compartirArchivos(files,text){const can=x=>{try{return !!(navigat
   for(const f of rest)await download(f,f.name);return {ok:!!sh.length,rest}}
 /* 6/12 Sandra: la demo también con un solo botón: arma la muestra de todo lo que pidió (con marca) y la manda junta */
 async function mandarDemo(){const c=state.client,res=$('exDemoRes'),b=$('exDemo'),sub=$('exDemoSub');const msg=(t,k)=>{res.innerHTML=t;res.className='hint '+(k||'')};
-  if(demoFiles){const files=demoFiles,text=buildMsg('muestra');try{await navigator.clipboard.writeText(text)}catch(e){}
+  if(demoFiles){const files=demoFiles,text=buildMsg('muestra');await copiaCallada(text)
     let ok=false,rest=[];if(files.length){try{const r=await compartirArchivos(files,text);ok=r.ok;rest=r.rest}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar la demo" de nuevo cuando quieras.');return}}}
     if(!files.length){const tel=pPhone(c.tel);window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(text),'_blank');ok=true}
     if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+' (están en Descargas). El mensaje quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos con el clip.','no')}
@@ -2407,7 +2409,7 @@ async function entregarTodo(){const c=state.client,res=$('exTodoRes'),b=$('exTod
   if(todoFiles&&!todoFiles.length&&c.entregaLink){const tel=pPhone(c.tel);window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(buildMsg('entrega')),'_blank');msg('¡Entregado! Le llegó el link con todo.','ok');hito('Entrega enviada: '+c.entregaLink+' (descargas hasta el '+fechaTxt(String(c.entregaVence).slice(0,10))+')'+(c.link?' · web '+c.link:''));
     if(c.estado!=='entregado'){c.estado='entregado';c.entregadoEl=c.entregadoEl||new Date().toISOString().slice(0,10);setEstadoUI();await saveJob(true)}
     todoFiles=null;sueltosUI();stepUI();abrirPaso('accExport');setTimeout(()=>{const q=document.querySelector('#accExport .decide[data-opc="entrega"]');if(q)q.scrollIntoView({behavior:'smooth',block:'center'})},400);toast('Cuando te conteste, tocá acá lo que te dijo.',5000);return}
-  if(todoFiles){const files=todoFiles,text=buildMsg('entrega');try{await navigator.clipboard.writeText(text)}catch(e){}
+  if(todoFiles){const files=todoFiles,text=buildMsg('entrega');await copiaCallada(text)
     let ok=false,rest=[];try{const r=await compartirArchivos(files,text);ok=r.ok;rest=r.rest}catch(e){if(e.name==='AbortError'){msg('No se mandó. Tocá "Enviar todo" de nuevo cuando quieras.');return}}
     if(!ok){for(const f of files)await download(f,f.name);msg('Se descargaron '+files.length+' archivo'+(files.length>1?'s':'')+' (están en Descargas). El mensaje de entrega quedó copiado: abrí el chat del cliente, pegalo y adjuntá los archivos con el clip.','no');}
     else if(rest.length)msg('Se entregó, pero '+rest.map(f=>f.name).join(', ')+' no se pudo compartir: quedó en Descargas. Adjuntalo en el chat con el clip.','no');
@@ -2438,7 +2440,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v114';
+const PANEL_V='panel-v115';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
