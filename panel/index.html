@@ -1800,23 +1800,31 @@ async function listJobs(){
 }
 /* 7/12 Sandra: al abrir el panel, "Pendientes de hoy": te pregunta por cada cliente que quedó esperando */
 function abrirJobId(id){return DB.all('trabajos').then(async all=>{const j=all.find(x=>x.id===id);if(!j)return;const t=tplById(j.tpl)||customTpls.find(x=>x.id===j.tpl);if(!t)return toast('Ese diseño ya no está.');state.tpl=j.tpl;state.blank=false;state.web=j.web||null;state.data={...BASE,...j.data};state.client={...NEW_CLIENT(),...(j.client||{})};state.jobId=j.id;state.touched=true;state.fotoBlob=j.foto||null;state.musicaBlob=j.musica||null;state.foto=j.foto?await loadImg(URL.createObjectURL(j.foto)):null;buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();goNext();toast('Cliente abierto.')})}
-function pendMotivo(j){const c=j.client||{},e=c.estado||'pedido',hoy=new Date().toISOString().slice(0,10),dias=Math.floor((Date.now()-(j.at||0))/864e5);if(e==='entregado'||c.cerrado)return null;
+function pendMotivo(j){const c=j.client||{},e=c.estado||'pedido',hoy=new Date().toISOString().slice(0,10),dias=Math.floor((Date.now()-(j.at||0))/864e5);{const dp=descPend(j);if(dp)return dp==='ultimo'?'Todavía no avisó que descargó, y el link de descarga se borra el '+fechaHora(c.entregaVence)+'.':'Le entregaste el link de descarga y todavía no avisó que descargó. Vence el '+fechaHora(c.entregaVence)+'.'}if(e==='entregado'||c.cerrado)return null;
   if(c.recordarEl&&c.recordarEl>hoy)return null;if(c.recordarEl)return 'Me pediste que te lo recordara. '+(e==='senado'?'Tiene la demo.':'');
   if(e==='senado'&&dias>=2)return 'Le mandaste la demo hace '+dias+' días. ¿Respondió?';if(e==='pedido'&&dias>=2)return 'Quedó en el presupuesto hace '+dias+' días. ¿Respondió?';if(e==='pagado'&&dias>=1)return 'Ya pagó y falta entregarle la invitación final.';return null}
 async function pendientesHoy(){const box=$('pendHoy');if(!box)return;let all=[];try{all=await DB.all('trabajos')}catch(e){}
   const L=all.map(j=>({j,m:pendMotivo(j)})).filter(x=>x.m).sort((a,b)=>(a.j.at||0)-(b.j.at||0)).slice(0,5);if(!L.length){box.hidden=true;return}
   const yo=((SET.titular||'').trim().split(/\s+/)[0])||'';box.hidden=false;
   box.innerHTML='<span class="paraVos">👤 PARA VOS</span><h3>Pendientes de hoy</h3>'+L.map(({j,m})=>{const c=j.client||{},n=(c.nombre||j.data.nombre||'tu cliente').split(' ')[0],N=n[0].toUpperCase()+n.slice(1),pag=c.estado==='pagado';
+    if(descPend(j))return `<div class="pendIt"><p>${yo?esc(yo)+', ¿':'¿'}${esc(N)} ya descargó su invitación?<br><small>${esc(m)}</small></p><div class="drow"><button class="btn small" type="button" data-pend="descrec" data-id="${j.id}">No avisó: recordarle</button><button class="btn small ghost" type="button" data-pend="abrir" data-id="${j.id}">Ya descargó: abrir y dar de baja</button></div></div>`;
     return `<div class="pendIt"><p>${yo?esc(yo)+', ¿':'¿'}qué pasó con la invitación de <b>${esc(N)}</b>?<br><small>${esc(m)}</small></p><div class="drow"><button class="btn small" type="button" data-pend="abrir" data-id="${j.id}">${pag?'Abrir y entregar':'Respondió: abrir'}</button>${pag?'':`<button class="btn small ghost" type="button" data-pend="rec" data-id="${j.id}">No respondió: recordarle</button>`}<button class="btn small ghost" type="button" data-pend="fin" data-id="${j.id}">Ya no sigue</button></div></div>`}).join('')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pend]');if(!b)return;const all=await DB.all('trabajos'),j=all.find(x=>x.id===b.dataset.id);if(!j)return;const c=j.client=j.client||{};
-  if(b.dataset.pend==='abrir'){delete c.recordarEl;await DB.put('trabajos',j);await abrirJobId(j.id);pendientesHoy();return}
+  if(b.dataset.pend==='abrir'){delete c.recordarEl;await DB.put('trabajos',j);await abrirJobId(j.id);if(c.entregaLink&&!c.descargoEl&&!c.entregaBaja){abrirPaso('accExport');setTimeout(()=>{const q=document.querySelector('#accExport .decide[data-opc="entrega"]');if(q)q.scrollIntoView({behavior:'smooth',block:'center'})},500)}pendientesHoy();return}
   if(b.dataset.pend==='rec'){const tel=pPhone(c.tel);if(!tel)return toast('Ese cliente no tiene WhatsApp cargado.');window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msgRecordar(c,j.data||{},tplById(j.tpl))),'_blank');const d=new Date();d.setDate(d.getDate()+2);c.recordarEl=d.toISOString().slice(0,10);j.at=Date.now()}
+  if(b.dataset.pend==='descrec'){const tel=pPhone(c.tel);if(!tel)return toast('Ese cliente no tiene WhatsApp cargado.');window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msgDescarga(c,j.data||{})),'_blank');const k=descPend(j)==='ultimo'?'descRec2':'descRec1';c[k]=new Date().toISOString();(c.hist=c.hist||[]).push({t:c[k],e:'Le recordaste que descargue antes del '+fechaHora(c.entregaVence)});j.at=Date.now()}
   if(b.dataset.pend==='fin'){c.cerrado=true;toast('Listo, ya no te pregunto por este cliente.')}
   await DB.put('trabajos',j);pendientesHoy();listJobs()});
 const ESTADO_TXT={pedido:'pedido',senado:'demo enviada',pagado:'pagado',entregado:'entregado'};
 /* sin respuesta: pedido o demo enviada (estado 'senado', nombre viejo) sin novedades hace 2 días o más */
 function sinResp(j){const e=(j.client&&j.client.estado)||'pedido';return (e==='pedido'||e==='senado')&&Date.now()-(j.at||0)>2*864e5}
 /* 7/12 Sandra: nada genérico: los mensajes nombran los formatos que pidió y solo sus plazos */
+function fechaHora(v){const d=new Date(v);if(isNaN(d))return fechaTxt(String(v||'').slice(0,10));return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' a las '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+/* 7/12 Sandra: si el cliente no avisó que descargó, el panel se lo recuerda (al día siguiente y el último día) */
+function descPend(j){const c=j.client||{};if(!c.entregaLink||c.descargoEl||c.entregaBaja||c.cerrado)return null;const v=Date.parse(c.entregaVence||''),at=Date.parse(c.entregaAt||'')||((j.at||0));if(!v||Date.now()>v)return null;
+  if(v-Date.now()<=24*36e5&&!c.descRec2)return 'ultimo';if(Date.now()-at>=24*36e5&&!c.descRec1&&!c.descRec2)return 'dia1';return null}
+function msgDescarga(c,d){const pn=(c.nombre||'').trim().split(/\s+/)[0]||'',hola='¡Hola'+(pn?' '+pn[0].toUpperCase()+pn.slice(1):'')+'!';const A=(c.items||[]).filter(i=>!/^web/.test(i));const de=d&&d.nombre?' de '+d.nombre:'';
+  return hola+' ¿Pudiste descargar '+fmtTu(A)+' de la invitación'+de+'? 😊\nTe recuerdo con cariño que el link de descarga está disponible hasta el *'+fechaHora(c.entregaVence)+'*:\n'+c.entregaLink+'\nCuando tengas todo guardado en tu celu, te agradezco si me avisás con un "Ya descargué todo". ¡Gracias!\n\n'+(SET.marca||'')}
 function fmtTu(ids){const n=ids.map(id=>{const p=SET.products.find(x=>x.id===id);const s=p?p.n:id;return 'tu '+(/^[A-ZÁÉÍÓÚ][a-záéíóúñ]/.test(s)?s[0].toLowerCase()+s.slice(1):s)});return n.length>1?n.slice(0,-1).join(', ')+' y '+n[n.length-1]:(n[0]||'tu invitación')}
 function fmtLlega(items){const A=(items||[]).filter(i=>!/^web/.test(i)),W=(items||[]).filter(i=>/^web/.test(i));const o=[];
   if(A.length)o.push('Te llega, sin marca de agua, un link para descargar '+fmtTu(A)+' (con el botón *Descargar*'+(A.length>1?' en cada uno':'')+'): tenés '+FINAL_DIAS+' días para hacerlo.');
@@ -2254,7 +2262,7 @@ function buildMsg(k){const c=state.client,pn=(c.nombre||'').trim().split(/\s+/)[
     {const arch=(c.items||[]).filter(i=>!/^web/.test(i)).map(id=>{const p=SET.products.find(x=>x.id===id);return p?p.n:id});const hayArch=arch.length&&c.entregaLink;
      if(c.entregaLink||(!arch.length&&c.link)){const lista=arch.length===1?'tu '+arch[0][0].toLowerCase()+arch[0].slice(1):'tus archivos:\n'+arch.map(n=>'• '+n).join('\n');
       return '¡Llegamos al final'+nom+'! 🎉 Tu invitación para '+quien+' está lista, sin marca de agua.'
-      +(hayArch?'\n\nEn este link podés ver y descargar '+lista+'\n'+c.entregaLink+'\n\n📥 Para guardar'+(arch.length>1?'los':'lo')+' en tu celu, tocá *Descargar*'+(arch.length>1?' en cada archivo':'')+'. El link de descarga está disponible por '+FINAL_DIAS+' días, hasta el '+fechaTxt(String(c.entregaVence||'').slice(0,10))+'; después se borra solo.\n✅ Cuando tengas todo, te agradezco si me avisás con el 3.':'')
+      +(hayArch?'\n\nEn este link podés ver y descargar '+lista+'\n'+c.entregaLink+'\n\n⏳ Tenés *'+FINAL_DIAS+' días* para descargar'+(arch.length>1?'los':'lo')+': hasta el *'+fechaHora(c.entregaVence)+'*. Después, este link se borra solo.\n📥 Para guardar'+(arch.length>1?'los':'lo')+' en tu celu, tocá *Descargar*'+(arch.length>1?' en cada archivo':'')+'.\n✅ Cuando tengas todo guardado, te agradezco si me avisás con el 3 (Ya descargué todo).':'')
       +(c.link?'\n\n💌 Tu invitación web, para mandarle a tus invitados:\n'+c.link+(c.webVence?'\n(queda en línea hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':'')+(hayArch?'\nEste link es aparte del de descargas: no se borra a los '+FINAL_DIAS+' días.':''):'')
       +'\n\n¡Gracias por elegirnos! 💛'+opcTxt('entrega',hayArch?3:2)+firma}}
     return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+opcTxt('entrega')+firma}
@@ -2345,7 +2353,7 @@ ${dec}
 /* 7/12 Sandra: la ENTREGA FINAL es como la demo: un solo link con todo SIN marca y con DESCARGAR. Los archivos quedan 30 días; la web, hasta 3 meses después del evento (su propio link) */
 const FINAL_DIAS=3;function venceFinal(){return new Date(Date.now()+FINAL_DIAS*864e5).toISOString().slice(0,16)+'Z'}
 function finalPagina(F,vence){const c=state.client,quien=evTxt(),pn=(c.nombre||'').trim().split(/\s+/)[0]||'',pM=pn?pn[0].toUpperCase()+pn.slice(1):'';
-  const css=demoPagina([],false,'2099-01-01T00:00Z').match(/<style>[\s\S]*?<\/style>/)[0];const hasta=fechaTxt(vence.slice(0,10));
+  const css=demoPagina([],false,'2099-01-01T00:00Z').match(/<style>[\s\S]*?<\/style>/)[0];const hasta=fechaHora(vence);
   const tipo=f=>/\.pdf$/i.test(f.name)?'pdf':/^video\//.test(f.type)||/\.(mp4|webm)$/i.test(f.name)?(/video-/.test(f.name)?'videol':'video'):'img';
   const T={img:['Imagen','Para mandar por WhatsApp o subir a estados.'],video:['Imagen animada','Ideal para estados.'],videol:['Video con música','Subí el volumen para escucharlo.'],pdf:['PDF interactivo','Con botones para ver la ubicación, agendar y confirmar.']};
   const ord={img:1,pdf:2,video:3,videol:4};const L=F.slice().sort((a,b)=>ord[tipo(a)]-ord[tipo(b)]);
@@ -2459,7 +2467,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v119';
+const PANEL_V='panel-v120';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
