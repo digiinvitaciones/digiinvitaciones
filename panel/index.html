@@ -272,7 +272,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div class="photoPrev"><img id="photoThumb" alt="" hidden><input type="file" accept="image/*" id="f_foto" style="flex:1"></div>
           <div class="row" style="margin-top:10px"><button class="btn small ghost" id="clearFoto">Quitar foto</button></div>
         </div>
-        <div class="decide"><span class="paraVos">👤 PARA VOS</span><p>Así va a salir la invitación. ¿Está todo bien?</p><div id="resumen3" class="resumen3"></div><div class="drow"><button class="btn" type="button" data-dec="p3si">Sí, avisarle y armar la demo</button></div></div>
+        <div class="decide"><span class="paraVos">👤 PARA VOS</span><p>¿Se leyó bien el pedido del cliente?</p><p class="hint" style="margin:-4px 0 10px;font-weight:400;color:var(--muted)">El panel revisa solo que no falte nada ni haya errores. Los datos reales los confirma el cliente cuando ve la demo.</p><div id="resumen3" class="resumen3"></div><div class="drow"><button class="btn" type="button" data-dec="p3si">Armar la demo</button></div></div>
       </div>
     </details>
 
@@ -2133,7 +2133,8 @@ function resumen3(R){const box=$('resumen3');if(!box)return;const d=state.data||
   const dia=f&&!isNaN(f)?f.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';const T=totals();
   const rows=[['Festejado',v(d.nombre)],['Evento',esc((()=>{try{return state.web&&(webById(state.web)||{}).ev}catch(e){}})()||(curTpl()||{}).ev||'')],['Fecha',v(dia)],['Hora',v(d.hora?fmtHora(d.hora):'')],['Lugar',v(d.lugar)],['Dirección',v(d.direccion,'sin dirección')],d.lugar2?['Después',esc([d.lugar2,d.hora2?fmtHora(d.hora2):''].filter(Boolean).join(' · '))]:null,['Confirman al',v(d.wa,'sin WhatsApp')],['Formatos',T.sel.length?esc(T.sel.map(p=>p.n).join(', '))+' · '+money(T.now):'<span class="falta">no marcaste qué compra</span>'],['Cliente',v([c.nombre,c.tel].filter(Boolean).join(' · '))]].filter(Boolean);
   const P=(R||[]).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
-  box.innerHTML='<dl>'+rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl><div class="qc">'+(P.length?'<b>'+(P.some(x=>x.n===2)?'Hay que corregir:':'Revisá:')+'</b><ul>'+P.slice(0,6).map(x=>`<li><span>${x.n===2?'🔴':'🟡'} ${esc(x.txt)}</span>${ctrlCampo(x.txt)?`<button class="btn small ghost" type="button" data-ir="${ctrlCampo(x.txt)}">Corregir</button>`:''}</li>`).join('')+'</ul>':'<span class="ok">Control de calidad: todo en orden ✓</span>')+'</div>'}
+  const op=box.querySelector('details')&&box.querySelector('details').open;
+  box.innerHTML='<div class="qc">'+(P.length?'<b>'+(P.some(x=>x.n===2)?'Faltó o hay que corregir:':'Mirá esto (no frena):')+'</b><ul>'+P.slice(0,6).map(x=>`<li><span>${x.n===2?'🔴':'🟡'} ${esc(x.txt)}</span>${ctrlCampo(x.txt)?`<button class="btn small ghost" type="button" data-ir="${ctrlCampo(x.txt)}">Corregir</button>`:''}</li>`).join('')+'</ul>':'<span class="ok">Datos del formulario leídos ✓ No falta nada.</span>')+'</div><details class="more"'+(op?' open':'')+'><summary>Ver los datos que se cargaron</summary><dl style="margin-top:8px">'+rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl></details>'}
 function ctrlRender(){const box=$('ctrlBox');if(!box)return;if(state.blank&&!(state.client.nombre||state.client.tel)){box.innerHTML='';return}
   const R=ctrlCheck(/pagado|entregado/.test(state.client.estado||'')?'final':'muestra');const r=R.filter(x=>x.n===2).length,a=R.filter(x=>x.n===1).length;
   const head=r?`<b class="c2">● ${r} error${r>1?'es':''}</b>${a?` <b class="c1">● ${a} para revisar</b>`:''}`:a?`<b class="c1">● ${a} para revisar</b>`:'<b class="c0">● Todo en orden</b>';
@@ -2318,7 +2319,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v95';
+const PANEL_V='panel-v96';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
