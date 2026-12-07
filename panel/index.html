@@ -222,6 +222,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     <details class="acc" id="accData">
       <summary><span class="n">3</span><span class="stx">Completar la invitación<small id="st3" data-def="Nombre, fecha, lugar y detalles">Nombre, fecha, lugar y detalles</small></span></summary>
       <div class="accBody">
+        <div class="decide"><span class="paraVos">👤 PARA VOS</span><div id="resumen3" class="resumen3"></div><div class="drow"><button class="btn" type="button" data-dec="p3si">Armar la demo</button></div></div>
+        <details class="sub" id="datosForm" style="margin-top:14px"><summary>Revisar o corregir datos <span>abre el formulario</span></summary><div style="padding:0 14px 14px">
         <p class="hint">Si pegaste el pedido, ya está casi todo. Revisá y corregí acá: la vista previa cambia sola. Lo que dejes vacío no aparece.</p>
         <div class="fields two">
           <div><label>Arriba del título</label><input id="f_kicker"></div>
@@ -276,7 +278,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div class="photoPrev"><img id="photoThumb" alt="" hidden><input type="file" accept="image/*" id="f_foto" style="flex:1"></div>
           <div class="row" style="margin-top:10px"><button class="btn small ghost" id="clearFoto">Quitar foto</button></div>
         </div>
-        <div class="decide"><span class="paraVos">👤 PARA VOS</span><div id="resumen3" class="resumen3"></div><div class="drow"><button class="btn" type="button" data-dec="p3si">Armar la demo</button></div></div>
+        </div></details>
+
       </div>
     </details>
 
@@ -2501,7 +2504,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v128';
+const PANEL_V='panel-v129';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
