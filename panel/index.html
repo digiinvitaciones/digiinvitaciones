@@ -39,6 +39,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;max-
 .btn{appearance:none;border:1px solid rgba(255,235,200,.55);background:var(--goldfoil);color:#2a1d0c;font:600 14px/1 Montserrat,sans-serif;letter-spacing:.04em;padding:13px 16px;border-radius:18px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 14px rgba(214,174,90,.28);min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn:active{transform:translateY(1px)}
 .pendBox{margin:14px 0;padding:14px;border:1px solid rgba(214,174,90,.55);border-radius:18px;background:rgba(214,174,90,.08)}.pendBox h3{margin:0 0 8px;font:600 20px "Cormorant Garamond",Georgia,serif;color:var(--gold)}.pendIt{padding:10px 0;border-top:1px solid rgba(214,174,90,.2)}.pendIt p{margin:0 0 8px}.pendIt small{color:#bfb3d6}.pendIt .drow{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.resumen3 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px;font-size:14px}.resumen3 dt{color:var(--muted)}.resumen3 dd{margin:0;font-weight:600;overflow-wrap:anywhere}.resumen3 .falta{color:#ffb3c4}.resumen3 .qc{margin:8px 0 12px;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);font-size:13px}.resumen3 .qc li{margin:4px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.resumen3 .qc ul{margin:0;padding:0;list-style:none}.resumen3 .ok{color:#9fd8a6;font-weight:600}
+.paraVos{display:inline-block;margin:0 0 8px;padding:2px 10px;border-radius:999px;font:600 11px Montserrat,sans-serif;letter-spacing:.06em;color:#1d1206;background:var(--goldfoil)}.paraCli{margin-top:10px;padding:6px 10px;border-radius:10px 10px 0 0;font:600 12px Montserrat,sans-serif;color:#cdeccf;background:rgba(37,211,102,.16);border:1px solid rgba(37,211,102,.4);border-bottom:0}.paraCli+textarea{margin-top:0!important;border-top-left-radius:0;border-top-right-radius:0}
 .decide{margin-top:20px;padding:14px;border:1px solid rgba(214,174,90,.5);border-radius:16px;background:rgba(214,174,90,.07)}.decide p{margin:0 0 10px;font-weight:600;color:var(--gold)}.decide .drow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 details.sueltos{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:0 14px}details.sueltos>summary{cursor:pointer;padding:14px 0;color:var(--gold);font-weight:600;list-style-position:inside}details.sueltos>summary small{color:var(--muted);font-weight:400}details.sueltos[open]{padding-bottom:14px}
 .btn.ghost{background:transparent;color:var(--gold);border-color:var(--line);box-shadow:none}
@@ -196,21 +198,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div id="items" class="items"></div>
         <p class="hint" id="itemsNote" style="margin-top:8px"></p>
         <div id="total" class="quote"></div>
-        <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
+        <div class="groupTitle">💬 Mensaje para el cliente <small style="font-weight:400;opacity:.75">(esto le llega a él por WhatsApp)</small></div>
         <div class="chips msgTabs"><button class="chip" data-msg="presupuesto">Presupuesto</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
-        <div class="msgSpot"><div id="msgWrap"><textarea id="msgBox" style="min-height:170px;margin-top:10px"></textarea>
+        <div class="msgSpot"><div id="msgWrap"><div class="paraCli">💬 Mensaje para el cliente · esto le llega por WhatsApp</div><textarea id="msgBox" style="min-height:170px;margin-top:10px"></textarea>
         <div class="row" style="margin-top:10px"><a class="btn" id="msgOpen" target="_blank" rel="noopener" href="#">Enviar por WhatsApp al cliente</a><button class="btn ghost" id="msgCopy">Copiar mensaje</button></div></div></div>
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando el cliente te manda los datos, tocá "Pedido".</p>
         <div class="chips estados"><button class="chip" data-estado="pedido">Pedido</button></div>
         <div class="row" style="margin-top:14px"><button class="btn ghost" id="saveJob2">Guardar cliente</button></div>
-        <div class="decide"><p>¿El cliente te mandó los datos y quiere la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p1si">Sí, seguir con el diseño</button><button class="btn ghost" type="button" data-dec="p1no">Todavía no: recordarle</button></div></div>
+        <div class="decide"><span class="paraVos">👤 PARA VOS</span><p>¿El cliente te mandó los datos y quiere la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p1si">Sí, seguir con el diseño</button><button class="btn ghost" type="button" data-dec="p1no">Todavía no: recordarle</button></div></div>
       </div>
     </details>
 
     <details class="acc" id="accDesign">
       <summary><span class="n">2</span><span class="stx">Elegir el diseño<small id="dsgState">Si pegaste el pedido del cliente, ya queda elegido solo</small></span></summary>
-      <div class="accBody" id="designBody"></div><div class="accBody" style="padding-top:0"><div class="decide"><p>¿Es el diseño que eligió el cliente?</p><div class="drow"><button class="btn" type="button" data-dec="p2si">Sí, completar la invitación</button></div></div></div>
+      <div class="accBody" id="designBody"></div><div class="accBody" style="padding-top:0"><div class="decide"><span class="paraVos">👤 PARA VOS</span><p>¿Es el diseño que eligió el cliente?</p><div class="drow"><button class="btn" type="button" data-dec="p2si">Sí, completar la invitación</button></div></div></div>
     </details>
 
     <details class="acc" id="accData">
@@ -270,7 +272,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div class="photoPrev"><img id="photoThumb" alt="" hidden><input type="file" accept="image/*" id="f_foto" style="flex:1"></div>
           <div class="row" style="margin-top:10px"><button class="btn small ghost" id="clearFoto">Quitar foto</button></div>
         </div>
-        <div class="decide"><p>¿Revisaste nombre, fecha, hora y lugar en la vista previa?</p><div class="drow"><button class="btn" type="button" data-dec="p3si">Sí, avisarle y armar la demo</button></div></div>
+        <div class="decide"><span class="paraVos">👤 PARA VOS</span><p>Así va a salir la invitación. ¿Está todo bien?</p><div id="resumen3" class="resumen3"></div><div class="drow"><button class="btn" type="button" data-dec="p3si">Sí, avisarle y armar la demo</button></div></div>
       </div>
     </details>
 
@@ -292,20 +294,20 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <p class="hint">Cuando le mandás la demo, tocá "Demo enviada".</p>
         <div class="chips estados"><button class="chip" data-estado="senado">Demo enviada</button></div>
         </details>
-        <div class="decide"><p>¿Qué te contestó el cliente sobre la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p4si">Le gustó: armar la final y cobrar</button><button class="btn ghost" type="button" data-dec="p4no">Pide cambios</button><button class="btn ghost" type="button" data-dec="p4dis">Quiere otro diseño</button><button class="btn ghost" type="button" data-dec="p4pen">Lo está pensando</button><button class="btn ghost" type="button" data-dec="p4nc">No contesta</button><button class="btn ghost" type="button" data-dec="rec" id="recDemo" hidden>No contesta: recordarle</button></div></div>
+        <div class="decide"><span class="paraVos">👤 PARA VOS</span><p>¿Qué te contestó el cliente sobre la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p4si">Le gustó: armar la final y cobrar</button><button class="btn ghost" type="button" data-dec="p4no">Pide cambios</button><button class="btn ghost" type="button" data-dec="p4dis">Quiere otro diseño</button><button class="btn ghost" type="button" data-dec="p4pen">Lo está pensando</button><button class="btn ghost" type="button" data-dec="p4nc">No contesta</button><button class="btn ghost" type="button" data-dec="rec" id="recDemo" hidden>No contesta: recordarle</button></div></div>
       </div>
     </details>
 
     <details class="acc" id="accPay">
       <summary><span class="n">5</span><span class="stx">Cobrar<small id="st5" data-def="Cuando la invitación final está lista: pago completo">Cuando la invitación final está lista: pago completo</small></span></summary>
       <div class="accBody">
-        <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
+        <div class="groupTitle">💬 Mensaje para el cliente <small style="font-weight:400;opacity:.75">(esto le llega a él por WhatsApp)</small></div>
         <div class="chips msgTabs"><button class="chip" data-msg="pago">Final lista: datos de pago</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
         <div class="msgSpot"></div>
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando te llega el comprobante del pago completo, tocá "Pagado".</p>
         <div class="chips estados"><button class="chip" data-estado="pagado">Pagado</button></div>
-        <div class="decide"><p>¿Te llegó el comprobante del pago completo?</p><div class="drow"><button class="btn" type="button" data-dec="p5si">Sí, ya pagó: entregar</button><button class="btn ghost" type="button" data-dec="p5no">Todavía no: recordarle</button></div></div>
+        <div class="decide"><span class="paraVos">👤 PARA VOS</span><p>¿Te llegó el comprobante del pago completo?</p><div class="drow"><button class="btn" type="button" data-dec="p5si">Sí, ya pagó: entregar</button><button class="btn ghost" type="button" data-dec="p5no">Todavía no: recordarle</button></div></div>
       </div>
     </details>
 
@@ -334,14 +336,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <details class="sueltos" hidden><summary>Mensaje de entrega y estado <small>(el botón de arriba ya lo hace solo)</small></summary>
         <div class="fields"><div><label>Link de la página web <small>(se completa solo al publicarla)</small></label><input id="c_link" placeholder="https://…"></div>
           <div><label>Otros links entregados <small>(Drive, video, PDF… uno por renglón)</small></label><textarea id="c_links" style="min-height:64px" placeholder="https://…"></textarea></div></div>
-        <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
+        <div class="groupTitle">💬 Mensaje para el cliente <small style="font-weight:400;opacity:.75">(esto le llega a él por WhatsApp)</small></div>
         <div class="chips msgTabs"><button class="chip" data-msg="entrega">Entrega</button></div>
         <div class="msgSpot"></div>
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando le mandaste todo, tocá "Entregado".</p>
         <div class="chips estados"><button class="chip" data-estado="entregado">Entregado</button></div>
         </details>
-        <div class="decide"><p>¿Ya le llegó todo al cliente?</p><div class="drow"><button class="btn" type="button" data-dec="p6si">Sí, pedido terminado</button></div></div>
+        <div class="decide"><span class="paraVos">👤 PARA VOS</span><p>¿Ya le llegó todo al cliente?</p><div class="drow"><button class="btn" type="button" data-dec="p6si">Sí, pedido terminado</button></div></div>
         <div class="row" style="margin-top:14px"><button class="btn ghost" id="saveJob">Guardar cliente</button></div>
       </div>
     </details>
@@ -1774,7 +1776,7 @@ function pendMotivo(j){const c=j.client||{},e=c.estado||'pedido',hoy=new Date().
 async function pendientesHoy(){const box=$('pendHoy');if(!box)return;let all=[];try{all=await DB.all('trabajos')}catch(e){}
   const L=all.map(j=>({j,m:pendMotivo(j)})).filter(x=>x.m).sort((a,b)=>(a.j.at||0)-(b.j.at||0)).slice(0,5);if(!L.length){box.hidden=true;return}
   const yo=((SET.titular||'').trim().split(/\s+/)[0])||'';box.hidden=false;
-  box.innerHTML='<h3>Pendientes de hoy</h3>'+L.map(({j,m})=>{const c=j.client||{},n=(c.nombre||j.data.nombre||'tu cliente').split(' ')[0],N=n[0].toUpperCase()+n.slice(1),pag=c.estado==='pagado';
+  box.innerHTML='<span class="paraVos">👤 PARA VOS</span><h3>Pendientes de hoy</h3>'+L.map(({j,m})=>{const c=j.client||{},n=(c.nombre||j.data.nombre||'tu cliente').split(' ')[0],N=n[0].toUpperCase()+n.slice(1),pag=c.estado==='pagado';
     return `<div class="pendIt"><p>${yo?esc(yo)+', ¿':'¿'}qué pasó con la invitación de <b>${esc(N)}</b>?<br><small>${esc(m)}</small></p><div class="drow"><button class="btn small" type="button" data-pend="abrir" data-id="${j.id}">${pag?'Abrir y entregar':'Respondió: abrir'}</button>${pag?'':`<button class="btn small ghost" type="button" data-pend="rec" data-id="${j.id}">No respondió: recordarle</button>`}<button class="btn small ghost" type="button" data-pend="fin" data-id="${j.id}">Ya no sigue</button></div></div>`}).join('')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pend]');if(!b)return;const all=await DB.all('trabajos'),j=all.find(x=>x.id===b.dataset.id);if(!j)return;const c=j.client=j.client||{};
   if(b.dataset.pend==='abrir'){delete c.recordarEl;await DB.put('trabajos',j);await abrirJobId(j.id);pendientesHoy();return}
@@ -2126,15 +2128,23 @@ function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl
   try{disenoImagen().forEach(x=>add(x.n,x.txt))}catch(e){console.warn(e)}
   (window.__webR||[]).forEach(x=>add(x.n,x.txt,x.fix,x.fixTxt));
   return R}
+/* 7/12 Sandra: en el paso 3, resumen de cómo sale la invitación + el control de calidad en simple, para solo confirmar */
+function resumen3(R){const box=$('resumen3');if(!box)return;const d=state.data||{},c=state.client||{},f=parseDate(d.fecha);const v=(x,falta)=>x?esc(x):`<span class="falta">${falta||'falta'}</span>`;
+  const dia=f&&!isNaN(f)?f.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';const T=totals();
+  const rows=[['Festejado',v(d.nombre)],['Evento',esc((()=>{try{return state.web&&(webById(state.web)||{}).ev}catch(e){}})()||(curTpl()||{}).ev||'')],['Fecha',v(dia)],['Hora',v(d.hora?fmtHora(d.hora):'')],['Lugar',v(d.lugar)],['Dirección',v(d.direccion,'sin dirección')],d.lugar2?['Después',esc([d.lugar2,d.hora2?fmtHora(d.hora2):''].filter(Boolean).join(' · '))]:null,['Confirman al',v(d.wa,'sin WhatsApp')],['Formatos',T.sel.length?esc(T.sel.map(p=>p.n).join(', '))+' · '+money(T.now):'<span class="falta">no marcaste qué compra</span>'],['Cliente',v([c.nombre,c.tel].filter(Boolean).join(' · '))]].filter(Boolean);
+  const P=(R||[]).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+  box.innerHTML='<dl>'+rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl><div class="qc">'+(P.length?'<b>'+(P.some(x=>x.n===2)?'Hay que corregir:':'Revisá:')+'</b><ul>'+P.slice(0,6).map(x=>`<li><span>${x.n===2?'🔴':'🟡'} ${esc(x.txt)}</span>${ctrlCampo(x.txt)?`<button class="btn small ghost" type="button" data-ir="${ctrlCampo(x.txt)}">Corregir</button>`:''}</li>`).join('')+'</ul>':'<span class="ok">Control de calidad: todo en orden ✓</span>')+'</div>'}
 function ctrlRender(){const box=$('ctrlBox');if(!box)return;if(state.blank&&!(state.client.nombre||state.client.tel)){box.innerHTML='';return}
   const R=ctrlCheck(/pagado|entregado/.test(state.client.estado||'')?'final':'muestra');const r=R.filter(x=>x.n===2).length,a=R.filter(x=>x.n===1).length;
   const head=r?`<b class="c2">● ${r} error${r>1?'es':''}</b>${a?` <b class="c1">● ${a} para revisar</b>`:''}`:a?`<b class="c1">● ${a} para revisar</b>`:'<b class="c0">● Todo en orden</b>';
   const op=box.querySelector('details')?box.querySelector('details').open:!!r;
-  box.innerHTML=`<details${op?' open':''}><summary>Control de calidad: ${head}</summary><ul>${R.sort((x,y)=>y.n-x.n).map((x,i)=>`<li class="c${x.n}"><span>${esc(x.txt)}</span>${x.fix?`<button class="btn small ghost" data-fix="${i}" type="button">${esc(x.fixTxt)}</button>`:x.n&&ctrlCampo(x.txt)?`<button class="btn small ghost" data-ir="${ctrlCampo(x.txt)}" type="button">Corregir</button>`:''}</li>`).join('')}</ul></details>`;box._R=R}
+  box.innerHTML=`<details${op?' open':''}><summary><span class="paraVos" style="margin:0 6px 0 0">👤 PARA VOS</span>Control de calidad: ${head}</summary><ul>${R.sort((x,y)=>y.n-x.n).map((x,i)=>`<li class="c${x.n}"><span>${esc(x.txt)}</span>${x.fix?`<button class="btn small ghost" data-fix="${i}" type="button">${esc(x.fixTxt)}</button>`:x.n&&ctrlCampo(x.txt)?`<button class="btn small ghost" data-ir="${ctrlCampo(x.txt)}" type="button">Corregir</button>`:''}</li>`).join('')}</ul></details>`;box._R=R}
 /* "Corregir": lleva al casillero del aviso (Sandra 6/12: el panel es el último filtro y se arregla ahí) */
 const CTRL_CAMPO=[[/nombre del cliente/i,'c_nombre'],[/WhatsApp del cliente/i,'c_tel'],[/formatos|total de|qué compra/i,'items'],[/"Pagado"/,'accPay'],[/Confirmar antes/i,'f_limite'],[/link de ubicación de la fiesta/i,'f_mapa2'],[/link de ubicación/i,'f_mapa'],[/álbum/i,'f_fotos'],[/WhatsApp (para confirmar|de confirmación)/i,'f_wa'],[/hora de la fiesta|La fiesta \(/i,'f_hora2'],[/encimad|borde|nombre (es largo|se corta)/i,'f_nombre'],[/número grande/i,'f_numero'],[/título/i,'f_titulo'],[/foto/i,'photoBox'],[/dato de ejemplo/i,'f_lugar'],[/sin completar/i,'f_nombre'],[/fecha/i,'f_fecha'],[/hora/i,'f_hora'],[/dirección/i,'f_direccion'],[/lugar|chiquito/i,'f_lugar'],[/nombre/i,'f_nombre'],[/costar leer/i,'accDesign']];
 function ctrlCampo(txt){const m=CTRL_CAMPO.find(([r])=>r.test(txt));return m?m[1]:null}
 function irCampo(id){const e=$(id);if(!e)return;for(let x=e;x;x=x.parentElement)if(x.tagName==='DETAILS')x.open=true;setTimeout(()=>{e.scrollIntoView({behavior:'smooth',block:'center'});if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))setTimeout(()=>e.focus({preventScroll:true}),450);e.classList.add('ctrlHi');setTimeout(()=>e.classList.remove('ctrlHi'),2200)},120)}
+{const _cr=ctrlRender;ctrlRender=function(){_cr();try{if($('accData').open)resumen3(($('ctrlBox')||{})._R)}catch(e){}}}
+$('accData').addEventListener('toggle',()=>{if($('accData').open)ctrlSoon()});
 let ctrlT=0;function ctrlSoon(){clearTimeout(ctrlT);ctrlT=setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,0)))(ctrlRender,{timeout:1200})},700)}
 document.addEventListener('input',ctrlSoon);document.addEventListener('change',ctrlSoon);document.addEventListener('click',e=>{const ir=e.target.closest('[data-ir]');if(ir){irCampo(ir.dataset.ir);return}const b=e.target.closest('[data-fix]');if(b){const x=($('ctrlBox')._R||[])[+b.dataset.fix];if(x&&x.fix){x.fix();fillForm();redraw();updateWebUI&&updateWebUI();toast('Arreglado.')}}ctrlSoon()});
 {const _rd=redraw;redraw=function(){_rd();ctrlSoon()}}
@@ -2308,7 +2318,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v93';
+const PANEL_V='panel-v95';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
