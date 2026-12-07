@@ -149,6 +149,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
 .sub[open]>summary{border-bottom:1px solid rgba(214,174,90,.14)}
 .webItem,.item{background:rgba(12,9,22,.45);border-color:rgba(214,174,90,.25)}
 .pubBox{margin-top:14px;padding-top:14px;border-top:1px solid rgba(214,174,90,.16)}
+#msgWrap .msgBtns{flex-direction:column;gap:10px}#msgWrap .msgBtns .btn{flex:none;width:100%;min-height:52px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.25;padding:12px 16px}
 </style>
 </head>
 <body>
@@ -201,7 +202,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="groupTitle">💬 Mensaje para el cliente <small style="font-weight:400;opacity:.75">(esto le llega a él por WhatsApp)</small></div>
         <div class="chips msgTabs"><button class="chip" data-msg="presupuesto">Presupuesto</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
         <div class="msgSpot"><div id="msgWrap"><div class="paraCli">💬 Mensaje para el cliente · esto le llega por WhatsApp</div><textarea id="msgBox" style="min-height:170px;margin-top:10px"></textarea>
-        <div class="row" style="margin-top:10px"><a class="btn" id="msgOpen" target="_blank" rel="noopener" href="#">Enviar por WhatsApp al cliente</a><a class="btn ghost" id="aliasSolo" target="_blank" rel="noopener" href="#" hidden>2.º mensaje: solo el alias</a><button class="btn ghost" id="msgCopy">Copiar mensaje</button></div></div></div>
+        <div class="row msgBtns" style="margin-top:10px"><a class="btn" id="msgOpen" target="_blank" rel="noopener" href="#">Enviar por WhatsApp al cliente</a><a class="btn ghost" id="aliasSolo" target="_blank" rel="noopener" href="#" hidden>2.º mensaje: solo el alias</a><button class="btn ghost" id="msgCopy" hidden>Copiar mensaje</button></div></div></div>
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando el cliente te manda los datos, tocá "Pedido".</p>
         <div class="chips estados"><button class="chip" data-estado="pedido">Pedido</button></div>
@@ -2258,7 +2259,7 @@ function buildMsg(k){const c=state.client,pn=(c.nombre||'').trim().split(/\s+/)[
       +'\n\n¡Gracias por elegirnos! 💛'+opcTxt('entrega',hayArch?3:2)+firma}}
     return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+opcTxt('entrega')+firma}
   return ''}
-function renderMsg(){$('msgBox').value=buildMsg(msgKind);const nolisto=$('msgBox').value.startsWith('⚠️');$('msgOpen').classList.toggle('off',nolisto);$('msgOpen').style.pointerEvents=nolisto?'none':'';{const al=$('aliasSolo'),tl=pPhone(state.client.tel);const seg=(SET.cobro||'').trim();al.hidden=!(msgKind==='pago'&&seg);al.href='https://wa.me/'+(tl||'')+'?text='+encodeURIComponent(seg);al.textContent='2.º mensaje: el alias '+seg+' (sale solo, no escribís nada)'}document.querySelectorAll('.msgTabs .chip').forEach(b=>b.classList.toggle('sel',b.dataset.msg===msgKind&&b.parentNode.nextElementSibling.contains($('msgWrap'))));const tel=pPhone(state.client.tel);const a=$('msgOpen');const nm=(state.client.nombre||'').split(' ')[0];if(tel){a.href='https://wa.me/'+tel+'?text='+encodeURIComponent($('msgBox').value);a.style.opacity='';a.removeAttribute('aria-disabled');a.textContent='Enviar por WhatsApp a '+(nm||'el cliente')}else{a.href='https://wa.me/?text='+encodeURIComponent($('msgBox').value);a.style.opacity='.7';a.textContent='Enviar por WhatsApp (falta el número del cliente en el paso 1)'}}
+function renderMsg(){$('msgBox').value=buildMsg(msgKind);const nolisto=$('msgBox').value.startsWith('⚠️');$('msgOpen').classList.toggle('off',nolisto);$('msgOpen').style.pointerEvents=nolisto?'none':'';{const al=$('aliasSolo'),tl=pPhone(state.client.tel);const seg=(SET.cobro||'').trim();al.hidden=!(msgKind==='pago'&&seg);al.href='https://wa.me/'+(tl||'')+'?text='+encodeURIComponent(seg);al.textContent='Enviar el alias aparte'}document.querySelectorAll('.msgTabs .chip').forEach(b=>b.classList.toggle('sel',b.dataset.msg===msgKind&&b.parentNode.nextElementSibling.contains($('msgWrap'))));const tel=pPhone(state.client.tel);const a=$('msgOpen');const nm=(state.client.nombre||'').split(' ')[0];if(tel){a.href='https://wa.me/'+tel+'?text='+encodeURIComponent($('msgBox').value);a.style.opacity='';a.removeAttribute('aria-disabled');a.textContent='Enviar por WhatsApp a '+(nm||'el cliente')}else{a.href='https://wa.me/?text='+encodeURIComponent($('msgBox').value);a.style.opacity='.7';a.textContent='Enviar por WhatsApp (falta el número del cliente en el paso 1)'}}
 /* cada paso tiene sus mensajes: el cuadro del mensaje se mueve al paso donde estás */
 function showMsg(k,tabs){if(!tabs){const op=document.querySelector('details.acc[open] .msgTabs [data-msg="'+k+'"]');tabs=op?op.parentNode:document.querySelector('.msgTabs [data-msg="'+k+'"]').parentNode}tabs.nextElementSibling.appendChild($('msgWrap'));msgKind=k;renderMsg()}
 document.querySelectorAll('.msgTabs').forEach(tb=>tb.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;showMsg(b.dataset.msg,tb)}));
@@ -2458,7 +2459,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v117';
+const PANEL_V='panel-v118';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
