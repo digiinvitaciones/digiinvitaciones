@@ -282,14 +282,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <p class="hint" id="muestraWebRes" style="margin-top:10px"></p>
         <div class="groupTitle">Cambios de la muestra</div>
         <div class="camb"><span id="cambTxt"></span><button class="btn small ghost" id="cambMas" type="button">+1 cambio</button><button class="btn small ghost" id="cambMenos" type="button">−1</button></div>
-        <details class="sueltos"><summary>Mensaje, recordatorio y estado <small>(el botón de arriba ya manda el mensaje)</small></summary>
+        <details class="sueltos" hidden><summary>Mensaje, recordatorio y estado <small>(el botón de arriba ya manda el mensaje)</small></summary>
         <div class="chips msgTabs"><button class="chip" data-msg="muestra">Demo gratis</button><button class="chip" data-msg="recordar">Recordatorio</button></div>
         <div class="msgSpot"></div>
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando le mandás la demo, tocá "Demo enviada".</p>
         <div class="chips estados"><button class="chip" data-estado="senado">Demo enviada</button></div>
         </details>
-        <div class="decide"><p>¿Qué te contestó el cliente sobre la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p4si">Le gustó: armar la final y cobrar</button><button class="btn ghost" type="button" data-dec="p4no">Pide cambios</button></div></div>
+        <div class="decide"><p>¿Qué te contestó el cliente sobre la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p4si">Le gustó: armar la final y cobrar</button><button class="btn ghost" type="button" data-dec="p4no">Pide cambios</button><button class="btn ghost" type="button" data-dec="rec" id="recDemo" hidden>No contesta: recordarle</button></div></div>
       </div>
     </details>
 
@@ -328,7 +328,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <p class="hint" id="exBotHint" style="margin-top:14px">El PDF y la página web traen los botones <b>Google Maps</b>, <b>Waze</b>, <b>Agendar en mi calendario</b> y <b>Confirmar por WhatsApp</b>.</p>
         </details>
         <p class="hint" id="pubWebRes" style="margin-top:10px"></p>
-        <details class="sueltos"><summary>Mensaje de entrega y estado <small>(el botón de arriba ya lo hace solo)</small></summary>
+        <details class="sueltos" hidden><summary>Mensaje de entrega y estado <small>(el botón de arriba ya lo hace solo)</small></summary>
         <div class="fields"><div><label>Link de la página web <small>(se completa solo al publicarla)</small></label><input id="c_link" placeholder="https://…"></div>
           <div><label>Otros links entregados <small>(Drive, video, PDF… uno por renglón)</small></label><textarea id="c_links" style="min-height:64px" placeholder="https://…"></textarea></div></div>
         <div class="groupTitle">Mensaje de WhatsApp de este paso</div>
@@ -847,20 +847,22 @@ function stepUI(){try{sueltosUI();const c=state.client||{},d=state.data||{},e=c.
     STEP_OK[i]=ok;sm.classList.toggle('done',ok);n.textContent=ok?'✓':String(i);
     if(i===2){const x=$('dsgState');if(v==='no'){x.className='bad';x.textContent='Falta elegir el diseño'}continue}
     const st=$('st'+i);st.className=ok?'ok':v?'bad':'';st.textContent=ok?'✓ '+v:v||st.dataset.def}}catch(err){}}
-var STEP_OK={};
+var STEP_OK={};{const _s=stepUI;stepUI=function(){_s();try{recUI()}catch(e){}}}
 /* 7/12 Sandra: al final de cada paso, una pregunta con la respuesta del cliente; el botón marca el estado y lleva al paso que sigue */
+/* 7/12 Sandra: sin recuadros de mensajes; "recordarle" abre directo el chat del cliente con el recordatorio. En el paso 4 aparece si pasaron 2 días sin respuesta */
+function recordarCliente(){const tel=pPhone(state.client.tel);if(!tel){toast('Falta el WhatsApp del cliente (paso 1).');abrirPaso('accClient');return}window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(buildMsg('recordar')),'_blank')}
+function recUI(){const c=state.client||{},b=$('recDemo');if(!b)return;const d=c.muestraEl?(Date.now()-Date.parse(c.muestraEl+'T12:00:00'))/864e5:0;b.hidden=!(d>=2&&!/pagado|entregado/.test(c.estado||''))}
 function abrirPaso(id,btn){['accClient','accDesign','accData','accSample','accPay','accExport'].forEach(x=>{$(x).open=x===id});setTimeout(()=>{const el=btn&&$(btn)&&$(btn).offsetParent?$(btn):$(id);el.scrollIntoView({behavior:'smooth',block:btn?'center':'start'})},250)}
 function marcar(e){const c=state.client,hoy=new Date().toISOString().slice(0,10);c.estado=e;const k={senado:'senadoEl',pagado:'pagadoEl',entregado:'entregadoEl'}[e];if(k&&!c[k])c[k]=hoy;setEstadoUI();saveJob(true)}
 function faltaPaso(i){stepUI();if(STEP_OK[i])return false;const st=$('st'+i)||$('dsgState');toast((st&&/Falta/.test(st.textContent)?st.textContent:'Todavía falta completar este paso')+'.',4500);abrirPaso(['accClient','accDesign','accData'][i-1]||'accClient');return true}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(!b)return;const c=state.client;switch(b.dataset.dec){
   case 'p1si':if(faltaPaso(1))return;if(!c.estado)marcar('pedido');abrirPaso('accDesign');break;
-  case 'p1no':showMsg('recordar');abrirPaso('accClient','msgOpen');toast('Te dejé el recordatorio listo: tocá "Enviar por WhatsApp".');break;
+  case 'p1no':case 'p5no':case 'rec':recordarCliente();break;
   case 'p2si':if(state.blank){toast('Primero elegí un diseño.');return}abrirPaso('accData');break;
   case 'p3si':if(faltaPaso(3))return;abrirPaso('accSample','exDemo');break;
   case 'p4si':if(!c.muestraEl&&!/senado|pagado|entregado/.test(c.estado||'')){toast('Primero mandale la demo.');return}showMsg('pago');abrirPaso('accPay','msgOpen');toast('Tocá "Enviar por WhatsApp": le llegan el total y los datos de pago.',5000);break;
   case 'p4no':state.client.cambios=(+c.cambios||0)+1;cambUI();saveJob(true);abrirPaso('accData');toast('Corregí lo que pidió y después volvé a tocar "Mandar la demo".',5000);break;
   case 'p5si':marcar('pagado');abrirPaso('accExport','exTodo');toast('¡Pagado! Ahora tocá "Entregar todo de una vez".',5000);break;
-  case 'p5no':showMsg('recordar');abrirPaso('accPay','msgOpen');toast('Te dejé el recordatorio listo: tocá "Enviar por WhatsApp".');break;
   case 'p6si':marcar('entregado');goNext();break}});
 /* 6/12 Sandra: el panel pasa solo al próximo paso que falta, con su botón listo */
 function goNext(){setTimeout(()=>{stepUI();const ids=['accClient','accDesign','accData','accSample','accPay','accExport'];let i=1;while(i<=6&&STEP_OK[i])i++;
@@ -2259,7 +2261,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v86';
+const PANEL_V='panel-v87';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
