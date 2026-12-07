@@ -876,7 +876,7 @@ const OPC={
   pedido:{q:'¿Qué te contestó el cliente?',o:[['p1si','Sí, armame la demo','sigue con el diseño'],['cerr','Ahora no, gracias','queda como "No siguió"']],x:[['p1no','No contesta: recordarle']]},
   demo:{q:'¿Qué te contestó el cliente sobre la demo?',o:[['p4si','Me gusta, quiero mi invitación final','le mandás el total y los datos de pago'],['p4no','Quiero hacer un cambio','anotás o pegás el cambio'],['p4pen','Lo voy a pensar','te lo recuerdo en 2 días'],['p4otra','Mandame la demo de nuevo','link nuevo por 2 horas'],['cerr','Ya no, gracias','queda como "No siguió"']],x:[['p4dis','Quiere otro diseño'],['p4nc','No contesta'],['rec','No contesta: recordarle']]},
   pago:{q:'¿Qué te contestó el cliente?',o:[['p5si','Ya pagué, te mando el comprobante','cuando ves el comprobante: entregar'],['p5dud','Tengo una duda con el pago','le contestás por WhatsApp']],x:[['p5no','No pagó todavía: recordarle']]},
-  entrega:{q:'¿Qué te dijo de la invitación?',o:[['p6si','¡Me encantó!','pedido terminado'],['p6aj','Necesito un ajuste','corregís y le mandás de nuevo']],x:[]}};
+  entrega:{q:'¿Qué te dijo de la invitación?',o:[['p6si','¡Me encantó!','le mandás el saludo de despedida y termina el pedido'],['p6aj','Necesito un ajuste','corregís y le mandás de nuevo']],x:[]}};
 function opcLista(k,n){return OPC[k].o.slice(0,n||99).map((o,i)=>(i+1)+'️⃣ '+o[1]).join('\n')}
 function opcTxt(k,n){return '\n\nRespondeme con el número:\n'+opcLista(k,n)}
 function opcRender(){document.querySelectorAll('.decide[data-opc]').forEach(el=>{const O=OPC[el.dataset.opc];
@@ -899,7 +899,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(
   case 'p4dis':state.client.cambios=(+c.cambios||0)+1;cambUI();saveJob(true);abrirPaso('accDesign');toast('Elegí el otro diseño; los datos quedan cargados. Después volvé a mandar la demo.',5000);break;
   case 'p4pen':case 'p4nc':{const d=new Date();d.setDate(d.getDate()+2);c.recordarEl=d.toISOString().slice(0,10);saveJob(true);toast('Listo: en 2 días, cuando abras el panel, te pregunto por '+((c.nombre||'').split(' ')[0]||'este cliente')+'.',5000);break}
   case 'p5si':marcar('pagado');abrirPaso('accExport','exTodo');toast('¡Pagado! Ahora tocá "Entregar todo de una vez".',5000);break;
-  case 'p6si':marcar('entregado');goNext();break}});
+  case 'p6si':{marcar('entregado');const tel=pPhone(c.tel);window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(buildMsg('despedida')),'_blank');goNext();break}}});
 /* 6/12 Sandra: el panel pasa solo al próximo paso que falta, con su botón listo */
 function goNext(){setTimeout(()=>{stepUI();const ids=['accClient','accDesign','accData','accSample','accPay','accExport'];let i=1;while(i<=6&&STEP_OK[i])i++;
   ids.forEach(id=>{$(id).open=false});if(i>6){toast('¡Pedido terminado! 🎉 Queda guardado en Mis clientes.',5000);return}
@@ -2206,6 +2206,7 @@ function buildMsg(k){const c=state.client,pn=(c.nombre||'').trim().split(/\s+/)[
     +'\n\nPrimero te mando una *demo gratis* para que veas cómo queda. Pagás recién cuando la invitación final está lista.'+(desc?' El descuento es por tiempo limitado.':'')+'\n¿Te la armo? 😊'+opcTxt('pedido')+firma}
   if(k==='muestra')return hola+' ¡Ya está lista tu demo gratis! ✨'+(c.muestraLink?'\n'+((c.items||[]).length>1?'Ahí podés ver todos los formatos':'Mirala acá')+': '+c.muestraLink+'\n⏳ La demo está disponible por '+DEMO_HS+' horas.\nSi al abrirla te aparece un error (404), esperá unos minutos y volvé a tocar el link: se está publicando.':'')+'\nProbala y revisá nombres, fecha, hora y dirección. Si hay algo para corregir, avisame.\nCuando la veas, tocá un botón de la demo o respondeme con el número:\n'+opcLista('demo',3)+firma;
   if(k==='recordar')return msgRecordar(c,state.data,curTpl());
+  if(k==='despedida')return '¡Qué alegría que te encantó'+nom+'! 💛 Gracias por elegirnos.\nQue disfruten muchísimo '+quien+' 🎉\n\nSi te gustó, ¿nos recomendás? Podés pasarle nuestro catálogo a quien quieras:\nhttps://digiinvitaciones.github.io/digiinvitaciones/'+firma;
   if(k==='pago')return '¡Tu invitación final ya está lista'+nom+'! 🎉\n\nTotal: *'+money(t.now)+'*'+datos+'\n\nEnviame el comprobante por este chat y te la entrego al instante, sin marca de agua.'+opcTxt('pago')+firma;
   if(k==='entrega'){const has=id=>c.items.includes(id);const parts=[];if(has('tarjeta')||!c.items.length)parts.push('• La imagen, para mandar por WhatsApp o subir a estados.');if(has('pdf'))parts.push('• El PDF: tocando los botones se abre la ubicación en Google Maps o Waze, se agenda en el calendario y se confirma la asistencia por WhatsApp.');if(has('video'))parts.push('• La imagen animada, ideal para estados.');if(has('videol'))parts.push('• El video con música, ideal para estados.');if(c.link)parts.push('• Tu página web: '+c.link+(c.webVence?'\n  (en línea desde el '+fechaTxt(c.webDesde||new Date().toISOString().slice(0,10))+' hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''));else if(has('web')||has('webh')||has('webp')||has('esencial')||has('plus')||has('exclusiva'))parts.push('• Tu página web (te paso el link cuando esté online).');
     return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+opcTxt('entrega')+firma}
@@ -2371,7 +2372,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v104';
+const PANEL_V='panel-v105';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
