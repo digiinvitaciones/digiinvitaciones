@@ -208,15 +208,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="row msgBtns" style="margin-top:10px"><a class="btn" id="msgOpen" target="_blank" rel="noopener" href="#">Enviar por WhatsApp al cliente</a><a class="btn ghost" id="aliasSolo" target="_blank" rel="noopener" href="#" hidden>2.º mensaje: solo el alias</a><button class="btn ghost" id="msgCopy" hidden>Copiar mensaje</button></div></div></div>
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando el cliente te manda los datos, tocá "Pedido".</p>
-        <div class="chips estados"><button class="chip" data-estado="pedido">Pedido</button></div>
-        <div class="row" style="margin-top:14px"><button class="btn ghost" id="saveJob2">Guardar cliente</button></div>
+        <div class="chips estados" hidden><button class="chip" data-estado="pedido">Pedido</button></div>
+        <div class="row" style="margin-top:14px" hidden><button class="btn ghost" id="saveJob2">Guardar cliente</button></div>
         <div class="decide" data-opc="pedido"></div>
       </div>
     </details>
 
     <details class="acc" id="accDesign">
       <summary><span class="n">2</span><span class="stx">Elegir el diseño<small id="dsgState">Si pegaste el pedido del cliente, ya queda elegido solo</small></span></summary>
-      <div class="accBody" id="designBody"></div><div class="accBody" style="padding-top:0"><div class="decide"><span class="paraVos">👤 PARA VOS</span><p>¿Es el diseño que eligió el cliente?</p><div class="drow"><button class="btn" type="button" data-dec="p2si">Sí, completar la invitación</button></div></div></div>
+      <div class="accBody" id="designBody"></div><div class="accBody" style="padding-top:0"><div class="drow"><button class="btn" type="button" data-dec="p2si">Seguir: completar la invitación</button></div></div>
     </details>
 
     <details class="acc" id="accData">
@@ -276,7 +276,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div class="photoPrev"><img id="photoThumb" alt="" hidden><input type="file" accept="image/*" id="f_foto" style="flex:1"></div>
           <div class="row" style="margin-top:10px"><button class="btn small ghost" id="clearFoto">Quitar foto</button></div>
         </div>
-        <div class="decide"><span class="paraVos">👤 PARA VOS</span><p>¿Se leyó bien el pedido del cliente?</p><p class="hint" style="margin:-4px 0 10px;font-weight:400;color:var(--muted)">El panel revisa solo que no falte nada ni haya errores. Los datos reales los confirma el cliente cuando ve la demo.</p><div id="resumen3" class="resumen3"></div><div class="drow"><button class="btn" type="button" data-dec="p3si">Armar la demo</button></div></div>
+        <div class="decide"><span class="paraVos">👤 PARA VOS</span><div id="resumen3" class="resumen3"></div><div class="drow"><button class="btn" type="button" data-dec="p3si">Armar la demo</button></div></div>
       </div>
     </details>
 
@@ -296,7 +296,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="msgSpot"></div>
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando le mandás la demo, tocá "Demo enviada".</p>
-        <div class="chips estados"><button class="chip" data-estado="senado">Demo enviada</button></div>
+        <div class="chips estados" hidden><button class="chip" data-estado="senado">Demo enviada</button></div>
         </details>
         <div class="decide" data-opc="demo"></div>
         <div class="decide" id="cambBox" hidden><span class="paraVos">👤 PARA VOS</span><p>¿Qué cambio pidió?</p><textarea id="cambPide" rows="3" placeholder="Ej.: la hora es 21:30, no 21:00"></textarea><p class="hint">Si te mandó los cambios desde la demo (mensaje con ✏️), tocá <b>Pegar los cambios</b>: se corrige todo solo.</p><p class="hint" id="cambAviso"></p><div class="drow"><button class="btn" type="button" id="cambPegar">Pegar los cambios</button><button class="btn ghost" type="button" id="cambOk">Guardar y corregir</button><button class="btn ghost" type="button" id="cambPreg">Preguntarle qué cambio quiere</button></div></div>
@@ -311,7 +311,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="msgSpot"></div>
         <div class="groupTitle">Estado del pedido</div>
         <p class="hint">Cuando te llega el comprobante del pago completo, tocá "Pagado".</p>
-        <div class="chips estados"><button class="chip" data-estado="pagado">Pagado</button></div>
+        <div class="chips estados" hidden><button class="chip" data-estado="pagado">Pagado</button></div>
         <div class="decide" data-opc="pago"></div><div class="decide" id="compBox" hidden><span class="paraVos">👤 PARA VOS</span><p>¿Llegó el comprobante?</p><p class="hint">Revisá que el pago esté en tu cuenta. Si querés, guardá la foto o el PDF del comprobante en la ficha. Después se abre WhatsApp con el aviso de que recibiste el pago.</p><input type="file" id="compFile" accept="image/*,application/pdf" hidden><div class="drow"><button class="btn" type="button" id="compAdj">📎 Adjuntar el comprobante</button><button class="btn ghost" type="button" id="compSin">Ya pagó, seguir sin adjuntar</button></div></div>
       </div>
     </details>
@@ -881,13 +881,13 @@ function recUI(){const c=state.client||{},b=$('recDemo');if(!b)return;const d=c.
 /* 7/12 Sandra: CIRCUITO. Las opciones que recibe el cliente por WhatsApp y los botones del panel salen de ACÁ (una sola fuente). [dec, lo que contesta el cliente, qué pasa] */
 const OPC={
   pedido:{sn:1,q:'¿Qué te contestó el cliente?',o:[['p1si','Sí, armame la demo','sigue con el diseño'],['cerr','Ahora no, gracias','queda como "No siguió"']],x:[['p1no','No contesta: recordarle']]},
-  demo:{q:'¿Qué te contestó el cliente sobre la demo?',o:[['p4si','Me gusta, quiero mi invitación final','le mandás el total y los datos de pago'],['p4no','Quiero hacer un cambio','anotás o pegás el cambio'],['p4pen','Lo voy a pensar','te lo recuerdo en 2 días'],['p4otra','Mandame la demo de nuevo','link nuevo por 2 horas'],['cerr','Ya no, gracias','queda como "No siguió"']],x:[['p4dis','Quiere otro diseño'],['p4nc','No contesta'],['rec','No contesta: recordarle']]},
+  demo:{q:'¿Qué te contestó el cliente sobre la demo?',o:[['p4si','Me gusta, quiero mi invitación final','le mandás el total y los datos de pago'],['p4no','Quiero hacer un cambio','anotás o pegás el cambio'],['p4pen','Lo voy a pensar','te lo recuerdo en 2 días'],['p4otra','Mandame la demo de nuevo','link nuevo por 2 horas'],['cerr','Ya no, gracias','queda como "No siguió"']],x:[['p4otras','Otras respuestas…'],['p4dis','Quiere otro diseño',1],['p4nc','No contesta',1],['rec','No contesta: recordarle']]},
   pago:{sn:1,q:'¿El cliente ya pagó?',o:[['p5si','Llegó el comprobante','lo revisás y le entregás la invitación']],x:[['p5no','No pagó todavía: recordarle']]},
   entrega:{q:'¿Qué te dijo de la invitación?',o:[['p6si','¡Me encantó! Ya descargué todo','despedida, queda como descargado y se da de baja el link de descargas'],['p6re','No me llegó o no puedo abrir algo','le reenviás todo']],x:[['p6baja','Ya descargó (lo marco yo)']]}};
 function opcLista(k,n){return OPC[k].o.slice(0,n||99).map((o,i)=>(i+1)+'️⃣ '+o[1]).join('\n')}
 function opcTxt(k,n){return '\n\nCuando puedas, respondeme con el número:\n'+opcLista(k,n)}
 function opcRender(){document.querySelectorAll('.decide[data-opc]').forEach(el=>{const O=OPC[el.dataset.opc];
-  el.innerHTML='<span class="paraVos">👤 PARA VOS</span><p>'+O.q+'</p><div class="drow">'+O.o.map((o,i)=>`<button class="btn optB${i?' ghost':''}" type="button" data-dec="${o[0]}"><span>${O.sn?'':(i+1)+' · '}${esc(o[1])}</span><small>${esc(o[2])}</small></button>`).join('')+O.x.map(o=>`<button class="btn ghost" type="button" data-dec="${o[0]}"${o[0]==='rec'?' id="recDemo" hidden':''}>${esc(o[1])}</button>`).join('')+'</div>'})}
+  el.innerHTML='<span class="paraVos">👤 PARA VOS</span><p>'+O.q+'</p><div class="drow">'+O.o.map((o,i)=>`<button class="btn optB${i?' ghost':''}" type="button" data-dec="${o[0]}"><span>${O.sn?'':(i+1)+' · '}${esc(o[1])}</span><small>${esc(o[2])}</small></button>`).join('')+O.x.map(o=>`<button class="btn ghost${o[2]?' otrasOp':''}" type="button" data-dec="${o[0]}"${o[0]==='rec'?' id="recDemo" hidden':''}${o[2]?' hidden':''}>${esc(o[1])}</button>`).join('')+'</div>'})}
 opcRender();
 /* 7/12 Sandra: cada paso queda en la ficha del cliente con fecha y hora (va en el respaldo con el cliente) */
 function hito(t,c){c=c||state.client;(c.hist=c.hist||[]).push({t:new Date().toISOString(),e:String(t)})}
@@ -903,9 +903,10 @@ function histTxt(c){return (c.hist||[]).map(h=>{const d=new Date(h.t);return d.g
 function abrirPaso(id,btn){['accClient','accDesign','accData','accSample','accPay','accExport'].forEach(x=>{$(x).open=x===id});setTimeout(()=>{const el=btn&&$(btn)&&$(btn).offsetParent?$(btn):$(id);el.scrollIntoView({behavior:'smooth',block:btn?'center':'start'})},250)}
 function marcar(e){const c=state.client,hoy=new Date().toISOString().slice(0,10);c.estado=e;const k={senado:'senadoEl',pagado:'pagadoEl',entregado:'entregadoEl'}[e];if(k&&!c[k]){c[k]=hoy;c[k+'H']=new Date().toISOString()}setEstadoUI();saveJob(true)}
 function faltaPaso(i){stepUI();if(STEP_OK[i])return false;const st=$('st'+i)||$('dsgState');toast((st&&/Falta/.test(st.textContent)?st.textContent:'Todavía falta completar este paso')+'.',4500);abrirPaso(['accClient','accDesign','accData'][i-1]||'accClient');return true}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(!b)return;const c=state.client;{const k=b.dataset.dec;let lb='';for(const g in OPC){const o=OPC[g].o.concat(OPC[g].x).find(x=>x[0]===k);if(o){lb=o[1];break}}if(lb&&!['p5si'].includes(k))hito((/^(rec|p1no|p5no|p4nc|p4dis|p6baja)$/.test(k)?'Vos: ':'Cliente: ')+lb)}if(b.dataset.dec!=='cerr'&&c.cerrado)c.cerrado=false;switch(b.dataset.dec){
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(!b)return;const c=state.client;{const k=b.dataset.dec;let lb='';for(const g in OPC){const o=OPC[g].o.concat(OPC[g].x).find(x=>x[0]===k);if(o){lb=o[1];break}}if(lb&&!['p5si','p4otras'].includes(k))hito((/^(rec|p1no|p5no|p4nc|p4dis|p6baja)$/.test(k)?'Vos: ':'Cliente: ')+lb)}if(b.dataset.dec!=='cerr'&&c.cerrado)c.cerrado=false;switch(b.dataset.dec){
   case 'p1si':if(faltaPaso(1))return;if(!c.estado)marcar('pedido');abrirPaso('accDesign');break;
   case 'p1no':case 'p5no':case 'rec':recordarCliente();break;
+  case 'p4otras':{const q=b.closest('.decide');q.querySelectorAll('.otrasOp').forEach(x=>x.hidden=!x.hidden);return}
   case 'p2si':if(state.blank){toast('Primero elegí un diseño.');return}abrirPaso('accData');break;
   case 'p3si':if(faltaPaso(3))return;avisarYArmar();break;
   case 'p4si':if(!c.muestraEl&&!/senado|pagado|entregado/.test(c.estado||'')){toast('Primero mandale la demo.');return}showMsg('pago');abrirPaso('accPay','msgOpen');toast('Tocá "Enviar por WhatsApp": le llegan el total y los datos de pago.',5000);c.pagoPedidoEl=c.pagoPedidoEl||new Date().toISOString().slice(0,10);hito('Le pasás el total y los datos de pago: '+money(totals().now));saveJob(true);break;
@@ -920,6 +921,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(
   case 'p4pen':case 'p4nc':{const d=new Date();d.setDate(d.getDate()+2);c.recordarEl=d.toISOString().slice(0,10);saveJob(true);toast('Listo: en 2 días, cuando abras el panel, te pregunto por '+((c.nombre||'').split(' ')[0]||'este cliente')+'.',5000);break}
   case 'p5si':{const bx=$('compBox');bx.hidden=false;setTimeout(()=>bx.scrollIntoView({behavior:'smooth',block:'center'}),200);break}
   case 'p6si':{marcar('entregado');if(descSt(c)&&!c.descargoEl){c.descargoEl=new Date().toISOString();saveJob(true);bajaEntrega().then(()=>{descUI();saveJob(true)})}descUI();hito('Le mandaste la despedida y el link al catálogo');const tel=pPhone(c.tel);window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(buildMsg('despedida')),'_blank');goNext();break}}});
+/* 7/12 Sandra: el cliente se guarda solo en cada paso (un solo botón Guardar al final) */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(!b||b.dataset.dec==='p4otras')return;setTimeout(()=>{const c=state.client||{};if(c.nombre||c.tel)saveJob(true)},700)});
 /* 6/12 Sandra: el panel pasa solo al próximo paso que falta, con su botón listo */
 function goNext(){setTimeout(()=>{stepUI();const ids=['accClient','accDesign','accData','accSample','accPay','accExport'];let i=1;while(i<=6&&STEP_OK[i])i++;
   ids.forEach(id=>{$(id).open=false});if(i>6){toast('¡Pedido terminado! 🎉 Queda guardado en Mis clientes.',5000);return}
@@ -2498,7 +2501,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v125';
+const PANEL_V='panel-v126';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
