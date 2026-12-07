@@ -904,7 +904,7 @@ function abrirPaso(id,btn){['accClient','accDesign','accData','accSample','accPa
 function marcar(e){const c=state.client,hoy=new Date().toISOString().slice(0,10);c.estado=e;const k={senado:'senadoEl',pagado:'pagadoEl',entregado:'entregadoEl'}[e];if(k&&!c[k]){c[k]=hoy;c[k+'H']=new Date().toISOString()}setEstadoUI();saveJob(true)}
 function faltaPaso(i){stepUI();if(STEP_OK[i])return false;const st=$('st'+i)||$('dsgState');toast((st&&/Falta/.test(st.textContent)?st.textContent:'Todavía falta completar este paso')+'.',4500);abrirPaso(['accClient','accDesign','accData'][i-1]||'accClient');return true}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(!b)return;const c=state.client;{const k=b.dataset.dec;let lb='';for(const g in OPC){const o=OPC[g].o.concat(OPC[g].x).find(x=>x[0]===k);if(o){lb=o[1];break}}if(lb&&!['p5si','p4otras'].includes(k))hito((/^(rec|p1no|p5no|p4nc|p4dis|p6baja)$/.test(k)?'Vos: ':'Cliente: ')+lb)}if(b.dataset.dec!=='cerr'&&c.cerrado)c.cerrado=false;switch(b.dataset.dec){
-  case 'p1si':if(faltaPaso(1))return;if(!c.estado)marcar('pedido');abrirPaso('accDesign');break;
+  case 'p1si':if(faltaPaso(1))return;if(!c.estado)marcar('pedido');/* 7/12 Sandra: si el pedido ya trae el diseño, directo a armar la demo */abrirPaso(state.blank?'accDesign':'accData');if(!state.blank)toast('El diseño ya viene en el pedido. Si querés otro, tocá el paso 2.',4500);break;
   case 'p1no':case 'p5no':case 'rec':recordarCliente();break;
   case 'p4otras':{const q=b.closest('.decide');q.querySelectorAll('.otrasOp').forEach(x=>x.hidden=!x.hidden);return}
   case 'p2si':if(state.blank){toast('Primero elegí un diseño.');return}abrirPaso('accData');break;
@@ -2501,7 +2501,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v127';
+const PANEL_V='panel-v128';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
