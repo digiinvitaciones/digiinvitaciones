@@ -2255,7 +2255,7 @@ function buildMsg(k){const c=state.client,pn=(c.nombre||'').trim().split(/\s+/)[
      if(c.entregaLink||(!arch.length&&c.link)){const lista=arch.length===1?'tu '+arch[0][0].toLowerCase()+arch[0].slice(1):'tus archivos:\n'+arch.map(n=>'• '+n).join('\n');
       return '¡Llegamos al final'+nom+'! 🎉 Tu invitación para '+quien+' está lista, sin marca de agua.'
       +(hayArch?'\n\nEn este link podés ver y descargar '+lista+'\n'+c.entregaLink+'\n\n📥 Para guardar'+(arch.length>1?'los':'lo')+' en tu celu, tocá *Descargar*'+(arch.length>1?' en cada archivo':'')+'. El link de descarga está disponible por '+FINAL_DIAS+' días, hasta el '+fechaTxt(String(c.entregaVence||'').slice(0,10))+'; después se borra solo.\n✅ Cuando tengas todo, te agradezco si me avisás con el 3.':'')
-      +(c.link?'\n\n💌 Tu invitación web, para mandarle a tus invitados:\n'+c.link+(c.webVence?'\n(queda en línea hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''):'')
+      +(c.link?'\n\n💌 Tu invitación web, para mandarle a tus invitados:\n'+c.link+(c.webVence?'\n(queda en línea hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':'')+(hayArch?'\nEste link es aparte del de descargas: no se borra a los '+FINAL_DIAS+' días.':''):'')
       +'\n\n¡Gracias por elegirnos! 💛'+opcTxt('entrega',hayArch?3:2)+firma}}
     return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+opcTxt('entrega')+firma}
   return ''}
@@ -2357,8 +2357,8 @@ function finalPagina(F,vence){const c=state.client,quien=evTxt(),pn=(c.nombre||'
   return `<!doctype html><html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta name="digi-vence" content="${vence}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tu invitación · DIGI INVITACIONES</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
 ${css}<style>.ft a{color:#f3d58c;text-decoration:none}</style></head><body>
-<div class="reloj">📥 Tenés ${FINAL_DIAS} días para descargar: hasta el ${hasta}</div><div class="top"><div class="brand">DIGI INVITACIONES</div><h1>${pM?'¡'+esc(pM)+', tu invitación está lista!':'¡Tu invitación está lista!'}</h1><p>Acá tenés todo para ${esc(quien)}, sin marca de agua. Descargá cada archivo y guardalo en tu celu: <b style="color:#f3d58c">este link se borra en ${FINAL_DIAS} días</b>. Cuando los tengas, tocá "Ya descargué todo".${c.link?' La web queda en línea para tus invitados'+(c.webVence?' hasta el '+fechaTxt(c.webVence):'')+'.':''}</p></div>
-<div class="g">${web}${L.map(card).join('')}</div>
+<div class="reloj">📥 Tenés ${FINAL_DIAS} días para descargar: hasta el ${hasta}</div><div class="top"><div class="brand">DIGI INVITACIONES</div><h1>${pM?'¡'+esc(pM)+', tu invitación está lista!':'¡Tu invitación está lista!'}</h1><p>Acá tenés ${L.length>1?'tus archivos':'tu archivo'} para ${esc(quien)}, sin marca de agua. ${L.length>1?'Descargá cada archivo y guardalo':'Descargalo y guardalo'} en tu celu: <b style="color:#f3d58c">este link se borra en ${FINAL_DIAS} días</b>. Cuando los tengas, tocá "Ya descargué todo".</p></div>
+<div class="g">${L.map(card).join('')}</div>
 ${dec}
 <div class="ft">Creada con <a href="${SITE}" target="_blank" rel="noopener">DIGI INVITACIONES</a></div>
 <script>(function(){var v=Date.parse('${vence}');if(Date.now()>v){document.title='Link vencido';document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#140b22;color:#f3d58c;font:20px Georgia,serif;text-align:center;padding:30px">Este link de descarga ya venció.<br>Si necesitás tus archivos, escribinos por WhatsApp a DIGI INVITACIONES.</div>'}})()<\/script></body></html>`}
@@ -2459,7 +2459,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v118';
+const PANEL_V='panel-v119';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
