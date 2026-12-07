@@ -148,7 +148,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
 </head>
 <body>
 <header>
-  <div class="brand"><span class="bd">DIGI</span><b>invitaciones</b> panel</div>
+  <div class="brand"><span class="bd">DIGI</span><b>invitaciones</b> panel <button type="button" id="verTop" title="Actualizar el panel" style="margin-left:6px;vertical-align:middle;font:600 11px Montserrat,sans-serif;letter-spacing:.04em;color:#f3d58c;background:rgba(214,174,90,.12);border:1px solid rgba(214,174,90,.45);border-radius:999px;padding:3px 9px;cursor:pointer"></button></div>
   <button class="btn small" id="installBtn">Instalar app</button>
 </header>
 <main>
@@ -2236,11 +2236,11 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v81';
+const PANEL_V='panel-v82';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
-async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const b=$('newVer');b.hidden=false;b.onclick=recargarPanel}}catch(e){}}
-$('updNow').onclick=()=>{toast('Actualizando…');recargarPanel()};setTimeout(hayNueva,4000);setInterval(hayNueva,3e5);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')hayNueva()});$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
+async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
+$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','');$('verTop').onclick=()=>{toast('Actualizando…');recargarPanel()};$('updNow').onclick=()=>{toast('Actualizando…');recargarPanel()};setTimeout(hayNueva,4000);setInterval(hayNueva,3e5);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')hayNueva()});$('panelVer').textContent='Versión del panel: '+PANEL_V.replace('panel-v','');
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
