@@ -756,7 +756,7 @@ function fCheck(){var err=[],warn=[],ev=FQ.d.ev;[].forEach.call($('pform').query
  if(!fVal('acepto'))bad('acepto','Para enviar tenés que aceptar las condiciones.');
  return {err:err,warn:warn}}
 function fMsgTxt(){var d=FQ.d,ev=d.ev,L=[];var add=function(k,v){if(v)L.push(k+': '+v)};
- L.push('¡Hola! Quiero el diseño "'+d.n+'" de '+ev+' (código '+FQ.code+').');
+ L.push(FQ.cambio?'¡Hola! Vi la demo y quiero hacer cambios. Diseño "'+d.n+'" de '+ev+' (código '+FQ.code+').':'¡Hola! Quiero el diseño "'+d.n+'" de '+ev+' (código '+FQ.code+').');
  L.push('Lo quiero en: '+FQ.names.join(', '));L.push('Total: '+money(FQ.t));L.push('');
  L.push('*MIS DATOS*');add('Mi nombre',fVal('cnombre'));add('Mi WhatsApp',fTel(fVal('ctel')));add('Ciudad',fVal('ciudad'));add('Cómo los conocí',fVal('origen'));L.push('');
  L.push('*LA INVITACIÓN*');add('Evento',ev);add('Nombre del festejado/a o de los novios',fVal('nombre'));if(!$('fEdadW').hidden)add('Edad que cumple',fVal('edad'));
@@ -765,13 +765,16 @@ function fMsgTxt(){var d=FQ.d,ev=d.ev,L=[];var add=function(k,v){if(v)L.push(k+'
  add('Programa',fVal('sinprog')?'no quiero programa':fVal('programa').split('\n').map(function(x){return x.trim()}).filter(Boolean).join(' / '));
  add('WhatsApp para confirmar asistencia',fVal('mismo')?fTel(fVal('ctel')):fTel(fVal('waconf')));add('Confirmar antes del',fDMY(fVal('limite')));
  add('Vestimenta',fVal('dress'));add('Alias para regalos',fVal('alias'));add('Frase',fVal('frase'));if(!$('fCancW').hidden){add('Canción',fVal('cancion'));add('Álbum de fotos',fVal('album'))}add('Comentarios',fVal('notas'));
+ if(FQ.cambio&&FQ.orig){var O=FQ.orig.split('\n'),ch=[];L=L.map(function(l){var m=/^([^:*]{2,60}): /.exec(l);if(m&&O.indexOf(l)<0&&l.indexOf('Total: ')){ch.push(m[1]);return '✏️ '+l}return l});
+  O.forEach(function(l){var m=/^([^:*]{2,60}): /.exec(l);if(m&&!L.some(function(x){return x.replace(/^✏️ /,'').indexOf(m[1]+': ')===0}))ch.push(m[1]+' (lo borré)')});
+  L.splice(1,0,ch.length?'Cambié (marcado con ✏️): '+ch.join(', '):'No cambié ningún dato (ver comentarios).');return L.join('\n')}
  L.push('');L.push('Acepto las condiciones: primero la demo gratis y pago el total cuando la invitación final esté lista.');
  return L.join('\n')}
 function fSend(e){e.preventDefault();var r=fCheck();
  if(r.err.length){$('fMsg').innerHTML='<div class="fErr"><b>Revisá esto antes de enviar:</b><ul>'+r.err.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';var b=$('pform').querySelector('.bad');if(b){b.scrollIntoView({block:'center',behavior:'smooth'});try{b.focus({preventScroll:true})}catch(_){}}return}
  fSave();$('fSend').textContent='Volver a abrir WhatsApp con mi pedido';var url=wa(fMsgTxt());$('fMsg').innerHTML=r.warn.length?'<div class="fWarn">'+r.warn.map(esc).join('<br>')+'</div>':'';
  var w=window.open(url,'_blank','noopener');if(!w)location.href=url;
- $('fMsg').innerHTML+='<div class="fOk">¡Listo! Se abrió WhatsApp con tu pedido: tocá <b>Enviar</b> allá.</div>'+fPayHTML();fPayBind();setTimeout(function(){var x=$('fPay');if(x)x.scrollIntoView({block:'center',behavior:'smooth'})},250)}
+ if(FQ.cambio){$('fMsg').innerHTML+='<div class="fOk">¡Listo! Se abrió WhatsApp con tus cambios: tocá <b>Enviar</b> allá. Te mandamos la demo corregida.</div>';return}$('fMsg').innerHTML+='<div class="fOk">¡Listo! Se abrió WhatsApp con tu pedido: tocá <b>Enviar</b> allá.</div>'+fPayHTML();fPayBind();setTimeout(function(){var x=$('fPay');if(x)x.scrollIntoView({block:'center',behavior:'smooth'})},250)}
 /* 5/12: sin seña. Después de enviar el pedido no se paga nada: primero va la demo gratis */
 function fPayHTML(){return '<div class="fPay" id="fPay"><div class="fpT">¿Y ahora?</div><p>En pocos minutos te mandamos por WhatsApp una <b>demo gratis</b>, con marca de agua, para que veas cómo queda.</p><p class="fpN">No pagás nada ahora. Cuando tu invitación final está lista, te pasamos los datos de pago y, con el comprobante, te la entregamos sin marca.</p></div>'}
 function fPayBind(){}
@@ -784,6 +787,18 @@ $('fClear').onclick=function(){try{localStorage.removeItem(fKey())}catch(_){}ope
 window.addEventListener('popstate',function(){closeF(true)});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeF()});
 /* los dos botones de pedido abren el formulario */
 ['oSend','sSend'].forEach(function(id){$(id).addEventListener('click',function(e){e.preventDefault();if(this.getAttribute('aria-disabled')==='true'){var bx=this.parentNode,av=bx.parentNode.querySelector('.selAviso');if(!av){av=document.createElement('div');av.className='selAviso';bx.parentNode.insertBefore(av,bx)}av.textContent='Primero elegí al menos un formato: tocá "Lo quiero" en el que quieras.';av.hidden=false;var fm=id==='sSend'?$('pick'):$('oItems');if(fm)fm.scrollIntoView({behavior:'smooth',block:'start'});return}var av2=this.parentNode.parentNode.querySelector('.selAviso');if(av2)av2.hidden=true;if(id==='oSend'){var d=od,s=osel;closeO();setTimeout(function(){openF(d,s)},30)}else openF(P,psel)})});
+/* 7/12 Sandra: desde la demo, "Quiero hacer un cambio" abre este formulario con sus datos; manda solo lo que cambió marcado con ✏️ (el panel lo lee igual) */
+function fCambio(){var h=/^#cambio=(.+)$/.exec(location.hash||'');if(!h)return;var o;try{o=JSON.parse(decodeURIComponent(h[1]))}catch(_){return}
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
+ var d=dByCod(o.c);if(!d)return;var sel=(o.s||[]).filter(function(k){return FORMATOS.some(function(f){return f.k===k})});if(!sel.length)sel=['imagen'];
+ openF(d,sel);var F=$('pform');function set(k,v){var i=F.querySelector('[data-f="'+k+'"]');if(!i)return;if(i.type==='checkbox')i.checked=!!v;else i.value=v==null?'':v}
+ set('cnombre',o.cn);set('ctel',o.ct);set('ciudad',o.ci);set('origen',o.o);set('nombre',o.n);set('edad',o.e);set('fecha',o.f);set('hora',o.h);set('lugar',o.l);set('direccion',o.d);set('mapa',o.m);set('fiesta',o.fi);set('mapa2',o.m2);
+ set('sinprog',!o.p);set('programa',o.p||'');FQ.sug='';var mismo=!o.w||o.w===o.ct;set('mismo',mismo);set('waconf',mismo?'':o.w);
+ set('usaLimite',!!o.li);set('limite',o.li);set('usaDress',!!o.dr);set('dress',o.dr);set('usaAlias',!!o.al);set('alias',o.al);set('usaFrase',!!o.fr);set('frase',o.fr);set('acepto',true);
+ fOptSync();fSync();FQ.cambio=1;FQ.orig=fMsgTxt().split('\n').filter(function(l){return l.indexOf('Acepto')!==0}).join('\n');$('fSend').textContent='Enviar cambios por WhatsApp';
+ var n=document.createElement('div');n.className='fTips fCambN';n.innerHTML='<b>✎ Corregí lo que quieras</b><br>Están tus datos de la demo. Cambiá lo que haga falta y tocá <b>Enviar cambios por WhatsApp</b>. Si es otra cosa (colores, letra, diseño), escribilo en "¿Algo más que tengamos que saber?".';
+ var tp=F.querySelector('.fTips');if(tp){tp.hidden=true;tp.parentNode.insertBefore(n,tp)}}
+setTimeout(fCambio,300);
 window.digiForm={open:openF,msg:fMsgTxt,check:fCheck,pay:fPayHTML,cobro:function(){return COBRO}};
 
 [].forEach.call(document.querySelectorAll('h2'),function(h){if(h.id==='p3t')return;var t=h.textContent.trim(),i=t.lastIndexOf(' ');if(i>0)h.innerHTML=esc(t.slice(0,i+1))+'<span class="g">'+esc(t.slice(i+1))+'</span>'});

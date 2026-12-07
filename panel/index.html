@@ -295,7 +295,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="chips estados"><button class="chip" data-estado="senado">Demo enviada</button></div>
         </details>
         <div class="decide"><span class="paraVos">👤 PARA VOS</span><p>¿Qué te contestó el cliente sobre la demo?</p><div class="drow"><button class="btn" type="button" data-dec="p4si">Le gustó: armar la final y cobrar</button><button class="btn ghost" type="button" data-dec="p4no">Pide cambios</button><button class="btn ghost" type="button" data-dec="p4dis">Quiere otro diseño</button><button class="btn ghost" type="button" data-dec="p4pen">Lo está pensando</button><button class="btn ghost" type="button" data-dec="p4nc">No contesta</button><button class="btn ghost" type="button" data-dec="rec" id="recDemo" hidden>No contesta: recordarle</button></div></div>
-        <div class="decide" id="cambBox" hidden><span class="paraVos">👤 PARA VOS</span><p>¿Qué cambio pidió?</p><textarea id="cambPide" rows="3" placeholder="Ej.: la hora es 21:30, no 21:00"></textarea><p class="hint" id="cambAviso"></p><div class="drow"><button class="btn" type="button" id="cambOk">Guardar y corregir</button><button class="btn ghost" type="button" id="cambPreg">Preguntarle qué cambio quiere</button></div></div>
+        <div class="decide" id="cambBox" hidden><span class="paraVos">👤 PARA VOS</span><p>¿Qué cambio pidió?</p><textarea id="cambPide" rows="3" placeholder="Ej.: la hora es 21:30, no 21:00"></textarea><p class="hint">Si te mandó los cambios desde la demo (mensaje con ✏️), tocá <b>Pegar los cambios</b>: se corrige todo solo.</p><p class="hint" id="cambAviso"></p><div class="drow"><button class="btn" type="button" id="cambPegar">Pegar los cambios</button><button class="btn ghost" type="button" id="cambOk">Guardar y corregir</button><button class="btn ghost" type="button" id="cambPreg">Preguntarle qué cambio quiere</button></div></div>
       </div>
     </details>
 
@@ -1936,6 +1936,12 @@ function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+
 /* 7/12 Sandra: "Pide cambios" anota qué pidió (historial), suma 1 cambio y lleva al paso 3 */
 $('cambOk').onclick=()=>{const c=state.client,t=$('cambPide').value.trim();if(!t){toast('Escribí qué cambio pidió, o tocá "Preguntarle qué cambio quiere".',4500);return}
   c.cambiosLista=(c.cambiosLista||[]).concat([{f:new Date().toISOString().slice(0,10),t}]);c.cambios=(+c.cambios||0)+1;cambUI();saveJob(true);$('cambPide').value='';$('cambBox').hidden=true;abrirPaso('accData');toast('Corregí lo que pidió y después tocá "Armar la demo" (al final del paso 3): sale un link nuevo por 2 horas.',6000)};
+$('cambPegar').onclick=async()=>{const c=state.client;let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+  const cam=String(t).split('\n').filter(l=>/^\s*✏️/.test(l)).map(l=>l.replace(/^\s*✏️\s*/,'').trim());
+  abrirPaso('accClient');$('c_pedido').focus();
+  if(!t||!/fecha|lugar|nombre/i.test(t)){toast('Copiá el mensaje del cliente en WhatsApp (mantené apretado → Copiar) y pegalo en este recuadro.',6000);return}
+  $('c_pedido').value=t;c.cambiosLista=(c.cambiosLista||[]).concat([{f:new Date().toISOString().slice(0,10),t:cam.length?cam.join(' · '):'cambios desde la demo'}]);c.cambios=(+c.cambios||0)+1;cambUI();$('cambBox').hidden=true;
+  armarPedido();toast('Cambios cargados. Revisá la vista previa y tocá "Armar la demo": sale un link nuevo por 2 horas.',6000)};
 $('cambPreg').onclick=()=>{const c=state.client,tel=pPhone(c.tel);if(!tel){toast('Falta el WhatsApp del cliente (paso 1).');abrirPaso('accClient');return}const pn=(c.nombre||'').trim().split(/\s+/)[0]||'';
   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent('¡Hola'+(pn?' '+pn[0].toUpperCase()+pn.slice(1):'')+'! ¿Qué te gustaría cambiar de la demo? Contame y te mando la nueva.'),'_blank')};
 $('cambMas').onclick=()=>{state.client.cambios=(+state.client.cambios||0)+1;cambUI();if(state.jobId)saveJob(true)};$('cambMenos').onclick=()=>{state.client.cambios=Math.max(0,(+state.client.cambios||0)-1);cambUI();if(state.jobId)saveJob(true)};
@@ -2229,6 +2235,15 @@ async function esperarOnline(url,b,msg){const t0=Date.now(),max=6*60e3;b.disable
   while(Date.now()-t0<max){if(await ok()){b.disabled=false;return true}const sg=Math.round((Date.now()-t0)/1000);msg('⏳ Publicando la demo… esperá 1 o 2 minutos ('+sg+' s). El botón se habilita solo cuando el link ya abre.');await new Promise(r=>setTimeout(r,6000))}
   b.disabled=false;msg('GitHub está tardando más de lo normal. Podés mandarla igual; si el cliente ve un error, decile que espere 1 o 2 minutos y vuelva a tocar el link.','no');return false}
 function blobB64(b){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>ko(r.error);r.readAsDataURL(b)})}
+/* 7/12 Sandra: "Quiero hacer un cambio" abre el formulario de la página con los datos de este pedido; el cliente corrige y manda el mensaje que lee el panel */
+function cambioDatos(){const c=state.client,d=state.data,t=curTpl();let w=null;try{w=state.web&&webById(state.web)}catch(e){}
+  const ci=w?'w-'+w.dir:(t?t.id:''),C=window.DIGI_CODIGOS||{},cod=Object.keys(C).find(k=>C[k]===ci)||'';
+  const FK={tarjeta:'imagen',pdf:'pdf',video:'video',videol:'videol',web:'web',webp:'premium',webh:'holo'};
+  const t10=v=>{let n=String(v||'').replace(/\D/g,'');if(n.startsWith('549'))n=n.slice(3);return n};
+  const num=String(d.numero||'');
+  return {c:cod,s:(c.items||[]).map(i=>FK[i]).filter(Boolean),cn:c.nombre||'',ct:t10(c.tel),ci:c.ciudad||'',o:c.origen||'',n:d.nombre||'',e:num==='XV'?'15':(/^\d+$/.test(num)?num:''),
+    f:d.fecha||'',h:d.hora||'',l:d.lugar||'',d:d.direccion||'',m:d.mapa||'',fi:[d.lugar2,d.direccion2,d.hora2].filter(Boolean).join(', '),m2:d.mapa2||'',
+    p:d.programa||'',w:t10(d.wa),li:d.limite||'',dr:d.dress||'',al:d.alias||'',fr:d.frase||''}}
 function demoPagina(F,webOk,vence){const c=state.client,quien=evTxt(),pn=(c.nombre||'').trim().split(/\s+/)[0]||'',pM=pn?pn[0].toUpperCase()+pn.slice(1):'';
   const tipo=f=>/\.pdf$/i.test(f.name)?'pdf':/^video\//.test(f.type)||/\.(mp4|webm)$/i.test(f.name)?(/video-/.test(f.name)?'videol':'video'):'img';
   const T={img:['Imagen','Para mandar por WhatsApp o subir a estados.'],video:['Imagen animada','Ideal para estados.'],videol:['Video con música','Subí el volumen para escucharlo.'],pdf:['PDF interactivo','Con botones para ver la ubicación, agendar y confirmar.']};
@@ -2237,7 +2252,8 @@ function demoPagina(F,webOk,vence){const c=state.client,quien=evTxt(),pn=(c.nomb
     return `<section class="c"><h2>${h}</h2><p>${p}</p><div class="m">${media}</div></section>`};
   const web=webOk?`<section class="c w"><h2>Invitación web</h2><p>La página que reciben tus invitados, con todos los detalles.</p><a class="b big" href="web/">Ver la invitación web</a></section>`:'';
   const wa=t=>'https://wa.me/'+DIGI_WA+'?text='+encodeURIComponent(t);
-  const dec=`<div class="fin"><p class="q">¿Qué te pareció?</p><a class="b big" href="${wa('¡Hola! Me gusta, quiero mi invitación final para '+quien+'.'+(pM?' Soy '+pM+'.':''))}" target="_blank" rel="noopener">✔ Me gusta, quiero mi invitación final</a><a class="b big b2" href="${wa('Hola, vi la demo para '+quien+(pM?' (soy '+pM+')':'')+' y quiero cambiar: ')}" target="_blank" rel="noopener">✎ Quiero hacer un cambio</a><a class="b big b2" href="${wa('Hola, vi la demo para '+quien+(pM?' (soy '+pM+')':'')+'. Lo voy a pensar y te aviso.')}" target="_blank" rel="noopener">⏳ Lo voy a pensar</a><p>Si te gusta, te pasamos los datos de pago y la recibís sin marca de agua.</p></div>`;
+  const cd=cambioDatos();const cambioHref=cd.c?'../../#cambio='+encodeURIComponent(JSON.stringify(cd)):wa('Hola, vi la demo para '+quien+(pM?' (soy '+pM+')':'')+' y quiero cambiar: ');
+  const dec=`<div class="fin"><p class="q">¿Qué te pareció?</p><a class="b big" href="${wa('¡Hola! Me gusta, quiero mi invitación final para '+quien+'.'+(pM?' Soy '+pM+'.':''))}" target="_blank" rel="noopener">✔ Me gusta, quiero mi invitación final</a><a class="b big b2" href="${cambioHref}" target="_blank" rel="noopener">✎ Quiero hacer un cambio</a><a class="b big b2" href="${wa('Hola, vi la demo para '+quien+(pM?' (soy '+pM+')':'')+'. Lo voy a pensar y te aviso.')}" target="_blank" rel="noopener">⏳ Lo voy a pensar</a><p>Si te gusta, te pasamos los datos de pago y la recibís sin marca de agua.</p></div>`;
   return `<!doctype html><html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta name="digi-vence" content="${vence}">${VENCE_JS}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tu demo · DIGI INVITACIONES</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box}html{background:#08050e}body{margin:0;min-height:100vh;background:#08050e radial-gradient(1200px 600px at 50% -10%,#3a1f5c 0,#140b22 55%,#08050e 100%) no-repeat;color:#efe6ff;font:15px/1.5 Montserrat,Arial,sans-serif;padding:28px 16px 90px}
@@ -2332,7 +2348,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v100';
+const PANEL_V='panel-v101';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
