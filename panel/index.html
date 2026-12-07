@@ -86,6 +86,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(214,174,90,.35
 .jobCard{border:1px solid rgba(214,174,90,.22);border-radius:14px;overflow:hidden}.jobCard .job{border:0;border-radius:0}.jobCard .job{flex-wrap:wrap}.jobCard .job>div{flex:1 1 150px}.jobCard .job .jbtns{display:flex;gap:6px;flex:1 1 100%;justify-content:flex-end}
 .ficha{padding:4px 14px 14px;font-size:13px;line-height:1.55;display:none}.jobCard.open .ficha{display:block}
 .ficha dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.ficha dt{color:var(--muted)}.ficha dd{margin:0;overflow-wrap:anywhere}.ficha a{color:#f3d58c}
+.ficha h4{margin:12px 0 4px;font:600 13px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.ficha dd.full{grid-column:1/-1}.estado.consulta{color:#cbbbe6;border-color:rgba(203,187,230,.5)}.estado.piensa{color:#ffd7a0;border-color:rgba(255,215,160,.55)}.estado.nosiguio{color:var(--muted);opacity:.7}
 .ficha .tot{font-weight:600;color:#f3d58c}
 .photoPrev{display:flex;align-items:center;gap:10px}
 .photoPrev img{width:54px;height:54px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
@@ -350,11 +351,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
       <summary><span class="n">★</span><span class="stx">Mis clientes<small>Fichas, buscador y respaldo</small></span></summary>
       <div class="accBody">
         <div class="chips" id="jobFilter">
-          <button class="chip sel" data-f="activos">Sin entregar</button>
-          <button class="chip" data-f="cobrar">Por cobrar</button>
+          <button class="chip sel" data-f="activos">En curso</button>
+          <button class="chip" data-f="Consulta">Consulta</button>
+          <button class="chip" data-f="Demo enviada">Demo enviada</button>
+          <button class="chip" data-f="Lo piensa">Lo piensa</button>
+          <button class="chip" data-f="Cliente">Cliente (pagó)</button>
+          <button class="chip" data-f="Entregado">Entregado</button>
           <button class="chip" data-f="espera">Sin respuesta</button>
-          <button class="chip" data-f="pagado">Pagados</button>
-          <button class="chip" data-f="entregado">Entregados</button>
+          <button class="chip" data-f="No siguió">No siguió</button>
+          <button class="chip" data-f="todos">Todos</button>
         </div>
         <input id="jobSearch" type="search" placeholder="Buscar por nombre, teléfono o festejado" style="margin-top:12px">
         <div class="jobs" id="jobs" style="margin-top:12px"></div>
@@ -1746,13 +1751,16 @@ async function saveJob(silent){
   try{await DB.put('trabajos',{id,tpl:state.tpl,web:state.web||null,data:{...state.data},client:{...state.client},compra,foto:state.fotoBlob||null,musica:state.musicaBlob||null,thumb:thumb.toDataURL('image/jpeg',.7),creado:(prev&&prev.creado)||Date.now(),at:Date.now()});if(!silent)toast('Cliente guardado en este equipo.');listJobs()}catch(e){toast('No se pudo guardar: '+e.message)}
 }
 let jobFilter='activos';
+/* 7/12 Sandra: etiquetas automáticas de cada cliente según en qué quedó */
+function etiqueta(j){const c=j.client||{},e=c.estado||'pedido';if(c.cerrado)return 'No siguió';if(e==='entregado')return 'Entregado';if(e==='pagado')return 'Cliente';if(e==='senado')return c.recordarEl?'Lo piensa':'Demo enviada';return 'Consulta'}
+const ETQ_CLS={'Consulta':'consulta','Demo enviada':'senado','Lo piensa':'piensa','Cliente':'pagado','Entregado':'entregado','No siguió':'nosiguio'};
 async function listJobs(){
   const all=(await DB.all('trabajos')).sort((a,b)=>b.at-a.at);const box=$('jobs');box.innerHTML='';
   const q=($('jobSearch').value||'').toLowerCase().trim();
-  const jobs=all.filter(j=>{const e=(j.client&&j.client.estado)||'pedido';if(q){const c=j.client||{};return [c.nombre,c.tel,c.email,j.data&&j.data.nombre].join(' ').toLowerCase().includes(q)}if(jobFilter==='activos')return e!=='entregado';if(jobFilter==='cobrar')return e==='pedido'||e==='senado';if(jobFilter==='espera')return sinResp(j);return e===jobFilter});
+  const jobs=all.filter(j=>{const g=etiqueta(j);if(q){const c=j.client||{},d=j.data||{};return [c.nombre,c.tel,c.email,c.ciudad,d.nombre,d.lugar,d.direccion,d.fecha,g].join(' ').toLowerCase().includes(q)}if(jobFilter==='todos')return true;if(jobFilter==='activos')return g!=='Entregado'&&g!=='No siguió';if(jobFilter==='espera')return sinResp(j)&&g!=='No siguió';return g===jobFilter});
   if(!jobs.length){box.innerHTML='<p class="hint">'+(all.length?'No hay clientes en esta lista.':'Todavía no guardaste clientes. Usá "Guardar cliente" en el paso 1 o en el paso 6.')+'</p>';return}
   jobs.forEach(j=>{const t=tplById(j.tpl)||customTpls.find(x=>x.id===j.tpl);const c=j.client||{};const e=c.estado||'pedido';const card=document.createElement('div');card.className='jobCard';const el=document.createElement('div');el.className='job';
-    el.innerHTML=`<img src="${j.thumb}" alt="" style="width:40px;height:72px;border-radius:6px;object-fit:cover"><div><b>${esc(c.nombre||j.data.nombre||'Sin nombre')}</b><span>${esc(j.data.nombre||'')}${t?' · '+esc(t.ev):''}${j.data.fecha?' · '+esc(fmtCorta(j.data.fecha)):''}</span></div><span class="estado ${sinResp(j)?'espera':e}">${sinResp(j)?'sin respuesta':(ESTADO_TXT[e]||e)}</span>`;
+    el.innerHTML=`<img src="${j.thumb}" alt="" style="width:40px;height:72px;border-radius:6px;object-fit:cover"><div><b>${esc(c.nombre||j.data.nombre||'Sin nombre')}</b><span>${esc(j.data.nombre||'')}${t?' · '+esc(t.ev):''}${j.data.fecha?' · '+esc(fmtCorta(j.data.fecha)):''}</span></div><span class="estado ${ETQ_CLS[etiqueta(j)]||''}">${etiqueta(j)}${sinResp(j)&&!c.cerrado?' · sin respuesta':''}</span>`;
     const o=document.createElement('button');o.className='btn small';o.textContent='Abrir';o.onclick=async()=>{if(!t)return toast('Ese diseño ya no está.');state.tpl=j.tpl;state.blank=false;state.web=j.web||null;state.data={...BASE,...j.data};state.client={...NEW_CLIENT(),...(j.client||{})};state.jobId=j.id;state.touched=true;state.fotoBlob=j.foto||null;state.musicaBlob=j.musica||null;state.foto=j.foto?await loadImg(URL.createObjectURL(j.foto)):null;buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();$('accClient').open=true;scrollTo({top:0,behavior:'smooth'});toast('Cliente abierto.')};
     const dl=document.createElement('button');dl.className='btn small ghost';dl.textContent='Borrar';dl.onclick=async()=>{if(dl.dataset.sure!=='1'){dl.dataset.sure='1';dl.textContent='¿Seguro?';setTimeout(()=>{dl.dataset.sure='';dl.textContent='Borrar'},4000);return}await DB.del('trabajos',j.id);if(state.jobId===j.id){state.jobId=null;$('newClient').click()}listJobs()};
     const ver=document.createElement('button');ver.className='btn small ghost';ver.textContent='Ficha';ver.onclick=()=>card.classList.toggle('open');
@@ -1781,16 +1789,21 @@ function msgRecordar(c,d,t){const pn=(c.nombre||'').trim().split(/\s+/)[0]||'',h
 function fdate(ms){if(!ms)return '';const d=new Date(ms);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
 function fiso(s){const d=parseDate(s);return d?d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear():''}
 function linkA(u){u=String(u||'').trim();if(!u)return '';const ok=/^https?:\/\//i.test(u);return ok?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(u)}
-function fichaHTML(j,t){const c=j.client||{},d=j.data||{},k=j.compra;const rows=[];const add=(a,b)=>{if(b)rows.push(`<dt>${a}</dt><dd>${b}</dd>`)};
-  add('Cliente',esc(c.nombre||''));if(c.tel){const n=pPhone(c.tel);add('WhatsApp',`<a href="https://wa.me/${n}" target="_blank" rel="noopener">${esc(c.tel)}</a>`)}
+function fichaHTML(j,t){const c=j.client||{},d=j.data||{},k=j.compra;let w=null;try{w=j.web&&webById(j.web)}catch(e){}const out=[];let rows=[];
+  const sec=h=>{if(rows.length)out.push(rows);rows=[h]};const add=(a,b)=>{if(b)rows.push(`<dt>${a}</dt><dd>${b}</dd>`)};
+  sec('Cliente');add('Etiqueta',`<b>${etiqueta(j)}</b>`);add('Nombre',esc(c.nombre||''));if(c.tel){const n=pPhone(c.tel);add('WhatsApp',`<a href="https://wa.me/${n}" target="_blank" rel="noopener">${esc(c.tel)}</a>`)}
   add('Email',c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'');add('DNI / CUIT',esc(c.dni||''));add('Ciudad',esc(c.ciudad||''));add('Nos conoció por',esc(c.origen||''));
-  add('Pedido',fdate(j.creado||j.at));add('Pagó',fiso(c.pagadoEl));add('Entregado',fiso(c.entregadoEl));
-  add('Evento',esc((t?t.ev:'')+(d.nombre?' de '+d.nombre:'')));add('Diseño',esc(t?t.name:''));add('Fecha del evento',esc([fiso(d.fecha),d.hora?fmtHora(d.hora):''].filter(Boolean).join(' · ')));add('Lugar',esc([d.lugar,d.direccion].filter(Boolean).join(', ')));
-  if(k&&k.items&&k.items.length)add('Compró',k.items.map(i=>esc(i.n)+' · '+money(i.precio)).join('<br>')+`<br><span class="tot">Total ${money(k.total)}</span>`);
-  else if(c.items&&c.items.length)add('Compró',esc(c.items.map(id=>{const p=SET.products.find(x=>x.id===id);return p?p.n:id}).join(', ')));
-  const ls=[c.link,...String(c.links||'').split(/\n+/)].filter(x=>x&&x.trim());if(ls.length)add('Links',ls.map(linkA).join('<br>'));
-  add('Notas',esc(c.notas||'').replace(/\n/g,'<br>'));add('Estado',esc(c.estado||'pedido'));
-  return '<dl>'+rows.join('')+'</dl>'}
+  sec('Pedido');add('Evento',esc(((w&&w.ev)||(t?t.ev:''))+(d.nombre?' de '+d.nombre:'')));add('Diseño',esc(t?t.name:''));add('Web',esc(w?w.name:''));
+  if(k&&k.items&&k.items.length)add('Formatos',k.items.map(i=>esc(i.n)+' · '+money(i.precio)).join('<br>')+`<br><span class="tot">Total ${money(k.total)}</span>`);
+  else if(c.items&&c.items.length)add('Formatos',esc(c.items.map(id=>{const p=SET.products.find(x=>x.id===id);return p?p.n:id}).join(', ')));
+  add('Cambios pedidos',+c.cambios?String(+c.cambios):'');
+  sec('La fiesta');add('Fecha',esc([fiso(d.fecha),d.hora?fmtHora(d.hora):''].filter(Boolean).join(' · ')));add('Lugar',esc(d.lugar||''));add('Dirección',esc(d.direccion||''));
+  if(d.lugar2)add('Después',esc([d.lugar2,d.hora2?fmtHora(d.hora2):'',d.direccion2].filter(Boolean).join(' · ')));add('Confirmar al',esc(d.wa||''));
+  sec('Links');if(c.muestraLink)add('Demo',linkA(c.muestraLink)+' <small>(dura 2 horas)</small>');if(c.link)add('Web final',linkA(c.link)+(c.webVence?' <small>(hasta el '+fechaTxt(c.webVence)+')</small>':''));
+  if(d.mapa)add('Mapa',linkA(d.mapa));if(d.mapa2)add('Mapa fiesta',linkA(d.mapa2));const ls=String(c.links||'').split(/\n+/).filter(x=>x&&x.trim());if(ls.length)add('Otros',ls.map(linkA).join('<br>'));
+  sec('Historial');add('Pedido',fdate(j.creado||j.at));add('Demo enviada',fiso(c.muestraEl||c.senadoEl));add('Preguntarme el',c.recordarEl?fiso(c.recordarEl):'');add('Pagó',fiso(c.pagadoEl));add('Entregado',fiso(c.entregadoEl));add('Último cambio',fdate(j.at));
+  if(c.notas){sec('Notas');rows.push(`<dd class="full">${esc(c.notas).replace(/\n/g,'<br>')}</dd>`)}
+  if(rows.length)out.push(rows);return out.filter(r=>r.length>1).map(r=>`<h4>${r[0]}</h4><dl>${r.slice(1).join('')}</dl>`).join('')}
 $('jobSearch').addEventListener('input',()=>listJobs());
 /* respaldo */
 function blob64(blob){return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(blob)})}
@@ -2295,7 +2308,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v91';
+const PANEL_V='panel-v92';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
