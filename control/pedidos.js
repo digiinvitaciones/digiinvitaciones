@@ -27,7 +27,7 @@ async function pedidos(URL){
   const r=[];set('cnombre','Ana');set('ctel','12345');set('nombre','X');set('fecha','2020-01-01');set('hora','20:00');set('lugar','L');set('direccion','D');set('usaAlias',true);set('alias','mi alias con espacios');set('acepto',false);
   const c=digiForm.check();if(c.err.length<4)r.push('el formulario deja pasar datos mal escritos ('+c.err.length+' avisos)');document.getElementById('fClear').click();document.getElementById('fClose').click();return r});
  malos.forEach(m=>fallas.push('✗ Formulario: '+m));
- const fex=await page.evaluate(()=>JSON.stringify(window.F_EXTRA||null));
+ const fex=await page.evaluate(async()=>{const t=await (await fetch('index.html',{cache:'no-store'})).text();const m=/var F_EXTRA=(\{[^;]*\});/.exec(t);return m?JSON.stringify(Function('return '+m[1])()):null});
  forms.filter(f=>f.err.length).forEach(f=>fallas.push('✗ Formulario '+f.n+': no deja enviar datos correctos: '+f.err.join(' / ')));
  await page.goto(URL+'panel/');await page.waitForTimeout(3000);
  const res=await page.evaluate(casos=>{const out=[];for(const c of casos){if(c.bad){out.push(c.bad);continue}
