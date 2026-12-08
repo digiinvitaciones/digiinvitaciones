@@ -21,6 +21,11 @@ const WEBS=[
  {id:'w-comunion-rosa',ev:'Comunión',name:'Comunión I · rosa',dir:'comunion',pal:'nena',pair:'com-rosa',cover:'comunion-nena.jpg',fill:'comunion'},
  {id:'w-comunion-marfil',ev:'Comunión',name:'Comunión I · marfil y salvia',dir:'comunion',pal:'neutro',pair:'com-marfil',cover:'comunion-neutro.jpg',fill:'comunion'},
 ];
+/* 8/12 Sandra: datos extra que muestra cada web (el formulario del catálogo los pide; F_EXTRA en index.html tiene que coincidir) */
+const WEB_EXTRA={'comunion':['padres','padrinos','fotos'],'bautismo-i':['padres','padrinos','fotos']};
+function webGal(){try{return (state.gal||[]).filter(Boolean).slice(0,3)}catch(e){return []}}
+/* pone las fotos del cliente en las 3 tarjetas .ph de la galería (si manda 1 o 2, se repiten) */
+function galFill(h,G){for(let i=0;i<3;i++)h=h.replace(new RegExp('(<div class="ph" data-p="'+i+'"><div class="im">)[\\s\\S]*?(</div></div>)'),(m,a,b)=>a+'<img src="'+G[i%G.length]+'" alt="Foto '+(i+1)+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">'+b);return h}
 const WEB_BASE='../demos/',WEB_IMG='../img/';
 const webById=id=>WEBS.find(w=>w.id===id);
 const webCover=w=>(window.WEB_COVERS&&WEB_COVERS[w.cover])||WEB_IMG+w.cover;
@@ -63,7 +68,7 @@ const FILLS={
   const P=splitPadres(d.padres);
   h=rep(h,'<div class="nm">Lucía y Diego</div>','<div class="nm">'+hesc(P.padres)+'</div>');h=rep(h,'<div class="nm">Carla y Juan</div>','<div class="nm">'+hesc(P.padrinos)+'</div>');
   let css='#proto{display:none!important}';
-  if(!P.padres&&!P.padrinos)h=sectionWith(h,'Sus padres y padrinos');else{if(!P.padres)css+='.pp .cardw:first-child{display:none}';if(!P.padrinos)css+='.pp .cardw:last-child{display:none}'}
+  {const G=webGal();if(G.length)h=galFill(h,G)}if(!P.padres&&!P.padrinos)h=sectionWith(h,'Sus padres y padrinos');else{if(!P.padres)css+='.pp .cardw:first-child{display:none}';if(!P.padrinos)css+='.pp .cardw:last-child{display:none}'}
   const fecha=D?cap(D.dia)+' '+D.n+' de '+D.mes:'';
   h=rep(h,'<div class="t">Sábado 16 de enero · 15:00 hs</div>','<div class="t">'+hesc(fecha+(d.hora?' · '+d.hora+' hs':''))+'</div>');
   h=rep(h,'<h3>Parroquia Nuestra Señora</h3>','<h3>'+hesc(d.lugar)+'</h3>');h=rep(h,'<p>Av. San Martín 1234</p>','<p>'+hesc(d.direccion)+'</p>');
@@ -86,7 +91,7 @@ comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';co
   const P=splitPadres(d.padres);
   h=rep(h,'<div class="t">Mis padres</div><div class="nm">Nombre y Nombre</div>','<div class="t">Mis padres</div><div class="nm">'+hesc(P.padres)+'</div>');h=rep(h,'<div class="t">Mis padrinos</div><div class="nm">Nombre y Nombre</div>','<div class="t">Mis padrinos</div><div class="nm">'+hesc(P.padrinos)+'</div>');
   if(!P.padres&&!P.padrinos)h=sectionWith(h,'Mis padres y padrinos');else{if(!P.padres)css+='.pp .cardw:first-child{display:none}';if(!P.padrinos)css+='.pp .cardw:last-child{display:none}'}
-  h=sectionWith(h,'Mis recuerdos');
+  {const G=webGal();if(G.length)h=galFill(h,G);else h=sectionWith(h,'Mis recuerdos')}
   h=rep(h,'<div class="t">Sábado 7 de noviembre · 10:00 hs</div>','<div class="t">'+hesc(fecha+(hora?' · '+hora+' hs':''))+'</div>');
   h=rep(h,'<h3>Parroquia San José</h3>','<h3>'+hesc(d.lugar)+'</h3>');h=rep(h,'<p>Av. Libertador 2450</p>','<p>'+hesc(d.direccion)+'</p>');
   h=rep(h,'Parroquia San José, Av. Libertador 2450',hesc([d.lugar,d.direccion].filter(Boolean).join(', ')),true);
@@ -197,4 +202,5 @@ function selectWeb(id){const w=webById(id);if(!w)return;state.web=id;const old=c
   document.querySelectorAll('.tpl').forEach(b=>b.classList.toggle('sel',b.dataset.web===id));
   fillForm();updatePhotoUI();redraw();updateWebUI();renderItems();renderMsg();toast('Elegiste la invitación web "'+w.name+'". Completá los datos y tocá "Ver invitación web".')}
 function updateWebUI(){const w=state.web&&webById(state.web);['webPrevBtn','webPrevBtn2','webPrevBtn3'].forEach(k=>{const e=$(k);if(e)e.style.display=w?'':'none'});const sub=$('exWebSub');if(sub)sub.textContent=w?'invitación web "'+w.name+'"':'archivo listo para subir';
+  {const ex=w&&WEB_EXTRA[w.dir]||[];const pf=$('padresField'),gf=$('galField');if(pf)pf.style.display=ex.includes('padres')?'':'none';if(gf)gf.style.display=ex.includes('fotos')?'':'none'}
   const box=$('webBox');if(box){box.classList.toggle('on',!!w);if(w)box.innerHTML='Estás armando la <b>invitación web '+hesc(w.name)+'</b>. Arriba ves la tarjeta que va con ella (imagen, PDF e imagen animada salen con ese diseño). Tocá <b>Ver invitación web</b> para ver la página completa.'}}

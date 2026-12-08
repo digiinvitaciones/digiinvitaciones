@@ -17,9 +17,9 @@ async function pedidos(URL){
   let ix=0;for(const d of DISENOS){const sinp=(ix++%3===2);const fs=digiFmts(d.ev,d).map(f=>f.k).filter((k,i,a)=>!(k==='web'&&a.includes('premium')));
    digiForm.open(d,fs);const set=(k,v)=>{const i=document.querySelector('#pform [data-f="'+k+'"]');if(i.type==='checkbox')i.checked=v;else i.value=v};
    set('cnombre','María Gómez');set('ctel','0264 15 555-1234');set('ciudad','Córdoba');set('origen','Instagram');set('nombre','Sofía Luna');set('edad','15');set('fecha',iso);set('hora','21:30');document.querySelector('#pform [data-f="hora"]').dispatchEvent(new Event('input',{bubbles:true}));if(sinp)set('sinprog',true);const prog=document.querySelector('#pform [data-f="programa"]').value;
-   set('lugar','Salón Los Olivos');set('direccion','Av. Libertador 1200');set('mismo',true);set('usaAlias',true);set('alias','sofia.fiesta.15');set('acepto',true);set('notas','Colores pastel');set('album','https://photos.app.goo.gl/AbC123');
+   set('lugar','Salón Los Olivos');set('direccion','Av. Libertador 1200');set('mismo',true);set('usaAlias',true);set('alias','sofia.fiesta.15');set('acepto',true);set('notas','Colores pastel');set('album','https://photos.app.goo.gl/AbC123');const ex=!document.getElementById('fExtraW').hidden&&!document.getElementById('fPadresW').hidden;if(ex){set('usaPadres',true);set('padres','Ana y Luis');set('usaPadrinos',true);set('padrinos','Sol y Martín');set('usaFotos',true)}
    const ch=digiForm.check();const t=fs.reduce((a,k)=>a+digiPr(d.ev,k)[1],0);
-   out.push({prem:fs.includes('premium'),sinp,prog,n:d.n,ev:d.ev,err:ch.err,msg:digiForm.msg(),t,iso,edad:!document.getElementById('fEdadW').hidden});
+   out.push({ex,prem:fs.includes('premium'),sinp,prog,n:d.n,ev:d.ev,err:ch.err,msg:digiForm.msg(),t,iso,edad:!document.getElementById('fEdadW').hidden});
    document.getElementById('fClear').click();}
   document.getElementById('fClose').click();return out});
  // casos con errores: el formulario tiene que frenarlos
@@ -27,6 +27,7 @@ async function pedidos(URL){
   const r=[];set('cnombre','Ana');set('ctel','12345');set('nombre','X');set('fecha','2020-01-01');set('hora','20:00');set('lugar','L');set('direccion','D');set('usaAlias',true);set('alias','mi alias con espacios');set('acepto',false);
   const c=digiForm.check();if(c.err.length<4)r.push('el formulario deja pasar datos mal escritos ('+c.err.length+' avisos)');document.getElementById('fClear').click();document.getElementById('fClose').click();return r});
  malos.forEach(m=>fallas.push('✗ Formulario: '+m));
+ const fex=await page.evaluate(()=>JSON.stringify(window.F_EXTRA||null));
  forms.filter(f=>f.err.length).forEach(f=>fallas.push('✗ Formulario '+f.n+': no deja enviar datos correctos: '+f.err.join(' / ')));
  await page.goto(URL+'panel/');await page.waitForTimeout(3000);
  const res=await page.evaluate(casos=>{const out=[];for(const c of casos){if(c.bad){out.push(c.bad);continue}
@@ -41,12 +42,13 @@ async function pedidos(URL){
    if(!msg.includes(money(c.t)))err.push('el mensaje de presupuesto no dice '+money(c.t));
    if(err.length)out.push(c.n+' ('+c.ev+') ['+c.msg.split('\n')[1]+']: '+err.join('; '))}return out},casos);
  res.forEach(r=>fallas.push('✗ Pedido '+r));
+ const wex=await page.evaluate(()=>JSON.stringify(typeof WEB_EXTRA!=='undefined'?WEB_EXTRA:null));if(fex!==wex)fallas.push('✗ Datos extra (padres, padrinos, fotos): el formulario del catálogo y el panel no coinciden ('+fex+' / '+wex+')');
  const res2=await page.evaluate(forms=>{const out=[];for(const f of forms){document.getElementById('newClient').click();document.getElementById('c_pedido').value=f.msg;armarPedido(false);
    const c=state.client,d=state.data,e=[];const exp=(a,b,n)=>{if(a!==b)e.push(n+': '+a+' en vez de '+b)};
    exp(c.nombre,'María Gómez','cliente');exp(c.tel,'5492645551234','WhatsApp del cliente');exp(c.ciudad,'Córdoba','ciudad');exp(c.origen,'Instagram','cómo nos conoció');
    exp(d.nombre,'Sofía Luna','nombre');exp(d.fecha,f.iso,'fecha');exp(d.hora,'21:30','hora');exp(d.lugar,'Salón Los Olivos','lugar');exp(d.direccion,'Av. Libertador 1200','dirección');
    exp(d.wa,'5492645551234','WhatsApp para confirmar');exp(d.alias,'sofia.fiesta.15','alias');exp(totals().now,f.t,'total');if(!(c.notas||'').includes('Colores pastel'))e.push('no guardó los comentarios');
-   if(!f.sinp&&!/^21:30 /.test(f.prog))e.push('el formulario no sugirió el programa desde las 21:30');exp(d.programa,f.sinp?'':f.prog,'programa');if(d.padres)e.push('quedaron nombres de padres');if(buildMsg('presupuesto').includes('Google Fotos'))e.push('el presupuesto pide álbum de fotos, que ya no existe en la Web Premium');
+   if(!f.sinp&&!/^21:30 /.test(f.prog))e.push('el formulario no sugirió el programa desde las 21:30');exp(d.programa,f.sinp?'':f.prog,'programa');if(f.ex){exp(d.padres,'Padres: Ana y Luis\nPadrinos: Sol y Martín','padres y padrinos');if(!d.fotosPide)e.push('no leyó que manda fotos')}else if(d.padres)e.push('quedaron nombres de padres');if(buildMsg('presupuesto').includes('Google Fotos'))e.push('el presupuesto pide álbum de fotos, que ya no existe en la Web Premium');
    if(e.length)out.push(f.n+' ('+f.ev+'): '+e.join('; '))}return out},forms);
  res2.forEach(r=>fallas.push('✗ Formulario → panel '+r));errs.forEach(e=>fallas.push('✗ Error en página: '+e));
  await b.close();return {fallas,total:casos.length+forms.length}}
