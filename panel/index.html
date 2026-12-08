@@ -102,6 +102,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(214,174,90,.35
 .chip{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 13px Montserrat,sans-serif;padding:10px 14px;border-radius:16px;cursor:pointer;min-height:42px}
 .chip.sel{background:var(--goldfoil);color:#2a1d0c;border-color:rgba(255,235,200,.6);font-weight:600}
 .items{display:flex;flex-direction:column;gap:8px}
+.esRegalo #accClient .msgTabs,.esRegalo #accClient .decide[data-opc="pedido"]{display:none!important}
 .item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(214,174,90,.25);border-radius:16px;cursor:pointer}
 .item input{width:20px;height:20px;accent-color:#b38a3a;flex:none}
 .item span{flex:1;min-width:0;font-size:14px}
@@ -185,6 +186,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div><label>Nombre del cliente</label><input id="c_nombre" placeholder="Quién te compra"></div>
           <div><label>WhatsApp del cliente</label><input id="c_tel" inputmode="tel" placeholder="11 5555 5555"></div>
         </div>
+        <label class="item regaloBox" style="margin-top:12px"><input type="checkbox" id="c_regalo"><span><b>Sin cargo (regalo)</b><br><small class="hint">No se cobra: cargás los datos y vas directo a entregar, sin demo ni cobro.</small></span></label>
         <details class="more"><summary>Más datos del cliente (opcional)</summary><div class="fields two" style="margin-top:10px">
           <div><label>Email <small>(opcional)</small></label><input id="c_email" type="email" inputmode="email" placeholder="cliente@mail.com"></div>
           <div><label>DNI o CUIT <small>(opcional)</small></label><input id="c_dni" inputmode="numeric" placeholder="Para factura o comprobante"></div>
@@ -861,10 +863,10 @@ function stepUI(){try{sueltosUI();descUI();const c=state.client||{},d=state.data
   const faltan1=[!c.nombre&&'nombre del cliente',!c.tel&&'WhatsApp del cliente',!(c.items&&c.items.length)&&'qué compra'].filter(Boolean);
   const faltan3=state.blank?['elegir el diseño primero']:(()=>{const T=(curTpl()||{}).d||{},m=k=>!d[k]||d[k]===T[k];/* lo que quedó igual al ejemplo del diseño cuenta como que falta */return [m('nombre')&&'nombre',m('fecha')&&'fecha',m('hora')&&'hora',m('lugar')&&'lugar',m('direccion')&&'dirección'].filter(Boolean)})();
   const pag=e==='pagado'||e==='entregado';
-  const S={1:faltan1.length?(act?'Falta: '+faltan1.join(', '):null):'Listo: '+c.nombre.split(' ')[0]+' · '+money(totals().now),
+  const S={1:faltan1.length?(act?'Falta: '+faltan1.join(', '):null):'Listo: '+c.nombre.split(' ')[0]+' · '+(c.regalo?'sin cargo':money(totals().now)),
     2:state.blank?(act?'no':null):'ok',
     3:faltan3.length?(act?'Falta: '+faltan3.join(', '):null):'Listo: '+d.nombre+' · '+(fiso(d.fecha)||''),
-    4:(c.muestraEl||(+c.cambios>0)||pag)?'Listo: muestra enviada':null,5:pag?'Listo: pagado':null,6:e==='entregado'?'Listo: entregado':null};
+    4:c.regalo?'Sin cargo: no hace falta demo':(c.muestraEl||(+c.cambios>0)||pag)?'Listo: muestra enviada':null,5:c.regalo?'Sin cargo: no se cobra':pag?'Listo: pagado':null,6:e==='entregado'?'Listo: entregado':null};
   for(let i=1;i<=6;i++){const acc=['accClient','accDesign','accData','accSample','accPay','accExport'][i-1],sm=$(acc).querySelector('summary'),n=sm.querySelector('.n'),v=S[i],ok=!!v&&v!=='no'&&!/^Falta/.test(v);
     STEP_OK[i]=ok;sm.classList.toggle('done',ok);n.innerHTML=ok?i+'<i class="tk">✓</i>':String(i);
     if(i===2){const x=$('dsgState');if(v==='no'){x.className='bad';x.textContent='Falta elegir el diseño'}continue}
@@ -1793,13 +1795,13 @@ addEventListener('load',function(){setTimeout(encaja,400)});addEventListener('re
 async function saveJob(silent){
   const id=state.jobId||('j'+Date.now());state.jobId=id;
   const thumb=document.createElement('canvas');thumb.width=135;thumb.height=240;const x=thumb.getContext('2d');x.setTransform(135/W,0,0,240/H,0,0);render(x,curTpl(),state.data);
-  const prev=(await DB.all('trabajos')).find(j=>j.id===id);const T=totals();const compra={items:T.sel.map(p=>({id:p.id,n:p.n,precio:+p.now||0})),total:T.now};
+  const prev=(await DB.all('trabajos')).find(j=>j.id===id);const T=totals();const compra={items:T.sel.map(p=>({id:p.id,n:p.n,precio:T.regalo?0:(+p.now||0)})),total:T.now};if(T.regalo)compra.regalo=true;
   try{await DB.put('trabajos',{id,tpl:state.tpl,web:state.web||null,data:{...state.data},client:{...state.client},compra,foto:state.fotoBlob||null,musica:state.musicaBlob||null,thumb:thumb.toDataURL('image/jpeg',.7),creado:(prev&&prev.creado)||Date.now(),at:Date.now()});if(!silent)toast('Cliente guardado en este equipo.');listJobs()}catch(e){toast('No se pudo guardar: '+e.message)}
 }
 let jobFilter='activos';
 /* 7/12 Sandra: etiquetas automáticas de cada cliente según en qué quedó */
-function etiqueta(j){const c=j.client||{};let e=c.estado||'pedido';if(c.cerrado)return 'No siguió';/* 7/12: si el estado quedó atrás, manda lo que realmente pasó */if(c.entregaLink||c.entregaAt||c.entregadoEl||c.descargoEl)e='entregado';else if(e!=='entregado'&&(c.comprobante||c.pagadoEl))e='pagado';else if(e==='pedido'&&(c.muestraLink||c.muestraAt||c.muestraEl))e='senado';if(e==='entregado')return 'Entregado';if(e==='pagado')return 'Cliente';if(e==='senado')return c.recordarEl?'Lo piensa':'Demo enviada';return 'Consulta'}
-const ETQ_CLS={'Consulta':'consulta','Demo enviada':'senado','Lo piensa':'piensa','Cliente':'pagado','Entregado':'entregado','No siguió':'nosiguio'};
+function etiqueta(j){const c=j.client||{};let e=c.estado||'pedido';if(c.cerrado)return 'No siguió';/* 7/12: si el estado quedó atrás, manda lo que realmente pasó */if(c.entregaLink||c.entregaAt||c.entregadoEl||c.descargoEl)e='entregado';else if(e!=='entregado'&&(c.comprobante||c.pagadoEl))e='pagado';else if(e==='pedido'&&(c.muestraLink||c.muestraAt||c.muestraEl))e='senado';if(e==='entregado')return 'Entregado';if(c.regalo)return 'Regalo';if(e==='pagado')return 'Cliente';if(e==='senado')return c.recordarEl?'Lo piensa':'Demo enviada';return 'Consulta'}
+const ETQ_CLS={'Regalo':'pagado','Consulta':'consulta','Demo enviada':'senado','Lo piensa':'piensa','Cliente':'pagado','Entregado':'entregado','No siguió':'nosiguio'};
 async function listJobs(){
   const all=(await DB.all('trabajos')).sort((a,b)=>b.at-a.at);const box=$('jobs');box.innerHTML='';
   const q=($('jobSearch').value||'').toLowerCase().trim();
@@ -1816,13 +1818,13 @@ async function listJobs(){
 function abrirJobId(id){return DB.all('trabajos').then(async all=>{const j=all.find(x=>x.id===id);if(!j)return;const t=tplById(j.tpl)||customTpls.find(x=>x.id===j.tpl);if(!t)return toast('Ese diseño ya no está.');state.tpl=j.tpl;state.blank=false;state.web=j.web||null;state.data={...BASE,...j.data};state.client={...NEW_CLIENT(),...(j.client||{})};state.jobId=j.id;state.touched=true;state.fotoBlob=j.foto||null;state.musicaBlob=j.musica||null;state.foto=j.foto?await loadImg(URL.createObjectURL(j.foto)):null;buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();goNext();toast('Cliente abierto.')})}
 function pendMotivo(j){const c=j.client||{},e=c.estado||'pedido',hoy=new Date().toISOString().slice(0,10),dias=Math.floor((Date.now()-(j.at||0))/864e5);{const dp=descPend(j);if(dp)return dp==='ultimo'?'Todavía no avisó que descargó, y el link de descarga se borra el '+fechaHora(c.entregaVence)+'.':'Le entregaste el link de descarga y todavía no avisó que descargó. Vence el '+fechaHora(c.entregaVence)+'.'}if(e==='entregado'||c.cerrado)return null;
   if(c.recordarEl&&c.recordarEl>hoy)return null;if(c.recordarEl)return 'Me pediste que te lo recordara. '+(e==='senado'?'Tiene la demo.':'');
-  if(e==='senado'&&dias>=2)return 'Le mandaste la demo hace '+dias+' días. ¿Respondió?';if(e==='pedido'&&dias>=2)return 'Quedó en el presupuesto hace '+dias+' días. ¿Respondió?';if(e==='pagado'&&dias>=1)return 'Ya pagó y falta entregarle la invitación final.';return null}
+  if(c.regalo)return dias>=1?'Es un regalo y falta entregarle la invitación.':null;if(e==='senado'&&dias>=2)return 'Le mandaste la demo hace '+dias+' días. ¿Respondió?';if(e==='pedido'&&dias>=2)return 'Quedó en el presupuesto hace '+dias+' días. ¿Respondió?';if(e==='pagado'&&dias>=1)return 'Ya pagó y falta entregarle la invitación final.';return null}
 async function pendientesHoy(){const box=$('pendHoy');if(!box)return;let all=[];try{all=await DB.all('trabajos')}catch(e){}
   const al=$('descAlerta');if(al){const R=all.filter(j=>!(j.client||{}).cerrado&&descNivel(j.client)).sort((a,b)=>Date.parse(a.client.entregaVence)-Date.parse(b.client.entregaVence));al.hidden=!R.length;
     al.innerHTML=R.length?'<h3>⚠️ Descargas por vencer</h3>'+R.map(j=>{const c=j.client,n=esc(c.nombre||(j.data||{}).nombre||'Cliente'),ve=descNivel(c)==='dRoja';return `<button type="button" data-pend="abrir" data-id="${j.id}"><b>${n}</b>: ${ve?'el link venció el ':'vence el '}${esc(fechaHora(c.entregaVence))}${ve?' y no avisó que descargó':' y todavía no avisó'} › abrir</button>`}).join(''):''}
   const L=all.map(j=>({j,m:pendMotivo(j)})).filter(x=>x.m).sort((a,b)=>(a.j.at||0)-(b.j.at||0)).slice(0,5);if(!L.length){box.hidden=true;return}
   const yo=((SET.titular||'').trim().split(/\s+/)[0])||'';box.hidden=false;
-  box.innerHTML='<span class="paraVos">PARA VOS</span><h3>Pendientes de hoy</h3>'+L.map(({j,m})=>{const c=j.client||{},n=(c.nombre||j.data.nombre||'tu cliente').split(' ')[0],N=n[0].toUpperCase()+n.slice(1),pag=c.estado==='pagado';
+  box.innerHTML='<span class="paraVos">PARA VOS</span><h3>Pendientes de hoy</h3>'+L.map(({j,m})=>{const c=j.client||{},n=(c.nombre||j.data.nombre||'tu cliente').split(' ')[0],N=n[0].toUpperCase()+n.slice(1),pag=c.estado==='pagado'||!!c.regalo;
     if(descPend(j))return `<div class="pendIt"><p>${yo?esc(yo)+', ¿':'¿'}${esc(N)} ya descargó su invitación?<br><small>${esc(m)}</small></p><div class="drow"><button class="btn small" type="button" data-pend="descrec" data-id="${j.id}">No avisó: recordarle</button><button class="btn small ghost" type="button" data-pend="descok" data-id="${j.id}">Ya descargó (lo marco yo)</button></div></div>`;
     return `<div class="pendIt"><p>${yo?esc(yo)+', ¿':'¿'}qué pasó con la invitación de <b>${esc(N)}</b>?<br><small>${esc(m)}</small></p><div class="drow"><button class="btn small" type="button" data-pend="abrir" data-id="${j.id}">${pag?'Abrir y entregar':'Respondió: abrir'}</button>${pag?'':`<button class="btn small ghost" type="button" data-pend="rec" data-id="${j.id}">No respondió: recordarle</button>`}<button class="btn small ghost" type="button" data-pend="fin" data-id="${j.id}">Ya no sigue</button></div></div>`}).join('')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pend]');if(!b)return;const all=await DB.all('trabajos'),j=all.find(x=>x.id===b.dataset.id);if(!j)return;const c=j.client=j.client||{};
@@ -2009,13 +2011,14 @@ $('priceEd').addEventListener('input',()=>{SET.dirty=true;saveSet();pubMsg('Ten�
 const SOLO={webp:'Web Premium: solo en las invitaciones web de diseño propio',webh:'Web Gala: solo en los diseños Gala (XV Aurora)'};
 function faltan(){const ids=priced().map(p=>p.id);return SET.products.filter(p=>SOLO[p.id]&&!ids.includes(p.id)).map(p=>SOLO[p.id]+' ('+money(p.nowG||p.now)+').')}
 function renderItems(){const c=state.client;const fl=faltan();$('itemsNote').innerHTML=fl.length?'No aparecen en este diseño:<br>'+fl.map(esc).join('<br>'):'';$('items').innerHTML=priced().map(p=>`<label class="item"><input type="checkbox" data-id="${p.id}" ${c.items.includes(p.id)?'checked':''}><span>${esc(p.n)}</span><span class="pr">${p.old&&p.old>p.now?`<s>${money(p.old)}</s>`:''}<b>${money(p.now)}</b></span></label>`).join('');renderTotal()}
-function totals(){const sel=priced().filter(p=>state.client.items.includes(p.id));return {sel,now:sel.reduce((a,p)=>a+(+p.now||0),0),old:sel.reduce((a,p)=>a+(+(p.old>p.now?p.old:p.now)||0),0)}}
-function renderTotal(){setTimeout(stepUI,0);const t=totals();/* 7/12 Sandra: Qué compra cerrado, con resumen */if($('compraRes'))$('compraRes').textContent=t.sel.length?t.sel.length+' formato'+(t.sel.length>1?'s':'')+' · '+money(t.now):'tocá para elegir los formatos';$('total').innerHTML=`<span>Total</span><span style="text-align:right">${t.old>t.now?`<s>${money(t.old)}</s>`:''}<b>${money(t.now)}</b></span>`}
+function totals(){const sel=priced().filter(p=>state.client.items.includes(p.id));/* 8/12 Sandra: Sin cargo (regalo) = total $0 */if(state.client.regalo)return {sel,now:0,old:0,regalo:true};return {sel,now:sel.reduce((a,p)=>a+(+p.now||0),0),old:sel.reduce((a,p)=>a+(+(p.old>p.now?p.old:p.now)||0),0)}}
+function renderTotal(){setTimeout(stepUI,0);const t=totals();/* 7/12 Sandra: Qué compra cerrado, con resumen */if($('compraRes'))$('compraRes').textContent=t.sel.length?t.sel.length+' formato'+(t.sel.length>1?'s':'')+' · '+(t.regalo?'sin cargo':money(t.now)):'tocá para elegir los formatos';$('total').innerHTML=`<span>Total</span><span style="text-align:right">${t.old>t.now?`<s>${money(t.old)}</s>`:''}<b>${t.regalo?'Sin cargo · $0':money(t.now)}</b></span>`}
 $('items').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const it=state.client.items;if(e.target.checked){if(!it.includes(id))it.push(id)}else state.client.items=it.filter(x=>x!==id);renderTotal();renderMsg()});
 
 /* ============ cliente ============ */
 const CFIELDS=[['c_nombre','nombre'],['c_tel','tel'],['c_email','email'],['c_dni','dni'],['c_ciudad','ciudad'],['c_origen','origen'],['c_notas','notas'],['c_link','link'],['c_links','links']];
-function fillClient(){const c=state.client;/* 7/12: con el pedido ya cargado, el cuadro de pegar queda cerrado */if($('pedWrap'))$('pedWrap').open=!(c.nombre||c.tel||(c.items||[]).length);CFIELDS.forEach(([id,k])=>$(id).value=c[k]||'');renderItems();setEstadoUI();renderMsg()}
+function fillClient(){const c=state.client;/* 7/12: con el pedido ya cargado, el cuadro de pegar queda cerrado */if($('pedWrap'))$('pedWrap').open=!(c.nombre||c.tel||(c.items||[]).length);CFIELDS.forEach(([id,k])=>$(id).value=c[k]||'');$('c_regalo').checked=!!c.regalo;document.body.classList.toggle('esRegalo',!!c.regalo);renderItems();setEstadoUI();renderMsg()}
+$('c_regalo').addEventListener('change',e=>{const c=state.client;c.regalo=e.target.checked;document.body.classList.toggle('esRegalo',c.regalo);hito(c.regalo?'Marcado como sin cargo (regalo)':'Ya no es sin cargo');renderItems();renderMsg();saveJob(true);if(c.regalo)toast('Sin cargo: completá los datos y después tocá el botón de entregar del paso 6.',6000)});
 CFIELDS.forEach(([id,k])=>$(id).addEventListener('input',e=>{state.client[k]=e.target.value;renderMsg();draftSoon()}));
 $('c_pedido').addEventListener('input',draftSoon);
 function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+n+'</b> de 2 sin cargo'+(n>2?' · <span class="warn">'+(n-2)+' con cargo ($'+((n-2)*2000).toLocaleString('es-AR')+')</span>':n===2?' · <span class="warn">el próximo cuesta $2.000</span>':'')}
@@ -2205,7 +2208,7 @@ function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl
   const it=c.items||[],pr=priced();if(!it.length)add(2,'No está marcado qué compra (paso 1).');
   const noVa=it.filter(i=>!pr.find(p=>p.id===i));if(noVa.length)add(2,'Hay formatos marcados que no van con este diseño: '+noVa.map(i=>(SET.products.find(p=>p.id===i)||{n:i}).n).join(', ')+'.',()=>{c.items=c.items.filter(i=>pr.find(p=>p.id===i));renderItems();renderMsg()},'Sacarlos');
   {/* 7/12: solo el renglón "Total: $..." del pedido (nunca duraciones como 45 s ni otras frases con la palabra total) */const mm=[...String($('c_pedido').value||'').matchAll(/^[^\w\n]*total\s*:\s*\*?\s*\$\s*([\d.]+)/gim)],m=mm.length?mm[mm.length-1]:null;if(m&&it.length){const tc=+m[1].replace(/[.,]/g,''),tp=totals().now;if(tc&&tc!==tp)add(1,'El cliente vio un total de '+money(tc)+' y el panel da '+money(tp)+'. Revisá formatos y precios antes de cobrar.')}}
-  if(fin&&!/pagado|entregado/.test(c.estado||''))add(1,'El pedido no está marcado como "Pagado" (paso 5). La entrega final va después del pago completo.');
+  if(fin&&!c.regalo&&!/pagado|entregado/.test(c.estado||''))add(1,'El pedido no está marcado como "Pagado" (paso 5). La entrega final va después del pago completo.');
   // invitación: textos
   const nom=(d.nombre||'').trim();
   if(!nom)add(2,'Falta el nombre en la invitación (paso 3).');
@@ -2300,7 +2303,7 @@ function buildMsg(k){const c=state.client,pn=(c.nombre||'').trim().split(/\s+/)[
       return (c.reenvio&&hayArch?hola+' Te generé de nuevo el link para que puedas descargar tu invitación para '+quien+', sin marca de agua y sin ningún costo 😊':'¡Llegamos al final'+nom+'! 🎉 Tu invitación para '+quien+' está lista, sin marca de agua.')
       +(hayArch?'\n\nEn este link podés ver y descargar '+lista+'\n'+c.entregaLink+'\n\n⏳ Tenés *'+FINAL_DIAS+' días* para descargar'+(arch.length>1?'los':'lo')+': hasta el *'+fechaHora(c.entregaVence)+'*. Después, este link se borra solo.\n📥 Para guardar'+(arch.length>1?'los':'lo')+' en tu celu, tocá *Descargar*'+(arch.length>1?' en cada archivo':'')+'.\n✅ Cuando tengas todo guardado, te agradezco si me respondés acá con el 1.':'')
       +(c.link?'\n\n💌 Tu invitación web, para mandarle a tus invitados:\n'+c.link+(c.webVence?'\n(queda en línea hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''):'')
-      +'\n\n¡Gracias por elegirnos! 💛'+(hayArch?opcTxt('entrega'):'\n\nCuando puedas, respondeme con el número:\n1️⃣ ¡Me encantó!\n2️⃣ '+OPC.entrega.o[1][1])+firma}}
+      +(c.regalo?'\n\nEs un regalo, con mucho cariño 💛':'\n\n¡Gracias por elegirnos! 💛')+(hayArch?opcTxt('entrega'):'\n\nCuando puedas, respondeme con el número:\n1️⃣ ¡Me encantó!\n2️⃣ '+OPC.entrega.o[1][1])+firma}}
     return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+opcTxt('entrega')+firma}
   return ''}
 function renderMsg(){$('msgBox').value=buildMsg(msgKind);const nolisto=$('msgBox').value.startsWith('⚠️');$('msgOpen').classList.toggle('off',nolisto);$('msgOpen').style.pointerEvents=nolisto?'none':'';{const al=$('aliasSolo'),tl=pPhone(state.client.tel);const seg=(SET.cobro||'').trim();al.hidden=!(msgKind==='pago'&&seg);al.href='https://wa.me/'+(tl||'')+'?text='+encodeURIComponent(seg);al.textContent='Enviar el alias aparte'}document.querySelectorAll('.msgTabs .chip').forEach(b=>b.classList.toggle('sel',b.dataset.msg===msgKind&&b.parentNode.nextElementSibling.contains($('msgWrap'))));const tel=pPhone(state.client.tel);const a=$('msgOpen');const nm=(state.client.nombre||'').split(' ')[0];if(tel){a.href='https://wa.me/'+tel+'?text='+encodeURIComponent($('msgBox').value);a.style.opacity='';a.removeAttribute('aria-disabled');a.textContent='Enviar por WhatsApp a '+(nm||'el cliente')}else{a.href='https://wa.me/?text='+encodeURIComponent($('msgBox').value);a.style.opacity='.7';a.textContent='Enviar por WhatsApp (falta el número del cliente en el paso 1)'}}
@@ -2506,7 +2509,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v134';
+const PANEL_V='panel-v135';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
