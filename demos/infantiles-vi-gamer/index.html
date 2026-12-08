@@ -211,7 +211,7 @@ background:repeating-linear-gradient(115deg,rgba(255,255,255,.08) 0 12px,transpa
 <section><h2>Premios <span>del botín</span></h2><p class="note">Con suerte, un cofre puede esconder uno de estos 5 premios. ¡Cuanto más raro, más difícil de conseguir!</p><div class="loot m" id="rw-token"><span class="tagr">Casi imposible</span><div class="ic" aria-hidden="true">☠</div><div><b>1 · Token pirata</b><span>Entre 1 en 100 y 1 en 10.000 cofres</span><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div></div></div><div class="loot " id="rw-skin"><span class="tagr">Muy difícil</span><div class="ic" aria-hidden="true">★</div><div><b>2 · Skin dorada</b><span>Cerca de 1 de cada 400 cofres</span><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></div><div class="loot e" id="rw-cofre"><span class="tagr">Difícil</span><div class="ic" aria-hidden="true">🎁</div><div><b>3 · Súper cofre</b><span>Cerca de 1 de cada 150 cofres</span><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div></div></div><div class="loot r" id="rw-obj"><span class="tagr">Medio</span><div class="ic" aria-hidden="true">💎</div><div><b>4 · Objeto especial</b><span>Cerca de 1 de cada 50 cofres</span><div class="pips"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div></div></div><div class="loot u" id="rw-pase"><span class="tagr">Fácil</span><div class="ic" aria-hidden="true">🚌</div><div><b>5 · Pase especial al autobús de batalla</b><span>Cerca de 1 de cada 20 cofres · ¡Desbloquea un minijuego!</span><div class="pips"><i class="f"></i><i></i><i></i><i></i><i></i></div></div></div></section>
 <section><h2>Fin de la <span>partida</span></h2><div class="finbox"><div class="gg">GG</div><p class="t1">¡Nos vemos en la isla!</p><p id="finTxt"></p><p class="sig" id="finSig"></p><span class="finv">🏆 ¡Victoria Magistral te espera!</span></div>
 <a class="btn" id="bWa2" target="_blank" rel="noopener">¡Me sumo a la victoria!<small class="sub2">(confirmar asistencia)</small></a></section>
-<footer><p>¿Te gustó? <a id="bOrder" target="_blank" rel="noopener">Pedí la tuya</a></p><p><a href="https://digiinvitaciones.github.io/digiinvitaciones/" target="_blank" rel="noopener">Digi invitaciones</a></p></footer>
+
 </main>
 <script>
 /* ===== DATOS EDITABLES ===== */
@@ -230,7 +230,6 @@ $("timeTxt").textContent=C.horaInicio+" a "+C.horaFin+" hs";
 $("placeTxt").textContent=C.lugar;$("addrTxt").textContent=C.direccion;
 $("bMap").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(C.mapa);
 $("bWa").href="https://wa.me/"+C.whatsappAnfitrion+"?text="+encodeURIComponent("¡Hola! Confirmo mi asistencia al cumple de "+C.nombre+".");
-$("bOrder").href="https://wa.me/"+C.whatsappVentas+"?text="+encodeURIComponent("¡Hola! Vi la invitación "+C.tema+" y quiero pedir la mía.");
 var y=C.fecha.replace(/-/g,"");
 $("bCal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Cumple de "+C.nombre)+"&dates="+y+"T"+C.horaInicio.replace(":","")+"00/"+y+"T"+C.horaFin.replace(":","")+"00&location="+encodeURIComponent(C.direccion);
 function tick(){var s=Math.max(0,Math.floor((d-new Date())/1000));
