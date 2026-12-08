@@ -17,6 +17,7 @@ const WEBS=[
  {id:'w-inf-sheriff',ev:'Infantiles',name:'Infantiles IV · Sheriff',dir:'infantiles-iv-sheriff',pair:'web-sheriff',cover:'infantiles-iv-sheriff.jpg',fill:'sheriff'},
  {id:'w-inf-estrellas',ev:'Infantiles',name:'Infantiles V · Estrellas',dir:'infantiles-v-estrellas',pair:'web-estrellas',cover:'infantiles-v-estrellas.jpg',fill:'estrellas'},
  {id:'w-inf-gamer',ev:'Infantiles',name:'Infantiles VI · Batalla gamer',dir:'infantiles-vi-gamer',pair:'web-gamer',cover:'infantiles-vi-gamer.jpg',fill:'gamer'},
+ {id:'w-inf-arcade',ev:'Infantiles',name:'Infantiles VII · Arcade',dir:'infantiles-vii-arcade',pair:'web-arcade',cover:'infantiles-vii-arcade.jpg',fill:'arcade'},
  {id:'w-comunion-celeste',ev:'Comunión',name:'Comunión I · celeste',dir:'comunion',pal:'varon',pair:'web-comunion',cover:'comunion.jpg',fill:'comunion'},
  {id:'w-comunion-rosa',ev:'Comunión',name:'Comunión I · rosa',dir:'comunion',pal:'nena',pair:'com-rosa',cover:'comunion-nena.jpg',fill:'comunion'},
  {id:'w-comunion-marfil',ev:'Comunión',name:'Comunión I · marfil y salvia',dir:'comunion',pal:'neutro',pair:'com-marfil',cover:'comunion-neutro.jpg',fill:'comunion'},
@@ -154,6 +155,9 @@ comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';co
   return setC(h,o)},
  gamer(h,d){const I=infD(d);const t=new Date(),hoy=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');const o={nombre:I.nom,fecha:d.fecha||'',inicio:(d.fecha&&d.fecha<hoy)?d.fecha:hoy,horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa,whatsappAnfitrion:I.wa};if(I.edad)o.edad=+I.edad;
   return setC(h,o)},
+ arcade(h,d){/* web de Sandra (IN-30): CONFIG con los datos del cliente; demo:false saca paletas y 'ver sorpresa' */const I=infD(d),D=I.D;const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;const nom=(I.nom||'').toUpperCase();
+  const o={demo:false,nombre:nom,fecha:D?cap(D.dia)+' '+D.n+' de '+D.mes:'',hora:d.hora?I.ini+' hs':'',lugar:[I.lugar,I.dir].filter(Boolean).join(' · '),mapa:I.mapa,whatsapp:I.wa,familia:'LA FAMILIA DE '+nom};if(I.edad)o.edad=String(+I.edad);if(d.fecha)o.fechaISO=d.fecha+'T'+I.ini+':00-03:00';
+  return afterObj(h,'const CONFIG=','Object.assign(CONFIG,'+J(o)+');')},
  estrellas(h,d){const I=infD(d);const o={nombre:I.nom,fecha:d.fecha||'',horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa,whatsappAnfitrion:I.wa};if(I.edad)o.edad=+I.edad;
   return setC(h,o)},
  sheriff(h,d){const I=infD(d),D=I.D,n=hesc(I.nom),e=I.edad||'';const hr=x=>{const [a,b]=x.split(':').map(Number);const t=a<12?'de la mañana':a<20?'de la tarde':'de la noche';return (a%12||12)+(b?':'+String(b).padStart(2,'0'):'')+' '+t};

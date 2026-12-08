@@ -572,6 +572,7 @@ var DISENOS=[
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles III · Autos de carrera',d:'Velocímetro y largada con semáforo',img:'img/t-web-autos.jpg',demo:'demos/infantiles-iii-autos/'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles IV · Sheriff',d:'Estrella de sheriff y juegos del oeste',img:'img/t-web-sheriff.jpg',demo:'demos/infantiles-iv-sheriff/'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles VI · Batalla gamer',d:'Bus volador, cofres y mini juego',img:'img/t-web-gamer.jpg',demo:'demos/infantiles-vi-gamer/'},
+ {g:'todos',ev:'Infantiles',tipo:'web',n:'Infantiles VII · Arcade',d:'Tarjeta de jugador, 3 juegos y modo fiesta',img:'img/t-web-arcade.jpg',demo:'demos/infantiles-vii-arcade/'},
  {g:'nena',ev:'Infantiles',tipo:'web',n:'Infantiles V · Estrellas',d:'Estrellas mágicas y mini juego',img:'img/t-web-estrellas.jpg',demo:'demos/infantiles-v-estrellas/'},
  {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Mariposas',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-mariposas.jpg'},
  {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Bailarina',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-ballet.jpg'},
@@ -628,7 +629,7 @@ function want(d,sel){var code=codDe(d)||intCod(d);
  var t=0;var names=FORMATOS.filter(function(f){return sel&&sel.indexOf(f.k)>=0}).map(function(f){t+=pr(d.ev,f.k)[1];return f.n});
  return wa('¡Hola! Me gusta el diseño "'+d.n+'" de '+d.ev+(code?' (código '+code+')':'')+'.\nLo quiero en: '+(names.length?names.join(', ')+'\nTotal: '+money(t):'(imagen / animada / PDF / web)')+'\n¿Me pasás el formulario?')}
 var list=[];
-var DEMO_PAIR={'xv-holografica':'xv-holo','xv-mariposas-360':'xv-mariposas','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','infantiles-vi-gamer':'web-gamer','bautismo-i':'bau-i-web','comunion':'web-comunion','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};window.digiPair=DEMO_PAIR;
+var DEMO_PAIR={'xv-holografica':'xv-holo','xv-mariposas-360':'xv-mariposas','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','infantiles-vi-gamer':'web-gamer','infantiles-vii-arcade':'web-arcade','bautismo-i':'bau-i-web','comunion':'web-comunion','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};window.digiPair=DEMO_PAIR;
 function tplOf(d){var m=/img\/t-([a-z0-9-]+)\.jpg/.exec(d.img);if(m)return m[1];m=d.demo&&/demos\/([a-z0-9-]+)/.exec(d.demo);return m?DEMO_PAIR[m[1]]:''}
 function card(d){var i=list.push(d)-1;
   return '<article class="card">'+
