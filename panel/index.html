@@ -260,9 +260,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         </details>
 
         <div class="groupTitle">Detalles</div>
-        <textarea id="f_padres" hidden></textarea>
+        <div class="fields" style="margin-top:12px;display:none" id="padresField"><div><label>Padres y padrinos <small>(opcional; un renglón cada uno, ej: "Padres: Ana y Luis" y abajo "Padrinos: Sol y Martín". Vacío = la sección no aparece)</small></label><textarea id="f_padres" rows="2"></textarea></div></div>
         <div class="fields" style="margin-top:12px"><div><label>Programa del festejo <small>(un renglón por momento, ej: 11:00 Recepción. Si el cliente no quiere, dejalo vacío)</small></label><textarea id="f_programa"></textarea></div></div>
-        <div class="fields" style="margin-top:12px;display:none" id="galField"><div><label>Fotos para la galería de la web <small>(hasta 3, opcional)</small></label><input type="file" accept="image/*" multiple id="f_gal"><small id="galInfo" class="hint"></small></div></div>
+        <div class="fields" style="margin-top:12px;display:none" id="galField"><div><label>Fotos para la galería de la web <small>(hasta 3, las que te mandó el cliente; sin fotos, la galería no aparece)</small></label><input type="file" accept="image/*" multiple id="f_gal"><small id="galInfo" class="hint"></small> <button type="button" class="btn small ghost" id="galClear" hidden>Sacar las fotos</button></div></div>
         <div class="fields two" style="margin-top:12px">
           <div><label>WhatsApp para confirmar <small>(con código, ej: 5491155555555)</small></label><input id="f_wa" inputmode="tel"></div>
           <div><label>Confirmar antes del</label><input type="date" id="f_limite"></div>
@@ -1023,7 +1023,9 @@ $('f_premium').addEventListener('change',e=>{state.data.premium=e.target.checked
 $('f_musica').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>9e6){toast('La canción pesa mucho (más de 9 MB). Pedí una versión más liviana.');e.target.value='';return}state.musicaBlob=f;$('musInfo').textContent='Canción cargada ✓ ('+(f.size/1e6).toFixed(1)+' MB)';e.target.value=''});
 function updatePhotoUI(){const t=curTpl();const uses=!!t.photo||t.kind==='gala';$('photoTitle').style.display=$('photoBox').style.display=uses?'':'none';$('photoHint').textContent=t.photo?'Subí la foto que te mandó el cliente. Si no subís nada, se usa la foto de ejemplo.':'Opcional: si subís una foto, aparece en un círculo dorado arriba.';const th=$('photoThumb');if(state.foto){th.src=state.foto.src;th.hidden=false}else th.hidden=true}
 $('f_foto').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const blob=await shrink(f,1400);state.fotoBlob=blob;state.foto=await loadImg(URL.createObjectURL(blob));updatePhotoUI();redraw()});
-$('f_gal').addEventListener('change',async e=>{const fs=[...e.target.files].slice(0,3);state.gal=[];for(const f of fs){const b=await shrink(f,1100);state.gal.push(await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(b)}))}$('galInfo').textContent=state.gal.length?' '+state.gal.length+' foto(s) para la galería':''});
+$('f_gal').addEventListener('change',async e=>{const fs=[...e.target.files].slice(0,3);state.gal=[];for(const f of fs){const b=await shrink(f,1100);state.gal.push(await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(b)}))}galUI();state.touched=true;e.target.value=''});
+function galUI(){const n=(state.gal||[]).filter(Boolean).length;$('galInfo').textContent=n?' '+n+' foto(s) para la galería ✓':'';$('galClear').hidden=!n}
+$('galClear').onclick=()=>{state.gal=[];galUI()};
 $('clearFoto').onclick=()=>{state.foto=null;state.fotoBlob=null;$('f_foto').value='';updatePhotoUI();redraw()};
 async function shrink(file,max){const img=await loadImg(URL.createObjectURL(file));const r=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))}
 
@@ -1796,7 +1798,7 @@ async function saveJob(silent){
   const id=state.jobId||('j'+Date.now());state.jobId=id;
   const thumb=document.createElement('canvas');thumb.width=135;thumb.height=240;const x=thumb.getContext('2d');x.setTransform(135/W,0,0,240/H,0,0);render(x,curTpl(),state.data);
   const prev=(await DB.all('trabajos')).find(j=>j.id===id);const T=totals();const compra={items:T.sel.map(p=>({id:p.id,n:p.n,precio:T.regalo?0:(+p.now||0)})),total:T.now};if(T.regalo)compra.regalo=true;
-  try{await DB.put('trabajos',{id,tpl:state.tpl,web:state.web||null,data:{...state.data},client:{...state.client},compra,foto:state.fotoBlob||null,musica:state.musicaBlob||null,thumb:thumb.toDataURL('image/jpeg',.7),creado:(prev&&prev.creado)||Date.now(),at:Date.now()});if(!silent)toast('Cliente guardado en este equipo.');listJobs()}catch(e){toast('No se pudo guardar: '+e.message)}
+  try{await DB.put('trabajos',{id,tpl:state.tpl,web:state.web||null,data:{...state.data},client:{...state.client},compra,foto:state.fotoBlob||null,musica:state.musicaBlob||null,gal:(state.gal||[]).filter(Boolean),thumb:thumb.toDataURL('image/jpeg',.7),creado:(prev&&prev.creado)||Date.now(),at:Date.now()});if(!silent)toast('Cliente guardado en este equipo.');listJobs()}catch(e){toast('No se pudo guardar: '+e.message)}
 }
 let jobFilter='activos';
 /* 7/12 Sandra: etiquetas automáticas de cada cliente según en qué quedó */
@@ -1809,13 +1811,13 @@ async function listJobs(){
   if(!jobs.length){box.innerHTML='<p class="hint">'+(all.length?'No hay clientes en esta lista.':'Todavía no guardaste clientes. Usá "Guardar cliente" en el paso 1 o en el paso 6.')+'</p>';return}
   jobs.forEach(j=>{const t=tplById(j.tpl)||customTpls.find(x=>x.id===j.tpl);const c=j.client||{};const e=c.estado||'pedido';const card=document.createElement('div');card.className='jobCard';const el=document.createElement('div');el.className='job';
     el.innerHTML=`<img src="${j.thumb}" alt="" style="width:40px;height:72px;border-radius:6px;object-fit:cover"><div><b>${esc(c.nombre||j.data.nombre||'Sin nombre')}</b><span>${esc(j.data.nombre||'')}${t?' · '+esc(t.ev):''}${j.data.fecha?' · '+esc(fmtCorta(j.data.fecha)):''}</span></div><span class="estado ${ETQ_CLS[etiqueta(j)]||''} ${c.cerrado?'':descNivel(c)}">${etiqueta(j)}${sinResp(j)&&!c.cerrado?' · sin respuesta':''}${(()=>{const d=descSt(c);return d&&!c.cerrado?(d.ok?' · descargó ✓':' · '+descCorto(c)):''})()}</span>`;
-    const o=document.createElement('button');o.className='btn small';o.textContent='Abrir';o.onclick=async()=>{if(!t)return toast('Ese diseño ya no está.');state.tpl=j.tpl;state.blank=false;state.web=j.web||null;state.data={...BASE,...j.data};state.client={...NEW_CLIENT(),...(j.client||{})};state.jobId=j.id;state.touched=true;state.fotoBlob=j.foto||null;state.musicaBlob=j.musica||null;state.foto=j.foto?await loadImg(URL.createObjectURL(j.foto)):null;buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();$('accClient').open=true;scrollTo({top:0,behavior:'smooth'});toast('Cliente abierto.')};
+    const o=document.createElement('button');o.className='btn small';o.textContent='Abrir';o.onclick=async()=>{if(!t)return toast('Ese diseño ya no está.');state.tpl=j.tpl;state.blank=false;state.web=j.web||null;state.data={...BASE,...j.data};state.client={...NEW_CLIENT(),...(j.client||{})};state.jobId=j.id;state.touched=true;state.fotoBlob=j.foto||null;state.musicaBlob=j.musica||null;state.gal=j.gal||[];galUI();state.foto=j.foto?await loadImg(URL.createObjectURL(j.foto)):null;buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();$('accClient').open=true;scrollTo({top:0,behavior:'smooth'});toast('Cliente abierto.')};
     const dl=document.createElement('button');dl.className='btn small ghost';dl.textContent='Borrar';dl.onclick=async()=>{if(dl.dataset.sure!=='1'){dl.dataset.sure='1';dl.textContent='¿Seguro?';setTimeout(()=>{dl.dataset.sure='';dl.textContent='Borrar'},4000);return}await DB.del('trabajos',j.id);if(state.jobId===j.id){state.jobId=null;$('newClient').click()}listJobs()};
     const ver=document.createElement('button');ver.className='btn small ghost';ver.textContent='Ficha';ver.onclick=()=>card.classList.toggle('open');
     const bx=document.createElement('span');bx.className='jbtns';if(sinResp(j)&&c.tel){const rc=document.createElement('a');rc.className='btn small';rc.textContent='Recordar';rc.target='_blank';rc.rel='noopener';rc.href='https://wa.me/'+pPhone(c.tel)+'?text='+encodeURIComponent(msgRecordar(c,j.data||{},t));rc.onclick=()=>{j.at=Date.now();DB.put('trabajos',j).then(listJobs)};bx.append(rc)}bx.append(ver,o,dl);el.append(bx);card.appendChild(el);const f=document.createElement('div');f.className='ficha';f.innerHTML=fichaHTML(j,t);card.appendChild(f);box.appendChild(card)});setTimeout(venceBuscar,50);
 }
 /* 7/12 Sandra: al abrir el panel, "Pendientes de hoy": te pregunta por cada cliente que quedó esperando */
-function abrirJobId(id){return DB.all('trabajos').then(async all=>{const j=all.find(x=>x.id===id);if(!j)return;const t=tplById(j.tpl)||customTpls.find(x=>x.id===j.tpl);if(!t)return toast('Ese diseño ya no está.');state.tpl=j.tpl;state.blank=false;state.web=j.web||null;state.data={...BASE,...j.data};state.client={...NEW_CLIENT(),...(j.client||{})};state.jobId=j.id;state.touched=true;state.fotoBlob=j.foto||null;state.musicaBlob=j.musica||null;state.foto=j.foto?await loadImg(URL.createObjectURL(j.foto)):null;buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();goNext();toast('Cliente abierto.')})}
+function abrirJobId(id){return DB.all('trabajos').then(async all=>{const j=all.find(x=>x.id===id);if(!j)return;const t=tplById(j.tpl)||customTpls.find(x=>x.id===j.tpl);if(!t)return toast('Ese diseño ya no está.');state.tpl=j.tpl;state.blank=false;state.web=j.web||null;state.data={...BASE,...j.data};state.client={...NEW_CLIENT(),...(j.client||{})};state.jobId=j.id;state.touched=true;state.fotoBlob=j.foto||null;state.musicaBlob=j.musica||null;state.gal=j.gal||[];galUI();state.foto=j.foto?await loadImg(URL.createObjectURL(j.foto)):null;buildPicker();fillForm();fillClient();updatePhotoUI();redraw();updateWebUI();goNext();toast('Cliente abierto.')})}
 function pendMotivo(j){const c=j.client||{},e=c.estado||'pedido',hoy=new Date().toISOString().slice(0,10),dias=Math.floor((Date.now()-(j.at||0))/864e5);{const dp=descPend(j);if(dp)return dp==='ultimo'?'Todavía no avisó que descargó, y el link de descarga se borra el '+fechaHora(c.entregaVence)+'.':'Le entregaste el link de descarga y todavía no avisó que descargó. Vence el '+fechaHora(c.entregaVence)+'.'}if(e==='entregado'||c.cerrado)return null;
   if(c.recordarEl&&c.recordarEl>hoy)return null;if(c.recordarEl)return 'Me pediste que te lo recordara. '+(e==='senado'?'Tiene la demo.':'');
   if(c.regalo)return dias>=1?'Es un regalo y falta entregarle la invitación.':null;if(e==='senado'&&dias>=2)return 'Le mandaste la demo hace '+dias+' días. ¿Respondió?';if(e==='pedido'&&dias>=2)return 'Quedó en el presupuesto hace '+dias+' días. ¿Respondió?';if(e==='pagado'&&dias>=1)return 'Ya pagó y falta entregarle la invitación final.';return null}
@@ -2047,7 +2049,7 @@ $('cambPreg').onclick=()=>{const c=state.client,tel=pPhone(c.tel);if(!tel){toast
 $('cambMas').onclick=()=>{state.client.cambios=(+state.client.cambios||0)+1;cambUI();if(state.jobId)saveJob(true)};$('cambMenos').onclick=()=>{state.client.cambios=Math.max(0,(+state.client.cambios||0)-1);cambUI();if(state.jobId)saveJob(true)};
 function setEstadoUI(){cambUI();stepUI();document.querySelectorAll('.estados .chip').forEach(b=>b.classList.toggle('sel',b.dataset.estado===state.client.estado))}
 document.querySelectorAll('.estados').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.client.estado=b.dataset.estado;const hoy=new Date().toISOString().slice(0,10);{const k={senado:'senadoEl',pagado:'pagadoEl',entregado:'entregadoEl'}[b.dataset.estado];if(k&&!state.client[k]){state.client[k]=hoy;state.client[k+'H']=new Date().toISOString()}}setEstadoUI();saveJob(true);toast('Estado: '+b.textContent+'. Cliente guardado.');goNext()}));
-$('newClient').onclick=()=>{state.jobId=null;state.blank=true;state.web=null;state.client=NEW_CLIENT();state.foto=null;state.fotoBlob=null;state.musicaBlob=null;state.touched=false;const t=curTpl();state.data={...BASE,...t.d};$('c_pedido').value='';$('pedidoRes').innerHTML='';fillForm();fillClient();updatePhotoUI();buildPicker();updateWebUI();redraw();try{localStorage.removeItem(DRAFT_K)}catch(e){}toast('Listo: panel limpio para un cliente nuevo.')};
+$('newClient').onclick=()=>{state.jobId=null;state.blank=true;state.web=null;state.client=NEW_CLIENT();state.foto=null;state.gal=[];galUI();state.fotoBlob=null;state.musicaBlob=null;state.touched=false;const t=curTpl();state.data={...BASE,...t.d};$('c_pedido').value='';$('pedidoRes').innerHTML='';fillForm();fillClient();updatePhotoUI();buildPicker();updateWebUI();redraw();try{localStorage.removeItem(DRAFT_K)}catch(e){}toast('Listo: panel limpio para un cliente nuevo.')};
 
 /* formulario que se le manda al cliente */
 const FORM_TXT=`¡Hola! Con gusto te armo la invitación 😊 Para eso, te pido que copies este mensaje, completes los datos y me lo mandes:
@@ -2068,6 +2070,9 @@ Programa con horarios (ej: 11:00 Recepción / 12:30 Almuerzo, o "no"):
 Vestimenta: 
 Alias para regalos: 
 Frase: 
+Padres (si tu diseño los muestra): 
+Padrinos (si tu diseño los muestra): 
+Fotos (si tu diseño tiene galería, mandalas por acá): 
 Comentarios: `;
 /* 7/12: copiar sin que el celu pida permiso: solo si viene de un toque reciente (si no, Android muestra el cartel del portapapeles) */
 async function copiaCallada(t){try{if(navigator.userActivation&&!navigator.userActivation.isActive)return false;await navigator.clipboard.writeText(t);return true}catch(e){return false}}
@@ -2109,6 +2114,7 @@ function armarPedido(auto){
   if(ft){t=ft;state.tpl=ft.id;state.web=fw?fw.id:null;evMatch=evMatch||ft.ev;ok.push('Diseño: '+(fw?'invitación web '+fw.name:ft.name))}
   else if(evMatch&&t.ev!==evMatch){state.web=null;const nt=allTpls().find(x=>x.ev===evMatch);if(nt){t=nt;state.tpl=nt.id}else no.push('No tengo tarjetas de '+evMatch+' todavía: elegí un diseño')}
   if(evMatch)ok.push('Evento: '+evMatch);else no.push('Evento');
+  if(!parcial){state.gal=[];galUI()}
   const d=parcial?{...state.data}:{...BASE,...t.d,programa:'',nombre:'',fecha:'',hora:'',lugar:'',direccion:'',mapa:'',lugar2:'',hora2:'',direccion2:'',mapa2:'',padres:'',wa:'',limite:'',dress:'',alias:'',letra:state.data.letra||'Great Vibes'};
   const cliente=get('mi nombre','tu nombre','cliente','quien');if(cliente&&(!state.client.nombre||get('mi nombre'))){state.client.nombre=cliente}
   /* datos personales del formulario de la página */
@@ -2130,6 +2136,10 @@ function armarPedido(auto){
   const lim=get('antes','limite');if(lim){const l=pDate(lim);if(l)d.limite=l}
   const alb=get('album');if(alb&&/^https?:/i.test(alb.trim()))d.fotos=alb.trim();
   const pg=get('programa','horarios');if(pg&&!/^(no\b|sin programa|-)/i.test(pg.trim())){d.programa=pg.split(/\s*(?:\n|\/|;)\s*/).filter(Boolean).slice(0,8).join('\n');ok.push('Programa')}
+  /* 8/12: padres, padrinos y fotos (los pide el formulario cuando la web los muestra) */
+  {const no=v=>!v||/^(no\b|-|ninguno)/i.test(v.trim());const pk=keys.find(k=>/^padres\b/.test(k)),dk=keys.find(k=>/^padrinos\b/.test(k));const pa=pk?o[pk].trim():'',pd=dk?o[dk].trim():'';
+   if(!no(pa)||!no(pd)){d.padres=[no(pa)?'':'Padres: '+pa,no(pd)?'':'Padrinos: '+pd].filter(Boolean).join('\n');ok.push('Padres y padrinos')}
+   const fk2=keys.find(k=>/^fotos\b/.test(k));if(fk2){const fv=o[fk2].trim();if(no(fv))delete d.fotosPide;else{d.fotosPide=fv;ok.push('Fotos: las manda por WhatsApp')}}}
   const dr=get('vestimenta','dress');if(dr)d.dress=dr;
   const al=get('alias','cbu','regalo');if(al)d.alias=al;
   const fr=get('frase','mensaje');if(fr)d.frase=fr;
@@ -2237,6 +2247,9 @@ function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl
   if(d.mapa2&&!linkOk(d.mapa2))add(2,'El link de ubicación de la fiesta no es de Google Maps ni de Waze.');
   if(d.lugar2&&!d.hora2)add(1,'Falta la hora de la fiesta.');
   if(d.fotos&&!/^https:\/\/(photos\.app\.goo\.gl|photos\.google\.com|drive\.google\.com)/i.test(d.fotos.trim()))add(1,'El link del álbum de fotos no es de Google Fotos ni de Drive.');
+  {let w0=null;try{w0=state.web&&webById(state.web)}catch(e){}const ex=w0&&WEB_EXTRA[w0.dir]||[];
+   if(ex.includes('fotos')&&d.fotosPide&&!(state.gal||[]).filter(Boolean).length)add(1,'El cliente quiere fotos en la galería y todavía no las cargaste (Fotos para la galería de la web). Si no las manda, la galería no aparece.');
+   if(ex.includes('padres')&&!(d.padres||'').trim())add(0,'Sin nombres de padres ni padrinos: esa sección no aparece en la web.')}
   if(!d.wa)add(it.some(i=>/^web|pdf/.test(i))?2:1,'Falta el WhatsApp para confirmar asistencia (lo usan el PDF y la web).');else if(!telOk(d.wa))add(2,'El WhatsApp para confirmar asistencia parece mal escrito: '+d.wa+'.');
   // evento y diseño
   if(t.ev==='15 años'&&d.numero&&!/^(xv|15)$/i.test(d.numero.trim()))add(1,'Es un diseño de 15 y el número grande dice "'+d.numero+'".');
@@ -2266,7 +2279,7 @@ function ctrlRender(){const box=$('ctrlBox');if(!box)return;if(state.blank&&!(st
   const op=box.querySelector('details')?box.querySelector('details').open:!!r;
   box.innerHTML=`<details${op?' open':''}><summary><span class="paraVos" style="margin:0 6px 0 0">PARA VOS</span>Control de calidad: ${head}</summary><ul>${R.sort((x,y)=>y.n-x.n).map((x,i)=>`<li class="c${x.n}"><span>${esc(x.txt)}</span>${x.fix?`<button class="btn small ghost" data-fix="${i}" type="button">${esc(x.fixTxt)}</button>`:x.n&&ctrlCampo(x.txt)?`<button class="btn small ghost" data-ir="${ctrlCampo(x.txt)}" type="button">Corregir</button>`:''}</li>`).join('')}</ul></details>`;box._R=R}
 /* "Corregir": lleva al casillero del aviso (Sandra 6/12: el panel es el último filtro y se arregla ahí) */
-const CTRL_CAMPO=[[/nombre del cliente/i,'c_nombre'],[/WhatsApp del cliente/i,'c_tel'],[/formatos|total de|qué compra/i,'items'],[/"Pagado"/,'accPay'],[/Confirmar antes/i,'f_limite'],[/link de ubicación de la fiesta/i,'f_mapa2'],[/link de ubicación/i,'f_mapa'],[/álbum/i,'f_fotos'],[/WhatsApp (para confirmar|de confirmación)/i,'f_wa'],[/hora de la fiesta|La fiesta \(/i,'f_hora2'],[/encimad|borde|nombre (es largo|se corta)/i,'f_nombre'],[/número grande/i,'f_numero'],[/título/i,'f_titulo'],[/foto/i,'photoBox'],[/dato de ejemplo/i,'f_lugar'],[/sin completar/i,'f_nombre'],[/fecha/i,'f_fecha'],[/hora/i,'f_hora'],[/dirección/i,'f_direccion'],[/lugar|chiquito/i,'f_lugar'],[/nombre/i,'f_nombre'],[/costar leer/i,'accDesign']];
+const CTRL_CAMPO=[[/nombre del cliente/i,'c_nombre'],[/WhatsApp del cliente/i,'c_tel'],[/formatos|total de|qué compra/i,'items'],[/"Pagado"/,'accPay'],[/Confirmar antes/i,'f_limite'],[/link de ubicación de la fiesta/i,'f_mapa2'],[/link de ubicación/i,'f_mapa'],[/álbum/i,'f_fotos'],[/galería/i,'f_gal'],[/padrinos/i,'f_padres'],[/WhatsApp (para confirmar|de confirmación)/i,'f_wa'],[/hora de la fiesta|La fiesta \(/i,'f_hora2'],[/encimad|borde|nombre (es largo|se corta)/i,'f_nombre'],[/número grande/i,'f_numero'],[/título/i,'f_titulo'],[/foto/i,'photoBox'],[/dato de ejemplo/i,'f_lugar'],[/sin completar/i,'f_nombre'],[/fecha/i,'f_fecha'],[/hora/i,'f_hora'],[/dirección/i,'f_direccion'],[/lugar|chiquito/i,'f_lugar'],[/nombre/i,'f_nombre'],[/costar leer/i,'accDesign']];
 function ctrlCampo(txt){const m=CTRL_CAMPO.find(([r])=>r.test(txt));return m?m[1]:null}
 function irCampo(id){const e=$(id);if(!e)return;for(let x=e;x;x=x.parentElement)if(x.tagName==='DETAILS')x.open=true;setTimeout(()=>{e.scrollIntoView({behavior:'smooth',block:'center'});if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))setTimeout(()=>e.focus({preventScroll:true}),450);e.classList.add('ctrlHi');setTimeout(()=>e.classList.remove('ctrlHi'),2200)},120)}
 {const _cr=ctrlRender;ctrlRender=function(){_cr();try{if($('accData').open)resumen3(($('ctrlBox')||{})._R)}catch(e){}}}
@@ -2364,7 +2377,7 @@ function cambioDatos(){const c=state.client,d=state.data,t=curTpl();let w=null;t
   const num=String(d.numero||'');
   return {c:cod,s:(c.items||[]).map(i=>FK[i]).filter(Boolean),cn:c.nombre||'',ct:t10(c.tel),ci:c.ciudad||'',o:c.origen||'',n:d.nombre||'',e:num==='XV'?'15':(/^\d+$/.test(num)?num:''),
     f:d.fecha||'',h:d.hora||'',l:d.lugar||'',d:d.direccion||'',m:d.mapa||'',fi:[d.lugar2,d.direccion2,d.hora2].filter(Boolean).join(', '),m2:d.mapa2||'',
-    p:d.programa||'',w:t10(d.wa),li:d.limite||'',dr:d.dress||'',al:d.alias||'',fr:d.frase||''}}
+    p:d.programa||'',w:t10(d.wa),li:d.limite||'',dr:d.dress||'',al:d.alias||'',fr:d.frase||'',pa:splitPadres(d.padres).padres,pd:splitPadres(d.padres).padrinos,fo:d.fotosPide?1:0}}
 function demoPagina(F,webOk,vence){const c=state.client,quien=evTxt(),pn=(c.nombre||'').trim().split(/\s+/)[0]||'',pM=pn?pn[0].toUpperCase()+pn.slice(1):'';
   const tipo=f=>/\.pdf$/i.test(f.name)?'pdf':/^video\//.test(f.type)||/\.(mp4|webm)$/i.test(f.name)?(/video-/.test(f.name)?'videol':'video'):'img';
   const T={img:['Imagen','Para mandar por WhatsApp o subir a estados.'],video:['Imagen animada','Ideal para estados.'],videol:['Video con música','Subí el volumen para escucharlo.'],pdf:['PDF interactivo','Con botones para ver la ubicación, agendar y confirmar.']};
@@ -2509,7 +2522,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v135';
+const PANEL_V='panel-v136';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}

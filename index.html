@@ -342,6 +342,7 @@ nav.top .lk a.waMenu{color:#f6dc94}@media(max-width:560px){nav.top .lk a.waMenu{
 .h1 .i,.bt em{background:linear-gradient(100deg,#f6dc94 0%,#f3a6d6 18%,#c9b3ff 34%,#8fd3ff 50%,#9fe8de 64%,#f6dc94 80%,#f3a6d6 100%)!important;background-size:300% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;animation:holoTxt 7s linear infinite!important;filter:drop-shadow(0 0 10px rgba(201,179,255,.28))}
 .bt em{display:inline-block;padding:0 .2em .1em}
 @media(prefers-reduced-motion:reduce){.hero .cta.gold,#waFloat{animation:none}}
+#pform .fExtra{margin:6px 0 14px;padding:12px 14px;border:1px solid rgba(214,174,90,.45);border-radius:14px;background:rgba(214,174,90,.06)}#pform .fExtra .fOpt{margin:10px 0 0}#pform .fExtraT{margin:0 0 4px;font-size:14px;line-height:1.45;color:#f3d58c}#pform .fExtraN{margin:8px 0 0;font-size:14px;line-height:1.45;opacity:.9}
 #pform .fTips{margin:4px 0 14px;padding:12px 16px;border:1px solid rgba(214,174,90,.45);border-radius:14px;background:rgba(214,174,90,.07);font-size:14px;line-height:1.45}#pform .fTips b{color:#d6ae5a;font-weight:600}#pform .fTips ul{margin:6px 0 6px;padding-left:18px}#pform .fTips small{opacity:.8}#pform .fOpt{margin:6px 0 10px}#pform .fOptB{padding-left:28px}#pform .fOtra{background:none;border:1px solid rgba(214,174,90,.6);color:#d6ae5a;border-radius:999px;padding:6px 14px;font-size:13px;margin:-4px 0 6px;cursor:pointer}#oSend[aria-disabled=true],#sSend[aria-disabled=true]{opacity:.6;pointer-events:auto}.selAviso{margin:10px 4px 0;padding:10px 14px;border-radius:12px;border:1px solid rgba(246,220,148,.6);background:rgba(20,14,6,.85);color:#f6dc94;font-size:14px;text-align:center}
 /* 2/12 pie: mismo logo que el título (DIGI dorado + Invitaciones holográfica) */
 footer b.fLogo{background:none!important;-webkit-text-fill-color:initial!important;color:inherit!important;animation:none!important;filter:none!important;line-height:1.1}
@@ -441,7 +442,7 @@ footer .fLogo .fi{font:600 1em var(--play);background:linear-gradient(100deg,#f6
 <div id="pform" role="dialog" aria-label="Tus datos para la invitación"><div class="sheet"><form id="fForm" novalidate>
 <div class="oHead"><img id="fImg" alt=""><div><h3 id="fName"></h3><p><span id="fEv"></span> · <span id="fFmts"></span></p></div></div>
 <div class="oTotal"><span>Total</span><span><s id="fOld"></s><b id="fTot"></b></span></div>
-<div class="fTips"><b>✦ Antes de empezar, tené a mano</b><ul><li>Nombre completo del festejado o de los novios, tal cual querés que aparezca.</li><li>Fecha, hora y dirección del evento (y de la fiesta, si es en otro lugar).</li><li>El link del lugar en Google Maps o Waze: buscalo, tocá "Compartir" y copialo.</li><li>Si querés recibir regalos, tu alias o CBU.</li><li id="fTipPrem" hidden>Para la Web Premium: la canción (nombre y artista) y el link de un álbum compartido de Google Fotos.</li></ul><small>Te lleva unos 3 minutos. La frase, la vestimenta y el programa te los sugerimos nosotros.</small></div>
+<div class="fTips"><b>✦ Antes de empezar, tené a mano</b><ul><li>Nombre completo del festejado o de los novios, tal cual querés que aparezca.</li><li>Fecha, hora y dirección del evento (y de la fiesta, si es en otro lugar).</li><li>El link del lugar en Google Maps o Waze: buscalo, tocá "Compartir" y copialo.</li><li>Si querés recibir regalos, tu alias o CBU.</li><li id="fTipExtra" hidden></li><li id="fTipPrem" hidden>Para la Web Premium: la canción (nombre y artista) y el link de un álbum compartido de Google Fotos.</li></ul><small>Te lleva unos 3 minutos. La frase, la vestimenta y el programa te los sugerimos nosotros.</small></div>
 <p class="fDraft" id="fDraft" hidden>Recuperamos lo que habías escrito. <button type="button" id="fClear">Empezar de cero</button></p>
 <fieldset><legend>1 · Tus datos</legend>
 <label>Tu nombre y apellido *<input data-f="cnombre" autocomplete="name" maxlength="60"></label>
@@ -461,6 +462,11 @@ footer .fLogo .fi{font:600 1em var(--play);background:linear-gradient(100deg,#f6
 <div class="fProg"><label id="fProgL">Programa del festejo <small>(opcional) Te sugerimos uno según la hora. Cambialo como quieras: un horario por renglón.</small><textarea data-f="programa" rows="4" maxlength="320" placeholder="Primero elegí la hora"></textarea></label><label class="fChk"><input type="checkbox" data-f="sinprog"> No quiero programa en la invitación</label></div>
 <label class="fChk"><input type="checkbox" data-f="mismo" checked> Los invitados confirman asistencia a mi WhatsApp</label>
 <label id="fWaConfW" hidden>WhatsApp para confirmar asistencia *<input data-f="waconf" type="tel" inputmode="tel" maxlength="20"></label>
+<div id="fExtraW" class="fExtra" hidden><p class="fExtraT">✦ Tu invitación también tiene lugar para esto. Es opcional: marcá lo que quieras poner. Lo que no marques no aparece.</p>
+<div class="fOpt" id="fPadresW"><label class="fChk"><input type="checkbox" data-f="usaPadres"> Quiero poner los nombres de los padres</label><div class="fOptB" hidden><label>Nombres de los padres <small>Así como querés que aparezcan. Ej: Ana y Luis</small><input data-f="padres" maxlength="60"></label></div></div>
+<div class="fOpt" id="fPadrinosW"><label class="fChk"><input type="checkbox" data-f="usaPadrinos"> Quiero poner los nombres de los padrinos</label><div class="fOptB" hidden><label>Nombres de los padrinos <small>Ej: Sol y Martín</small><input data-f="padrinos" maxlength="60"></label></div></div>
+<div class="fOpt" id="fFotosW"><label class="fChk"><input type="checkbox" data-f="usaFotos"> Quiero poner fotos en la galería de la invitación</label><div class="fOptB" hidden><p class="fExtraN">Elegí hasta 3 fotos lindas (se ven mejor paradas, de frente). Después de enviar este pedido, mandalas por este mismo WhatsApp.</p></div></div>
+</div>
 <div class="fOpt"><label class="fChk"><input type="checkbox" data-f="usaFrase" checked> Incluir una frase</label><div class="fOptB"><label>Frase <small>Te sugerimos una según el evento. Cambiala como quieras o tocá "Otra frase".</small><input data-f="frase" maxlength="120"></label><button type="button" class="fOtra" id="fOtra">↻ Otra frase</button></div></div>
 <div class="fOpt"><label class="fChk"><input type="checkbox" data-f="usaDress" checked> Indicar vestimenta</label><div class="fOptB"><label>Vestimenta <small>Sugerida según el evento, cambiala si querés.</small><input data-f="dress" maxlength="60"></label></div></div>
 <div class="fOpt"><label class="fChk"><input type="checkbox" data-f="usaAlias"> Agregar alias o CBU para regalos</label><div class="fOptB" hidden><label>Alias o CBU para regalos<input data-f="alias" maxlength="30" autocapitalize="off"></label></div></div>
@@ -693,6 +699,10 @@ function sum(){var t=0,o=0;$('sum').innerHTML='<div class="sumRow"><b>'+esc(P.n)
    Manda UN mensaje de WhatsApp que el panel lee entero. Las claves "Clave: valor" tienen que coincidir con las que lee el panel
    (armarPedido). control/pedidos.js prueba el viaje formulario -> panel. ===== */
 var FQ=null;
+/* 8/12 Sandra: lo que muestra la muestra se pide en el formulario, sí o sí (opcional para el cliente). Web -> datos extra que muestra */
+var F_EXTRA={'comunion':['padres','padrinos','fotos'],'bautismo-i':['padres','padrinos','fotos']};
+function fWebDir(d){var m=/demos\/([a-z0-9-]+)/.exec(d.demo||'');if(m)return m[1];if(d.pal&&d.ev==='Comunión')return 'comunion';return ''}
+function fExtras(d,sel){var web=sel.some(function(k){return k==='web'||k==='premium'||k==='holo'});return web?(F_EXTRA[fWebDir(d)]||[]):[]}
 var F_SIN_EDAD=['Bodas','Bautismo','Comunión','Baby shower'];
 function fLabelNom(ev){return ev==='Bodas'?'Nombres de los novios':ev==='Bautismo'?'Nombre de quien se bautiza':ev==='Comunión'?'Nombre de quien hace la Comunión':ev==='Baby shower'?'Nombre del bebé (o "Baby shower de…")':'Nombre del festejado o festejada'}
 function fKey(){return 'digi_form_'+(FQ&&FQ.code||'')}
@@ -706,6 +716,8 @@ function openF(d,sel){if(!sel||!sel.length)return;var m=d.demo?/demos\/([a-z0-9-
  $('fImg').src=d.img;$('fName').textContent=d.n;$('fEv').textContent=ev+(codDe(d)?' · Código '+codDe(d):'');$('fFmts').textContent=names.join(' + ');$('fTot').textContent=money(t);$('fOld').textContent=o>t?money(o):'';
  $('fNomL').textContent=fLabelNom(ev)+' *';$('fEdadW').hidden=F_SIN_EDAD.indexOf(ev)>=0;$('fCancW').hidden=true;$('fTipPrem').hidden=true;$('fAlbW').hidden=true;
  $('fFiestaW').hidden=$('fMapa2W').hidden=!(ev==='Bautismo'||ev==='Comunión'||ev==='Bodas');
+ var EX=fExtras(d,sel);FQ.ex=EX;$('fExtraW').hidden=!EX.length;$('fPadresW').hidden=EX.indexOf('padres')<0;$('fPadrinosW').hidden=EX.indexOf('padrinos')<0;$('fFotosW').hidden=EX.indexOf('fotos')<0;
+ var tx=[];if(EX.indexOf('padres')>=0||EX.indexOf('padrinos')>=0)tx.push('los nombres de los padres y padrinos');if(EX.indexOf('fotos')>=0)tx.push('hasta 3 fotos para la galería');$('fTipExtra').hidden=!tx.length;$('fTipExtra').textContent=tx.length?'Si querés que aparezcan (es opcional): '+tx.join(' y ')+'.':'';
  var min=fHoy();min.setDate(min.getDate()+2);$('pform').querySelector('[data-f="fecha"]').min=fIso(min);
  var saved=null;/* Sandra 2/12: cada pedido empieza vacío (no se recuperan datos de pruebas anteriores) */try{localStorage.removeItem(fKey())}catch(_){}
  [].forEach.call($('pform').querySelectorAll('[data-f]'),function(i){var v=saved?saved[i.dataset.f]:undefined;if(i.type==='checkbox')i.checked=v===undefined?i.defaultChecked:!!v;else i.value=v||''});
@@ -753,6 +765,7 @@ function fCheck(){var err=[],warn=[],ev=FQ.d.ev;[].forEach.call($('pform').query
  var lc=fVal('limite');if(lc&&f&&lc>=f)bad('limite','"Confirmar antes del" tiene que ser antes de la fecha del evento.');
  if(lc&&new Date(lc+'T00:00:00')<fHoy())bad('limite','"Confirmar antes del" ya pasó.');
  var al=fVal('alias');if(al){var dig=al.replace(/\s/g,'');if(/^\d+$/.test(dig)){if(dig.length!==22)bad('alias','El CBU o CVU tiene 22 números. Revisalo (o poné el alias).')}else if(!/^[A-Za-z0-9.\-]{6,20}$/.test(al))bad('alias','El alias tiene entre 6 y 20 letras, números o puntos, sin espacios (ej: sofia.fiesta.15).')}
+ if(FQ.ex&&FQ.ex.length){if(!$('fPadresW').hidden&&fVal('usaPadres')&&!fVal('padres'))bad('padres','Escribí los nombres de los padres (o destildá esa opción).');if(!$('fPadrinosW').hidden&&fVal('usaPadrinos')&&!fVal('padrinos'))bad('padrinos','Escribí los nombres de los padrinos (o destildá esa opción).')}
  if(!fVal('acepto'))bad('acepto','Para enviar tenés que aceptar las condiciones.');
  return {err:err,warn:warn}}
 function fMsgTxt(){var d=FQ.d,ev=d.ev,L=[];var add=function(k,v){if(v)L.push(k+': '+v)};
@@ -764,6 +777,7 @@ function fMsgTxt(){var d=FQ.d,ev=d.ev,L=[];var add=function(k,v){if(v)L.push(k+'
  if(!$('fFiestaW').hidden){add('Después festejamos en',fVal('fiesta'));add('Link de ubicación de la fiesta',fVal('mapa2'))}
  add('Programa',fVal('sinprog')?'no quiero programa':fVal('programa').split('\n').map(function(x){return x.trim()}).filter(Boolean).join(' / '));
  add('WhatsApp para confirmar asistencia',fVal('mismo')?fTel(fVal('ctel')):fTel(fVal('waconf')));add('Confirmar antes del',fDMY(fVal('limite')));
+ if(FQ.ex&&FQ.ex.length){if(!$('fPadresW').hidden)add('Padres',fVal('padres'));if(!$('fPadrinosW').hidden)add('Padrinos',fVal('padrinos'));if(!$('fFotosW').hidden)add('Fotos para la galería',fVal('usaFotos')?'sí, hasta 3 (las mando por WhatsApp)':'no')}
  add('Vestimenta',fVal('dress'));add('Alias para regalos',fVal('alias'));add('Frase',fVal('frase'));if(!$('fCancW').hidden){add('Canción',fVal('cancion'));add('Álbum de fotos',fVal('album'))}add('Comentarios',fVal('notas'));
  if(FQ.cambio&&FQ.orig){var O=FQ.orig.split('\n'),ch=[];L=L.map(function(l){var m=/^([^:*]{2,60}): /.exec(l);if(m&&O.indexOf(l)<0&&l.indexOf('Total: ')){ch.push(m[1]);return '✏️ '+l}return l});
   O.forEach(function(l){var m=/^([^:*]{2,60}): /.exec(l);if(m&&!L.some(function(x){return x.replace(/^✏️ /,'').indexOf(m[1]+': ')===0}))ch.push(m[1]+' (lo borré)')});
@@ -794,7 +808,7 @@ function fCambio(){var h=/^#cambio=(.+)$/.exec(location.hash||'');if(!h)return;v
  openF(d,sel);var F=$('pform');function set(k,v){var i=F.querySelector('[data-f="'+k+'"]');if(!i)return;if(i.type==='checkbox')i.checked=!!v;else i.value=v==null?'':v}
  set('cnombre',o.cn);set('ctel',o.ct);set('ciudad',o.ci);set('origen',o.o);set('nombre',o.n);set('edad',o.e);set('fecha',o.f);set('hora',o.h);set('lugar',o.l);set('direccion',o.d);set('mapa',o.m);set('fiesta',o.fi);set('mapa2',o.m2);
  set('sinprog',!o.p);set('programa',o.p||'');FQ.sug='';var mismo=!o.w||o.w===o.ct;set('mismo',mismo);set('waconf',mismo?'':o.w);
- set('usaLimite',!!o.li);set('limite',o.li);set('usaDress',!!o.dr);set('dress',o.dr);set('usaAlias',!!o.al);set('alias',o.al);set('usaFrase',!!o.fr);set('frase',o.fr);set('acepto',true);
+ set('usaLimite',!!o.li);set('limite',o.li);set('usaDress',!!o.dr);set('dress',o.dr);set('usaAlias',!!o.al);set('alias',o.al);set('usaFrase',!!o.fr);set('frase',o.fr);set('usaPadres',!!o.pa);set('padres',o.pa);set('usaPadrinos',!!o.pd);set('padrinos',o.pd);set('usaFotos',!!o.fo);set('acepto',true);
  fOptSync();fSync();FQ.cambio=1;FQ.orig=fMsgTxt().split('\n').filter(function(l){return l.indexOf('Acepto')!==0}).join('\n');$('fSend').textContent='Enviar cambios por WhatsApp';
  var n=document.createElement('div');n.className='fTips fCambN';n.innerHTML='<b>✎ Corregí lo que quieras</b><br>Están tus datos de la demo. Cambiá lo que haga falta y tocá <b>Enviar cambios por WhatsApp</b>. Si es otra cosa (colores, letra, diseño), escribilo en "¿Algo más que tengamos que saber?".';
  var tp=F.querySelector('.fTips');if(tp){tp.hidden=true;tp.parentNode.insertBefore(n,tp)}}
