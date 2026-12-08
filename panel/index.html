@@ -262,7 +262,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <div class="groupTitle">Detalles</div>
         <div class="fields" style="margin-top:12px;display:none" id="padresField"><div><label>Padres y padrinos <small>(opcional; un renglón cada uno, ej: "Padres: Ana y Luis" y abajo "Padrinos: Sol y Martín". Vacío = la sección no aparece)</small></label><textarea id="f_padres" rows="2"></textarea></div></div>
         <div class="fields" style="margin-top:12px"><div><label>Programa del festejo <small>(un renglón por momento, ej: 11:00 Recepción. Si el cliente no quiere, dejalo vacío)</small></label><textarea id="f_programa"></textarea></div></div>
-        <div class="fields" style="margin-top:12px;display:none" id="galField"><div><label>Fotos para la galería de la web <small>(hasta 3, las que te mandó el cliente; sin fotos, la galería no aparece)</small></label><input type="file" accept="image/*" multiple id="f_gal"><small id="galInfo" class="hint"></small> <button type="button" class="btn small ghost" id="galClear" hidden>Sacar las fotos</button></div></div>
+        <div class="fields" style="margin-top:12px;display:none" id="galField"><div><label>Fotos para la galería de la web <small>(hasta <b id="galMax">3</b>, las que te mandó el cliente; sin fotos, la galería no aparece)</small></label><input type="file" accept="image/*" multiple id="f_gal"><small id="galInfo" class="hint"></small> <button type="button" class="btn small ghost" id="galClear" hidden>Sacar las fotos</button></div></div>
         <div class="fields two" style="margin-top:12px">
           <div><label>WhatsApp para confirmar <small>(con código, ej: 5491155555555)</small></label><input id="f_wa" inputmode="tel"></div>
           <div><label>Confirmar antes del</label><input type="date" id="f_limite"></div>
@@ -1023,7 +1023,7 @@ $('f_premium').addEventListener('change',e=>{state.data.premium=e.target.checked
 $('f_musica').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>9e6){toast('La canción pesa mucho (más de 9 MB). Pedí una versión más liviana.');e.target.value='';return}state.musicaBlob=f;$('musInfo').textContent='Canción cargada ✓ ('+(f.size/1e6).toFixed(1)+' MB)';e.target.value=''});
 function updatePhotoUI(){const t=curTpl();const uses=!!t.photo||t.kind==='gala';$('photoTitle').style.display=$('photoBox').style.display=uses?'':'none';$('photoHint').textContent=t.photo?'Subí la foto que te mandó el cliente. Si no subís nada, se usa la foto de ejemplo.':'Opcional: si subís una foto, aparece en un círculo dorado arriba.';const th=$('photoThumb');if(state.foto){th.src=state.foto.src;th.hidden=false}else th.hidden=true}
 $('f_foto').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const blob=await shrink(f,1400);state.fotoBlob=blob;state.foto=await loadImg(URL.createObjectURL(blob));updatePhotoUI();redraw()});
-$('f_gal').addEventListener('change',async e=>{const fs=[...e.target.files].slice(0,3);state.gal=[];for(const f of fs){const b=await shrink(f,1100);state.gal.push(await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(b)}))}galUI();state.touched=true;e.target.value=''});
+$('f_gal').addEventListener('change',async e=>{const fs=[...e.target.files].slice(0,webFotosMax());state.gal=[];for(const f of fs){const b=await shrink(f,1100);state.gal.push(await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(b)}))}galUI();state.touched=true;e.target.value=''});
 function galUI(){const n=(state.gal||[]).filter(Boolean).length;$('galInfo').textContent=n?' '+n+' foto(s) para la galería ✓':'';$('galClear').hidden=!n}
 $('galClear').onclick=()=>{state.gal=[];galUI()};
 $('clearFoto').onclick=()=>{state.foto=null;state.fotoBlob=null;$('f_foto').value='';updatePhotoUI();redraw()};
@@ -2247,9 +2247,9 @@ function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl
   if(d.mapa2&&!linkOk(d.mapa2))add(2,'El link de ubicación de la fiesta no es de Google Maps ni de Waze.');
   if(d.lugar2&&!d.hora2)add(1,'Falta la hora de la fiesta.');
   if(d.fotos&&!/^https:\/\/(photos\.app\.goo\.gl|photos\.google\.com|drive\.google\.com)/i.test(d.fotos.trim()))add(1,'El link del álbum de fotos no es de Google Fotos ni de Drive.');
-  {let w0=null;try{w0=state.web&&webById(state.web)}catch(e){}const ex=w0&&WEB_EXTRA[w0.dir]||[];
-   if(ex.includes('fotos')&&d.fotosPide&&!(state.gal||[]).filter(Boolean).length)add(1,'El cliente quiere fotos en la galería y todavía no las cargaste (Fotos para la galería de la web). Si no las manda, la galería no aparece.');
-   if(ex.includes('padres')&&!(d.padres||'').trim())add(0,'Sin nombres de padres ni padrinos: esa sección no aparece en la web.')}
+  {let w0=null;try{w0=state.web&&webById(state.web)}catch(e){}const ex=w0&&WEB_EXTRA[w0.dir]||{};
+   if(ex.fotos&&d.fotosPide&&!(state.gal||[]).filter(Boolean).length)add(1,'El cliente quiere fotos en la galería y todavía no las cargaste (Fotos para la galería de la web).');
+   if(ex.padres&&!(d.padres||'').trim())add(0,'Sin nombres de padres ni padrinos: esa sección no aparece en la web.')}
   if(!d.wa)add(it.some(i=>/^web|pdf/.test(i))?2:1,'Falta el WhatsApp para confirmar asistencia (lo usan el PDF y la web).');else if(!telOk(d.wa))add(2,'El WhatsApp para confirmar asistencia parece mal escrito: '+d.wa+'.');
   // evento y diseño
   if(t.ev==='15 años'&&d.numero&&!/^(xv|15)$/i.test(d.numero.trim()))add(1,'Es un diseño de 15 y el número grande dice "'+d.numero+'".');
@@ -2522,7 +2522,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v136';
+const PANEL_V='panel-v137';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
