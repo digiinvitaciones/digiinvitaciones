@@ -22,8 +22,11 @@ const WEBS=[
  {id:'w-comunion-marfil',ev:'Comunión',name:'Comunión I · marfil y salvia',dir:'comunion',pal:'neutro',pair:'com-marfil',cover:'comunion-neutro.jpg',fill:'comunion'},
 ];
 /* 8/12 Sandra: datos extra que muestra cada web (el formulario del catálogo los pide; F_EXTRA en index.html tiene que coincidir) */
-const WEB_EXTRA={'comunion':['padres','padrinos','fotos'],'bautismo-i':['padres','padrinos','fotos']};
-function webGal(){try{return (state.gal||[]).filter(Boolean).slice(0,3)}catch(e){return []}}
+const WEB_EXTRA={'comunion':{padres:1,padrinos:1,fotos:3,sinDress:1},'bautismo-i':{padres:1,padrinos:1,fotos:3,sinDress:1},'bodas-saten':{fotos:7},'xv-medianoche':{fotos:7},'infantiles-i-bloques':{fotos:3},'infantiles-ii-pixeles':{fotos:3},'infantiles-iii-autos':{fotos:3}};
+function webFotosMax(){try{const w=state.web&&webById(state.web);return w&&WEB_EXTRA[w.dir]&&WEB_EXTRA[w.dir].fotos||3}catch(e){return 3}}
+/* repite las fotos hasta completar n lugares */
+function galN(G,n){const o=[];for(let i=0;i<n;i++)o.push(G[i%G.length]);return o}
+function webGal(){try{return (state.gal||[]).filter(Boolean).slice(0,webFotosMax())}catch(e){return []}}
 /* pone las fotos del cliente en las 3 tarjetas .ph de la galería (si manda 1 o 2, se repiten) */
 function galFill(h,G){for(let i=0;i<3;i++)h=h.replace(new RegExp('(<div class="ph" data-p="'+i+'"><div class="im">)[\\s\\S]*?(</div></div>)'),(m,a,b)=>a+'<img src="'+G[i%G.length]+'" alt="Foto '+(i+1)+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">'+b);return h}
 const WEB_BASE='../demos/',WEB_IMG='../img/';
@@ -111,10 +114,12 @@ comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';co
   const tag=(n1+'Y'+n2+(D?D.y:'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'');h=rep(h,'#SofiaYMateo2027','#'+tag);
   if(d.frase)h=rep(h,'Junto a nuestras familias<br>celebramos el comienzo de nuestra historia',hesc(d.frase));
   if(d.dress)h=rep(h,'Código de vestimenta</span></h2>','Código de vestimenta</span></h2>');
+  {const G=webGal();if(G.length){const F=galN(G,7);h=h.replace(/var DEF=\{[\s\S]*?\};var ring=/,()=>'var DEF='+J(Object.assign({},F))+';var ring=')}}
   h=sectionWith(h,'Cronograma');return h},
  xv(h,d){const P=splitPadres(d.padres);const o={name:d.nombre||'',date:d.fecha||'',time:d.hora||'',place:d.lugar||'',address:d.direccion||'',parents:P.padres?'Junto a mis padres, '+P.padres:'',alias:d.alias||''};
   h=h.replace(/(var EV=\{[\s\S]*?\};)/,(m)=>m+'\nObject.assign(EV,'+JSON.stringify(o).replace(/</g,'\\u003c')+');');
   if(!d.alias)h=sectionWith(h,'Tu presencia es mi mejor regalo');
+  {const G=webGal();if(G.length){h=rep(h,'<p class="mute" style="margin-top:8px;font-size:15px">Acá van tus fotos</p>','');h=h.replace(/<\/body>(?![\s\S]*<\/body>)/,'<script>(function(){var F='+J(galN(G,7))+';[].forEach.call(document.querySelectorAll("#ring3d .ph"),function(p,i){p.style.background="url("+F[i%F.length]+") center/cover no-repeat";p.innerHTML=""})})()<\/script></body>')}else h=sectionWith(h,'Mis momentos')}
   h=sectionWith(h,'Cómo será la noche');return hideCss(h,'#pbtn,#pnl{display:none!important}')},
  mariposas(h,d){const D=wDate(d);const nom=d.nombre||'',hora=d.hora||'20:00';
   const hf=d.horaFin||(String(((+hora.split(':')[0]||0)+6)%24).padStart(2,'0')+':'+(hora.split(':')[1]||'00'));
@@ -136,13 +141,16 @@ comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';co
   return h.replace(/(var EV=\{[^\n]*\};)/,(m)=>m+'\nObject.assign(EV,'+JSON.stringify(o).replace(/</g,'\\u003c')+');')},
  bloques(h,d){const I=infD(d);const o={nombre:I.nom.toUpperCase(),fecha:d.fecha||'',lugar:I.lugar,dir:I.dir,alias:I.alias?I.alias.toUpperCase():''};if(I.dress)o.vest=I.dress;
   h=afterObj(h,'var SAMPLE=','Object.assign(SAMPLE,'+J(o)+');');
-  h=afterObj(h,'var S=','Object.assign(S,'+J({nombre:I.nom,fecha:d.fecha||'',ini:I.ini,fin:I.fin,lugar:I.lugar,dir:I.dir,alias:I.alias,vest:I.dress})+');'+(I.edad?'S.edad='+(+I.edad)+';':''));
+  h=afterObj(h,'var S=','Object.assign(S,'+J({nombre:I.nom,fecha:d.fecha||'',ini:I.ini,fin:I.fin,lugar:I.lugar,dir:I.dir,alias:I.alias,vest:I.dress})+');'+(I.edad?'S.edad='+(+I.edad)+';':'')+(webGal().length?'S.gal='+J(galN(webGal(),3))+';':''));
+  if(!webGal().length)h=sectionWith(h,'<h2>Galería</h2>');
   /* la entregada se ve como invitación, sin el editor */
   h=h.replace(/<\/body>(?![\s\S]*<\/body>)/,'<script>document.body.classList.add("vw")<\/script></body>');
   return hideCss(h,'.tabs,.panel{display:none!important}')},
  pixeles(h,d){const I=infD(d);const o={nombre:I.nom,fecha:d.fecha||'',horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa,whatsappAnfitrion:I.wa,alias:I.alias,aliasTitular:''};if(I.edad)o.edad=+I.edad;if(I.dress)o.vestimenta=I.dress;
+  {const G=webGal();if(G.length)o.fotos=galN(G,3);else h=sectionWith(h,'Galería de aventuras')}
   return setC(h,o)},
  autos(h,d){const I=infD(d);const o={nombre:I.nom,fecha:d.fecha||'',horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa};if(I.edad)o.edad=+I.edad;
+  {const G=webGal();if(G.length)o.fotos=galN(G,3);else h=sectionWith(h,'Fotos del piloto')}
   return setC(h,o)},
  gamer(h,d){const I=infD(d);const t=new Date(),hoy=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');const o={nombre:I.nom,fecha:d.fecha||'',inicio:(d.fecha&&d.fecha<hoy)?d.fecha:hoy,horaInicio:I.ini,horaFin:I.fin,lugar:I.lugar,direccion:I.dir,mapa:I.mapa,whatsappAnfitrion:I.wa};if(I.edad)o.edad=+I.edad;
   return setC(h,o)},
@@ -188,6 +196,8 @@ async function buildWebInv(w,d){
   const imgs=[...new Set((h.match(/[a-z0-9-]+\.(?:jpg|png|webp|m4a)/gi)||[]).filter(f=>!/^data/.test(f)))];
   for(const f of imgs){if(!new RegExp('(["\'(])'+f.replace('.','\\.')).test(h))continue;try{const u=await toDataUrl(WEB_BASE+w.dir+'/'+f);h=h.split('"'+f+'"').join('"'+u+'"').split('('+f+')').join('('+u+')').split("'"+f+"'").join("'"+u+"'")}catch(e){}}
   h=FILLS[w.fill](h,d,w);h=progWeb(h,d,w);
+  /* 8/12: si el cliente no pone alias se saca Regalos; sin esto el script se cortaba y no abría la invitación (Comunión I y Bautismo I) */
+  h=rep(h,"$('#copy').addEventListener(","($('#copy')||document.createElement('b')).addEventListener(",true);
   const title=(curTpl()?evTxt():'tu evento');
   h=h.replace(/<title>[^<]*<\/title>/,'<title>'+hesc(cap(title))+'</title>');
   h=h.replace(/<\/body>(?![\s\S]*<\/body>)/,rsvpHook(d,title)+fitJs(d.tamNombre)+NOMBRES_FIT+'</body>');
@@ -202,5 +212,5 @@ function selectWeb(id){const w=webById(id);if(!w)return;state.web=id;const old=c
   document.querySelectorAll('.tpl').forEach(b=>b.classList.toggle('sel',b.dataset.web===id));
   fillForm();updatePhotoUI();redraw();updateWebUI();renderItems();renderMsg();toast('Elegiste la invitación web "'+w.name+'". Completá los datos y tocá "Ver invitación web".')}
 function updateWebUI(){const w=state.web&&webById(state.web);['webPrevBtn','webPrevBtn2','webPrevBtn3'].forEach(k=>{const e=$(k);if(e)e.style.display=w?'':'none'});const sub=$('exWebSub');if(sub)sub.textContent=w?'invitación web "'+w.name+'"':'archivo listo para subir';
-  {const ex=w&&WEB_EXTRA[w.dir]||[];const pf=$('padresField'),gf=$('galField');if(pf)pf.style.display=ex.includes('padres')?'':'none';if(gf)gf.style.display=ex.includes('fotos')?'':'none'}
+  {const ex=w&&WEB_EXTRA[w.dir]||{};const pf=$('padresField'),gf=$('galField');if(pf)pf.style.display=ex.padres?'':'none';if(gf)gf.style.display=ex.fotos?'':'none';const gl=$('galMax');if(gl)gl.textContent=ex.fotos||3}
   const box=$('webBox');if(box){box.classList.toggle('on',!!w);if(w)box.innerHTML='Estás armando la <b>invitación web '+hesc(w.name)+'</b>. Arriba ves la tarjeta que va con ella (imagen, PDF e imagen animada salen con ese diseño). Tocá <b>Ver invitación web</b> para ver la página completa.'}}
