@@ -2298,7 +2298,7 @@ function buildMsg(k){const c=state.client,pn=(c.nombre||'').trim().split(/\s+/)[
      if(c.entregaLink||(!arch.length&&c.link)){const lista=arch.length===1?'tu '+arch[0][0].toLowerCase()+arch[0].slice(1):'tus archivos:\n'+arch.map(n=>'• '+n).join('\n');
       return (c.reenvio&&hayArch?hola+' Te generé de nuevo el link para que puedas descargar tu invitación para '+quien+', sin marca de agua y sin ningún costo 😊':'¡Llegamos al final'+nom+'! 🎉 Tu invitación para '+quien+' está lista, sin marca de agua.')
       +(hayArch?'\n\nEn este link podés ver y descargar '+lista+'\n'+c.entregaLink+'\n\n⏳ Tenés *'+FINAL_DIAS+' días* para descargar'+(arch.length>1?'los':'lo')+': hasta el *'+fechaHora(c.entregaVence)+'*. Después, este link se borra solo.\n📥 Para guardar'+(arch.length>1?'los':'lo')+' en tu celu, tocá *Descargar*'+(arch.length>1?' en cada archivo':'')+'.\n✅ Cuando tengas todo guardado, te agradezco si me respondés acá con el 1.':'')
-      +(c.link?'\n\n💌 Tu invitación web, para mandarle a tus invitados:\n'+c.link+(c.webVence?'\n(queda en línea hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':'')+(hayArch?'\nEste link es aparte del de descargas: no se borra a los '+FINAL_DIAS+' días.':''):'')
+      +(c.link?'\n\n💌 Tu invitación web, para mandarle a tus invitados:\n'+c.link+(c.webVence?'\n(queda en línea hasta el '+fechaTxt(c.webVence)+', 3 meses después del evento)':''):'')
       +'\n\n¡Gracias por elegirnos! 💛'+(hayArch?opcTxt('entrega'):'\n\nCuando puedas, respondeme con el número:\n1️⃣ ¡Me encantó!\n2️⃣ '+OPC.entrega.o[1][1])+firma}}
     return hola+' ¡Tu invitación ya está lista! 🎉\n\nTe envío:\n'+parts.join('\n')+'\n\n¡Gracias por elegirnos! 💛 Si te gustó, recomendanos: nos ayuda muchísimo.'+opcTxt('entrega')+firma}
   return ''}
@@ -2505,7 +2505,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v130';
+const PANEL_V='panel-v131';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
