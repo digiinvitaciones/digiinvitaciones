@@ -71,7 +71,7 @@ const FILLS={
   const P=splitPadres(d.padres);
   h=rep(h,'<div class="nm">Lucía y Diego</div>','<div class="nm">'+hesc(P.padres)+'</div>');h=rep(h,'<div class="nm">Carla y Juan</div>','<div class="nm">'+hesc(P.padrinos)+'</div>');
   let css='#proto{display:none!important}';
-  {const G=webGal();if(G.length)h=galFill(h,G)}if(!P.padres&&!P.padrinos)h=sectionWith(h,'Sus padres y padrinos');else{if(!P.padres)css+='.pp .cardw:first-child{display:none}';if(!P.padrinos)css+='.pp .cardw:last-child{display:none}'}
+  {const G=webGal();if(G.length)h=galFill(h,G);else h=sectionWith(h,'<div class="gal rev" id="gal">')}if(!P.padres&&!P.padrinos)h=sectionWith(h,'Sus padres y padrinos');else{if(!P.padres)css+='.pp .cardw:first-child{display:none}';if(!P.padrinos)css+='.pp .cardw:last-child{display:none}'}
   const fecha=D?cap(D.dia)+' '+D.n+' de '+D.mes:'';
   h=rep(h,'<div class="t">Sábado 16 de enero · 15:00 hs</div>','<div class="t">'+hesc(fecha+(d.hora?' · '+d.hora+' hs':''))+'</div>');
   h=rep(h,'<h3>Parroquia Nuestra Señora</h3>','<h3>'+hesc(d.lugar)+'</h3>');h=rep(h,'<p>Av. San Martín 1234</p>','<p>'+hesc(d.direccion)+'</p>');
@@ -114,7 +114,7 @@ comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';co
   const tag=(n1+'Y'+n2+(D?D.y:'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'');h=rep(h,'#SofiaYMateo2027','#'+tag);
   if(d.frase)h=rep(h,'Junto a nuestras familias<br>celebramos el comienzo de nuestra historia',hesc(d.frase));
   if(d.dress)h=rep(h,'Código de vestimenta</span></h2>','Código de vestimenta</span></h2>');
-  {const G=webGal();if(G.length){const F=galN(G,7);h=h.replace(/var DEF=\{[\s\S]*?\};var ring=/,()=>'var DEF='+J(Object.assign({},F))+';var ring=')}}
+  {const G=webGal();if(G.length){const F=galN(G,7);h=h.replace(/var DEF=\{[\s\S]*?\};var ring=/,()=>'var DEF='+J(Object.assign({},F))+';var ring=')}else h=sectionWith(h,'<section id="galeria">')}
   h=sectionWith(h,'Cronograma');return h},
  xv(h,d){const P=splitPadres(d.padres);const o={name:d.nombre||'',date:d.fecha||'',time:d.hora||'',place:d.lugar||'',address:d.direccion||'',parents:P.padres?'Junto a mis padres, '+P.padres:'',alias:d.alias||''};
   h=h.replace(/(var EV=\{[\s\S]*?\};)/,(m)=>m+'\nObject.assign(EV,'+JSON.stringify(o).replace(/</g,'\\u003c')+');');
