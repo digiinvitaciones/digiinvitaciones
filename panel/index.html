@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Allura&family=Anton&family=Playfair+Display:wght@700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Fredoka:wght@400;600;700&family=Parisienne&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Anton&family=Press+Start+2P&family=Rubik:wght@400;600&family=Playfair+Display:wght@700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Fredoka:wght@400;600;700&family=Parisienne&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>[hidden]{display:none!important}
 :root{
   --bg:#08060e;--panel:#120e20;--panel2:#191329;--aqua:#9fe8de;--ink:#f4ecdf;--muted:#b9ab93;
@@ -437,6 +437,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
 <script src="../codigos.js"></script>
 <script src="web-inv.js"></script>
 <script src="web-texto.js"></script>
+<script src="arcade.js"></script>
 <script>
 "use strict";
 /* ============ basics ============ */
@@ -526,6 +527,7 @@ const TEMPLATES=[
  {id:'web-estrellas',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Estrellas (web)',img:'web-estrellas',zone:[.1,.9],maxW:.8,ink:'#6b2a5a',soft:'#8a4a78',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#e3b0e6',d:{...D_INF,nombre:'Sofía'}},
  {id:'web-sheriff',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Sheriff (web)',img:'web-sheriff',zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#2f7fd1',dark:true,d:{...D_INF,nombre:'Marcos'}},
  {id:'web-gamer',hidden:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Batalla gamer (web)',img:'web-gamer',over:true,zone:[.1,.9],maxW:.8,ink:'#1d1d1d',soft:'#3a3a3a',gold:GOLD_DEEP,glow:'rgba(255,255,255,.9)',page:'#1a0a5c',dark:true,d:{...D_INF,titulo:'Mis 9 años',nombre:'Mateo',numero:'9',fecha:'2027-03-13',hora:'16:00',lugar:'Salón Isla Épica',direccion:'Av. Libertador 1234'}},
+ {id:'web-arcade',hidden:true,arcade:true,noText:true,datos:true,noCard:true,ev:'Infantiles',name:'Arcade (web)',zone:[.1,.9],maxW:.8,ink:'#f4eeff',soft:'#cfc2ff',gold:GOLD_DEEP,glow:'rgba(0,0,0,0)',page:'#0a0618',dark:true,d:{...D_INF,titulo:'Mis 10 años',nombre:'Nombre',numero:'10',fecha:'2027-03-20',hora:'18:00',lugar:'Salón de fiestas',direccion:'Calle Ejemplo 123'}},
  {id:'xv-holo',destellos:true,look:'premium',accent:'#c86bff',coverY:23,ev:'15 años',name:'XV Aurora',img:'xv-corona',noCard:true,zone:[.05,.405],maxW:.76,ink:'#fbf2ff',soft:'#e6d3f0',gold:GOLD_LIGHT,glow:'rgba(40,5,40,.85)',page:'#3a0d3a',dark:true,d:{...D_XV,nombre:'Emilia',alias:'emi.xv.2027'}},
  {id:'xv-vestido',coverY:24,ev:'15 años',name:'Vestido soñado',img:'xv-vestido',noCard:true,zone:[.05,.45],maxW:.76,ink:'#f7f1ff',soft:'#d8cfee',gold:GOLD_LIGHT,glow:'rgba(8,8,30,.85)',page:'#0d0f2a',dark:true,d:{...D_XV}},
  {id:'xv-zapato',coverY:26,ev:'15 años',name:'Zapato de cristal',img:'xv-zapato',noCard:true,zone:[.06,.5],maxW:.76,ink:'#6a2f3a',soft:'#86505a',gold:GOLD_DEEP,glow:'rgba(255,240,235,.95)',page:'#f3c9bf',d:{...D_XV,nombre:'Martina'}},
@@ -817,6 +819,7 @@ function drawBackground(ctx,tpl,d,t){
 /* ============ render ============ */
 /* t = segundos de animación (null = imagen final quieta) */
 function render(ctx,tpl,d,t=null,opt={}){
+  if(tpl&&tpl.arcade){ctx.save();ARC.render(ctx,d,t);if(window.__WM)drawWM(ctx);ctx.restore();return}/* Arcade (IN-30): dibujo propio con el look de la web */
   ctx.save();ctx.textAlign='center';ctx.textBaseline='alphabetic';
   const zone=drawBackground(ctx,tpl,d,t);
   const items=buildItems(ctx,tpl,d,opt);
@@ -853,7 +856,7 @@ function drawWM(x){x.save();x.textAlign='center';x.textBaseline='middle';
   x.fillStyle='rgba(255,246,228,.85)';drawSpaced(x,L,W/2,H-57,4);x.restore()}
 
 /* destellos dorados para video */
-function sparkles(ctx,t,tpl){const r=rand(5);for(let i=0;i<46;i++){const x=r()*W,sp=.25+r()*.6,ph=r()*10,y=(H+60)-((t*sp*140+r()*H)%(H+120));const tw=.5+.5*Math.sin(t*3+ph);const z=1.5+r()*3.2;ctx.globalAlpha=(.25+tw*.6)*(tpl.dark?1:.85);ctx.fillStyle=tpl.dark?'#f6dc94':'#fffaf0';ctx.beginPath();ctx.moveTo(x,y-z*2.2);ctx.lineTo(x+z*.6,y);ctx.lineTo(x,y+z*2.2);ctx.lineTo(x-z*.6,y);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(x-z*2.2,y);ctx.lineTo(x,y+z*.6);ctx.lineTo(x+z*2.2,y);ctx.lineTo(x,y-z*.6);ctx.closePath();ctx.fill()}ctx.globalAlpha=1}
+function sparkles(ctx,t,tpl){if(tpl&&tpl.arcade)return;const r=rand(5);for(let i=0;i<46;i++){const x=r()*W,sp=.25+r()*.6,ph=r()*10,y=(H+60)-((t*sp*140+r()*H)%(H+120));const tw=.5+.5*Math.sin(t*3+ph);const z=1.5+r()*3.2;ctx.globalAlpha=(.25+tw*.6)*(tpl.dark?1:.85);ctx.fillStyle=tpl.dark?'#f6dc94':'#fffaf0';ctx.beginPath();ctx.moveTo(x,y-z*2.2);ctx.lineTo(x+z*.6,y);ctx.lineTo(x,y+z*2.2);ctx.lineTo(x-z*.6,y);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(x-z*2.2,y);ctx.lineTo(x,y+z*.6);ctx.lineTo(x+z*2.2,y);ctx.lineTo(x,y-z*.6);ctx.closePath();ctx.fill()}ctx.globalAlpha=1}
 
 const pv=$('preview'),pctx=pv.getContext('2d');
 let anim=null;
@@ -1111,6 +1114,7 @@ function pdfBoton(x,T,label,bx,by,bw,bh){if(VIDEO_MODO)return [0,0,0,0];roundRec
 function pdfBoton2(x,T,label,bx,by,bw,bh){if(VIDEO_MODO)return [0,0,0,0];roundRect(x,bx,by,bw,bh,bh/2);x.fillStyle=T.dark?'rgba(255,255,255,.06)':'rgba(255,255,255,.55)';x.fill();x.strokeStyle=goldGrad(x,bx,bx+bw,by,T.gold);x.lineWidth=2.6;x.stroke();x.textAlign='center';fitSize(x,label,'600',32,SANS,bw-50);x.fillStyle=T.dark?T.ac2:T.ink;x.fillText(label,bx+bw/2,by+bh/2+11);return [bx,by,bw,bh]}
 function pdfFlecha(x,col,y){x.textAlign='center';setFont(x,'600',26,SANS);x.fillStyle=col;drawSpaced(x,'DESLIZÁ HACIA ABAJO',W/2,y,8);x.strokeStyle=col;x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(W/2-22,y+30);x.lineTo(W/2,y+54);x.lineTo(W/2+22,y+30);x.stroke()}
 function pdfHojas(tpl,d,capas){
+  if(tpl.arcade)return ARC.hojas(d);
   const T=pdfTema(tpl,d),L=links(d),F=fechaPartes(d),hojas=[];
   /* capas (video): fondo, encabezado y contenido por separado, para animarlos */
   const lienzo=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.textBaseline='alphabetic';return [c,x]};
@@ -1205,7 +1209,7 @@ let VIDEO_MODO=false;
 let _musV={};const esCumple=t=>/Infantiles|Primer año/.test((t&&t.ev)||'');/* cumpleaños de chicos: 'Cumpleaños feliz' en piano (pedido de Sandra 3/12); el resto, piano suave */
 async function musicaVideo(){const t=curTpl();const key=esCumple(t)?'cumple':((t&&t.ev)==='15 años'?'video':((t&&t.ev)==='Bodas'?'boda':((t&&t.ev)==='Comunión'?'comunion':'')));if(!key)return null; /* 4/12 Sandra: música SOLO donde ella la eligió (15 años y cumpleaños infantil); el resto sin música hasta que elija */if(_musV[key])return _musV[key];let r=null;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const ab=await (await fetch('musica-'+key+'.m4a')).arrayBuffer();const ac=new AC();r={ac,buf:await ac.decodeAudioData(ab)}}catch(e){r=null}if(r)_musV[key]=r;return r}
 const VID_X=1.3;
-function videoEscenas(tpl,d){VIDEO_MODO=true;let hojas;try{hojas=pdfHojas(tpl,d,true)}finally{VIDEO_MODO=false}
+function videoEscenas(tpl,d){if(tpl.arcade)return ARC.escenas(d);VIDEO_MODO=true;let hojas;try{hojas=pdfHojas(tpl,d,true)}finally{VIDEO_MODO=false}
   const T=pdfTema(tpl,d),E=[{portada:true,dur:8.6,img:tpl.noText?hojas[0].c:null}];
   hojas.slice(1).filter(h=>h.bg).forEach(h=>E.push({bg:h.bg,hd:h.hd,fg:h.c,dur:h.prog?7.6+h.prog*.35:8.4,rev:h.prog?3.6:2.2}));
   /* despedida: vuelve la imagen de la portada, limpia, con el nombre y la fecha */
@@ -1241,7 +1245,7 @@ function vEscena(x,E,e,lt,sal){/* dibuja una escena completa; sal = cuánto avan
   vLuces(x,E,E.t+lt,1);
   if(e.hd)x.drawImage(e.hd,0,0);
   if(sal){x.save();x.globalAlpha=Math.max(0,1-sal*1.6);x.translate(0,-30*sal);x.drawImage(e.fg,0,0);x.restore()}else vContenido(x,e,lt)}
-function videoFrame(x,E,t){const wm=window.__WM;window.__WM=null;x.save();
+function videoFrame(x,E,t){if(E.arcade){ARC.frame(x,E,t);if(window.__WM)drawWM(x);return}const wm=window.__WM;window.__WM=null;x.save();
   try{let i=0;while(i<E.length-1&&t>=E[i+1].t0)i++;E.t=0;
   const cur=E[i],prev=i>0?E[i-1]:null,q=prev?vEase((t-cur.t0)/VID_X):1;
   x.fillStyle=E.tpl.page;x.fillRect(0,0,W,H);
@@ -2102,7 +2106,7 @@ function pTime(v){let m=v.match(/(\d{1,2})\s*[:.]\s*(\d{2})/);if(m)return String
 function pPhone(v){let d=(v||'').replace(/\D/g,'').replace(/^0+/,'');if(d.length===12&&!d.startsWith('54')){for(const i of [2,3,4]){if(d.substr(i,2)==='15'){d=d.slice(0,i)+d.slice(i+2);break}}}if(d.length===10)d='549'+d;if(d.length===12&&d.startsWith('54')&&!d.startsWith('549'))d='549'+d.slice(2);return d}
 function parsePedido(txt){const o={};let last=null;(txt||'').split(/\r?\n/).forEach(l=>{if(!l.trim()||/^\s*[*_—–-]+[^:]*[*_—–-]+\s*$/.test(l)){last=null;return}const m=l.match(/^[^A-Za-zÁÉÍÓÚáéíóúÑñ]*([A-Za-zÁÉÍÓÚáéíóúÑñ][^:]{0,60}?)\s*:\s*(.*)$/);if(m){last=nz(m[1]);o[last]=(o[last]?o[last]+'\n':'')+m[2].trim()}else if(last&&l.trim()){o[last]+='\n'+l.trim()}});return o}
 /* mismo DEMO_PAIR que el catálogo (index.html): invitación web -> plantilla de su JPG/PDF/video. revisar.js controla que coincidan */
-const DEMO_PAIR={'xv-holografica':'xv-holo','xv-mariposas-360':'xv-mariposas','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','infantiles-vi-gamer':'web-gamer','bautismo-i':'bau-i-web','comunion':'web-comunion','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};
+const DEMO_PAIR={'xv-holografica':'xv-holo','xv-mariposas-360':'xv-mariposas','infantiles-i-bloques':'web-bloques','infantiles-ii-pixeles':'web-pixeles','infantiles-iii-autos':'web-autos','infantiles-iv-sheriff':'web-sheriff','infantiles-v-estrellas':'web-estrellas','infantiles-vi-gamer':'web-gamer','infantiles-vii-arcade':'web-arcade','bautismo-i':'bau-i-web','comunion':'web-comunion','bodas-saten':'boda-saten-verde','xv-medianoche':'xv-medianoche','baby-shower-ii':'baby-ciguena','baby-shower-iii':'baby-globo','baby-shower-iv':'baby-telon'};
 /* código corto visible (codigos.js, fuente única) -> código interno */
 function codInt(c){c=String(c||'');const m=(window.DIGI_CODIGOS||{})[c.toUpperCase()];return (m||c).toLowerCase()}
 function findWeb(txt){const code=String(txt).match(/c[oó]digo\s*:?\s*([a-z0-9-]+)/i);if(code){const c=codInt(code[1]);const dir=c.replace(/^w-/,'');return WEBS.find(w=>w.id===c)||WEBS.find(w=>w.dir===dir&&w.pair===DEMO_PAIR[dir])||WEBS.find(w=>w.dir===dir)||null}
@@ -2537,7 +2541,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v139';
+const PANEL_V='panel-v140';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
@@ -2552,7 +2556,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===wind
 (async function init(){
   await DB.open();
   await Promise.all(Object.entries(IMG_SRC).map(async([k,src])=>{try{IMGS[k]=await loadImg(src)}catch(e){}}));
-  try{await Promise.all(['400 80px "Great Vibes"','400 80px Allura','400 80px "Pinyon Script"','400 80px Parisienne','600 80px Fredoka','400 80px Fredoka','italic 500 60px "Cormorant Garamond"','600 60px "Cormorant Garamond"','italic 400 40px "Cormorant Garamond"','500 30px Montserrat','600 30px Montserrat','400 80px Anton'].map(f=>document.fonts.load(f)));await document.fonts.ready}catch(e){}
+  try{await Promise.all(['400 80px "Great Vibes"','400 80px Allura','400 80px "Pinyon Script"','400 80px Parisienne','600 80px Fredoka','400 80px Fredoka','italic 500 60px "Cormorant Garamond"','600 60px "Cormorant Garamond"','italic 400 40px "Cormorant Garamond"','500 30px Montserrat','600 30px Montserrat','400 80px Anton','20px "Press Start 2P"','400 20px Rubik','600 20px Rubik'].map(f=>document.fonts.load(f)));try{await ARC.ready()}catch(e){}await document.fonts.ready}catch(e){}
   await loadCustom();
   const volvio=loadDraft();draftOn=true;
   buildPicker();fillForm();renderPriceEd();fillClient();updatePhotoUI();draw();listJobs();bkCheck();pendientesHoy();if(volvio){try{updateWebUI()}catch(e){}toast('Recuperé lo que estabas haciendo')}fotosCompartidas();
