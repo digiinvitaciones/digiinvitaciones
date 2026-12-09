@@ -20,7 +20,7 @@ function datos(d){const f=(window.parseDate&&parseDate(d.fecha))||null;const cap
   return {nom:sinAc((d.nombre||'Nombre').toUpperCase()),edad,
    fecha:f?cap(DIAS[f.getDay()])+' '+f.getDate()+' de '+MESES[f.getMonth()]:'',fin:f?DIAS[f.getDay()]+' '+f.getDate()+' de '+MESES[f.getMonth()]:'',
    hora:d.hora?d.hora+' hs':'',lugar:d.lugar||'',dir:d.direccion||'',
-   dias:f?Math.ceil((f-new Date())/864e5):0}}
+ }}
 /* ---------- dibujo base ---------- */
 function fondo(x,t){x.fillStyle=P.bg;x.fillRect(0,0,VW,VH);
   let g=x.createRadialGradient(VW*.15,0,0,VW*.15,0,VW*1.1);g.addColorStop(0,P.g1);g.addColorStop(.55,rgba(P.g1,0));x.fillStyle=g;x.fillRect(0,0,VW,VH);
@@ -80,22 +80,23 @@ function jpg(x,d,t){const D=datos(d);fondo(x,t);const cx=VW/2;let y=78;
 function portada(x,D,L){fondo(x,0);const cx=VW/2;px(x,'PLAYER 1: '+D.nom.slice(0,24),cx,108,11,P.cyan);px(x,'NIVEL '+D.edad,cx,150,30,P.pink,16);
   tarjeta(x,D,cx,360,240,332,{big:76,brillo:.15});boton(x,'ENTRAR AL JUEGO',cx,592,P.lime,14,26,20);return []}
 function mision(x,D,L,t){const cx=VW/2,lk=[];fondo(x,t);
-  const y0=t==null?40:150;
+  const y0=t==null?40:270;
   if(t==null&&ROOM&&ROOM.complete){const w=300,h=w*320/360,a=cx-w/2;x.save();rr(x,a,y0,w,h,14);x.clip();x.drawImage(ROOM,a,y0,w,h);x.restore();glow(x,rgba(P.violet,.6),18,()=>{rr(x,a,y0,w,h,14);x.lineWidth=2;x.strokeStyle=P.violet;x.stroke()});
     x.save();x.font=`14px ${PX}`;px(x,D.nom.length>14?D.nom.slice(0,14):D.nom,a+w*.62,y0+h*.09,14,'#ffffff',0);glow(x,P.pink,12,()=>px(x,D.nom.length>14?D.nom.slice(0,14):D.nom,a+w*.62,y0+h*.09,14,'#ffffff',0));x.restore()}
   let y=t==null?y0+300:y0;entra(x,t,.1,'slam',cx,y,()=>px(x,'La misión',cx,y,16,P.lime,10));y+=36;
   const gw=270,gh=104;entra(x,t,.6,'zin',cx,y,()=>{if(t==null)vidrio(x,cx-gw/2,y,gw,gh);[['cal','FECHA',D.fecha],['clk','HORA',D.hora]].forEach((r,i)=>{const yy=y+30+i*46;icono(x,r[0],cx-gw/2+34,yy+4,28,P.lime);px(x,r[1],cx-gw/2+60,yy-6,9,P.lime,3,'left');rb(x,r[2],cx-gw/2+60,yy+14,19,P.text,600,'left')})});y+=gh+46;
-  entra(x,t,1.8,'pop',cx,y,()=>{const r=boton(x,'Agendar en mi calendario',cx,y,P.violet,11);if(L.cal)lk.push([...r,L.cal])});
-  if(t!=null&&D.dias>0)entra(x,t,2.6,'pop',cx,y+80,()=>{px(x,String(D.dias),cx,y+70,22,P.lime,12);px(x,'DIAS PARA LA PARTIDA',cx,y+102,9,P.cyan)});return lk}
-function donde(x,D,L,t){const cx=VW/2,lk=[];fondo(x,t);let y=170;entra(x,t,.1,'slam',cx,y,()=>px(x,'El escenario',cx,y,16,P.lime,10));y+=84;
+  if(t==null)entra(x,t,1.8,'pop',cx,y,()=>{const r=boton(x,'Agendar en mi calendario',cx,y,P.violet,11);if(L.cal)lk.push([...r,L.cal])});
+  return lk}
+function donde(x,D,L,t){const cx=VW/2,lk=[];fondo(x,t);let y=t==null?170:250;entra(x,t,.1,'slam',cx,y,()=>px(x,'El escenario',cx,y,16,P.lime,10));y+=84;
   entra(x,t,.4,'drop',cx,y,()=>icono(x,'pin',cx,y,84,P.pink));y+=74;
   entra(x,t,1,'zin',cx,y,()=>{rb(x,D.lugar,cx,y,22,P.text,600);if(D.dir)rb(x,D.dir,cx,y+28,14,rgba('#f4eeff',.8))});y+=86;
-  entra(x,t,1.6,'pop',cx,y,()=>{x.font=`11px ${PX}`;const w1=x.measureText('Google Maps').width+40,w2=x.measureText('Waze').width+40,tot=w1+w2+12;
+  if(t==null)entra(x,t,1.6,'pop',cx,y,()=>{x.font=`11px ${PX}`;const w1=x.measureText('Google Maps').width+40,w2=x.measureText('Waze').width+40,tot=w1+w2+12;
     const r1=boton(x,'Google Maps',cx-tot/2+w1/2,y,P.cyan),r2=boton(x,'Waze',cx+tot/2-w2/2,y,P.cyan);if(L.maps)lk.push([...r1,L.maps]);if(L.waze)lk.push([...r2,L.waze])});return lk}
-function equipo(x,D,L,t){const cx=VW/2,lk=[];fondo(x,t);let y=200;entra(x,t,.1,'slam',cx,y,()=>px(x,'¿Venís al equipo?',cx,y,16,P.lime,10));y+=70;
+function equipo(x,D,L,t){const cx=VW/2,lk=[];fondo(x,t);let y=t==null?200:250;entra(x,t,.1,'slam',cx,y,()=>px(x,'¿Venís al equipo?',cx,y,16,P.lime,10));y+=70;
   x.font=`11px ${PX}`;const w1=x.measureText('SI, VOY').width+40,w2=x.measureText('NO PUEDO').width+40,tot=w1+w2+12;
-  entra(x,t,.8,'pop',cx-tot/2+w1/2,y,()=>boton(x,'SÍ, VOY',cx-tot/2+w1/2,y,P.lime));entra(x,t,1.1,'pop',cx+tot/2-w2/2,y,()=>boton(x,'NO PUEDO',cx+tot/2-w2/2,y,P.violet,11,20,15,.6));y+=80;
-  entra(x,t,1.7,'pop',cx,y,()=>{const r=boton(x,'Confirmar asistencia',cx,y,P.lime);if(L.wa)lk.push([...r,L.wa])});y+=74;
+  if(t==null){entra(x,t,.8,'pop',cx-tot/2+w1/2,y,()=>boton(x,'SÍ, VOY',cx-tot/2+w1/2,y,P.lime));entra(x,t,1.1,'pop',cx+tot/2-w2/2,y,()=>boton(x,'NO PUEDO',cx+tot/2-w2/2,y,P.violet,11,20,15,.6));y+=80;
+  entra(x,t,1.7,'pop',cx,y,()=>{const r=boton(x,'Confirmar asistencia',cx,y,P.lime);if(L.wa)lk.push([...r,L.wa])});y+=74}
+  else{entra(x,t,.8,'pop',cx,y+40,()=>rb(x,'Respondé por WhatsApp',cx,y+40,20,P.text,600));y+=154}
   entra(x,t,2.6,'tin',cx,y,()=>{const w=190,h=50;rr(x,cx-w/2,y-h/2,w,h,14);x.fillStyle='rgba(10,6,24,.85)';x.fill();glow(x,P.lime,16,()=>{x.lineWidth=2;x.strokeStyle=P.lime;x.stroke()});
     rb(x,'🏆',cx-w/2+24,y,18);px(x,'LOGRO DESBLOQUEADO',cx-w/2+44,y-8,7,P.lime,3,'left');rb(x,'EN EL EQUIPO',cx-w/2+44,y+10,12,P.text,400,'left')});return lk}
 function cierre(x,D,L,t){const cx=VW/2;fondo(x,t);const lt=t==null?99:t,cy=VH/2;
