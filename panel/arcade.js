@@ -20,6 +20,9 @@ function datos(d){const f=(window.parseDate&&parseDate(d.fecha))||null;const cap
   return {nom:sinAc((d.nombre||'Nombre').toUpperCase()),edad,
    fecha:f?cap(DIAS[f.getDay()])+' '+f.getDate()+' de '+MESES[f.getMonth()]:'',fin:f?DIAS[f.getDay()]+' '+f.getDate()+' de '+MESES[f.getMonth()]:'',
    hora:d.hora?d.hora+' hs':'',lugar:d.lugar||'',dir:d.direccion||'',
+   dn:f?sinAc(DIAS[f.getDay()]).toUpperCase():'',dd:f?String(f.getDate()):'',mes:f?sinAc(MESES[f.getMonth()]).toUpperCase()+' '+f.getFullYear():'',
+   limite:(window.fmtCorta&&d.limite)?fmtCorta(d.limite):'',alias:d.alias||'',
+   prog:String(d.programa||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,5).map(l=>{const m=l.match(/^(\d{1,2}[:.]\d{2})\s*(?:hs)?\s*[-–·]?\s*(.*)$/i);return m?[m[1],m[2]]:['',l]}),
  }}
 /* ---------- dibujo base ---------- */
 function fondo(x,t){x.fillStyle=P.bg;x.fillRect(0,0,VW,VH);
@@ -117,6 +120,42 @@ function escenaPortada(x,D,t){fondo(x,t);const cx=VW/2;entra(x,t,.2,'pop',cx,150
   if(t>.4){x.save();x.translate(cx,360+dy);x.scale(k,k);x.translate(-cx,-360);tarjeta(x,D,cx,360,268,372,{big:86,ang,brillo:t>3.2?((t-3.2)%2.4)/2.4*1.6:null});x.restore()}
   bloques(x,Math.max(0,t-3.6),14,11,[[cx-140,170,cx+140,550]])}
 function stage(x,n,tit,t){fondo(x,t);const cx=VW/2;entra(x,t,0,'slam',cx,320,()=>px(x,'STAGE '+n,cx,320,34,P.pink,20));entra(x,t,.35,'zin',cx,370,()=>px(x,tit,cx,370,14,P.lime,10))}
+
+/* ---------- escenas del video: mismo criterio que los demás videos (marco de vidrio a toda altura,
+   nombre arriba, dato grande al centro, sin botones ni contador: el video no se puede tocar) ---------- */
+function rbFit(x,s,cx,y,size,max,col=P.text,w=400){let z=size;x.font=`${w} ${z}px ${RB}`;while(z>10&&x.measureText(s).width>max){z--;x.font=`${w} ${z}px ${RB}`}rb(x,s,cx,y,z,col,w)}
+function marco(x,D,t){const a=20,b=34,w=VW-40,h=VH-68;entra(x,t,0,'fade',VW/2,VH/2,()=>{vidrio(x,a,b,w,h);glow(x,P.violet,16,()=>{rr(x,a,b,w,h,18);x.lineWidth=1.5;x.strokeStyle=rgba(P.violet,.9);x.stroke()});
+  px(x,'NIVEL '+D.edad,VW/2,76,9,P.cyan,6);const L=nombreFit(x,D.nom,300,16,2);L.L.forEach((l,i)=>px(x,l,VW/2,106+i*(L.z+8),L.z,P.pink,12));
+  const yl=118+(L.L.length-1)*(L.z+8)+10;x.fillStyle=rgba(P.lime,.7);for(let i=-3;i<=3;i++)x.fillRect(VW/2+i*12-3,yl,6,6)})}
+function vMision(x,D,t){fondo(x,t);marco(x,D,t);const cx=VW/2;
+  entra(x,t,.3,'slam',cx,196,()=>px(x,'¿CUANDO?',cx,196,12,P.lime,10));
+  entra(x,t,.7,'pop',cx,244,()=>icono(x,'cal',cx,244,34,P.cyan));
+  if(D.dd){entra(x,t,1,'up',cx,290,()=>px(x,D.dn,cx,290,12,P.text,0));
+    entra(x,t,1.3,'slam',cx,352,()=>px(x,D.dd,cx,352,58,P.pink,22));
+    entra(x,t,1.7,'up',cx,414,()=>px(x,D.mes,cx,414,13,P.text,0))}
+  if(D.hora)entra(x,t,2.1,'zin',cx,466,()=>{x.font=`600 22px ${RB}`;const w=x.measureText(D.hora).width+36;icono(x,'clk',cx-w/2+12,466,24,P.lime);rb(x,D.hora,cx-w/2+36,466,22,P.text,600,'left')});
+  entra(x,t,2.6,'up',cx,560,()=>px(x,'¡TE ESPERO PARA JUGAR!',cx,560,10,P.lime,8))}
+function vPrograma(x,D,t){fondo(x,t);marco(x,D,t);const cx=VW/2,n=D.prog.length;
+  entra(x,t,.3,'slam',cx,196,()=>px(x,'PROGRAMA',cx,196,12,P.lime,10));
+  const st=Math.min(78,330/Math.max(1,n-1||1)),y0=n>1?270:340,lx=150;
+  if(n>1)entra(x,t,.6,'fade',lx,y0,()=>{x.strokeStyle=rgba(P.cyan,.45);x.lineWidth=1.5;x.beginPath();x.moveTo(lx,y0);x.lineTo(lx,y0+st*(n-1));x.stroke()});
+  D.prog.forEach(([h,txt],i)=>{const y=y0+i*st;entra(x,t,.8+i*.45,'zin',cx,y,()=>{if(h)px(x,h,lx-16,y,12,P.lime,8,'right');
+    glow(x,P.pink,10,()=>{x.beginPath();x.arc(lx,y,5,0,7);x.fillStyle=P.pink;x.fill()});x.font=`500 16px ${RB}`;let z=16;while(z>11&&x.measureText(txt).width>VW-lx-50){z--;x.font=`500 ${z}px ${RB}`}rb(x,txt,lx+16,y,z,P.text,500,'left')})})}
+function vDonde(x,D,t){fondo(x,t);marco(x,D,t);const cx=VW/2;
+  entra(x,t,.3,'slam',cx,196,()=>px(x,'¿DONDE?',cx,196,12,P.lime,10));
+  entra(x,t,.7,'pop',cx,300,()=>{glow(x,P.pink,18,()=>{x.beginPath();x.arc(cx,300,56,0,7);x.lineWidth=2;x.strokeStyle=P.pink;x.stroke()});x.beginPath();x.arc(cx,300,48,0,7);x.lineWidth=1;x.strokeStyle=rgba(P.pink,.4);x.stroke();icono(x,'pin',cx,300,50,P.pink)});
+  entra(x,t,1.3,'zin',cx,400,()=>rbFit(x,D.lugar,cx,400,24,310,P.text,600));
+  if(D.dir)entra(x,t,1.7,'up',cx,434,()=>rbFit(x,D.dir,cx,434,15,310,rgba('#f4eeff',.8)));
+  entra(x,t,2.3,'up',cx,540,()=>px(x,'¡NO TE PIERDAS!',cx,540,10,P.cyan,8))}
+function vEquipo(x,D,t){fondo(x,t);marco(x,D,t);const cx=VW/2;let y=196;
+  entra(x,t,.3,'slam',cx,y,()=>px(x,'CONFIRMA TU',cx,y,12,P.lime,10));entra(x,t,.45,'slam',cx,y+24,()=>px(x,'ASISTENCIA',cx,y+24,12,P.lime,10));y+=66;
+  if(D.limite){const yy=y;entra(x,t,.9,'up',cx,yy,()=>rb(x,'antes del '+D.limite,cx,yy,17,rgba('#f4eeff',.85)));y+=36}
+  {const yy=y;entra(x,t,1.2,'zin',cx,yy,()=>rb(x,'Respondé por WhatsApp',cx,yy,21,P.text,600))};y+=62;
+  {const yy=y;entra(x,t,1.8,'tin',cx,yy,()=>{const w=190,h=50;rr(x,cx-w/2,yy-h/2,w,h,14);x.fillStyle='rgba(10,6,24,.85)';x.fill();glow(x,P.lime,16,()=>{x.lineWidth=2;x.strokeStyle=P.lime;x.stroke()});
+    rb(x,'🏆',cx-w/2+24,yy,18);px(x,'LOGRO DESBLOQUEADO',cx-w/2+44,yy-8,7,P.lime,3,'left');rb(x,'EN EL EQUIPO',cx-w/2+44,yy+10,12,P.text,400,'left')})};y+=74;
+  if(D.alias){const yy=y;entra(x,t,2.5,'up',cx,yy,()=>{x.fillStyle=rgba(P.lime,.7);for(let i=-3;i<=3;i++)x.fillRect(cx+i*12-3,yy-3,6,6);
+    px(x,'REGALOS',cx,yy+34,10,P.cyan,6);rb(x,'Tu presencia es mi mejor regalo.',cx,yy+64,15);rb(x,'Si querés hacer un obsequio:',cx,yy+86,15);
+    const s='Alias: '+D.alias;x.font=`600 16px ${RB}`;const w=Math.min(300,x.measureText(s).width+44);rr(x,cx-w/2,yy+104,w,38,19);x.fillStyle='rgba(255,255,255,.06)';x.fill();x.lineWidth=1.5;x.strokeStyle=P.pink;x.stroke();rbFit(x,s,cx,yy+123,16,w-24,P.text,600)})}}
 /* ---------- API para el panel ---------- */
 function lienzo(){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');return [c,x]}
 function escala(x,f){x.save();x.scale(K,K);try{return f()}finally{x.restore()}}
@@ -124,12 +163,12 @@ const AR={
  ready,
  render(ctx,d,t){escala(ctx,()=>jpg(ctx,d,t))},
  hojas(d){const D=datos(d),L=links(d);return [portada,mision,donde,equipo,cierre].map(f=>{const [c,x]=lienzo();const lk=escala(x,()=>f(x,D,L))||[];return {c,x,links:lk.map(([a,b,w,h,u])=>[a*K,b*K,w*K,h*K,u])}})},
- escenas(d){const D=datos(d);const S=[['intro',4.2],['portada',6.8],['s1',1.3],['mision',5.6],['s2',1.3],['donde',5.6],['s3',1.3],['equipo',5.4],['cierre',8.5]];let t=0;S.forEach(s=>{s[2]=t;t+=s[1]});return {arcade:true,S,D,total:t}},
+ escenas(d){const D=datos(d);const S=[['intro',4],['portada',6.4],['s1',1.2],['mision',5.4]].concat(D.prog.length?[['sp',1.2],['programa',5.6]]:[],[['s2',1.2],['donde',5.2],['s3',1.2],['equipo',6],['cierre',8]]);let t=0;S.forEach(s=>{s[2]=t;t+=s[1]});return {arcade:true,S,D,total:t}},
  frame(x,E,t){const S=E.S;let i=0;while(i<S.length-1&&t>=S[i+1][2])i++;const [id,,t0]=S[i],lt=t-t0,D=E.D,L={};
   x.save();x.scale(K,K);
   const g=i>0&&lt<.3;if(g){x.translate(Math.round(Math.sin(lt*90)*8),0);x.transform(1,0,Math.cos(lt*70)*.07,1,0,0)}
-  ({intro:()=>intro(x,D,lt),portada:()=>escenaPortada(x,D,lt),s1:()=>stage(x,1,'LA MISION',lt),s2:()=>stage(x,2,'EL ESCENARIO',lt),s3:()=>stage(x,3,'EL EQUIPO',lt),
-    mision:()=>mision(x,D,L,lt),donde:()=>donde(x,D,L,lt),equipo:()=>equipo(x,D,L,lt),cierre:()=>cierre(x,D,L,lt)})[id]();
+  ({intro:()=>intro(x,D,lt),portada:()=>escenaPortada(x,D,lt),s1:()=>stage(x,1,'LA MISION',lt),sp:()=>stage(x,2,'EL RECORRIDO',lt),s2:()=>stage(x,D.prog.length?3:2,'EL ESCENARIO',lt),s3:()=>stage(x,D.prog.length?4:3,'EL EQUIPO',lt),
+    mision:()=>vMision(x,D,lt),programa:()=>vPrograma(x,D,lt),donde:()=>vDonde(x,D,lt),equipo:()=>vEquipo(x,D,lt),cierre:()=>cierre(x,D,L,lt)})[id]();
   x.restore();x.save();x.scale(K,K);x.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<VH;y+=3)x.fillRect(0,y,VW,1);
   if(i>0&&lt<.18){x.fillStyle=`rgba(255,255,255,${(1-lt/.18)*.75})`;x.fillRect(0,0,VW,VH)}x.restore()}};
 return AR})();
