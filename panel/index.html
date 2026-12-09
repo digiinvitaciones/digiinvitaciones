@@ -1213,7 +1213,7 @@ function videoEscenas(tpl,d){if(tpl.arcade)return ARC.escenas(d);VIDEO_MODO=true
   const T=pdfTema(tpl,d),E=[{portada:true,dur:8.6,img:tpl.noText?hojas[0].c:null}];
   hojas.slice(1).filter(h=>h.bg).forEach(h=>E.push({bg:h.bg,hd:h.hd,fg:h.c,dur:h.prog?7.6+h.prog*.35:8.4,rev:h.prog?3.6:2.2}));
   /* despedida: vuelve la imagen de la portada, limpia, con el nombre y la fecha */
-  {const b=document.createElement('canvas');b.width=W;b.height=H;const bx=b.getContext('2d');drawBackground(bx,tpl,{...d,numero:''},null);
+  {const b=document.createElement('canvas');b.width=W;b.height=H;const bx=b.getContext('2d');/* 9/12 Sandra: en las webs (noText) la imagen de portada ya trae textos: se usa el fondo limpio de las hojas para que no se encimen */if(tpl.noText)pdfFondo(bx,tpl,d,T,.5);else drawBackground(bx,tpl,{...d,numero:''},null);
     const f=document.createElement('canvas');f.width=W;f.height=H;const x=f.getContext('2d');x.textBaseline='alphabetic';
     const z=tpl.zone||[.3,.7],cy=Math.max(420,Math.min(H-520,(z[0]+z[1])/2*H));const F=fechaPartes(d);
     const hal=x.createRadialGradient(W/2,cy,40,W/2,cy,620);hal.addColorStop(0,rgba(tpl.page,T.dark?.72:.8));hal.addColorStop(.6,rgba(tpl.page,T.dark?.45:.55));hal.addColorStop(1,rgba(tpl.page,0));x.fillStyle=hal;x.fillRect(0,0,W,H);
@@ -2541,7 +2541,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v140';
+const PANEL_V='panel-v141';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
