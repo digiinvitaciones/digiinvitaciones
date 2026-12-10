@@ -356,7 +356,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
         <p class="hint">Cuando le mandaste todo, tocá "Entregado".</p>
         <div class="chips estados"><button class="chip" data-estado="entregado">Entregado</button></div>
         </details>
-        <p class="descEst" id="descEstado" hidden></p><button class="btn wide" type="button" id="descRegen" hidden style="margin-top:10px">Volver a generar las descargas<small>link nuevo por 3 días, sin cobrarle de nuevo</small></button>
+        <p class="descEst" id="descEstado" hidden></p><button class="btn wide" type="button" id="descRegen" hidden style="margin-top:10px">Volver a activar el link de descargas<small>el mismo link, 3 días más, sin armar nada de nuevo</small></button>
         <div class="decide" data-opc="entrega"></div>
         <div class="row" style="margin-top:14px"><button class="btn ghost" id="saveJob">Guardar cliente</button></div>
       </div>
@@ -2575,7 +2575,30 @@ async function entregarTodo0(){const c=state.client,res=$('exTodoRes'),b=$('exTo
   b.firstChild.textContent='Enviar todo por WhatsApp';sub.textContent=(todoFiles.length?'se abre Compartir: elegí WhatsApp y el chat de ':'un solo link para ver y descargar, directo al chat de ')+((c.nombre||'').split(' ')[0]||'tu cliente');
   msg('Listo: '+hechos.join(', ')+'.'+(faltan.length?' <b>Falta:</b> '+faltan.join(', ')+'.':'')+' Ahora tocá <b>Enviar todo por WhatsApp</b>.',faltan.length?'no':'ok');
   b.scrollIntoView({behavior:'smooth',block:'center'})}
-$('descRegen').onclick=()=>{todoFiles=null;FORZAR=true;$('exTodo').click();$('exTodo').scrollIntoView({behavior:'smooth',block:'center'})};
+/* 10/12 Sandra: "no se puede generar y generar". Si el link de descargas se dio de baja o venció, se REACTIVA el mismo link con los mismos archivos
+   que ya están en GitHub (no se arma ni se sube nada de nuevo). Si no se encuentran, usa lo guardado en este equipo y recién si no hay nada, lo arma. */
+async function reactivarEntrega(){const c=state.client,tok=ghTok();const m=String(c.entregaLink||'').match(/\/i\/([^\/]+)\/?$/);if(!tok||!m)return false;const dir=m[1];
+  const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','Content-Type':'application/json'};const R='https://api.github.com/repos/'+GH_REPO+'/';
+  const j=async(r,q)=>{const x=await fetch(R+r,q?{method:q.m||'POST',headers:H,body:JSON.stringify(q.b)}:{headers:H,cache:'no-store'});if(x.status===401)throw new Error('La clave para publicar no es correcta o venció. Cargala de nuevo en "Mis precios y datos de cobro".');if(!x.ok){const e=new Error('GitHub ('+x.status+')');e.st=x.status;throw e}return x.json()};
+  status('Buscando los archivos ya entregados…');
+  const cs=await j('commits?path='+encodeURIComponent('i/'+dir)+'&per_page=20');const ent=cs.find(x=>/^Entrega final/.test(x.commit.message));if(!ent)return false;
+  const ls=await j('contents/'+encodeURIComponent('i/'+dir).replace(/%2F/g,'/')+'?ref='+ent.sha);const med=(Array.isArray(ls)?ls:[]).filter(e=>e.type==='file'&&e.name!=='index.html');if(!med.length)return false;
+  const ty=n=>/\.mp4$/i.test(n)?'video/mp4':/\.webm$/i.test(n)?'video/webm':/\.pdf$/i.test(n)?'application/pdf':/\.png$/i.test(n)?'image/png':'image/jpeg';
+  const vence=venceFinal(),F=med.map(e=>new File([],e.name,{type:ty(e.name)}));
+  const idx=(await j('git/blobs',{b:{content:b64(finalPagina(F,vence)),encoding:'base64'}})).sha;
+  const tree=med.map(e=>({path:'i/'+dir+'/'+e.name,mode:'100644',type:'blob',sha:e.sha})).concat([{path:'i/'+dir+'/index.html',mode:'100644',type:'blob',sha:idx}]);
+  status('Reactivando el link de descargas…');
+  for(let k=0;k<3;k++){const ref=await j('git/ref/heads/main');const base=ref.object.sha;const cm=await j('git/commits/'+base);
+    const t=await j('git/trees',{b:{base_tree:cm.tree.sha,tree}});const nc=await j('git/commits',{b:{message:'Entrega final de cliente reactivada (vence '+vence+')',tree:t.sha,parents:[base]}});
+    const u=await fetch(R+'git/refs/heads/main',{method:'PATCH',headers:H,body:JSON.stringify({sha:nc.sha})});
+    if(u.ok){c.entregaVence=vence;c.entregaFiles=tree.map(x=>x.path);c.entregaAt=new Date().toISOString();c.entregaFirma=firmaPedido();['descargoEl','entregaBaja','descRec1','descRec2'].forEach(k=>delete c[k]);hito('Link de descargas reactivado (mismo link, mismos archivos, sin volver a armar). Vence el '+fechaHora(vence));await saveJob(true);status('');return true}
+    if(u.status!==422)throw new Error('GitHub no dejó reactivar el link ('+u.status+').')}
+  throw new Error('GitHub estaba ocupado. Tocá el botón otra vez.')}
+$('descRegen').onclick=async()=>{const b=$('exTodo'),res=$('exTodoRes'),rg=$('descRegen');const msg=(t,k)=>{res.innerHTML=t;res.className='hint '+(k||'')};
+  abrirPaso('accExport','exTodo');let ok=false;rg.disabled=true;pantallaOn();
+  try{ok=await reactivarEntrega()}catch(e){status('');toast((e.message||String(e))+' Probá de nuevo en un minuto.',6000);rg.disabled=false;pantallaOff();return}
+  if(ok){descUI();todoFiles=[];await esperarOnline(state.client.entregaLink,b,t=>msg(t),'la entrega');b.disabled=false;b.firstChild.textContent='Enviar todo por WhatsApp';$('exTodoSub').textContent='el mismo link de antes, directo al chat de '+((state.client.nombre||'').split(' ')[0]||'tu cliente');msg('✔ Link de descargas reactivado por '+FINAL_DIAS+' días más, con los mismos archivos (no se volvió a generar nada). Tocá <b>Enviar todo por WhatsApp</b>.','ok');rg.disabled=false;pantallaOff();b.scrollIntoView({behavior:'smooth',block:'center'});return}
+  rg.disabled=false;pantallaOff();todoFiles=null;FORZAR=false;b.click();b.scrollIntoView({behavior:'smooth',block:'center'})};
 $('exTodo').onclick=needDesign(()=>todoFiles||!(state.client.regalo||/pagado|entregado/.test(state.client.estado||''))?guard(entregarTodo)():revisar('final',guard(entregarTodo))());
 $('exMuestra').onclick=needDesign(revisar('muestra',guard(exportMuestra)));$('exMuestraPdf').onclick=needDesign(revisar('muestra',guard(muestraDe(exportPdf))));$('exMuestraVid').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideo))));$('exMuestraVidL').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideoLargo))));$('exMuestraWeb').onclick=needDesign(revisar('muestra',guard(()=>publicarWeb(true))));$('exPubWeb').onclick=needDesign(revisar('final',guard(()=>publicarWeb(false))));$('exShare').onclick=needDesign(revisar('final',guard(exportShare)));$('shareQuick').onclick=needDesign(revisar('final',guard(exportShare)));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
 $('fab').onclick=()=>scrollTo({top:0,behavior:'smooth'});
@@ -2584,7 +2607,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v153';
+const PANEL_V='panel-v154';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
