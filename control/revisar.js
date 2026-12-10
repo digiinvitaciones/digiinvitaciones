@@ -20,6 +20,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
  for(const e of D){const n=/n:'([^']+)'/.exec(e)[1],img=/img:'([^']+)'/.exec(e)[1],demo=(/demo:'demos\/([^/']+)/.exec(e)||[])[1];
   const t=(/img\/t-([a-z0-9-]+)\.jpg/.exec(img)||[])[1]||(demo&&pair[demo]);
   if(!EX(img))mal(n,'falta la imagen de la tarjeta '+img);
+  if(/soloWeb:1/.test(e)){if(!demo||!EX('demos/'+demo+'/index.html'))mal(n,'falta la demo web');continue}/* 10/12: diseños que por ahora se venden solo como Web Premium (sin JPG/PDF/video hasta que Sandra apruebe los formatos) */
   if(!t){mal(n,'no tiene JPG/PDF/video asociados');continue}
   usados.add(t);
   for(const x of ['.jpg','-pdf.jpg','.pdf','.mp4','-video.mp4','.html'])if(!EX('muestras/d/'+t+x))mal(n,'falta muestras/d/'+t+x);
