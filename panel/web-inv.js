@@ -101,10 +101,10 @@ const FILLS={
   h=rep(h,'#BautismoDeNombre','#BautismoDe'+hesc(nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'')));
   return hideCss(h,css)},
 comsandra(h,d){/* 10/12: Comunión II a V (webs de Sandra) */const D=wDate(d);const hora=d.hora||'17:00';const lk=x=>/^https:\/\//i.test(String(x||'').trim())?String(x).trim():'';
-  const C={nombre:d.nombre||'',fecha:D?d.fecha+'T'+hora:'',iglesia:d.lugar||'',dirIglesia:d.direccion||'',mapa:lk(d.mapa),lugar:d.lugar2||'',dirLugar:d.direccion2||'',mapa2:lk(d.mapa2),frase:d.frase||'',whatsapp:String(d.wa||'').replace(/\D/g,''),musica:'',programa:progItems(d),alias:d.alias||'',hora2:d.hora2||'',padres:splitPadres(d.padres).padres,padrinos:splitPadres(d.padres).padrinos};
+  const C={nombre:d.nombre||'',fecha:D?d.fecha+'T'+hora:'',iglesia:d.lugar||'',dirIglesia:d.direccion||'',mapa:lk(d.mapa),lugar:d.lugar2||'',dirLugar:d.direccion2||'',mapa2:lk(d.mapa2),frase:d.frase||'',whatsapp:String(d.wa||'').replace(/\D/g,''),musica:'',programa:progItems(d),alias:d.alias||'',hora2:d.hora2||'',limite:(()=>{const L=parseDate(d.limite);return L?L.getDate()+' de '+MESES[L.getMonth()]+' de '+L.getFullYear():''})(),padres:splitPadres(d.padres).padres,padrinos:splitPadres(d.padres).padrinos};
   h=h.replace(/var C=\{[^\n]*\};/,()=>'var C='+J(C)+';');
   {const G=webGal();if(G.length)h=galFill(h,G);else h=sectionWith(h,'Mis recuerdos')}
-  let css='';if(!C.frase)css+='.frase{display:none!important}';if(!D)css+='#faltan,#count{display:none!important}';if(!C.whatsapp)css+='#bConfirmar,#bNo{display:none!important}';
+  let css='';if(!C.frase)css+='.frase{display:none!important}';if(!D)css+='#faltan,#count{display:none!important}';if(!C.whatsapp)css+='#sRsvp{display:none!important}';
   return css?hideCss(h,css):h},
 comunion(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'';const fecha=D?cap(D.dia)+' '+D.n+' de '+D.mes:'';
   if(D){h=h.replace(/var CFG=\{[^\n]*\};/,()=>'var CFG={date:new Date('+jsq(d.fecha+'T'+(hora||'00:00')+':00-03:00')+'),endH:7,title:'+jsq('Primera Comunión de ')+',loc:'+jsq([d.lugar,d.direccion].filter(Boolean).join(', '))+',alias:'+jsq(d.alias||'')+'};');

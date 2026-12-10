@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff5f2;--ctitle:#a4596f;--cname:#c2587a;--ctext:#6e5560;--accent:#d98aa3;--btn:#b04b70;--ty:15%;--th:44%;--ix:22%}
+:root{--bg:#fff5f2;--ctitle:#a4596f;--cname:#c2587a;--ctext:#6e5560;--accent:#d98aa3;--btn:#b5506b;--bd:linear-gradient(135deg,#b8913f 0%,#f6dc94 35%,#d6ae5a 55%,#f3d58c 75%,#b38a3a 100%);--ty:15%;--th:44%;--ix:22%}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{background:#e9e6e2;scroll-behavior:smooth}
@@ -65,11 +65,11 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
 .pie p{margin:0}
 .musica{position:fixed;top:12px;right:12px;z-index:50;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.9);box-shadow:0 3px 10px rgba(0,0,0,.2);font-size:1.2rem;cursor:pointer;display:none}
 .opened .musica.on{display:block}
-.btn{border:1.5px solid transparent;background:linear-gradient(var(--btn),var(--btn)) padding-box,linear-gradient(135deg,#b8913f 0%,#f6dc94 35%,#d6ae5a 55%,#f3d58c 75%,#b38a3a 100%) border-box;position:relative;overflow:hidden}
+.btn{border:1.5px solid transparent;background:linear-gradient(var(--btn),var(--btn)) padding-box,var(--bd) border-box;position:relative;overflow:hidden}
 .btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:brillo 5s ease-in-out infinite;pointer-events:none}
 .btn.sec::after{display:none}
 @keyframes brillo{0%,60%{left:-60%}100%{left:130%}}
-.count div{border:1px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#b8913f 0%,#f6dc94 35%,#d6ae5a 55%,#f3d58c 75%,#b38a3a 100%) border-box}
+.count div{border:1px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--bd) border-box}
 .velon{margin:6px 0 34px}
 .velon .vt{margin:0 0 2px;font-size:1.35rem;font-style:italic;font-weight:600;color:var(--ctitle)}
 .vela{position:relative;width:140px;height:298px;margin:10px auto 0;cursor:pointer}
@@ -98,7 +98,7 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
 .x-orn svg{width:13px;height:17px;filter:drop-shadow(0 0 4px rgba(255,214,120,.9))}
 .x-verse{margin:0;font-size:1.5rem;line-height:1.42;font-style:italic;font-weight:600;color:var(--ctitle)}
 .x-cite{margin-top:12px;font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;font-weight:700;color:var(--accent)}
-.cardw{margin-top:16px;padding:22px 16px;border-radius:24px;border:1px solid transparent;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)) padding-box,linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#b8913f 0%,#f6dc94 35%,#d6ae5a 55%,#f3d58c 75%,#b38a3a 100%) border-box;box-shadow:0 8px 22px rgba(0,0,0,.07),0 0 18px rgba(247,220,174,.45)}
+.cardw{margin-top:16px;padding:22px 16px;border-radius:24px;border:1px solid transparent;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)) padding-box,linear-gradient(var(--bg),var(--bg)) padding-box,var(--bd) border-box;box-shadow:0 8px 22px rgba(0,0,0,.07),0 0 18px rgba(247,220,174,.45)}
 .cardw.arch{border-radius:180px 180px 24px 24px / 80px 80px 24px 24px;padding-top:38px}
 .cardw .t{font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:6px}
 .cardw h3{margin:0 0 2px;font-size:1.7rem;line-height:1.15;font-weight:700;color:var(--ctitle)}
@@ -117,10 +117,37 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
 .ph[data-p="1"]{transform:translateX(62%) translateZ(-60px) rotateY(-32deg) scale(.7);z-index:2;filter:brightness(.9)}
 .ph[data-p="2"]{transform:translateX(-62%) translateZ(-60px) rotateY(32deg) scale(.7);z-index:2;filter:brightness(.9)}
 .galhint{margin-top:14px;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;opacity:.7;font-weight:600}
+.x-lim{margin:0 0 4px;font-size:1.15rem;font-style:italic}
 .rv{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s ease}
 .rv.in{opacity:1;transform:none}
 .bloque h3{font-size:1.5rem}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+
+/* ===== 10/12 Sandra: botones cálidos, bordes dorados/plateados y confirmación ===== */
+.btn.sec{border:1.5px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--bd) border-box;color:var(--btn);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.rsvp{margin-top:18px;text-align:left}
+.rsvp .acc{margin-bottom:10px;border-radius:22px;border:1.5px solid transparent;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)) padding-box,linear-gradient(var(--bg),var(--bg)) padding-box,var(--bd) border-box;overflow:hidden}
+.rsvp .acc>button{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:14px 16px;font:700 1.25rem "Cormorant Garamond",Georgia,serif;color:var(--ctitle);cursor:pointer;text-align:left}
+.rsvp .acc>button .n{width:26px;height:26px;border-radius:50%;background:var(--bd);color:#3a2a0c;font:700 .85rem sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+.rsvp .acc>button .st{margin-left:auto;font-size:1.1rem;width:24px;text-align:center}
+.rsvp .st.ok{color:#1f9d55}.rsvp .st.no{color:#d23a3a}
+.rsvp .bd{display:none;padding:2px 16px 16px}
+.rsvp .acc.open .bd{display:block}
+.rsvp label{display:block;font:700 .78rem sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ctitle);margin:12px 0 5px}
+.rsvp input[type=text],.rsvp input[type=number],.rsvp select,.rsvp textarea{width:100%;font:500 16px sans-serif;padding:11px 12px;border:1.5px solid var(--accent);border-radius:16px;background:#fffdf9;color:var(--ctext)}
+.rsvp textarea{min-height:72px;resize:vertical}
+.rsvp .ch{display:flex;gap:10px;margin-top:6px}
+.rsvp .ch label.o{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:12px 8px;border:1.5px solid var(--accent);border-radius:16px;background:#fffdf9;font:600 .95rem sans-serif;letter-spacing:0;text-transform:none;color:var(--ctext);cursor:pointer}
+.rsvp .chk{display:flex;gap:10px;align-items:flex-start;font:500 .95rem/1.35 sans-serif;letter-spacing:0;text-transform:none;color:var(--ctext);margin-top:12px}
+.rsvp .chk input{margin-top:3px;width:18px;height:18px;flex:none}
+.rsvp .guest{margin-top:8px;padding:10px;border:1px dashed var(--accent);border-radius:14px;background:rgba(255,255,255,.55)}
+.rsvp .guest small{font:700 .72rem sans-serif;letter-spacing:.14em;color:var(--ctitle);text-transform:uppercase}
+.rsvp .next{margin-top:14px;width:100%;border:0;cursor:pointer;font-family:inherit}
+.rsvp #send{width:100%;border:0;cursor:pointer;font-family:inherit;margin-top:6px}
+.rsvp .miss{font:600 .9rem/1.4 sans-serif;color:#b3263b;text-align:center;margin:10px 0;min-height:18px}
+.rsvp .hide{display:none!important}
+.recibo{display:none;border-radius:24px;padding:22px;text-align:center;margin-top:14px;border:1.5px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--bd) border-box}
+.recibo.show{display:block}
 @media (prefers-reduced-motion:reduce){.vela .ember,.vela .flash,.btn::after{display:none}}
 @media (prefers-reduced-motion:reduce){.spark{animation:none;opacity:.5}.det,.openbtn{transition:none}.opened .after{animation:none}html{scroll-behavior:auto}}
 </style>
@@ -204,10 +231,38 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
       <div class="gal" id="gal"><div class="ph" data-p="0"><div class="im">Tu foto aquí</div></div><div class="ph" data-p="1"><div class="im">Tu foto aquí</div></div><div class="ph" data-p="2"><div class="im">Tu foto aquí</div></div></div>
       <div class="galhint">Tocá una foto para traerla al frente</div></section>
     <section class="bloque regalo" id="regSec"><h3>Regalos</h3><p>Tu presencia es mi mejor regalo. Si querés hacerme un obsequio:</p><button class="alias" id="alias" type="button"><span id="aliasTx"></span> · copiar</button></section>
-    <nav class="btns">
-      <a class="btn" id="bConfirmar" target="_blank" rel="noopener">Confirmar asistencia</a>
-      <a class="btn sec" id="bNo" target="_blank" rel="noopener">No podré asistir</a>
-    </nav>
+    <section class="x rv" id="sRsvp"><div class="x-eb">Te espero</div><h2>Confirmá tu asistencia</h2>
+      <div class="x-orn"><i></i><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M5.5 0h3v5.5H14v3H8.5V18h-3V8.5H0v-3h5.5z" fill="#d9a24a"/></svg><i></i></div>
+      <p class="x-lim" id="limite" hidden></p>
+      <div class="rsvp" id="rsvp">
+        <div class="acc" data-i="1"><button type="button"><span class="n">1</span>Tus datos<span class="st"></span></button><div class="bd">
+          <label>¿Venís?</label>
+          <div class="ch"><label class="o"><input type="radio" name="asiste" value="si"> Sí, voy</label><label class="o"><input type="radio" name="asiste" value="no"> No puedo</label></div>
+          <label for="nom">Tu nombre y apellido</label><input type="text" id="nom" autocomplete="name">
+          <label for="cono">¿Cómo conocés a la familia?</label><select id="cono"><option>Familia</option><option>Amigos</option><option>Compañeros del colegio</option><option>Catequesis</option><option>Otro</option></select>
+          <button type="button" class="btn next">Continuar</button>
+        </div></div>
+        <div class="acc" data-i="2"><button type="button"><span class="n">2</span>Quiénes vienen<span class="st"></span></button><div class="bd">
+          <label for="ad">Adultos (contándote)</label><input type="number" id="ad" min="1" max="10" value="1">
+          <label for="me">Menores</label><input type="number" id="me" min="0" max="10" value="0">
+          <div id="guests"></div>
+          <button type="button" class="btn next">Continuar</button>
+        </div></div>
+        <div class="acc" data-i="3"><button type="button"><span class="n">3</span>Alergias y servicios<span class="st"></span></button><div class="bd">
+          <label for="al">Alergias o restricciones</label><textarea id="al" placeholder="Ej.: celíaco, sin lactosa…"></textarea>
+          <label class="chk"><input type="checkbox" id="acc"> Necesito accesibilidad (silla de ruedas, rampa)</label>
+          <label class="chk"><input type="checkbox" id="est"> Necesito estacionamiento</label>
+          <button type="button" class="btn next">Continuar</button>
+        </div></div>
+        <div class="acc" data-i="4"><button type="button"><span class="n">4</span>Canción y mensaje<span class="st"></span></button><div class="bd">
+          <label for="can">Una canción para la fiesta</label><input type="text" id="can">
+          <label for="msj">Un mensaje para mí</label><textarea id="msj"></textarea>
+          <label class="chk"><input type="checkbox" id="cons"> Acepto que mis datos se usen solo para organizar este festejo.</label>
+        </div></div>
+        <div class="miss" id="miss"></div>
+        <a class="btn" id="send" target="_blank" rel="noopener" role="button">Enviar confirmación por WhatsApp</a>
+      </div>
+      <div class="recibo" id="recibo"><div style="font-family:'Pinyon Script',cursive;font-size:2.8rem;color:var(--cname)">¡Gracias!</div><p style="margin:0;font-size:1.25rem">Se abrió tu WhatsApp con la confirmación lista para enviar.</p></div></section>
     <section class="desp"><p class="adios">¡Te espero!</p><p class="adtx">Gracias por acompañarme en este día tan especial.</p></section>
     <footer class="pie"><p>Creada con <a href="https://digiinvitaciones.github.io/digiinvitaciones/" target="_blank" rel="noopener">DIGI INVITACIONES</a></p></footer>
   </main>
@@ -217,7 +272,7 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
 
 <script>
 /* ===== DATOS DE LA INVITACIÓN (el panel completa esta línea) ===== */
-var C={"nombre": "Valentina", "fecha": "2027-03-20T17:00", "iglesia": "Parroquia San José", "dirIglesia": "Av. Libertador 2450", "mapa": "", "lugar": "Salón Los Jardines", "dirLugar": "Calle Las Rosas 567", "mapa2": "", "frase": "Te espero para compartir este día tan especial", "whatsapp": "5492646280242", "musica": "", "programa": [{"h": "17:00", "t": "Misa de Primera Comunión"}, {"h": "19:00", "t": "Festejo"}, {"h": "21:00", "t": "Torta y recuerdos"}, {"h": "22:00", "t": "Despedida"}], "alias": "nombre.comunion", "hora2": "19:00", "padres": "Laura y Martín", "padrinos": "Gabriela y Diego"};
+var C={"nombre": "Valentina", "fecha": "2027-03-20T17:00", "iglesia": "Parroquia San José", "dirIglesia": "Av. Libertador 2450", "mapa": "", "lugar": "Salón Los Jardines", "dirLugar": "Calle Las Rosas 567", "mapa2": "", "frase": "Te espero para compartir este día tan especial", "whatsapp": "5492646280242", "musica": "", "programa": [{"h": "17:00", "t": "Misa de Primera Comunión"}, {"h": "19:00", "t": "Festejo"}, {"h": "21:00", "t": "Torta y recuerdos"}, {"h": "22:00", "t": "Despedida"}], "alias": "nombre.comunion", "hora2": "19:00", "limite": "6 de marzo de 2027", "padres": "Laura y Martín", "padrinos": "Gabriela y Diego"};
 const CONFIG = C;
 /* 10/12 Sandra: música de comunión (piano) con botón para pausar */
 const MUS = "musica.m4a"; if (!CONFIG.musica) CONFIG.musica = MUS;
@@ -264,9 +319,9 @@ function llenar(){
   $("cIglesia").textContent = CONFIG.iglesia || ""; $("cDir1").textContent = CONFIG.dirIglesia || ""; $("cDir1").hidden = !CONFIG.dirIglesia;
   if (CONFIG.lugar){ $("bMapa2").href = CONFIG.mapa2 || gm(dir2); $("bWaze2").href = wz(dir2); $("cFecha2").textContent = fecha + hr(CONFIG.hora2); $("cLugar").textContent = CONFIG.lugar; $("cDir2").textContent = CONFIG.dirLugar || ""; $("cDir2").hidden = !CONFIG.dirLugar; } else { $("cardFest").hidden = true; }
   $("sigName").textContent = CONFIG.nombre;
+  if (CONFIG.limite){ $("limite").textContent = "Respondé antes del " + CONFIG.limite; $("limite").hidden = false; }
+  if (!CONFIG.whatsapp) $("sRsvp").hidden = true;
   if (!CONFIG.padres && !CONFIG.padrinos){ $("sPadres").hidden = true; } else { const cs = document.querySelectorAll("#sPadres .cardw"); if (!CONFIG.padres) cs[0].hidden = true; if (!CONFIG.padrinos) cs[1].hidden = true; if (CONFIG.padres) cs[0].querySelector(".nm").textContent = CONFIG.padres; if (CONFIG.padrinos) cs[1].querySelector(".nm").textContent = CONFIG.padrinos; }
-  $("bConfirmar").href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + enc("¡Hola! Confirmo mi asistencia a la Primera Comunión de " + CONFIG.nombre + ".");
-  $("bNo").href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + enc("¡Hola! Gracias por invitarme, pero no voy a poder asistir a la Primera Comunión de " + CONFIG.nombre + ".");
 }
 
 function cuenta(){
@@ -345,5 +400,33 @@ document.querySelectorAll(".rv").forEach(function(x){io.observe(x)});
 var gal=[].slice.call(document.querySelectorAll("#gal .ph")),order=[0,1,2];function setGal(){gal.forEach(function(p,i){p.dataset.p=order[i]})}
 gal.forEach(function(p){p.addEventListener("click",function(){var c=+p.dataset.p;if(c===0)return;order=order.map(function(v){return (v-c+3)%3});setGal()})});
 if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(function(){order=order.map(function(v){return (v+2)%3});setGal()},4200);})();</script>
+<script>(function(){
+var $r=function(s,r){return (r||document).querySelector(s)},$$r=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+var accs=$$r("#rsvp .acc"),visited={};
+function val(id){return (document.getElementById(id).value||"").trim()}
+function asiste(){var r=$r("input[name=asiste]:checked");return r?r.value:""}
+function missing(){var m=[];if(!asiste())m.push("si venís");if(!val("nom"))m.push("tu nombre");if(!document.getElementById("cons").checked)m.push("aceptar el uso de datos");return m}
+function tabMissing(i){if(i==1)return !asiste()||!val("nom");if(i==4)return !document.getElementById("cons").checked;return false}
+function refresh(){var no=asiste()==="no";accs.forEach(function(a){var i=+a.dataset.i;a.classList.toggle("hide",no&&(i===2||i===3));var st=$r(".st",a);if(!visited[i]){st.textContent="";st.className="st";return}var bad=tabMissing(i);st.textContent=bad?"✕":"✓";st.className="st "+(bad?"no":"ok")});
+ var m=missing();document.getElementById("miss").textContent=m.length&&Object.keys(visited).length?"Falta: "+m.join(", "):""}
+function openAcc(a){accs.forEach(function(x){x.classList.toggle("open",x===a)});visited[+a.dataset.i]=true;refresh();setTimeout(function(){a.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})},60)}
+accs.forEach(function(a){$r("button",a).addEventListener("click",function(){if(a.classList.contains("open"))a.classList.remove("open");else openAcc(a)});var nx=$r(".next",a);if(nx)nx.addEventListener("click",function(){var n,i=+a.dataset.i;do{i++;n=$r('#rsvp .acc[data-i="'+i+'"]')}while(n&&n.classList.contains("hide"));visited[+a.dataset.i]=true;if(n)openAcc(n);else refresh()})});
+function g(t,kid){return '<div class="guest"><small>'+t+'</small><input type="text" placeholder="Nombre" style="margin:6px 0"><select>'+(kid?"<option>Infantil</option>":"")+"<option>Clásico</option><option>Vegetariano</option><option>Vegano</option><option>Sin TACC</option>"+(kid?"":"<option>Infantil</option>")+"<option>Otro</option></select></div>"}
+function guests(){var ad=Math.max(1,Math.min(10,+val("ad")||1)),me=Math.max(0,Math.min(10,+val("me")||0)),h="";for(var i=0;i<ad-1;i++)h+=g("Acompañante "+(i+1),false);for(var j=0;j<me;j++)h+=g("Menor "+(j+1),true);document.getElementById("guests").innerHTML=h}
+document.getElementById("ad").addEventListener("input",guests);document.getElementById("me").addEventListener("input",guests);
+$$r("#rsvp input,#rsvp textarea,#rsvp select").forEach(function(x){x.addEventListener("input",refresh);x.addEventListener("change",refresh)});
+function msg(){var no=asiste()==="no",L=[];
+ L.push("¡Hola! Soy "+val("nom")+" ("+val("cono")+"). "+(no?"Gracias por invitarme, pero no voy a poder asistir":"Confirmo mi asistencia")+" a la Primera Comunión de "+C.nombre+".");
+ if(!no){var ad=Math.max(1,+val("ad")||1),me=Math.max(0,+val("me")||0);L.push("Vamos: "+ad+" adulto"+(ad>1?"s":"")+(me?" y "+me+" menor"+(me>1?"es":""):"")+".");
+  $$r("#guests .guest").forEach(function(x){var n=($r("input",x).value||"").trim();L.push("• "+$r("small",x).textContent+": "+(n||"sin nombre")+" (menú "+$r("select",x).value.toLowerCase()+")")});
+  if(val("al"))L.push("Alergias o restricciones: "+val("al"));if(document.getElementById("acc").checked)L.push("Necesito accesibilidad.");if(document.getElementById("est").checked)L.push("Necesito estacionamiento.")}
+ if(val("can"))L.push("Canción para la fiesta: "+val("can"));if(val("msj"))L.push("Mensaje: "+val("msj"));return L.join("\n")}
+document.getElementById("send").addEventListener("click",function(e){var s=this;
+ if(!asiste()||!val("nom")){e.preventDefault();visited[1]=true;openAcc($r('#rsvp .acc[data-i="1"]'));document.getElementById("miss").textContent="Falta: "+missing().join(", ");return}
+ if(!document.getElementById("cons").checked){e.preventDefault();visited[4]=true;openAcc($r('#rsvp .acc[data-i="4"]'));document.getElementById("miss").textContent="Falta aceptar el uso de datos";return}
+ s.href="https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent(msg());
+ setTimeout(function(){document.getElementById("rsvp").classList.add("hide");document.getElementById("recibo").classList.add("show")},400)});
+guests();refresh();})();</script>
 </body>
 </html>
