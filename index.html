@@ -703,7 +703,7 @@ function sum(){var t=0,o=0;$('sum').innerHTML='<div class="sumRow"><b>'+esc(P.n)
 var FQ=null;
 /* 8/12 Sandra: lo que muestra la muestra se pide en el formulario, sí o sí (opcional para el cliente). Web -> datos extra que muestra */
 /* fotos = cuántas fotos entran en la galería de la web; sinDress = la web no muestra vestimenta (no se pide si solo compra la web) */
-var F_EXTRA={'comunion':{padres:1,padrinos:1,fotos:3,sinDress:1},'bautismo-i':{padres:1,padrinos:1,fotos:3,sinDress:1},'bodas-saten':{fotos:7},'xv-medianoche':{fotos:7},'infantiles-i-bloques':{fotos:3},'infantiles-ii-pixeles':{fotos:3},'infantiles-iii-autos':{fotos:3},'dieciocho-iv-neon-azul':{album:1,sinDress:0},'dieciocho-v-corona-dorada':{album:1,sinDress:0}};
+var F_EXTRA={'comunion':{padres:1,padrinos:1,fotos:3,sinDress:1},'bautismo-i':{padres:1,padrinos:1,fotos:3,sinDress:1},'bodas-saten':{fotos:7},'xv-medianoche':{fotos:7},'infantiles-i-bloques':{fotos:3},'infantiles-ii-pixeles':{fotos:3},'infantiles-iii-autos':{fotos:3},'dieciocho-iv-neon-azul':{album:1,sinFrase:1,sinProg:1},'dieciocho-v-corona-dorada':{album:1,sinFrase:1,sinProg:1}};
 function fWebDir(d){var m=/demos\/([a-z0-9-]+)/.exec(d.demo||'');if(m)return m[1];if(d.pal&&d.ev==='Comunión')return 'comunion';return ''}
 function fExtras(d,sel){var web=sel.some(function(k){return k==='web'||k==='premium'||k==='holo'});return web?(F_EXTRA[fWebDir(d)]||{}):{}}
 function fSoloWeb(sel){return sel.length&&sel.every(function(k){return k==='web'||k==='premium'||k==='holo'})}
@@ -720,7 +720,7 @@ function openF(d,sel){if(!sel||!sel.length)return;var m=d.demo?/demos\/([a-z0-9-
  $('fImg').src=d.img;$('fName').textContent=d.n;$('fEv').textContent=ev+(codDe(d)?' · Código '+codDe(d):'');$('fFmts').textContent=names.join(' + ');$('fTot').textContent=money(t);$('fOld').textContent=o>t?money(o):'';
  $('fNomL').textContent=fLabelNom(ev)+' *';$('fEdadW').hidden=F_SIN_EDAD.indexOf(ev)>=0;$('fCancW').hidden=true;$('fTipPrem').hidden=true;$('fAlbW').hidden=true;
  $('fFiestaW').hidden=$('fMapa2W').hidden=!(ev==='Bautismo'||ev==='Comunión'||ev==='Bodas');
- var EX=fExtras(d,sel);FQ.ex=EX;$('fExtraW').hidden=!(EX.padres||EX.padrinos||EX.fotos);$('fPadresW').hidden=!EX.padres;$('fPadrinosW').hidden=!EX.padrinos;$('fFotosW').hidden=!EX.fotos;$('fFotosN').textContent=EX.fotos||3;$('fAlbW').hidden=!EX.album;$('fDressW').hidden=!!(EX.sinDress&&fSoloWeb(sel));
+ var EX=fExtras(d,sel);FQ.ex=EX;$('fExtraW').hidden=!(EX.padres||EX.padrinos||EX.fotos);$('fPadresW').hidden=!EX.padres;$('fPadrinosW').hidden=!EX.padrinos;$('fFotosW').hidden=!EX.fotos;$('fFotosN').textContent=EX.fotos||3;$('fAlbW').hidden=!EX.album;$('pform').querySelector('.fProg').hidden=!!EX.sinProg;$('pform').querySelector('[data-f="usaFrase"]').closest('.fOpt').hidden=!!EX.sinFrase;$('fDressW').hidden=!!(EX.sinDress&&fSoloWeb(sel));
  var tx=[];if(EX.padres||EX.padrinos)tx.push('los nombres de los padres y padrinos');if(EX.fotos)tx.push('hasta '+EX.fotos+' fotos para la galería');$('fTipExtra').hidden=!tx.length;$('fTipExtra').textContent=tx.length?'Si querés que aparezcan (es opcional): '+tx.join(' y ')+'.':'';
  var min=fHoy();min.setDate(min.getDate()+2);$('pform').querySelector('[data-f="fecha"]').min=fIso(min);
  var saved=null;/* Sandra 2/12: cada pedido empieza vacío (no se recuperan datos de pruebas anteriores) */try{localStorage.removeItem(fKey())}catch(_){}
@@ -779,10 +779,10 @@ function fMsgTxt(){var d=FQ.d,ev=d.ev,L=[];var add=function(k,v){if(v)L.push(k+'
  L.push('*LA INVITACIÓN*');add('Evento',ev);add('Nombre del festejado/a o de los novios',fVal('nombre'));if(!$('fEdadW').hidden)add('Edad que cumple',fVal('edad'));
  add('Fecha (día/mes/año)',fDMY(fVal('fecha')));add('Hora',fVal('hora'));add('Lugar',fVal('lugar'));add('Dirección',fVal('direccion'));add('Link de ubicación',fVal('mapa'));
  if(!$('fFiestaW').hidden){add('Después festejamos en',fVal('fiesta'));add('Link de ubicación de la fiesta',fVal('mapa2'))}
- add('Programa',fVal('sinprog')?'no quiero programa':fVal('programa').split('\n').map(function(x){return x.trim()}).filter(Boolean).join(' / '));
+ add('Programa',FQ.ex&&FQ.ex.sinProg?'':fVal('sinprog')?'no quiero programa':fVal('programa').split('\n').map(function(x){return x.trim()}).filter(Boolean).join(' / '));
  add('WhatsApp para confirmar asistencia',fVal('mismo')?fTel(fVal('ctel')):fTel(fVal('waconf')));add('Confirmar antes del',fDMY(fVal('limite')));
  if(FQ.ex){if(!$('fPadresW').hidden)add('Padres',fVal('padres'));if(!$('fPadrinosW').hidden)add('Padrinos',fVal('padrinos'));if(!$('fFotosW').hidden)add('Fotos para la galería',fVal('usaFotos')?'sí, hasta '+FQ.ex.fotos+' (las mando por WhatsApp)':'no')}
- if($('fDressW').hidden===false)add('Vestimenta',fVal('dress'));add('Alias para regalos',fVal('alias'));add('Frase',fVal('frase'));if(!$('fCancW').hidden){add('Canción',fVal('cancion'))}if(!$('fAlbW').hidden){add('Álbum de fotos',fVal('album'))}add('Comentarios',fVal('notas'));
+ if($('fDressW').hidden===false)add('Vestimenta',fVal('dress'));add('Alias para regalos',fVal('alias'));add('Frase',FQ.ex&&FQ.ex.sinFrase?'':fVal('frase'));if(!$('fCancW').hidden){add('Canción',fVal('cancion'))}if(!$('fAlbW').hidden){add('Álbum de fotos',fVal('album'))}add('Comentarios',fVal('notas'));
  if(FQ.cambio&&FQ.orig){var O=FQ.orig.split('\n'),ch=[];L=L.map(function(l){var m=/^([^:*]{2,60}): /.exec(l);if(m&&O.indexOf(l)<0&&l.indexOf('Total: ')){ch.push(m[1]);return '✏️ '+l}return l});
   O.forEach(function(l){var m=/^([^:*]{2,60}): /.exec(l);if(m&&!L.some(function(x){return x.replace(/^✏️ /,'').indexOf(m[1]+': ')===0}))ch.push(m[1]+' (lo borré)')});
   L.splice(1,0,ch.length?'Cambié (marcado con ✏️): '+ch.join(', '):'No cambié ningún dato (ver comentarios).');return L.join('\n')}
