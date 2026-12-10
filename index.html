@@ -81,6 +81,13 @@ section{padding:40px 0;scroll-margin-top:64px}
 .shot{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:#222}
 .kind{position:absolute;top:18px;left:18px;font:600 10px var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:6px 10px;border-radius:12px;background:rgba(11,10,9,.78);color:#f3d58c;border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .card h3{font:600 23px/1.15 var(--serif);margin:14px 6px 2px;text-align:center}
+/* 10/12 Sandra: las tarjetas del catálogo prolijas: precio y botones siempre a la misma altura (abajo) y etiquetas de formato sin cortarse */
+.card{display:flex;flex-direction:column}
+.card .price{margin-top:auto;padding-top:10px}
+.ftags button:only-of-type{grid-column:1/-1!important}
+.ftags button:not(.fprem):nth-of-type(4):nth-last-of-type(2){grid-column:1/span 3!important}
+.ftags button:not(.fprem):nth-of-type(5):last-of-type{grid-column:4/span 3!important}
+
 .card p{margin:0 6px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
 .fmts{list-style:none;margin:12px 4px 14px;padding:0;display:grid;gap:6px}.fmts li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--ink);border-bottom:1px dashed rgba(226,182,118,.22);padding-bottom:5px}.fmts s{color:var(--muted);font-size:11px}.fmts b{font:600 18px var(--serif);color:#f3d58c}
 .price{text-align:center;margin:10px 0 12px;font-variant-numeric:tabular-nums}

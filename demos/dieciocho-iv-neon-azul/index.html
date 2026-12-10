@@ -55,7 +55,7 @@ input,textarea{width:100%;margin-top:6px;background:#060a14;border:1px solid #1d
 #fondo .capa{position:absolute;left:0;right:0;top:-40vh;height:220vh;will-change:transform}
 #fondo i{position:absolute;border-radius:50%;filter:blur(var(--b,6px));opacity:var(--o,.5);background:radial-gradient(circle,var(--c,#2a7bff) 0,transparent 70%)}
 #fondo .linea{position:absolute;height:1px;width:46vw;background:linear-gradient(90deg,transparent,rgba(120,170,255,.55),transparent);transform:rotate(-24deg);opacity:.5}
-.nombre{font:clamp(34px,10.5vw,50px)/1.05 Anton,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:-34px 0 0;padding:0 16px;text-align:center;overflow-wrap:break-word;background:linear-gradient(180deg,#fff,#9aa6bb 60%,#eef2f8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px var(--blue)) drop-shadow(0 0 2px #fff);position:relative}
+.nombre{font:clamp(34px,10.5vw,50px)/1.05 Anton,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0;padding:0 16px;text-align:center;overflow-wrap:break-word;background:linear-gradient(180deg,#fff,#9aa6bb 60%,#eef2f8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px var(--blue)) drop-shadow(0 0 2px #fff);position:relative}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn.alt{border-color:#8fb6ff;background:rgba(42,123,255,.18)}
 .wa{width:54px;height:54px;padding:0;display:grid;place-items:center;opacity:0;transform:translateY(20px);transition:opacity .35s,transform .35s;pointer-events:none}
@@ -94,8 +94,12 @@ input,textarea{width:100%;margin-top:6px;background:#060a14;border:1px solid #1d
 .cam{width:64px;height:64px;margin:0 auto 12px;color:var(--silver);filter:drop-shadow(0 0 8px var(--blue));animation:flash 4s ease-in-out infinite}
 @keyframes flash{0%,86%,100%{filter:drop-shadow(0 0 8px var(--blue))}90%{filter:drop-shadow(0 0 18px #fff) drop-shadow(0 0 30px var(--blue))}}
 @media(prefers-reduced-motion:reduce){.cam{animation:none}}
+.portada{position:relative}
+.portada img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent)}
+.portada .pie{position:absolute;left:0;right:0;bottom:6%;display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 12px}
+.portada .nombre{margin:0}
 </style></head><body><div id="fondo" aria-hidden="true"><div class="capa" data-v=".12"></div><div class="capa" data-v=".28"></div><div class="capa" data-v=".5"></div></div><div class="wrap">
-<header><img src="portada.jpg" alt="Invitación 18 años: ¡Vamos a festejar!" style="display:block;width:100%;height:auto"><h1 class="nombre" id="f_nombre"></h1><div style="text-align:center;padding:22px 20px 0"><a class="btn" href="#registro">Confirmar asistencia</a></div></header>
+<header class="portada"><img src="portada.jpg" alt="Invitación 18 años"><div class="pie"><h1 class="nombre" id="f_nombre"></h1><a class="btn" href="#registro">Confirmar asistencia</a></div></header>
 <section><h2>Falta poco</h2><div class="cd" id="cd" aria-live="off"><div><b id="d">0</b><span>días</span></div><div><b id="h">0</b><span>horas</span></div><div><b id="m">0</b><span>min</span></div><div><b id="s">0</b><span>seg</span></div></div></section>
 <section><h2>Mi tarjeta</h2><p class="hint">Arrastrala o tocala para girarla</p>
 <div class="stage" id="stage"><div id="tcard">
