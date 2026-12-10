@@ -57,6 +57,30 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
 .pie p{margin:0}
 .musica{position:fixed;top:12px;right:12px;z-index:50;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.9);box-shadow:0 3px 10px rgba(0,0,0,.2);font-size:1.2rem;cursor:pointer;display:none}
 .opened .musica.on{display:block}
+.btn{border:1.5px solid transparent;background:linear-gradient(var(--btn),var(--btn)) padding-box,linear-gradient(135deg,#b8913f 0%,#f6dc94 35%,#d6ae5a 55%,#f3d58c 75%,#b38a3a 100%) border-box;position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:brillo 5s ease-in-out infinite;pointer-events:none}
+.btn.sec::after{display:none}
+.btn.sec{border:1.5px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#8e969f 0%,#f4f6f8 35%,#b9c0c8 55%,#ffffff 75%,#8e969f 100%) border-box;box-shadow:0 2px 10px rgba(120,130,140,.18)}
+@keyframes brillo{0%,60%{left:-60%}100%{left:130%}}
+.count div{border:1px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#b8913f 0%,#f6dc94 35%,#d6ae5a 55%,#f3d58c 75%,#b38a3a 100%) border-box}
+.velon{margin:6px 0 34px}
+.velon .vt{margin:0 0 2px;font-size:1.35rem;font-style:italic;font-weight:600;color:var(--ctitle)}
+.vela{position:relative;width:140px;height:298px;margin:10px auto 0;cursor:pointer}
+.vela svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.halo{position:absolute;left:50%;top:18px;width:260px;height:260px;margin-left:-130px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.95) 0%,rgba(255,214,130,.45) 30%,rgba(255,214,130,0) 68%);opacity:0;transform:scale(.3);transition:opacity 1.6s ease,transform 2.2s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.flame{opacity:0;transform-origin:80px 92px;transform:scale(.1);transition:opacity .8s ease .3s,transform 1.2s cubic-bezier(.3,1.5,.4,1) .3s}
+.vela.lit .halo{opacity:1;transform:scale(1);animation:breathe 3.2s ease-in-out 2.2s infinite}
+.vela.lit .flame{opacity:1;transform:scale(1)}
+.vela.lit .fl{animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.94,1.06) skewX(-2deg)}60%{transform:scale(1.04,.97) skewX(2deg)}}
+@keyframes breathe{50%{transform:scale(1.08);opacity:.85}}
+.fl{transform-origin:80px 92px}
+.velatx{font-size:.95rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;opacity:.75;margin-top:6px}
+.vela .ember{position:absolute;left:50%;top:62px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:#fff3c8;box-shadow:0 0 4px 1px #ffd77a,0 0 9px 2px rgba(255,190,80,.55);pointer-events:none;opacity:0;animation:ember var(--t,5s) ease-out forwards}
+@keyframes ember{0%{opacity:0;transform:translate(0,0)}12%{opacity:.95}55%{transform:translate(var(--sw,6px),calc(var(--dy,-170px)*.55))}100%{opacity:0;transform:translate(calc(var(--sw,6px)*-.6),var(--dy,-170px))}}
+.vela .flash{position:absolute;left:50%;top:54px;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(255,246,220,.95) 0,rgba(246,220,148,.45) 30%,transparent 65%);pointer-events:none;animation:vflash 1.6s ease-out forwards}
+@keyframes vflash{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.vela .ember,.vela .flash,.btn::after{display:none}}
 @media (prefers-reduced-motion:reduce){.spark{animation:none;opacity:.5}.det,.openbtn{transition:none}.opened .after{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -89,6 +113,32 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
       <div><b id="s">0</b><span>seg</span></div>
     </div>
     <p class="hoy" id="hoy" hidden></p>
+    <section class="velon"><p class="vt">Una vela para mi camino</p>
+    <div class="vela" id="vela" role="button" tabindex="0" aria-label="Encender la vela"><div class="halo"></div>
+<svg viewBox="0 0 160 340" aria-hidden="true">
+        <defs>
+          <linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#e9e4da"/><stop offset=".35" stop-color="#fffdf8"/><stop offset=".7" stop-color="#fbf6ec"/><stop offset="1" stop-color="#ddd5c6"/></linearGradient>
+          <linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#a67f31"/><stop offset=".45" stop-color="#f1d899"/><stop offset=".7" stop-color="#c9a14f"/><stop offset="1" stop-color="#8a6420"/></linearGradient>
+          <radialGradient id="fo" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff8dc"/><stop offset=".45" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
+          <radialGradient id="fi" cx=".5" cy=".75" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fff4c4"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="80" cy="330" rx="62" ry="8" fill="rgba(80,60,30,.18)"/>
+        <rect x="52" y="104" width="56" height="222" rx="10" fill="url(#wax)" stroke="rgba(160,130,80,.35)"/>
+        <ellipse cx="80" cy="106" rx="28" ry="6" fill="#fffdf8" stroke="rgba(160,130,80,.35)"/>
+        <rect x="52" y="150" width="56" height="5" fill="url(#gb)"/>
+        <rect x="52" y="160" width="56" height="2" fill="url(#gb)"/>
+        <rect x="52" y="282" width="56" height="2" fill="url(#gb)"/>
+        <rect x="52" y="288" width="56" height="5" fill="url(#gb)"/>
+        <g fill="url(#gb)"><rect x="77" y="190" width="6" height="58" rx="1.5"/><rect x="63" y="205" width="34" height="6" rx="1.5"/></g>
+        <path d="M60 254 q20 10 40 0" stroke="url(#gb)" stroke-width="2" fill="none"/>
+        <path d="M80 104 v-10" stroke="#5a4630" stroke-width="2.2" stroke-linecap="round"/>
+        <g class="flame"><g class="fl">
+          <path d="M80 30 C 96 54 100 72 92 88 C 88 96 72 96 68 88 C 60 72 64 54 80 30 Z" fill="url(#fo)"/>
+          <path d="M80 52 C 89 66 90 78 86 86 C 84 91 76 91 74 86 C 70 78 71 66 80 52 Z" fill="url(#fi)"/>
+        </g></g>
+      </svg>
+    </div>
+    <p class="velatx">Tocá la vela</p></section>
     <nav class="btns">
       <a class="btn" id="bConfirmar" target="_blank" rel="noopener">Confirmar asistencia</a>
       <a class="btn sec" id="bAgendar" target="_blank" rel="noopener">Agendar la fecha</a>
@@ -208,5 +258,11 @@ addEventListener("resize", fitName);
 function alcanzable(){ const r = $("abrir").getBoundingClientRect(); if (r.bottom > innerHeight - 8) document.documentElement.classList.remove("locked"); }
 addEventListener("load", alcanzable); addEventListener("resize", alcanzable);
 </script>
+<script>(function(){var v=document.getElementById("vela");if(!v)return;var busy=0;
+function sparks(){if(busy)return;busy=1;setTimeout(function(){busy=0},6000);var f=document.createElement("i");f.className="flash";v.appendChild(f);setTimeout(function(){f.remove()},1700);
+ for(var i=0;i<18;i++)(function(i){setTimeout(function(){var e=document.createElement("i");e.className="ember";var t=8+Math.random()*4;e.style.setProperty("--t",t+"s");e.style.setProperty("--sw",(Math.random()*16-8)+"px");e.style.setProperty("--dy",-(150+Math.random()*110)+"px");e.style.marginLeft=(Math.random()*40-20)+"px";var z=2+Math.random()*2.5;e.style.width=e.style.height=z+"px";v.appendChild(e);setTimeout(function(){e.remove()},t*1000+100)},i*320)})(i)}
+function prender(){if(!v.classList.contains("lit")){v.classList.add("lit")}sparks()}
+v.addEventListener("click",prender);v.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();prender()}});
+new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!v.classList.contains("lit"))setTimeout(prender,500)})},{threshold:.7}).observe(v);})();</script>
 </body>
 </html>
