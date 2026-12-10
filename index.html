@@ -582,6 +582,7 @@ var DISENOS=[
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles VII · Arcade',d:'Tarjeta de jugador, 3 juegos y modo fiesta',img:'img/t-web-arcade.jpg',demo:'demos/infantiles-vii-arcade/'},
  {g:'varon',ev:'18 años',tipo:'web',soloWeb:1,n:'Neón azul',d:'Azul eléctrico y plateado: tarjeta que gira, fotos de la noche y temas de los invitados',img:'img/t-web-dieciocho-iv.jpg',demo:'demos/dieciocho-iv-neon-azul/'},
  {g:'varon',ev:'18 años',tipo:'web',soloWeb:1,n:'Corona dorada',d:'Negro y dorado: tarjeta que gira, fotos de la noche y temas de los invitados',img:'img/t-web-dieciocho-v.jpg',demo:'demos/dieciocho-v-corona-dorada/'},
+ {g:'varon',ev:'18 años',tipo:'web',soloWeb:1,n:'Fiesta en la finca',d:'Atardecer con pileta y luces: tarjeta que gira, fotos de la noche y temas de los invitados',img:'img/t-web-dieciocho-vi.jpg',demo:'demos/dieciocho-vi-finca/'},
  {g:'nena',ev:'Infantiles',tipo:'web',n:'Infantiles V · Estrellas',d:'Estrellas mágicas y mini juego',img:'img/t-web-estrellas.jpg',demo:'demos/infantiles-v-estrellas/'},
  {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Mariposas',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-mariposas.jpg'},
  {g:'nena',ev:'Infantiles',tipo:'tarjeta',n:'Bailarina',d:'JPG, imagen animada, PDF y web',img:'img/t-inf-ballet.jpg'},
@@ -711,7 +712,7 @@ function sum(){var t=0,o=0;$('sum').innerHTML='<div class="sumRow"><b>'+esc(P.n)
 var FQ=null;
 /* 8/12 Sandra: lo que muestra la muestra se pide en el formulario, sí o sí (opcional para el cliente). Web -> datos extra que muestra */
 /* fotos = cuántas fotos entran en la galería de la web; sinDress = la web no muestra vestimenta (no se pide si solo compra la web) */
-var F_EXTRA={'comunion':{padres:1,padrinos:1,fotos:3,sinDress:1},'bautismo-i':{padres:1,padrinos:1,fotos:3,sinDress:1},'bodas-saten':{fotos:7},'xv-medianoche':{fotos:7},'infantiles-i-bloques':{fotos:3},'infantiles-ii-pixeles':{fotos:3},'infantiles-iii-autos':{fotos:3},'dieciocho-iv-neon-azul':{album:1,sinFrase:1,sinProg:1},'dieciocho-v-corona-dorada':{album:1,sinFrase:1,sinProg:1}};
+var F_EXTRA={'comunion':{padres:1,padrinos:1,fotos:3,sinDress:1},'bautismo-i':{padres:1,padrinos:1,fotos:3,sinDress:1},'bodas-saten':{fotos:7},'xv-medianoche':{fotos:7},'infantiles-i-bloques':{fotos:3},'infantiles-ii-pixeles':{fotos:3},'infantiles-iii-autos':{fotos:3},'dieciocho-iv-neon-azul':{album:1,sinFrase:1,sinProg:1},'dieciocho-v-corona-dorada':{album:1,sinFrase:1,sinProg:1},'dieciocho-vi-finca':{album:1,sinFrase:1,sinProg:1}};
 function fWebDir(d){var m=/demos\/([a-z0-9-]+)/.exec(d.demo||'');if(m)return m[1];if(d.pal&&d.ev==='Comunión')return 'comunion';return ''}
 function fExtras(d,sel){var web=sel.some(function(k){return k==='web'||k==='premium'||k==='holo'});return web?(F_EXTRA[fWebDir(d)]||{}):{}}
 function fSoloWeb(sel){return sel.length&&sel.every(function(k){return k==='web'||k==='premium'||k==='holo'})}
