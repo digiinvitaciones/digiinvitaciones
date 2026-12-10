@@ -2386,10 +2386,10 @@ $('exPng').onclick=needDesign(revisar('final',guard(exportPng)));$('exPdf').oncl
 const DEMO_HS=2,DIGI_WA='5492646280242';function venceDemo(){return new Date(Date.now()+DEMO_HS*36e5).toISOString().slice(0,16)+'Z'}
 const VENCE_JS=`<script>document.addEventListener('DOMContentLoaded',function(){var v=document.querySelector('meta[name=digi-vence]');if(v&&v.content.indexOf('T')>0&&Date.now()>Date.parse(v.content)){document.title='Demo vencida';document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#140b22;color:#f3d58c;font:20px Georgia,serif;text-align:center;padding:30px;z-index:2147483647">Esta demo ya venció.<br>Pedí una nueva por WhatsApp a DIGI INVITACIONES.</div>'}})<\/script>`;
 /* 7/12 Sandra: el botón de enviar se habilita recién cuando el link ya abre (GitHub tarda 1 a 3 min en publicarlo) */
-async function esperarOnline(url,b,msg,que){que=que||'la demo';const t0=Date.now(),max=6*60e3;b.disabled=true;b.firstChild.textContent='Publicando '+que+'…';
+async function esperarOnline(url,b,msg,que){que=que||'la demo';const t0=Date.now(),max=15*60e3; /* 10/12: GitHub tardó hasta 10 min en publicar (demo de video quedó "cargando"); antes cortaba a los 6 min */b.disabled=true;b.firstChild.textContent='Publicando '+que+'…';
   const ok=async()=>{try{const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});return r.ok}catch(e){return false}};
-  while(Date.now()-t0<max){if(await ok()){b.disabled=false;return true}const sg=Math.round((Date.now()-t0)/1000);msg('⏳ Publicando '+que+'… esperá 1 o 2 minutos ('+sg+' s). El botón se habilita solo cuando el link ya abre.');await new Promise(r=>setTimeout(r,6000))}
-  b.disabled=false;msg('GitHub está tardando más de lo normal. Podés mandar'+(que==='la demo'?'la':'lo')+' igual; si el cliente ve un error, decile que espere unos minutos y vuelva a tocar el link.','no');return false}
+  while(Date.now()-t0<max){if(await ok()){b.disabled=false;return true}const sg=Math.round((Date.now()-t0)/1000),mn=Math.floor(sg/60),lleva=mn?mn+' min'+(sg%60?' '+(sg%60)+' s':''):sg+' s';msg('⏳ Publicando '+que+'… GitHub suele tardar entre 2 y 10 minutos (lleva '+lleva+'). Ya está subida, no se perdió nada: dejá el panel abierto y el botón se habilita solo cuando el link ya abre.');await new Promise(r=>setTimeout(r,6000))}
+  b.disabled=false;msg('GitHub está tardando más de lo normal (más de 15 minutos). Podés mandar'+(que==='la demo'?'la':'lo')+' igual; si el cliente ve un error, decile que espere unos minutos y vuelva a tocar el link.','no');return false}
 function blobB64(b){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>ko(r.error);r.readAsDataURL(b)})}
 /* 7/12 Sandra: "Quiero hacer un cambio" abre el formulario de la página con los datos de este pedido; el cliente corrige y manda el mensaje que lee el panel */
 function cambioDatos(){const c=state.client,d=state.data,t=curTpl();let w=null;try{w=state.web&&webById(state.web)}catch(e){}
@@ -2544,7 +2544,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v146';
+const PANEL_V='panel-v148';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
