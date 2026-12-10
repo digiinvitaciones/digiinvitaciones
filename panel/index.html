@@ -51,7 +51,7 @@ details.sueltos{margin-top:16px;border:1px solid var(--line);border-radius:16px;
 .acc{border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--panel2),var(--panel));margin-bottom:14px;overflow:hidden}
 .acc>summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;align-items:center;gap:12px;font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;font-weight:600;color:#f3d58c}
 .acc>summary::-webkit-details-marker{display:none}
-.acc>summary .stx{display:flex;flex-direction:column;gap:3px;min-width:0}.acc>summary .stx small{font:500 12px Montserrat;color:rgba(243,230,196,.7);letter-spacing:0}.acc>summary .stx small.ok{color:#9fe0b0}.acc>summary .stx small.bad{color:#ff9a9a}.acc>summary.done .n .tk{font-style:normal;font-size:.62em;margin-left:1px;vertical-align:super}summary.done .n{background:linear-gradient(135deg,#5fc77a,#9fe0b0);color:#0d2a15}
+.acc>summary .stx{display:flex;flex-direction:column;gap:3px;min-width:0}.acc>summary .stx small{font:500 12px Montserrat;color:rgba(243,230,196,.7);letter-spacing:0}.acc>summary .stx small.ok{color:#9fe0b0}.acc>summary .stx small.bad{color:#ff9a9a}.acc>summary.done .n{background:linear-gradient(135deg,#5fc77a,#9fe0b0);color:#0d2a15}/* 10/12 Sandra: tilde verde bien visible en cada paso terminado */.acc:has(>summary.done){border-color:rgba(95,199,122,.6)!important;box-shadow:inset 0 0 0 1px rgba(95,199,122,.15),0 14px 34px rgba(0,0,0,.35)}.acc>summary.done::before{content:'\2713';order:2;margin-left:auto;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#2fb35a,#5fd283);color:#fff;font:700 17px/1 Montserrat,Arial,sans-serif;box-shadow:0 0 0 3px rgba(95,199,122,.18),0 2px 8px rgba(47,179,90,.35)}.acc>summary.done::after{order:3;margin-left:8px}.acc>summary::after{flex:none}
 .acc>summary .n{font:600 13px Montserrat;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--goldfoil);color:#2a1d0c;flex:none}
 .acc>summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);transition:.25s}
 .acc[open]>summary::after{transform:rotate(-135deg)}
@@ -881,7 +881,7 @@ function stepUI(){try{sueltosUI();descUI();const c=state.client||{},d=state.data
     3:faltan3.length?(act?'Falta: '+faltan3.join(', '):null):'Listo: '+d.nombre+' · '+(fiso(d.fecha)||''),
     4:c.regalo?'Sin cargo: no hace falta demo':(c.muestraEl||(+c.cambios>0)||pag)?'Listo: muestra enviada':null,5:c.regalo?'Sin cargo: no se cobra':pag?'Listo: pagado':null,6:e==='entregado'?'Listo: entregado':null};
   for(let i=1;i<=6;i++){const acc=['accClient','accDesign','accData','accSample','accPay','accExport'][i-1],sm=$(acc).querySelector('summary'),n=sm.querySelector('.n'),v=S[i],ok=!!v&&v!=='no'&&!/^Falta/.test(v);
-    STEP_OK[i]=ok;sm.classList.toggle('done',ok);n.innerHTML=ok?i+'<i class="tk">✓</i>':String(i);
+    STEP_OK[i]=ok;sm.classList.toggle('done',ok);n.textContent=String(i);
     if(i===2){const x=$('dsgState');if(v==='no'){x.className='bad';x.textContent='Falta elegir el diseño'}continue}
     const st=$('st'+i);st.className=ok?'ok':v?'bad':'';st.textContent=ok?'✓ '+v:v||st.dataset.def}}catch(err){}}
 var STEP_OK={};{const _s=stepUI;stepUI=function(){_s();try{recUI()}catch(e){}}}
@@ -2548,7 +2548,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v148';
+const PANEL_V='panel-v149';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
