@@ -18,6 +18,7 @@ const WEBS=[
  {id:'w-inf-estrellas',ev:'Infantiles',name:'Infantiles V · Estrellas',dir:'infantiles-v-estrellas',pair:'web-estrellas',cover:'infantiles-v-estrellas.jpg',fill:'estrellas'},
  {id:'w-inf-gamer',ev:'Infantiles',name:'Infantiles VI · Batalla gamer',dir:'infantiles-vi-gamer',pair:'web-gamer',cover:'infantiles-vi-gamer.jpg',fill:'gamer'},
  {id:'w-dieciocho-iv-neon-azul',ev:'18 años',name:'18 años · Neón azul',dir:'dieciocho-iv-neon-azul',pair:'web-18-azul',cover:'t-web-dieciocho-iv.jpg',fill:'dieciocho'},
+ {id:'w-dieciocho-vi-finca',ev:'18 años',name:'18 años · Fiesta en la finca',dir:'dieciocho-vi-finca',pair:'web-18-finca',cover:'t-web-dieciocho-vi.jpg',fill:'dieciocho'},
  {id:'w-dieciocho-v-corona-dorada',ev:'18 años',name:'18 años · Corona dorada',dir:'dieciocho-v-corona-dorada',pair:'web-18-dorado',cover:'t-web-dieciocho-v.jpg',fill:'dieciocho'},
  {id:'w-inf-arcade',ev:'Infantiles',name:'Infantiles VII · Arcade',dir:'infantiles-vii-arcade',pair:'web-arcade',cover:'infantiles-vii-arcade.jpg',fill:'arcade'},
  {id:'w-comunion-celeste',ev:'Comunión',name:'Comunión I · celeste',dir:'comunion',pal:'varon',pair:'web-comunion',cover:'comunion.jpg',fill:'comunion'},

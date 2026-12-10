@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>18 Años – Invitación</title>
+<meta name="theme-color" content="#f4ecd9">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600;700&family=Anton&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f6efdc;--cream2:#fbf6e8;--sage:#e8ecd9;--sage2:#9db39a;--deep:#4b6544;--ink:#27351d;--mut:#5c6a4e;--gold:#b8913f;--gold2:#d6ae5a;--line:#cdb27a;--blue:#7ea0b8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.5 Montserrat,system-ui,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden}
+.wrap{max-width:480px;margin:auto}
+/* PORTADA = la imagen de Sandra */
+.hero{position:relative;width:min(100%,480px);height:min(100svh,calc(min(100vw,480px)*2.06));margin:0 auto;overflow:hidden;background:#f7cf98 url(fondo.jpg) center bottom/cover no-repeat;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(12px,2.2svh,22px) 14px 26px}
+.hero .layer{position:absolute;pointer-events:none}
+.hero>.in{position:relative;z-index:2;width:100%}
+.inv{font:italic 500 clamp(16px,4.4vw,21px)/1.2 'Cormorant Garamond';color:#4a3a1a}
+.n18{display:inline-block;margin-top:2px;line-height:1.1;background:linear-gradient(100deg,#6b5018 0%,#a8832e 30%,#c9a24c 45%,#8a6a24 70%,#6b5018 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.f-a .n18{font:400 clamp(70px,19vw,104px)/1.1 'Pinyon Script';padding:10px 26px 0}
+.f-b .n18{font:400 clamp(58px,16vw,92px)/1 Anton,sans-serif;letter-spacing:.03em;padding:6px 10px 0;filter:drop-shadow(0 2px 0 rgba(255,255,255,.55))}
+.f-c .n18{font:italic 700 clamp(62px,17vw,96px)/1.05 'Playfair Display',serif;padding:6px 12px 0}
+.name{font:600 clamp(17px,5.2vw,28px)/1.15 'Cormorant Garamond';letter-spacing:.14em;text-transform:uppercase;color:#27351d;margin-top:0;text-wrap:balance;text-shadow:0 0 10px rgba(247,226,186,.9)}
+.date{font:600 11px/1.4 Montserrat;letter-spacing:.3em;color:#4a3a14;margin-top:6px;text-shadow:0 0 8px rgba(247,226,186,.9)}
+.hero .sp{flex:1}
+.hint{font:500 11px/1.4 Montserrat;letter-spacing:.1em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8);margin-bottom:10px;position:relative;z-index:2}
+.btn{display:block;width:100%;max-width:280px;margin:0 auto;text-align:center;border:0;cursor:pointer;text-decoration:none;font:700 12px/1 Montserrat;letter-spacing:.22em;text-transform:uppercase;color:#2a1d0c;padding:17px 20px;border-radius:40px;background:linear-gradient(100deg,#f6dc94,#d6ae5a 45%,#b38a3a);box-shadow:0 8px 22px rgba(60,48,20,.28),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.alt{background:var(--cream2);color:#5f4614;border:1.5px solid var(--gold2);box-shadow:none}
+.hero .btn{position:relative;z-index:2}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:280px;margin:0 auto}
+.dos .btn{max-width:none;padding-left:6px;padding-right:6px}
+/* CUERPO: colores de la portada, recuadros sólidos y alineados */
+section{padding:64px 20px;text-align:center}
+section.a{background:var(--cream)}section.b{background:var(--sage)}
+h2{font:400 clamp(40px,11.5vw,50px)/1.1 'Pinyon Script';color:var(--deep);margin-bottom:18px;padding:6px 8px 0}
+.pn{background:var(--cream2);border:1.5px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 8px 22px rgba(70,80,40,.10)}
+.pn p{margin:0 0 14px}.pn p:last-child{margin-bottom:0}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cd div{background:var(--cream2);border:1.5px solid var(--line);border-radius:18px;padding:14px 4px;box-shadow:0 8px 22px rgba(70,80,40,.10)}
+.cd b{display:block;font:600 clamp(28px,8.4vw,38px)/1 'Cormorant Garamond';color:var(--ink)}
+.cd span{font:600 9px/1 Montserrat;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.det{display:grid;gap:10px}
+.det p{background:var(--cream2);border:1.5px solid var(--line);border-radius:999px;padding:14px 22px;box-shadow:0 8px 22px rgba(70,80,40,.10)}
+.det small{display:block;font:600 10px/1 Montserrat;letter-spacing:.26em;color:var(--gold);text-transform:uppercase;margin-bottom:5px}
+.det span{font:600 21px/1.25 'Cormorant Garamond'}
+.hintx{color:var(--mut);margin:-8px 0 14px;font-size:14px}
+label{display:block;margin:0 0 14px;font-size:14px;color:var(--mut);text-align:left}
+input,textarea{width:100%;margin-top:6px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--ink);font:16px Montserrat,sans-serif}
+.ok{display:none;margin-top:14px;color:#2f6b3a}
+/* tarjeta 360 (la de las otras webs de 18) */
+.stage{perspective:1600px;width:min(66vw,260px);height:min(118vw,470px);margin:44px auto 40px;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#tcard{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px;overflow:hidden;text-align:center;background:linear-gradient(160deg,#fffaf0,#f1e6c7 60%,#fbf2d8);border:1.5px solid var(--gold2);box-shadow:0 18px 40px rgba(60,50,20,.28)}
+.face:before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,rgba(255,255,255,0),rgba(214,174,90,.28),rgba(255,255,255,.5),rgba(157,179,154,.25),rgba(255,255,255,0));mix-blend-mode:soft-light;animation:foil 9s linear infinite}
+@keyframes foil{to{transform:rotate(360deg)}}
+.face>*{position:relative;margin:0}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#5d7a56,#3f5a3a 60%,#587353);color:#f7efd6;border-color:#e0c37c}
+.face .tsc{font:44px/1 'Pinyon Script';color:var(--deep)}
+.face .tnm{font:600 clamp(22px,6.4vw,28px)/1.15 'Cormorant Garamond';letter-spacing:.1em;text-transform:uppercase;overflow-wrap:break-word;max-width:100%}
+.face .ln{width:64%;height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+.face .tx{letter-spacing:.06em;font-size:15px}
+.t18{background:linear-gradient(180deg,#8a6a24,#d6ae5a 55%,#8a6a24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.f-a .t18{font:400 100px/1.05 'Pinyon Script';padding:6px}
+.f-b .t18{font:400 92px/1 Anton;padding:4px}
+.f-c .t18{font:italic 700 98px/1.05 'Playfair Display';padding:6px}
+.wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#d6ae5a;color:#2a1d0c;box-shadow:0 8px 20px rgba(0,0,0,.3);z-index:20;opacity:0;transform:translateY(20px);transition:opacity .35s,transform .35s;pointer-events:none}
+.wa.vis{opacity:1;transform:none;pointer-events:auto}.wa svg{width:28px;height:28px}
+.despedida{padding:80px 20px 40px}
+.adios{font:400 clamp(52px,15vw,74px)/1.1 'Pinyon Script';color:var(--deep);margin-bottom:14px}
+.adtx{margin-bottom:14px;font-size:17px}
+.adnm{font:600 clamp(24px,7.4vw,32px)/1.15 'Cormorant Garamond';letter-spacing:.12em;text-transform:uppercase;color:var(--ink);overflow-wrap:break-word}
+footer{text-align:center;color:var(--mut);padding:160px 20px 90px;font-size:12px;background:var(--cream)}
+footer a{color:var(--deep);text-decoration:underline;text-underline-offset:4px;letter-spacing:.08em}
+#fx{position:fixed;inset:0;z-index:15;pointer-events:none}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .9s,transform .9s}.rv.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* v7: la imagen principal queda de fondo en toda la web */
+body{background:#2f3d27}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:url(fondo.jpg) center bottom/cover no-repeat}
+body:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(247,226,186,.25),rgba(30,45,22,.62))}
+section.a,section.b,footer{background:transparent}
+section h2,.adios{color:#fff6dc;text-shadow:0 2px 14px rgba(20,30,12,.75)}
+.hintx{color:#fff6dc;text-shadow:0 1px 8px rgba(20,30,12,.8)}
+.pn,.cd div,.det p{background:rgba(251,246,232,.74);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border:1.5px solid rgba(214,174,90,.8);box-shadow:0 8px 22px rgba(20,30,12,.18)}
+.despedida .adtx,.adnm{color:#fff6dc;text-shadow:0 1px 10px rgba(20,30,12,.8)}
+footer,footer a{color:#fff6dc;text-shadow:0 1px 8px rgba(20,30,12,.8)}
+
+img.n18{display:block;margin:4px auto 2px;height:clamp(78px,21vw,112px);width:auto;padding:0;filter:drop-shadow(0 4px 10px rgba(60,40,10,.35));background:none}
+.t18img{height:92px;width:auto;filter:drop-shadow(0 3px 6px rgba(60,40,10,.3))}
+
+.n18{background:linear-gradient(105deg,#7a5a18 0%,#c9a24c 22%,#fbe7a6 40%,#d6ae5a 55%,#8a6a24 80%,#b8913f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(70,45,10,.35))}
+.f-a .n18{font:400 clamp(88px,25vw,128px)/1 'Pinyon Script';padding:4px 30px 0}
+.f-d .n18{font:italic 600 clamp(80px,22vw,116px)/1 'Cormorant Garamond';padding:4px 24px 0}
+.f-a .t18{font:400 110px/1.05 'Pinyon Script';padding:6px 16px}
+.f-d .t18{font:italic 600 104px/1 'Cormorant Garamond';padding:6px 12px}
+.f-a .hero,.f-c .hero,.f-d .hero{}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(30,45,22,0) 0%,rgba(30,45,22,.35) 40%,rgba(30,45,22,.8) 78%,#1e2d16 100%)}
+.hero+*{position:relative}.hero+*:before,header+section:before{content:'';position:absolute;left:0;right:0;top:0;height:190px;background:linear-gradient(180deg,#1e2d16,rgba(30,45,22,.55) 40%,rgba(30,45,22,0));pointer-events:none}
+#secCd{padding-top:170px}
+section h2,.adios{text-shadow:0 0 6px rgba(20,30,12,.9),0 2px 18px rgba(20,30,12,.95),0 0 34px rgba(20,30,12,.8)}
+
+.face:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+background:linear-gradient(115deg,rgba(255,255,255,0) 18%,rgba(240,200,110,.40) 28%,rgba(255,226,160,.30) 36%,rgba(214,160,70,.34) 45%,rgba(255,248,225,.60) 52%,rgba(236,190,100,.36) 60%,rgba(205,185,240,.16) 67%,rgba(255,255,255,0) 80%);
+background-size:260% 100%;background-position:var(--hp,0%) 0;mix-blend-mode:normal;opacity:1}
+.face.back:after{mix-blend-mode:screen;opacity:.35}
+.face{box-shadow:0 18px 40px rgba(60,50,20,.28),inset 0 0 0 1px rgba(255,236,190,.7),inset 0 0 26px rgba(214,174,90,.22)}
+.n18i{display:block;margin:4px auto 2px;height:clamp(56px,13vw,84px);width:auto;filter:drop-shadow(0 3px 8px rgba(70,45,10,.3))}.t18i{height:78px;width:auto;margin:6px 0;filter:drop-shadow(0 3px 6px rgba(60,40,10,.25))}
+</style>
+</head>
+<body class="f-a">
+<div class="wrap">
+<header class="hero" id="hero">
+ <div class="layer" id="sun"></div><div class="layer" id="lights"></div><div class="layer" id="water"></div>
+ <div class="in">
+  <div class="inv">Te invito a celebrar mis</div>
+  <img class="n18i" src="18-meta-medio.png" alt="18">
+  <h1 class="name" id="f_nombre"></h1>
+  <p class="date" id="f_fechac"></p>
+ </div>
+ <div class="sp"></div>
+ <p class="hint">Deslizá y pasá la mano por la fiesta</p>
+ <a class="btn" href="#registro">Confirmar asistencia</a>
+</header>
+
+<section class="b rv" id="secCd"><h2>Falta poco</h2><div class="cd"><div><b id="d">0</b><span>días</span></div><div><b id="h">0</b><span>horas</span></div><div><b id="m">0</b><span>min</span></div><div><b id="s">0</b><span>seg</span></div></div></section>
+
+<section class="a rv"><h2>Mi tarjeta</h2><p class="hintx">Arrastrala o tocala para girarla</p>
+ <div class="stage" id="stage"><div id="tcard">
+  <div class="face"><p class="tsc">Mis</p><img class="t18i" src="18-meta-medio.png" alt="18"><p class="tnm" id="t_nombre"></p><div class="ln"></div><p class="tx" id="t_fecha"></p></div>
+  <div class="face back"><p class="tx" id="b_fecha" style="font-size:18px"></p><p class="tx" id="b_hora"></p><div class="ln"></div><p class="tx" id="b_lugar" style="font-size:14px"></p><p class="tsc" style="color:#f6dc94;margin-top:8px">¡Te espero!</p></div>
+ </div></div>
+ <button class="btn alt" id="spin" type="button">Girar 360°</button></section>
+
+<section class="b rv"><h2>El evento</h2><div class="det"><p><small>Fecha</small><span id="f_fecha"></span></p><p><small>Hora</small><span id="f_hora"></span></p><p><small>Lugar</small><span id="f_lugar"></span></p></div>
+ <div style="margin-top:16px"><a class="btn alt" id="cal" target="_blank" rel="noopener">Agendar en mi calendario</a></div></section>
+
+<section class="a rv"><h2>Cómo llegar</h2><div class="pn"><p id="f_dir"></p><div class="dos"><a class="btn" id="mapa" target="_blank" rel="noopener">Google Maps</a><a class="btn" id="waze" target="_blank" rel="noopener">Waze</a></div></div></section>
+
+<section class="b rv"><h2>Código de vestimenta</h2><div class="pn"><p><b id="f_vest"></b></p></div></section>
+
+<section class="a rv"><h2>Música</h2><div class="pn"><p>¿Qué tema no puede faltar? Escribilo y se envía junto con tu confirmación.</p><label style="margin:0">Tema y artista<input id="tema" form="frm" name="t" placeholder="Ej: tema – artista" autocomplete="off"></label></div></section>
+
+<section class="b rv" id="secFotos"><h2>Fotos de la noche</h2><div class="pn"><p>Sacá fotos durante la fiesta y subilas al álbum de la noche. Después vas a poder ver las de todos.</p><a class="btn" id="fotos" href="#" target="_blank" rel="noopener">Subir mis fotos</a></div></section>
+
+<section class="a rv"><h2>Mesa de regalos</h2><div class="pn"><p>Si querés hacerle un regalo, podés transferir al alias:</p><p><b id="f_alias" style="font-size:20px"></b></p><button class="btn" id="copiar" type="button">Copiar alias</button></div></section>
+
+<section class="b rv" id="registro"><h2>Confirmá tu asistencia</h2>
+ <form id="frm" class="pn"><label>Nombre y apellido<input name="n" required autocomplete="name"></label>
+ <label>Cantidad de acompañantes<input name="c" type="number" min="0" max="10" value="0"></label>
+ <label>Restricciones alimentarias<input name="r" placeholder="Ej: celíaco, vegetariano"></label>
+ <label>Mensaje<textarea name="m" rows="3"></textarea></label>
+ <button class="btn" type="submit">Confirmar por WhatsApp</button>
+ <p class="ok" id="ok">Se abrió WhatsApp con tu confirmación. Enviá el mensaje para terminar.</p></form></section>
+
+<section class="a despedida rv"><p class="adios">¡Te esperamos!</p><p class="adtx">Gracias por ser parte de mis 18.<br>Nos vemos el <span id="d_fecha"></span> para festejar a lo grande.</p><p class="adnm" id="d_nombre"></p></section>
+<footer><p>Creada con <a href="https://digiinvitaciones.github.io/digiinvitaciones/" target="_blank" rel="noopener">DIGI INVITACIONES</a></p></footer>
+</div>
+<a class="wa" id="wa" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg></a>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+(function(){
+var R=matchMedia('(prefers-reduced-motion:reduce)').matches,Q=new URLSearchParams(location.search);
+if(Q.get('f'))document.body.className='f-'+Q.get('f');
+var DPR=Math.min(2,devicePixelRatio||1),W,H;
+var $=function(i){return document.getElementById(i)};
+// DATOS DE EJEMPLO: reemplazar por los reales
+var C={nombre:"Tomás Ignacio",fecha:"2027-03-20T18:30:00-03:00",fechaTxt:"Sábado 20 de marzo de 2027",horaTxt:"18:30 hs",lugar:"Finca Los Álamos, Camino viejo km 4",duracionHoras:6,vest:"Ropa cómoda y fresca. ¡Traé traje de baño!",alias:"tomas.18.finca",fotos:"https://photos.google.com/",wa:"5490000000000"};
+var corto=C.fechaTxt.replace(/ de \d{4}$/,'');
+$("f_nombre").textContent=C.nombre;$("t_nombre").textContent=C.nombre;$("d_nombre").textContent=C.nombre;
+$("f_fechac").textContent=(corto.split(" ")[0].slice(0,3)+corto.slice(corto.indexOf(" "))+" · "+C.horaTxt).toUpperCase();
+$("t_fecha").textContent=corto;$("b_fecha").textContent=corto;$("b_hora").textContent=C.horaTxt;$("b_lugar").textContent=C.lugar;
+$("f_fecha").textContent=C.fechaTxt;$("f_hora").textContent=C.horaTxt;$("f_lugar").textContent=C.lugar;$("f_dir").textContent=C.lugar;
+$("f_vest").textContent=C.vest;$("f_alias").textContent=C.alias;$("d_fecha").textContent=corto.charAt(0).toLowerCase()+corto.slice(1);
+if(C.fotos){$("fotos").href=C.fotos}else{$("secFotos").style.display="none"}
+$("wa").href="https://wa.me/"+C.wa;
+/* portada: efectos finos sobre la imagen (sol, luces de la pérgola, agua) */
+var hero=document.getElementById('hero'),sun=document.getElementById('sun'),lights=document.getElementById('lights'),water=document.getElementById('water'),IW=1152,IH=2368;
+function place(){var w=hero.clientWidth,h=hero.clientHeight,s=Math.max(w/IW,h/IH),iw=IW*s,ih=IH*s,x=(w-iw)/2,y=h-ih;[sun,lights,water].forEach(function(l){l.style.left=x+'px';l.style.top=y+'px';l.style.width=iw+'px';l.style.height=ih+'px'})}
+sun.style.cssText+='background:radial-gradient(circle at 70% 48%,rgba(255,214,140,.5),rgba(255,190,110,.16) 14%,transparent 32%);mix-blend-mode:screen;animation:br 6s ease-in-out infinite';
+var st=document.createElement('style');st.textContent='@keyframes br{0%,100%{opacity:.5}50%{opacity:1}}@keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}@keyframes sm{to{background-position:240px 0}}';document.head.appendChild(st);
+[[.02,.473,.30,.523],[.0,.497,.34,.548],[.40,.489,.66,.531]].forEach(function(a){for(var i=0;i<14;i++){var t=i/13,d=document.createElement('i');d.style.cssText='position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#fff6d0 0 30%,rgba(255,214,130,.85) 45%,rgba(255,200,100,0) 75%);box-shadow:0 0 12px 4px rgba(255,210,120,.5);left:'+((a[0]+(a[2]-a[0])*t)*100)+'%;top:'+((a[1]+(a[3]-a[1])*t+Math.sin(t*3.14)*.012)*100)+'%;animation:tw '+(2+Math.random()*2.4)+'s ease-in-out '+(Math.random()*3)+'s infinite';lights.appendChild(d)}});
+water.style.clipPath='polygon(40% 68.6%,100% 67.3%,100% 76.6%,60% 74.9%)';
+water.innerHTML='<div style="position:absolute;inset:0;mix-blend-mode:screen;opacity:.5;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,0) 0 18px,rgba(255,236,190,.55) 22px,rgba(255,255,255,0) 28px);background-size:240px 100%;animation:sm 7s linear infinite"></div>';
+/* luciérnagas que siguen el dedo o el mouse */
+var cv=document.getElementById('fx'),fx=cv.getContext('2d'),T=[],F=[];
+function size(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';fx.setTransform(DPR,0,0,DPR,0,0);place()}
+size();addEventListener('resize',size);
+for(var i=0;i<16;i++)F.push({x:Math.random(),y:.15+Math.random()*.75,z:.4+Math.random()*.8,p:Math.random()*6.28,v:.00006+Math.random()*.00016});
+function glow(x,y,r,a){var g=fx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,240,170,'+a+')');g.addColorStop(.4,'rgba(255,215,120,'+a*.45+')');g.addColorStop(1,'rgba(255,200,100,0)');fx.fillStyle=g;fx.beginPath();fx.arc(x,y,r,0,6.28);fx.fill()}
+function tr(x,y){if(!R)T.push({x:x,y:y,l:1,r:3+Math.random()*4})}
+addEventListener('pointermove',function(e){tr(e.clientX,e.clientY)},{passive:true});
+addEventListener('touchmove',function(e){var t=e.touches[0];if(t)tr(t.clientX,t.clientY)},{passive:true});
+(function loop(t){fx.clearRect(0,0,W,H);
+ if(!R)for(var i=0;i<F.length;i++){var f=F[i];f.y-=f.v;if(f.y<.05)f.y=.95;glow(f.x*W+Math.sin(t/1700+f.p)*22*f.z,f.y*H+Math.cos(t/1300+f.p)*10,9*f.z,.35+.35*Math.sin(t/600+f.p))}
+ for(i=T.length-1;i>=0;i--){var p=T[i];p.l-=.03;p.y-=.4;if(p.l<=0){T.splice(i,1);continue}glow(p.x,p.y,p.r*3,p.l*.9)}
+ requestAnimationFrame(loop)})(0);
+/* tarjeta 360 */
+var card=document.getElementById('tcard'),stage=document.getElementById('stage'),ang=0,tgt=0,drag=false,sx=0,sa=0;
+stage.addEventListener('pointerdown',function(e){drag=true;sx=e.clientX;sa=tgt;stage.setPointerCapture&&stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',function(e){if(drag)tgt=sa+(e.clientX-sx)*.8});
+stage.addEventListener('pointerup',function(e){if(Math.abs(e.clientX-sx)<6)tgt=Math.round(tgt/180)*180+180;else tgt=Math.round(tgt/180)*180;drag=false});
+document.getElementById('spin').addEventListener('click',function(){tgt+=360});
+(function a(t){ang+=(tgt-ang)*.09;var A=ang+(R||drag?0:Math.sin(t/1800)*5);card.style.transform='rotateY('+A+'deg)';card.style.setProperty('--hp',(((A%360)+360)%360/360*200-30)+'%');requestAnimationFrame(a)})(0);
+/* aparecer, cuenta regresiva, WhatsApp, links */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+var target=new Date(C.fecha);
+function cd(){var d=Math.max(0,target-new Date())/1000;document.getElementById('d').textContent=Math.floor(d/86400);document.getElementById('h').textContent=Math.floor(d%86400/3600);document.getElementById('m').textContent=Math.floor(d%3600/60);document.getElementById('s').textContent=Math.floor(d%60)}
+cd();setInterval(cd,1000);
+var wa=document.getElementById('wa'),sc=document.getElementById('secCd');
+addEventListener('scroll',function(){wa.classList.toggle('vis',sc.getBoundingClientRect().bottom<innerHeight*.5)},{passive:true});
+var q=encodeURIComponent(C.lugar);
+document.getElementById('mapa').href='https://www.google.com/maps/search/?api=1&query='+q;
+document.getElementById('waze').href='https://waze.com/ul?q='+q+'&navigate=yes';
+(function(){var f=function(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")},a=new Date(C.fecha),b=new Date(a.getTime()+C.duracionHoras*36e5);document.getElementById('cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Mis 18 · '+C.nombre)+'&dates='+f(a)+'/'+f(b)+'&location='+q})();
+document.getElementById('copiar').addEventListener('click',function(){var b=this;try{navigator.clipboard.writeText(C.alias)}catch(e){}b.textContent='¡Alias copiado!';setTimeout(function(){b.textContent='Copiar alias'},2000)});
+document.getElementById('frm').addEventListener('submit',function(e){e.preventDefault();var f=e.target,m='Hola, confirmo mi asistencia a los 18 de '+C.nombre+'.%0ANombre: '+encodeURIComponent(f.n.value)+'%0AAcompañantes: '+f.c.value+(f.r.value?'%0ARestricciones: '+encodeURIComponent(f.r.value):'')+(f.t.value?'%0ATema: '+encodeURIComponent(f.t.value):'')+(f.m.value?'%0AMensaje: '+encodeURIComponent(f.m.value):'');window.open('https://wa.me/'+C.wa+'?text='+m,'_blank');document.getElementById('ok').style.display='block'});
+})();
+</script>
+<!--WM--><style>#digiWM{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;pointer-events:none;font:600 10px/1 Montserrat,Arial,sans-serif;letter-spacing:.18em;color:rgba(255,246,228,.9);background:rgba(20,16,10,.34);padding:7px 14px;border-radius:20px;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}#digiNote{position:fixed;left:50%;bottom:46px;transform:translate(-50%,20px);z-index:2147483001;max-width:min(92vw,360px);font:600 13px/1.4 Montserrat,Arial,sans-serif;text-align:center;color:#2a1d0c;background:linear-gradient(100deg,#f6dc94,#d6ae5a 45%,#b38a3a);padding:12px 16px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}#digiNote.on{opacity:1;transform:translate(-50%,0)}@media print{body{display:none!important}}</style><div id="digiWM" aria-hidden="true">MUESTRA · DIGI INVITACIONES</div><script>(function(){var OK=/wa\.me\/5492646280242|^https:\/\/digiinvitaciones\.github\.io\/digiinvitaciones\/?$/;function note(){var t=document.getElementById('digiNote');if(!t){t=document.createElement('div');t.id='digiNote';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent='Esto es una muestra: en tu invitación este botón funciona de verdad.';t.className='on';clearTimeout(t._x);t._x=setTimeout(function(){t.className=''},3500)}var wo=window.open;window.open=function(u){if(u&&!OK.test(String(u))&&/^(https?:|data:|blob:)/i.test(String(u))){note();return null}return wo.apply(window,arguments)};document.addEventListener('click',function(e){var el=e.target&&e.target.closest&&e.target.closest('a,button');if(!el)return;var h=el.getAttribute('href')||'',x=(el.textContent||'').trim();var ext=/^(https?:|webcal:|data:|blob:|mailto:|tel:)/i.test(h)||el.hasAttribute('download');if((ext&&!OK.test(h))||/^(enviar|pagar)/i.test(x)||(!h&&/^(google maps|waze|agendar|agregar al calendario|c[oó]mo llegar)/i.test(x))||/enviar por whatsapp|pagar y recibir|descarg/i.test(x)){e.preventDefault();e.stopImmediatePropagation();note()}},true);document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();note()},true)})();</script><style id="digiProt">#digiSeal{position:relative;z-index:5;display:block;width:min(56vw,230px);margin:18px auto 22px;line-height:0}#digiSeal img{width:100%;height:auto;filter:drop-shadow(0 2px 4px rgba(40,25,5,.35))}#digiWM{display:none!important}img,video,canvas,svg{-webkit-touch-callout:none;-webkit-user-drag:none}</style><a id="digiSeal" href="https://digiinvitaciones.github.io/digiinvitaciones/" target="_blank" rel="noopener" aria-label="Ver el catálogo de invitaciones de DIGI INVITACIONES"><img src="../../img/sello-bot.png" alt=""></a><script>(function(){function m(e){var t=e.target;return !(t&&t.closest&&t.closest('input,textarea,select'))}document.addEventListener('contextmenu',function(e){if(m(e))e.preventDefault()},true);document.addEventListener('dragstart',function(e){e.preventDefault()},true);var s=document.getElementById('digiSeal');if(s&&s.parentNode===document.body){var f=document.querySelector('footer');if(f&&f.parentNode)f.parentNode.insertBefore(s,f)}})();</script><!--/WM-->
+</body>
+</html>
