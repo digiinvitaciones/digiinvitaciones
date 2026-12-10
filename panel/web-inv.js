@@ -17,6 +17,8 @@ const WEBS=[
  {id:'w-inf-sheriff',ev:'Infantiles',name:'Infantiles IV · Sheriff',dir:'infantiles-iv-sheriff',pair:'web-sheriff',cover:'infantiles-iv-sheriff.jpg',fill:'sheriff'},
  {id:'w-inf-estrellas',ev:'Infantiles',name:'Infantiles V · Estrellas',dir:'infantiles-v-estrellas',pair:'web-estrellas',cover:'infantiles-v-estrellas.jpg',fill:'estrellas'},
  {id:'w-inf-gamer',ev:'Infantiles',name:'Infantiles VI · Batalla gamer',dir:'infantiles-vi-gamer',pair:'web-gamer',cover:'infantiles-vi-gamer.jpg',fill:'gamer'},
+ {id:'w-dieciocho-iv-neon-azul',ev:'18 años',name:'18 años · Neón azul',dir:'dieciocho-iv-neon-azul',pair:'web-18-azul',cover:'t-web-dieciocho-iv.jpg',fill:'dieciocho'},
+ {id:'w-dieciocho-v-corona-dorada',ev:'18 años',name:'18 años · Corona dorada',dir:'dieciocho-v-corona-dorada',pair:'web-18-dorado',cover:'t-web-dieciocho-v.jpg',fill:'dieciocho'},
  {id:'w-inf-arcade',ev:'Infantiles',name:'Infantiles VII · Arcade',dir:'infantiles-vii-arcade',pair:'web-arcade',cover:'infantiles-vii-arcade.jpg',fill:'arcade'},
  {id:'w-comunion-celeste',ev:'Comunión',name:'Comunión I · celeste',dir:'comunion',pal:'varon',pair:'web-comunion',cover:'comunion.jpg',fill:'comunion'},
  {id:'w-comunion-rosa',ev:'Comunión',name:'Comunión I · rosa',dir:'comunion',pal:'nena',pair:'com-rosa',cover:'comunion-nena.jpg',fill:'comunion'},
@@ -64,6 +66,15 @@ function progWeb(h,d,w){const P=progItems(d);
   return h}
 
 const FILLS={
+ dieciocho(h,d){const D=wDate(d);const nom=d.nombre||'',hora=d.hora||'21:00';
+  const hf=d.horaFin||'';const m=x=>{const p=String(x).split(':');return (+p[0]||0)*60+(+p[1]||0)};
+  const dur=hf?(((m(hf)-m(hora))+1440)%1440||360)/60:6;
+  const C={nombre:nom,fecha:D?(d.fecha+'T'+hora+':00-03:00'):'',fechaTxt:D?cap(D.dia)+' '+D.n+' de '+D.mes+' de '+D.y:'',horaTxt:hora+' hs',lugar:[d.lugar,d.direccion].filter(Boolean).join(', '),vest:d.dress||'',alias:d.alias||'',wa:String(d.wa||'').replace(/\D/g,''),fotos:/^https:\/\/(photos\.app\.goo\.gl|photos\.google\.com|drive\.google\.com)/i.test(String(d.fotos||'').trim())?String(d.fotos).trim():'',duracionHoras:dur};
+  h=h.replace(/var C=\{[^\n]*\};/,()=>'var C='+J(C)+';');
+  if(!C.alias)h=sectionWith(h,'Mesa de regalos');
+  if(!C.vest)h=sectionWith(h,'Código de vestimenta');
+  if(!D)h=sectionWith(h,'Falta poco');
+  return h},
  bautismo(h,d,w){const D=wDate(d);const nom=d.nombre||'';const hora=d.hora||'00:00';
   if(D){h=h.replace(/var CFG=\{[^\n]*\};/,()=>'var CFG={date:new Date('+jsq(d.fecha+'T'+hora+':00-03:00')+'),endH:5,title:'+jsq('Bautismo de '+nom)+',loc:'+jsq([d.lugar,d.direccion].filter(Boolean).join(', '))+',alias:'+jsq(d.alias||'')+'};');
    h=rep(h,'id="dsmall">Sábado 16 de enero de 2027<','id="dsmall">'+hesc(D.dia+' '+D.n+' de '+D.mes+' de '+D.y)+'<');}

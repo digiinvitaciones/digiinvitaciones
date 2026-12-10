@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>18 Años – Invitación</title>
+<meta name="claude:search" content="Invitación web de cumpleaños de 18 años para varón, en dorado y negro. Tiene cuenta regresiva, mapa, código de vestimenta, galería, mesa de regalos y formulario de confirmación por WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Yellowtail&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050403;--panel:#14110a;--blue:#d4a13a;--silver:#f1d58a;--text:#eef2f8;--mut:#b3a58a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Outfit,system-ui,sans-serif}
+.wrap{max-width:480px;margin:auto}
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;padding:40px 20px 40px;overflow:hidden;
+background:
+radial-gradient(circle at 12% 78%,#3a4a68 0 34px,transparent 36px),
+radial-gradient(circle at 20% 88%,#1c2b4d 0 46px,transparent 48px),
+radial-gradient(circle at 88% 82%,#d4a13a 0 40px,transparent 42px),
+radial-gradient(circle at 80% 92%,#262d3d 0 52px,transparent 54px),
+radial-gradient(circle at 18% 12%,rgba(255,200,120,.55) 0 3px,transparent 5px),
+radial-gradient(circle at 40% 6%,rgba(255,200,120,.5) 0 3px,transparent 5px),
+radial-gradient(circle at 66% 9%,rgba(255,200,120,.55) 0 3px,transparent 5px),
+radial-gradient(circle at 90% 5%,rgba(255,200,120,.5) 0 3px,transparent 5px),
+radial-gradient(ellipse at 50% 38%,rgba(212,161,58,.5),transparent 62%),
+linear-gradient(180deg,#07102a,#050403 70%,#1f1606)}
+.hero:before{content:"";position:absolute;top:-30px;left:14%;width:84px;height:84px;border-radius:50%;background:repeating-conic-gradient(#e9eef8 0 12deg,#6f86b3 12deg 24deg);box-shadow:0 0 30px rgba(241,213,138,.7);opacity:.9}
+.hero>*{position:relative;z-index:1}
+.crown{display:flex;justify-content:center;filter:drop-shadow(0 0 10px var(--blue))}
+.n18{font:clamp(110px,38vw,170px)/.85 Anton,sans-serif;text-align:center;margin:0;background:linear-gradient(180deg,#fff,#8f9bb0 55%,#e8edf5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px var(--blue)) drop-shadow(0 0 2px #fff)}
+.anios{font:64px/1 Yellowtail,cursive;text-align:center;margin:-6px 0 0;color:var(--silver);text-shadow:0 0 14px var(--blue)}
+.fest{font:44px/1 Yellowtail,cursive;color:#f1d58a;text-shadow:0 0 16px var(--blue);margin:0 0 16px}
+.btn{display:inline-block;border:1.5px solid var(--blue);background:rgba(11,17,32,.85);color:var(--text);padding:14px 24px;border-radius:999px;font:600 16px Outfit,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 0 14px rgba(212,161,58,.55),inset 0 0 10px rgba(212,161,58,.25)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+section{padding:44px 20px}
+h2{font:42px/1.1 Yellowtail,cursive;margin:0 0 18px;color:var(--silver);text-shadow:0 0 12px var(--blue);font-weight:400}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.cd div{background:var(--panel);border:1px solid #5a4318;border-radius:18px;padding:14px 4px}
+.cd b{display:block;font:36px/1 Anton,sans-serif;color:#fff;text-shadow:0 0 10px var(--blue)}
+.cd span{font-size:13px;color:var(--mut)}
+.det{display:grid;gap:10px}
+.det p{margin:0;background:var(--panel);border:1px solid #5a4318;border-radius:999px;padding:14px 22px}
+.det small{color:var(--mut);display:block;font-size:13px}
+.card{background:var(--panel);border:1px solid #5a4318;border-radius:22px;padding:20px}
+.card p{margin:0 0 14px}
+.map{height:180px;border-radius:22px;border:1px solid #5a4318;background:radial-gradient(circle at 50% 50%,#12306b,#070b16);display:grid;place-items:center;margin-bottom:14px;font-size:40px}
+label{display:block;margin:0 0 14px;font-size:14px;color:var(--mut)}
+input,textarea{width:100%;margin-top:6px;background:#0a0805;border:1px solid #5a4318;border-radius:14px;padding:13px 14px;color:var(--text);font:16px Outfit,sans-serif}
+.wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:12px 18px;border-radius:999px;background:#d4a13a;color:#1a1204;font:600 15px Outfit,sans-serif;text-decoration:none;box-shadow:0 0 16px rgba(212,161,58,.6);z-index:5}
+.ok{display:none;margin-top:14px;color:#7dffb2}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-color-scheme:light){:root{color-scheme:dark}}
+
+/* --- arreglos DIGI --- */
+.wrap{position:relative;z-index:1}
+#fondo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#2a1d08 0,transparent 60%),radial-gradient(ellipse at 50% 100%,#1f1606 0,transparent 55%)}
+#fondo .capa{position:absolute;left:0;right:0;top:-40vh;height:220vh;will-change:transform}
+#fondo i{position:absolute;border-radius:50%;filter:blur(var(--b,6px));opacity:var(--o,.5);background:radial-gradient(circle,var(--c,#d4a13a) 0,transparent 70%)}
+#fondo .linea{position:absolute;height:1px;width:46vw;background:linear-gradient(90deg,transparent,rgba(241,213,138,.55),transparent);transform:rotate(-24deg);opacity:.5}
+.nombre{font:clamp(34px,10.5vw,50px)/1.05 Anton,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:-34px 0 0;padding:0 16px;text-align:center;overflow-wrap:break-word;background:linear-gradient(180deg,#fff6d8,#d6ae5a 55%,#f6dc94);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(212,161,58,.7));position:relative}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn.alt{border-color:#e0b85a;background:rgba(212,161,58,.18)}
+.wa{width:54px;height:54px;padding:0;display:grid;place-items:center;opacity:0;transform:translateY(20px);transition:opacity .35s,transform .35s;pointer-events:none}
+.wa.vis{opacity:1;transform:none;pointer-events:auto}
+.wa svg{width:28px;height:28px}
+#chispas{position:fixed;inset:0;z-index:6;pointer-events:none}
+.credito{margin:0;font-size:12px;letter-spacing:.08em;opacity:.75}
+.credito a{color:var(--silver);text-decoration:underline;text-underline-offset:4px}
+.pista p{margin:0 0 14px}
+
+.stage{perspective:1600px;width:min(66vw,260px);height:min(118vw,470px);touch-action:pan-y;cursor:grab;margin:44px auto 40px;-webkit-user-select:none;user-select:none}
+#tcard{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px;overflow:hidden;text-align:center;color:var(--text);background:linear-gradient(160deg,#2a2010,#060a16 55%,#33260f);border:1.5px solid #e0b85a;box-shadow:0 0 22px rgba(212,161,58,.55),inset 0 0 18px rgba(212,161,58,.25)}
+.face:before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,rgba(255,255,255,0),rgba(212,161,58,.35),rgba(255,240,200,.4),rgba(246,220,148,.3),rgba(255,255,255,0));mix-blend-mode:screen;opacity:.55;animation:foil 9s linear infinite}
+@keyframes foil{to{transform:rotate(360deg)}}
+.face>*{position:relative;margin:0}
+.face.back{transform:rotateY(180deg)}
+.face .t18{font:96px/.9 Anton,sans-serif;background:linear-gradient(180deg,#fff6d8,#b8913f 55%,#f3d58c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px var(--blue))}
+.face .tnm{font:clamp(28px,8vw,36px)/1.1 Anton,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#f6dc94;text-shadow:0 0 10px rgba(212,161,58,.6);overflow-wrap:break-word;max-width:100%}
+.face .tsc{font:40px/1 Yellowtail,cursive;color:#f1d58a;text-shadow:0 0 12px var(--blue)}
+.face .ln{width:64%;height:1px;background:linear-gradient(90deg,transparent,#f1d58a,transparent)}
+.face .tx{letter-spacing:.08em;color:var(--silver)}
+.hint{color:var(--mut);margin:-8px 0 18px;font-size:14px}
+@media(prefers-reduced-motion:reduce){.face:before{animation:none}}
+.despedida{text-align:center;padding:60px 20px 30px}
+.adios{font:clamp(50px,14.5vw,76px)/1 Yellowtail,cursive;margin:0 0 18px;color:var(--silver);text-shadow:0 0 16px var(--blue)}
+.adtx{margin:0 0 18px;color:var(--text);font-size:17px}
+.adnm{font:clamp(26px,8vw,36px)/1.1 Anton,sans-serif;letter-spacing:.05em;text-transform:uppercase;margin:0;color:var(--silver);text-shadow:0 0 10px var(--blue);overflow-wrap:break-word}
+.cat{margin-top:14px;font-size:14px;padding:11px 20px}
+.btn{width:100%;max-width:280px;text-align:center}
+.btns{justify-content:center}
+.card .btn,#registro .btn,section>.btns .btn{display:block;margin-left:auto;margin-right:auto}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:280px;margin:0 auto}
+.dos .btn{max-width:none;padding-left:8px;padding-right:8px;margin:0}
+.fotos{text-align:center}
+.cam{width:64px;height:64px;margin:0 auto 12px;color:var(--silver);filter:drop-shadow(0 0 8px var(--blue));animation:flash 4s ease-in-out infinite}
+@keyframes flash{0%,86%,100%{filter:drop-shadow(0 0 8px var(--blue))}90%{filter:drop-shadow(0 0 18px #fff) drop-shadow(0 0 30px var(--blue))}}
+@media(prefers-reduced-motion:reduce){.cam{animation:none}}
+</style></head><body><div id="fondo" aria-hidden="true"><div class="capa" data-v=".12"></div><div class="capa" data-v=".28"></div><div class="capa" data-v=".5"></div></div><div class="wrap">
+<header><img src="portada.jpg" alt="Invitación 18 años: ¡Vamos a festejar!" style="display:block;width:100%;height:auto"><h1 class="nombre" id="f_nombre"></h1><div style="text-align:center;padding:22px 20px 0"><a class="btn" href="#registro">Confirmar asistencia</a></div></header>
+<section><h2>Falta poco</h2><div class="cd" id="cd" aria-live="off"><div><b id="d">0</b><span>días</span></div><div><b id="h">0</b><span>horas</span></div><div><b id="m">0</b><span>min</span></div><div><b id="s">0</b><span>seg</span></div></div></section>
+<section><h2>Mi tarjeta</h2><p class="hint">Arrastrala o tocala para girarla</p>
+<div class="stage" id="stage"><div id="tcard">
+<div class="face"><p class="tsc">Mis</p><p class="t18">18</p><p class="tnm" id="t_nombre"></p><div class="ln"></div><p class="tx" id="t_fecha"></p></div>
+<div class="face back"><p class="tx" id="t_fechatxt" style="font-size:18px"></p><p class="tx" id="t_hora"></p><div class="ln"></div><p class="tx" id="t_lugar" style="font-size:15px;letter-spacing:.04em"></p><p class="tsc" style="margin-top:8px">¡Te espero!</p></div>
+</div></div>
+<div class="btns" style="justify-content:center;margin-top:22px"><button class="btn alt" id="spin" type="button">Girar 360°</button></div></section>
+<section><h2>El evento</h2><div class="det"><p><small>Fecha</small><span id="f_fecha"></span></p><p><small>Hora</small><span id="f_hora"></span></p><p><small>Lugar</small><span id="f_lugar"></span></p></div><div class="btns" style="margin-top:16px"><a class="btn alt" id="cal" target="_blank" rel="noopener">Agendar en mi calendario</a></div></section>
+<section><h2>Cómo llegar</h2><div class="card"><p id="f_dir" style="margin:0 0 16px"></p><div class="dos"><a class="btn" id="mapa" target="_blank" rel="noopener">Google Maps</a><a class="btn" id="waze" target="_blank" rel="noopener">Waze</a></div></div></section>
+<section><h2>Código de vestimenta</h2><div class="card"><p><b id="f_vest"></b></p><p style="margin:0;color:var(--mut)">Tonos negro y dorado suman a la noche.</p></div></section>
+<section class="pista"><h2>Prendé la pista</h2><div class="card"><p>Tocá el botón y arrancá la previa.</p><button class="btn alt" id="pista" type="button">Encender la pista</button></div></section>
+<section><h2>Música</h2><div class="card"><p>¿Qué tema no puede faltar? Escribilo acá y se envía junto con tu confirmación.</p><label style="margin:0">Tema y artista<input id="tema" form="frm" name="t" placeholder="Ej: tema – artista" autocomplete="off"></label></div></section>
+<section id="secFotos"><h2>Fotos de la noche</h2><div class="card fotos"><div class="cam" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 16h8l3-5h14l3 5h8v22H6z"/><circle cx="24" cy="26" r="7.5"/><circle cx="36.5" cy="20" r="1.4" fill="currentColor"/></svg></div><p>Sacá fotos durante la fiesta y subilas al álbum de la noche. Después vas a poder ver las de todos.</p><a class="btn" id="fotos" target="_blank" rel="noopener">Subir mis fotos</a></div></section>
+<section><h2>Mesa de regalos</h2><div class="card"><p>Si querés hacerle un regalo, podés transferir al alias:</p><p><b id="f_alias" style="font-size:20px"></b></p><button class="btn" id="copiar" type="button">Copiar alias</button></div></section>
+<section id="registro"><h2>Confirmá tu asistencia</h2>
+<form id="frm"><label>Nombre y apellido<input name="n" required autocomplete="name"></label>
+<label>Cantidad de acompañantes<input name="c" type="number" min="0" max="10" value="0"></label>
+<label>Restricciones alimentarias<input name="r" placeholder="Ej: celíaco, vegetariano"></label>
+<label>Mensaje<textarea name="m" rows="3"></textarea></label>
+<button class="btn" type="submit">Confirmar por WhatsApp</button>
+<p class="ok" id="ok">Se abrió WhatsApp con tu confirmación. Enviá el mensaje para terminar.</p></form></section>
+<section class="despedida"><p class="adios">¡Te esperamos!</p><p class="adtx">Gracias por ser parte de mis 18.<br>Nos vemos el <span id="d_fecha"></span> para festejar a lo grande.</p><p class="adnm" id="d_nombre"></p></section>
+<footer style="text-align:center;color:var(--mut);padding:160px 20px 90px;font-size:14px"><p class="credito">Creada con <a href="https://digiinvitaciones.github.io/digiinvitaciones/" target="_blank" rel="noopener">DIGI INVITACIONES</a></p></footer>
+</div>
+<a class="wa" id="wa" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" fill="#04210f" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg></a><canvas id="chispas" aria-hidden="true"></canvas>
+<script>
+// DATOS DE EJEMPLO: reemplazar por los reales
+var C={nombre:"Tomás Agustín",fecha:"2027-01-23T21:00:00-03:00",fechaTxt:"Sábado 23 de enero de 2027",horaTxt:"21:00 hs",lugar:"Salón Las Palmeras, Av. Principal 1234",duracionHoras:6,vest:"Elegante sport, ¡con onda!",alias:"tomas.18",fotos:"https://photos.google.com/",wa:"5490000000000",musica:"https://open.spotify.com/"};
+var $=function(i){return document.getElementById(i)};
+$("f_fecha").textContent=C.fechaTxt;$("f_hora").textContent=C.horaTxt;$("f_lugar").textContent=C.lugar;$("f_vest").textContent=C.vest;$("f_alias").textContent=C.alias;
+$("mapa").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(C.lugar);
+
+$("wa").href="https://wa.me/"+C.wa;
+function tick(){var t=Math.max(0,new Date(C.fecha)-new Date())||0,p=function(v){return Math.floor(v)};
+$("d").textContent=p(t/864e5);$("h").textContent=p(t/36e5%24);$("m").textContent=p(t/6e4%60);$("s").textContent=p(t/1e3%60)}
+tick();setInterval(tick,1000);
+$("copiar").onclick=function(){var b=this;try{navigator.clipboard.writeText(C.alias).then(function(){b.textContent="¡Alias copiado!"})}catch(e){b.textContent="Copialo a mano"}};
+$("frm").onsubmit=function(e){e.preventDefault();var f=e.target,t="¡Hola! Confirmo mi asistencia al cumple de 18 de "+C.nombre+".\nNombre: "+f.n.value+"\nAcompañantes: "+f.c.value+"\nRestricciones: "+(f.r.value||"ninguna")+"\nTema que no puede faltar: "+(f.t.value||"-")+"\nMensaje: "+(f.m.value||"-");
+$("ok").style.display="block";window.open("https://wa.me/"+C.wa+"?text="+encodeURIComponent(t),"_blank")};
+
+$("f_nombre").textContent=C.nombre;if(C.fotos){$("fotos").href=C.fotos}else{$("secFotos").style.display="none"}$("f_dir").textContent=C.lugar;$("d_nombre").textContent=C.nombre;$("d_fecha").textContent=C.fechaTxt.charAt(0).toLowerCase()+C.fechaTxt.slice(1);
+(function(){var d=new Date(C.fecha),z=function(n){return("0"+n).slice(-2)};$("t_nombre").textContent=C.nombre;$("t_fecha").textContent=z(d.getDate())+" · "+z(d.getMonth()+1)+" · "+d.getFullYear();$("t_fechatxt").textContent=C.fechaTxt;$("t_hora").textContent=C.horaTxt;$("t_lugar").textContent=C.lugar;
+var tc=$("tcard"),stg=$("stage"),ang=0,tg=0,dr=false,lx=0,mv=0;
+stg.addEventListener("pointerdown",function(e){dr=true;lx=e.clientX;mv=0;stg.setPointerCapture(e.pointerId);stg.style.cursor="grabbing"});
+stg.addEventListener("pointermove",function(e){if(!dr)return;var dx=e.clientX-lx;lx=e.clientX;mv+=Math.abs(dx);ang+=dx*.7});
+function up(){if(!dr)return;dr=false;stg.style.cursor="grab";tg=mv<6?Math.round(ang/360)*360+360:Math.round(ang/180)*180}
+stg.addEventListener("pointerup",up);stg.addEventListener("pointercancel",up);
+$("spin").addEventListener("click",function(){tg=Math.round(ang/360)*360+360});
+(function lp(t){if(!dr)ang+=(tg-ang)*.018;var sw=dr?0:Math.sin(t/800)*8;tc.style.transform="rotateY("+(ang+sw)+"deg)";requestAnimationFrame(lp)})(0)})();
+$("waze").href="https://waze.com/ul?q="+encodeURIComponent(C.lugar)+"&navigate=yes";
+(function(){var f=function(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")},a=new Date(C.fecha),b=new Date(a.getTime()+C.duracionHoras*36e5);
+$("cal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Cumple de 18 de "+C.nombre)+"&dates="+f(a)+"/"+f(b)+"&location="+encodeURIComponent(C.lugar)+"&details="+encodeURIComponent(C.fechaTxt+", "+C.horaTxt)})();
+/* boton WhatsApp: aparece despues de la cuenta regresiva */
+(function(){var w=$("wa"),cd=$("cd");function v(){w.classList.toggle("vis",cd.getBoundingClientRect().bottom<0)}addEventListener("scroll",v,{passive:true});v()})();
+/* fondo parallax */
+var quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function(){var cols=["#d4a13a","#f1d58a","#dfe5ee","#b38a3a"],capas=document.querySelectorAll("#fondo .capa"),R=function(a,b){return a+Math.random()*(b-a)};
+capas.forEach(function(c,k){var n=[10,8,6][k];for(var j=0;j<n;j++){var e=document.createElement("i"),z=R([40,70,110][k],[90,140,200][k]);e.style.cssText="left:"+R(-5,95)+"%;top:"+R(0,96)+"%;width:"+z+"px;height:"+z+"px;--c:"+cols[j%4]+";--o:"+R(.18,[.35,.4,.3][k])+";--b:"+[4,8,14][k]+"px";c.appendChild(e)}
+if(k==1)for(var j=0;j<4;j++){var l=document.createElement("b");l.className="linea";l.style.cssText="left:"+R(-10,70)+"%;top:"+R(5,95)+"%";c.appendChild(l)}});
+if(quieto)return;var mx=0,my=0,t=false;
+function draw(){t=false;var y=scrollY;capas.forEach(function(c){var v=+c.dataset.v;c.style.transform="translate3d("+(mx*v*40)+"px,"+(-y*v)+"px,0)"})}
+function pedir(){if(!t){t=true;requestAnimationFrame(draw)}}
+addEventListener("scroll",pedir,{passive:true});
+addEventListener("mousemove",function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;pedir()},{passive:true});draw()})();
+/* encender la pista: lluvia fina de papelitos dorados */
+(function(){var cv=$("chispas"),x=cv.getContext("2d"),P=[],on=false,dpr=Math.min(2,devicePixelRatio||1);
+function rs(){cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;x.setTransform(dpr,0,0,dpr,0,0)}rs();addEventListener("resize",rs);
+function lanzar(ox,oy){var cols=["#d4a13a","#e0b85a","#ffffff","#fff3d0","#f1d58a"];for(var i=0;i<(quieto?40:140);i++){var a=Math.random()*Math.PI*2,v=3+Math.random()*7;P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,w:3+Math.random()*4,h:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%5],l:1})}if(!on){on=true;requestAnimationFrame(loop)}}
+function loop(){x.clearRect(0,0,innerWidth,innerHeight);P=P.filter(function(p){p.vy+=.18;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=.006;x.save();x.globalAlpha=Math.max(0,p.l);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.shadowColor="#d4a13a";x.shadowBlur=6;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore();return p.l>0&&p.y<innerHeight+40});
+if(P.length)requestAnimationFrame(loop);else{on=false;x.clearRect(0,0,innerWidth,innerHeight)}}
+var b=$("pista");b.onclick=function(){var r=b.getBoundingClientRect();lanzar(r.left+r.width/2,r.top);setTimeout(function(){lanzar(innerWidth*.2,innerHeight*.3)},250);setTimeout(function(){lanzar(innerWidth*.8,innerHeight*.3)},450);b.textContent="¡Otra vez!"}})();
+</script><!--WM--><style>#digiWM{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483000;pointer-events:none;font:600 10px/1 Montserrat,Arial,sans-serif;letter-spacing:.18em;color:rgba(255,246,228,.9);background:rgba(20,16,10,.34);padding:7px 14px;border-radius:20px;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}#digiNote{position:fixed;left:50%;bottom:46px;transform:translate(-50%,20px);z-index:2147483001;max-width:min(92vw,360px);font:600 13px/1.4 Montserrat,Arial,sans-serif;text-align:center;color:#2a1d0c;background:linear-gradient(100deg,#f6dc94,#d6ae5a 45%,#b38a3a);padding:12px 16px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}#digiNote.on{opacity:1;transform:translate(-50%,0)}@media print{body{display:none!important}}</style><div id="digiWM" aria-hidden="true">MUESTRA · DIGI INVITACIONES</div><script>(function(){var OK=/wa\.me\/5492646280242|^https:\/\/digiinvitaciones\.github\.io\/digiinvitaciones\/?$/;function note(){var t=document.getElementById('digiNote');if(!t){t=document.createElement('div');t.id='digiNote';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent='Esto es una muestra: en tu invitación este botón funciona de verdad.';t.className='on';clearTimeout(t._x);t._x=setTimeout(function(){t.className=''},3500)}var wo=window.open;window.open=function(u){if(u&&!OK.test(String(u))&&/^(https?:|data:|blob:)/i.test(String(u))){note();return null}return wo.apply(window,arguments)};document.addEventListener('click',function(e){var el=e.target&&e.target.closest&&e.target.closest('a,button');if(!el)return;var h=el.getAttribute('href')||'',x=(el.textContent||'').trim();var ext=/^(https?:|webcal:|data:|blob:|mailto:|tel:)/i.test(h)||el.hasAttribute('download');if((ext&&!OK.test(h))||/^(enviar|pagar)/i.test(x)||/enviar por whatsapp|pagar y recibir|descarg/i.test(x)){e.preventDefault();e.stopImmediatePropagation();note()}},true);document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();note()},true)})();</script><style id="digiProt">#digiSeal{position:relative;z-index:5;display:block;width:min(56vw,230px);margin:18px auto 22px;line-height:0}#digiSeal img{width:100%;height:auto;filter:drop-shadow(0 2px 4px rgba(40,25,5,.35))}#digiWM{display:none!important}img,video,canvas,svg{-webkit-touch-callout:none;-webkit-user-drag:none}</style><a id="digiSeal" href="https://digiinvitaciones.github.io/digiinvitaciones/" target="_blank" rel="noopener" aria-label="Ver el catálogo de invitaciones de DIGI INVITACIONES"><img src="../../img/sello-bot.png" alt=""></a><script>(function(){function m(e){var t=e.target;return !(t&&t.closest&&t.closest('input,textarea,select'))}document.addEventListener('contextmenu',function(e){if(m(e))e.preventDefault()},true);document.addEventListener('dragstart',function(e){e.preventDefault()},true);var s=document.getElementById('digiSeal');if(s&&s.parentNode===document.body){var f=document.querySelector('footer');if(f&&f.parentNode)f.parentNode.insertBefore(s,f)}})();</script><!--/WM-->
+</body></html>

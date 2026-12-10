@@ -82,5 +82,7 @@ window.DIGI_CODIGOS={
  "CO-01":"w-comunion",
  "CO-02":"com-celeste",
  "CO-03":"com-rosa",
- "CO-04":"com-marfil"
+ "CO-04":"com-marfil",
+ "DI-01":"w-dieciocho-iv-neon-azul",
+ "DI-02":"w-dieciocho-v-corona-dorada"
 };
