@@ -85,5 +85,9 @@ window.DIGI_CODIGOS={
  "CO-04":"com-marfil",
  "DI-01":"w-dieciocho-iv-neon-azul",
  "DI-02":"w-dieciocho-v-corona-dorada",
- "DI-03":"w-dieciocho-vi-finca"
+ "DI-03":"w-dieciocho-vi-finca",
+ "CO-05":"w-comunion-ii-lazo-rosa",
+ "CO-06":"w-comunion-iii-medallon-dorado",
+ "CO-07":"w-comunion-iv-lirios-salvia",
+ "CO-08":"w-comunion-v-arco-celeste"
 };

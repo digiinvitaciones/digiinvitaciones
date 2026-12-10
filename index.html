@@ -524,9 +524,9 @@ var FORMATOS=[
 /* diseños con versión holográfica: su web es la Web Gala */
 function esHolo(d){return !!(d&&(d.holo||/holografic/.test(d.demo||'')))}
 /* Web Premium = webs con diseño propio (las que armó Sandra: tienen demo propia o paleta propia); el resto usa la Web Clásica */
-function esPrem(d){return !!(d&&!esHolo(d)&&(d.demo||d.pal))}
+function esPrem(d){return !!(d&&!esHolo(d)&&!d.clasica&&(d.demo||d.pal))}
 /* Web Premium = webs con diseño propio (las que armó Sandra: tienen demo propia o paleta propia); el resto usa la Web Clásica */
-function esPrem(d){return !!(d&&!esHolo(d)&&(d.demo||d.pal))}
+function esPrem(d){return !!(d&&!esHolo(d)&&!d.clasica&&(d.demo||d.pal))}
 var EVENTOS=['15 años','18 años','Bodas','Baby shower','Bautismo','Comunión','Infantiles','Cumpleaños'];
 /* grupos dentro de cada evento (pestañas desplegables) */
 var GRUPOS=[{k:'nena',n:'Nena'},{k:'varon',n:'Nene'},{k:'todos',n:'Neutro'},{k:'bebe',n:'Bebés · primer añito'}];
@@ -572,6 +572,10 @@ var DISENOS=[
  {ev:'Cumpleaños',tipo:'tarjeta',n:'Negro y dorado',d:'JPG, imagen animada, PDF y web',img:'img/t-cumple-negro.jpg'},
  {ev:'Cumpleaños',tipo:'tarjeta',n:'Marfil clásico',d:'JPG, imagen animada, PDF y web',img:'img/t-cumple-marfil.jpg'},
  {g:'varon',ev:'Infantiles',tipo:'web',n:'Infantiles I · Bloques',d:'Bloques de colores y mini juego',img:'img/t-web-bloques.jpg',demo:'demos/infantiles-i-bloques/'},
+ {g:'nena',ev:'Comunión',tipo:'web',soloWeb:1,clasica:1,n:'Comunión II · Lazo rosa',d:'Rosa con lazo y velas: cuenta regresiva, confirmación por WhatsApp y cómo llegar',img:'img/t-web-comunion-ii.jpg',demo:'demos/comunion-ii-lazo-rosa/'},
+ {g:'nena',ev:'Comunión',tipo:'web',soloWeb:1,clasica:1,n:'Comunión III · Medallón dorado',d:'Marfil y dorado con rosas: cuenta regresiva, confirmación por WhatsApp y cómo llegar',img:'img/t-web-comunion-iii.jpg',demo:'demos/comunion-iii-medallon-dorado/'},
+ {g:'nena',ev:'Comunión',tipo:'web',soloWeb:1,clasica:1,n:'Comunión IV · Lirios y salvia',d:'Verde salvia con lirios y cáliz: cuenta regresiva, confirmación por WhatsApp y cómo llegar',img:'img/t-web-comunion-iv.jpg',demo:'demos/comunion-iv-lirios-salvia/'},
+ {g:'varon',ev:'Comunión',tipo:'web',soloWeb:1,clasica:1,n:'Comunión V · Arco celeste',d:'Arco de flores celestes y palomas: cuenta regresiva, confirmación por WhatsApp y cómo llegar',img:'img/t-web-comunion-v.jpg',demo:'demos/comunion-v-arco-celeste/'},
  {g:'varon',ev:'Comunión',tipo:'tarjeta',n:'Cáliz celeste',d:'JPG, imagen animada, PDF y web',img:'img/t-com-celeste.jpg',pal:'varon'},
  {g:'nena',ev:'Comunión',tipo:'tarjeta',n:'Cáliz rosa',d:'JPG, imagen animada, PDF y web',img:'img/t-com-rosa.jpg',pal:'nena'},
  {g:'todos',ev:'Comunión',tipo:'tarjeta',n:'Cáliz marfil y salvia',d:'JPG, imagen animada, PDF y web',img:'img/t-com-marfil.jpg',pal:'neutro'},
@@ -625,7 +629,7 @@ function pr(ev,k){return PRECIOS[grp(ev)][k]}
 /* Web Premium (sobre, música y fotos) es solo para Bodas */
 /* los formatos siempre van del más barato al más caro (Sandra 29/11) */
 function porPrecio(ev,list){return list.map(function(f,i){return [f,i]}).sort(function(a,b){return (pr(ev,a[0].k)[1]-pr(ev,b[0].k)[1])||(a[1]-b[1])}).map(function(x){return x[0]})}
-function fmts(ev,d){var h=esHolo(d),p=esPrem(d);return porPrecio(ev,FORMATOS.filter(function(f){if(d&&d.soloWeb)return f.k==='premium';if(f.k==='holo')return h;if(f.k==='web')return !h&&!p;if(f.k==='premium')return p;return true}))}window.digiFmts=fmts;window.digiPr=pr;window.digiWant=function(d,sel){return want(d,sel)};
+function fmts(ev,d){var h=esHolo(d),p=esPrem(d);return porPrecio(ev,FORMATOS.filter(function(f){if(d&&d.soloWeb)return f.k===(esPrem(d)?'premium':'web');if(f.k==='holo')return h;if(f.k==='web')return !h&&!p;if(f.k==='premium')return p;return true}))}window.digiFmts=fmts;window.digiPr=pr;window.digiWant=function(d,sel){return want(d,sel)};
 function priceHTML(a){return (a[0]>a[1]?'<s>'+money(a[0])+'</s>':'')+'<b>'+money(a[1])+'</b>'}
 function cnt(e){return DISENOS.filter(function(d){return d.ev===e}).length}
 function tabs(){$('tabs').innerHTML=EVENTOS.map(function(e){return '<button class="tab" role="tab" aria-selected="'+(e===cur)+'" data-ev="'+esc(e)+'">'+esc(e)+' <small style="opacity:.7">'+cnt(e)+'</small></button>'}).join('')}
@@ -646,7 +650,7 @@ function card(d){var i=list.push(d)-1;
    '<div class="wmk" data-fmt="jpg" data-i="'+i+'" style="cursor:zoom-in"><img class="shot" loading="lazy" draggable="false" src="'+d.img+'?v=2911b" alt="Portada del diseño '+esc(d.n)+'"></div>'+
    '<h3>'+esc(d.n)+'</h3>'+(codDe(d)?'<div class="dcode">Código <b>'+codDe(d)+'</b></div>':'')+'<p>'+esc(d.demo?d.d:'Elegante y lista para compartir')+'</p>'+
    '<div class="ftags"><small>Tocá para verla en cada formato</small>'+porPrecio(d.ev,[{k:'imagen',f:'jpg',n:'JPG'},{k:'pdf',f:'pdf',n:'PDF'},{k:'video',f:'video',n:'Animada'},{k:'videol',f:'videol',n:'Video'},{k:esPrem(d)?'premium':'web',f:'web',n:esPrem(d)?'Web Premium':'Web Clásica'}].filter(function(x){return !d.soloWeb||x.f==='web'})).map(function(x){return '<button type="button" data-fmt="'+x.f+'" data-i="'+i+'">'+x.n+'</button>'}).join('')+'</div>'+
-   '<div class="price"><small>desde </small><b>'+money(pr(d.ev,d.soloWeb?'premium':'imagen')[1])+'</b></div>'+
+   '<div class="price"><small>desde </small><b>'+money(pr(d.ev,d.soloWeb?(esPrem(d)?'premium':'web'):'imagen')[1])+'</b></div>'+
    '<div class="acts"><button class="cta" type="button" data-pick="'+i+'">Elegir este</button><button class="dshare" type="button" data-share="'+i+'">'+SHARE_ICO+' Compartir este diseño</button></div></article>'}
 function showFmt(d,f){var t=tplOf(d);
  if((f==='web'||f==='premium'||f==='holo')&&d.pal){openW('demos/comunion/',d,d.pal);return}
@@ -712,7 +716,7 @@ function sum(){var t=0,o=0;$('sum').innerHTML='<div class="sumRow"><b>'+esc(P.n)
 var FQ=null;
 /* 8/12 Sandra: lo que muestra la muestra se pide en el formulario, sí o sí (opcional para el cliente). Web -> datos extra que muestra */
 /* fotos = cuántas fotos entran en la galería de la web; sinDress = la web no muestra vestimenta (no se pide si solo compra la web) */
-var F_EXTRA={'comunion':{padres:1,padrinos:1,fotos:3,sinDress:1},'bautismo-i':{padres:1,padrinos:1,fotos:3,sinDress:1},'bodas-saten':{fotos:7},'xv-medianoche':{fotos:7},'infantiles-i-bloques':{fotos:3},'infantiles-ii-pixeles':{fotos:3},'infantiles-iii-autos':{fotos:3},'dieciocho-iv-neon-azul':{album:1,sinFrase:1,sinProg:1},'dieciocho-v-corona-dorada':{album:1,sinFrase:1,sinProg:1},'dieciocho-vi-finca':{album:1,sinFrase:1,sinProg:1}};
+var F_EXTRA={'comunion':{padres:1,padrinos:1,fotos:3,sinDress:1},'bautismo-i':{padres:1,padrinos:1,fotos:3,sinDress:1},'bodas-saten':{fotos:7},'xv-medianoche':{fotos:7},'infantiles-i-bloques':{fotos:3},'infantiles-ii-pixeles':{fotos:3},'infantiles-iii-autos':{fotos:3},'dieciocho-iv-neon-azul':{album:1,sinFrase:1,sinProg:1},'dieciocho-v-corona-dorada':{album:1,sinFrase:1,sinProg:1},'dieciocho-vi-finca':{album:1,sinFrase:1,sinProg:1},'comunion-ii-lazo-rosa':{sinDress:1,sinProg:1,sinAlias:1},'comunion-iii-medallon-dorado':{sinDress:1,sinProg:1,sinAlias:1},'comunion-iv-lirios-salvia':{sinDress:1,sinProg:1,sinAlias:1},'comunion-v-arco-celeste':{sinDress:1,sinProg:1,sinAlias:1}};
 function fWebDir(d){var m=/demos\/([a-z0-9-]+)/.exec(d.demo||'');if(m)return m[1];if(d.pal&&d.ev==='Comunión')return 'comunion';return ''}
 function fExtras(d,sel){var web=sel.some(function(k){return k==='web'||k==='premium'||k==='holo'});return web?(F_EXTRA[fWebDir(d)]||{}):{}}
 function fSoloWeb(sel){return sel.length&&sel.every(function(k){return k==='web'||k==='premium'||k==='holo'})}
@@ -729,7 +733,7 @@ function openF(d,sel){if(!sel||!sel.length)return;var m=d.demo?/demos\/([a-z0-9-
  $('fImg').src=d.img;$('fName').textContent=d.n;$('fEv').textContent=ev+(codDe(d)?' · Código '+codDe(d):'');$('fFmts').textContent=names.join(' + ');$('fTot').textContent=money(t);$('fOld').textContent=o>t?money(o):'';
  $('fNomL').textContent=fLabelNom(ev)+' *';$('fEdadW').hidden=F_SIN_EDAD.indexOf(ev)>=0;$('fCancW').hidden=true;$('fTipPrem').hidden=true;$('fAlbW').hidden=true;$('fTipAlb').hidden=true;
  $('fFiestaW').hidden=$('fMapa2W').hidden=!(ev==='Bautismo'||ev==='Comunión'||ev==='Bodas');
- var EX=fExtras(d,sel);FQ.ex=EX;$('fExtraW').hidden=!(EX.padres||EX.padrinos||EX.fotos);$('fPadresW').hidden=!EX.padres;$('fPadrinosW').hidden=!EX.padrinos;$('fFotosW').hidden=!EX.fotos;$('fFotosN').textContent=EX.fotos||3;$('fAlbW').hidden=!EX.album;$('fTipAlb').hidden=!EX.album;$('pform').querySelector('.fProg').hidden=!!EX.sinProg;$('pform').querySelector('[data-f="usaFrase"]').closest('.fOpt').hidden=!!EX.sinFrase;$('fDressW').hidden=!!(EX.sinDress&&fSoloWeb(sel));
+ var EX=fExtras(d,sel);FQ.ex=EX;$('fExtraW').hidden=!(EX.padres||EX.padrinos||EX.fotos);$('fPadresW').hidden=!EX.padres;$('fPadrinosW').hidden=!EX.padrinos;$('fFotosW').hidden=!EX.fotos;$('fFotosN').textContent=EX.fotos||3;$('fAlbW').hidden=!EX.album;$('fTipAlb').hidden=!EX.album;$('pform').querySelector('.fProg').hidden=!!EX.sinProg;$('pform').querySelector('[data-f="usaFrase"]').closest('.fOpt').hidden=!!EX.sinFrase;{var oa=$('pform').querySelector('[data-f="usaAlias"]');oa.closest('.fOpt').hidden=!!(EX.sinAlias&&fSoloWeb(sel));if(EX.sinAlias&&fSoloWeb(sel))oa.checked=false}$('fDressW').hidden=!!(EX.sinDress&&fSoloWeb(sel));
  var tx=[];if(EX.padres||EX.padrinos)tx.push('los nombres de los padres y padrinos');if(EX.fotos)tx.push('hasta '+EX.fotos+' fotos para la galería');$('fTipExtra').hidden=!tx.length;$('fTipExtra').textContent=tx.length?'Si querés que aparezcan (es opcional): '+tx.join(' y ')+'.':'';
  var min=fHoy();min.setDate(min.getDate()+2);$('pform').querySelector('[data-f="fecha"]').min=fIso(min);
  var saved=null;/* Sandra 2/12: cada pedido empieza vacío (no se recuperan datos de pruebas anteriores) */try{localStorage.removeItem(fKey())}catch(_){}
