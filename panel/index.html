@@ -2412,8 +2412,8 @@ function cambioDatos(){const c=state.client,d=state.data,t=curTpl();let w=null;t
     f:d.fecha||'',h:d.hora||'',l:d.lugar||'',d:d.direccion||'',m:d.mapa||'',fi:[d.lugar2,d.direccion2,d.hora2].filter(Boolean).join(', '),m2:d.mapa2||'',
     p:d.programa||'',w:t10(d.wa),li:d.limite||'',dr:d.dress||'',al:d.alias||'',fr:d.frase||'',pa:splitPadres(d.padres).padres,pd:splitPadres(d.padres).padrinos,fo:d.fotosPide?1:0}}
 function demoPagina(F,webOk,vence){const c=state.client,quien=evTxt(),pn=(c.nombre||'').trim().split(/\s+/)[0]||'',pM=pn?pn[0].toUpperCase()+pn.slice(1):'';
-  const tipo=f=>/\.pdf$/i.test(f.name)?'pdf':/^video\//.test(f.type)||/\.(mp4|webm)$/i.test(f.name)?(/video-/.test(f.name)?'videol':'video'):'img';
-  const T={img:['Imagen','Para mandar por WhatsApp o subir a estados.'],video:['Imagen animada','Ideal para estados.'],videol:['Video con música','Subí el volumen para escucharlo.'],pdf:['PDF interactivo','Con botones para ver la ubicación, agendar y confirmar.']};
+  const tipo=f=>/\.pdf$/i.test(f.name)?'pdf':/^video\//.test(f.type)||/\.(mp4|webm)$/i.test(f.name)?(/-video(-|\.(mp4|webm)$)/i.test(f.name)?'videol':'video'):'img';
+  const T={img:['Imagen','Para mandar por WhatsApp o subir a estados.'],video:['Imagen animada','Ideal para estados.'],videol:(()=>{const tv=curTpl();return esCumple(tv)||/^(15 años|Bodas|Comunión)$/.test((tv&&tv.ev)||'')})()?['Video con música','Subí el volumen para escucharlo.']:['Video','Para mandar por WhatsApp a tus invitados.'],pdf:['PDF interactivo','Con botones para ver la ubicación, agendar y confirmar.']};
   const ord={img:1,pdf:2,video:3,videol:4};const L=F.slice().sort((a,b)=>ord[tipo(a)]-ord[tipo(b)]);
   const card=f=>{const t=tipo(f),[h,p]=T[t],u=encodeURIComponent(f.name);const media=t==='img'?`<img src="${u}" alt="${h}" loading="lazy" draggable="false">`:t==='pdf'?`<a class="pdf" href="${u}" target="_blank" rel="noopener"><span>PDF</span>Tocá para verlo</a>`:`<video src="${u}" controls controlsList="nodownload noplaybackrate" disablePictureInPicture playsinline preload="metadata"${t==='video'?' muted loop autoplay':''}></video>`;
     return `<section class="c"><h2>${h}</h2><p>${p}</p><div class="m">${media}</div></section>`};
@@ -2441,8 +2441,8 @@ ${dec}
 const FINAL_DIAS=3;function venceFinal(){return new Date(Date.now()+FINAL_DIAS*864e5).toISOString().slice(0,16)+'Z'}
 function finalPagina(F,vence){const c=state.client,quien=evTxt(),pn=(c.nombre||'').trim().split(/\s+/)[0]||'',pM=pn?pn[0].toUpperCase()+pn.slice(1):'';
   const css=demoPagina([],false,'2099-01-01T00:00Z').match(/<style>[\s\S]*?<\/style>/)[0];const hasta=fechaHora(vence);
-  const tipo=f=>/\.pdf$/i.test(f.name)?'pdf':/^video\//.test(f.type)||/\.(mp4|webm)$/i.test(f.name)?(/video-/.test(f.name)?'videol':'video'):'img';
-  const T={img:['Imagen','Para mandar por WhatsApp o subir a estados.'],video:['Imagen animada','Ideal para estados.'],videol:['Video con música','Subí el volumen para escucharlo.'],pdf:['PDF interactivo','Con botones para ver la ubicación, agendar y confirmar.']};
+  const tipo=f=>/\.pdf$/i.test(f.name)?'pdf':/^video\//.test(f.type)||/\.(mp4|webm)$/i.test(f.name)?(/-video(-|\.(mp4|webm)$)/i.test(f.name)?'videol':'video'):'img';
+  const T={img:['Imagen','Para mandar por WhatsApp o subir a estados.'],video:['Imagen animada','Ideal para estados.'],videol:(()=>{const tv=curTpl();return esCumple(tv)||/^(15 años|Bodas|Comunión)$/.test((tv&&tv.ev)||'')})()?['Video con música','Subí el volumen para escucharlo.']:['Video','Para mandar por WhatsApp a tus invitados.'],pdf:['PDF interactivo','Con botones para ver la ubicación, agendar y confirmar.']};
   const ord={img:1,pdf:2,video:3,videol:4};const L=F.slice().sort((a,b)=>ord[tipo(a)]-ord[tipo(b)]);
   const card=f=>{const t=tipo(f),[h,p]=T[t],u=encodeURIComponent(f.name);const media=t==='img'?`<img src="${u}" alt="${h}" loading="lazy">`:t==='pdf'?`<a class="pdf" href="${u}" target="_blank" rel="noopener"><span>PDF</span>Tocá para verlo</a>`:`<video src="${u}" controls playsinline preload="metadata"${t==='video'?' muted loop autoplay':''}></video>`;
     return `<section class="c"><h2>${h}</h2><p>${p}</p><div class="m">${media}</div><a class="b" href="${u}" download="${esc(f.name)}">📥 Descargar</a></section>`};
@@ -2584,7 +2584,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v152';
+const PANEL_V='panel-v153';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
