@@ -234,7 +234,7 @@ $("bMap").href="https://www.google.com/maps/search/?api=1&query="+encodeURICompo
 $("bWa").href="https://wa.me/"+C.whatsappAnfitrion+"?text="+encodeURIComponent("¡Hola! Confirmo mi asistencia al cumple de "+C.nombre+".");
 $("bOrder").href="https://wa.me/"+C.whatsappVentas+"?text="+encodeURIComponent("¡Hola! Vi la invitación "+C.tema+" y quiero pedir la mía.");
 var y=C.fecha.replace(/-/g,"");
-$("bCal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Cumple de "+C.nombre)+"&dates="+y+"T"+C.horaInicio.replace(":","")+"00/"+y+"T"+C.horaFin.replace(":","")+"00&location="+encodeURIComponent(C.direccion);
+$("bCal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Cumple de "+C.nombre)+"&dates="+y+"T"+C.horaInicio.replace(":","")+"00/"+y+"T"+C.horaFin.replace(":","")+"00&location="+encodeURIComponent([C.lugar,C.direccion].filter(Boolean).join(", "))+"&details="+encodeURIComponent("¡Te esperamos!");
 function tick(){var s=Math.max(0,Math.floor((d-new Date())/1000));
 $("cd-d").textContent=Math.floor(s/86400);$("cd-h").textContent=Math.floor(s%86400/3600);$("cd-m").textContent=Math.floor(s%3600/60);$("cd-s").textContent=s%60}
 tick();setInterval(tick,1000);
@@ -364,4 +364,4 @@ if(document.readyState==='complete')later();else addEventListener('load',later);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(go,60)});
 var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(go,350)});
 addEventListener('orientationchange',function(){setTimeout(go,400)});
-window.digiFit=go})();</script></body></html>
+window.digiFit=go})();</script><!--CAL--><script>/* Agendar en el calendario (10/12, Sandra): el evento ya cargado, solo falta Guardar. En Android la app de Google Calendar abre el calendario sin el evento, por eso ahí se abre en Chrome. */(function(){var R=/^https:\/\/calendar\.google\.com\/calendar\/render\?/;window.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=a.href;if(!R.test(u))return;if(!/[?&]details=/.test(u)){u+='&details='+encodeURIComponent('¡Te esperamos!');a.href=u}var ua=navigator.userAgent;if(/Android/i.test(ua)&&!/; wv\)/.test(ua)){e.preventDefault();location.href='intent://'+u.slice(8)+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end'}},true)})();</script><!--/CAL--></body></html>
