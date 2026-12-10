@@ -157,6 +157,8 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
 /* ===== DATOS DE LA INVITACIÓN (el panel completa esta línea) ===== */
 var C={"nombre": "Martina", "fecha": "2027-03-20T17:00", "iglesia": "Parroquia San José", "dirIglesia": "Av. Libertador 2450", "mapa": "", "lugar": "Salón Los Jardines", "dirLugar": "Calle Las Rosas 567", "mapa2": "", "frase": "Te espero para compartir este día tan especial", "whatsapp": "5492646280242", "musica": ""};
 const CONFIG = C;
+/* 10/12 Sandra: música de comunión (piano) con botón para pausar */
+const MUS = "musica.m4a"; if (!CONFIG.musica) CONFIG.musica = MUS;
 
 
 const $ = id => document.getElementById(id);
@@ -249,6 +251,7 @@ if (CONFIG.musica){
   audio = new Audio(CONFIG.musica); audio.loop = true;
   const mb = $("musica"); mb.classList.add("on");
   mb.addEventListener("click", () => { if (audio.paused){ audio.play(); mb.textContent = "♪"; } else { audio.pause(); mb.textContent = "×"; } });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && !audio.paused){ audio.pause(); audio.dataset.p = 1; } else if (!document.hidden && audio.dataset.p){ audio.dataset.p = ""; audio.play().catch(()=>{}); } });
 }
 
 document.documentElement.classList.add("locked");
