@@ -21,10 +21,10 @@ const WEBS=[
  {id:'w-dieciocho-vi-finca',ev:'18 años',name:'18 años · Fiesta en la finca',dir:'dieciocho-vi-finca',pair:'web-18-finca',cover:'t-web-dieciocho-vi.jpg',fill:'dieciocho'},
  {id:'w-dieciocho-v-corona-dorada',ev:'18 años',name:'18 años · Corona dorada',dir:'dieciocho-v-corona-dorada',pair:'web-18-dorado',cover:'t-web-dieciocho-v.jpg',fill:'dieciocho'},
  {id:'w-inf-arcade',ev:'Infantiles',name:'Infantiles VII · Arcade',dir:'infantiles-vii-arcade',pair:'web-arcade',cover:'infantiles-vii-arcade.jpg',fill:'arcade'},
- {id:'w-comunion-ii-lazo-rosa',ev:'Comunión',name:'Comunión II · Lazo rosa',dir:'comunion-ii-lazo-rosa',pair:'com-ii-web',cover:'t-web-comunion-ii.jpg',fill:'comsandra'},
- {id:'w-comunion-iii-medallon-dorado',ev:'Comunión',name:'Comunión III · Medallón dorado',dir:'comunion-iii-medallon-dorado',pair:'com-iii-web',cover:'t-web-comunion-iii.jpg',fill:'comsandra'},
- {id:'w-comunion-iv-lirios-salvia',ev:'Comunión',name:'Comunión IV · Lirios y salvia',dir:'comunion-iv-lirios-salvia',pair:'com-iv-web',cover:'t-web-comunion-iv.jpg',fill:'comsandra'},
- {id:'w-comunion-v-arco-celeste',ev:'Comunión',name:'Comunión V · Arco celeste',dir:'comunion-v-arco-celeste',pair:'com-v-web',cover:'t-web-comunion-v.jpg',fill:'comsandra'},
+ {id:'w-comunion-ii-lazo-rosa',ev:'Comunión',name:'Comunión II · Lazo rosa',dir:'comunion-ii-lazo-rosa',pair:'com-ii-web',cover:'t-com-ii-web.jpg',fill:'comsandra'},
+ {id:'w-comunion-iii-medallon-dorado',ev:'Comunión',name:'Comunión III · Medallón dorado',dir:'comunion-iii-medallon-dorado',pair:'com-iii-web',cover:'t-com-iii-web.jpg',fill:'comsandra'},
+ {id:'w-comunion-iv-lirios-salvia',ev:'Comunión',name:'Comunión IV · Lirios y salvia',dir:'comunion-iv-lirios-salvia',pair:'com-iv-web',cover:'t-com-iv-web.jpg',fill:'comsandra'},
+ {id:'w-comunion-v-arco-celeste',ev:'Comunión',name:'Comunión V · Arco celeste',dir:'comunion-v-arco-celeste',pair:'com-v-web',cover:'t-com-v-web.jpg',fill:'comsandra'},
  {id:'w-comunion-celeste',ev:'Comunión',name:'Comunión I · celeste',dir:'comunion',pal:'varon',pair:'web-comunion',cover:'comunion.jpg',fill:'comunion'},
  {id:'w-comunion-rosa',ev:'Comunión',name:'Comunión I · rosa',dir:'comunion',pal:'nena',pair:'com-rosa',cover:'comunion-nena.jpg',fill:'comunion'},
  {id:'w-comunion-marfil',ev:'Comunión',name:'Comunión I · marfil y salvia',dir:'comunion',pal:'neutro',pair:'com-marfil',cover:'comunion-neutro.jpg',fill:'comunion'},
@@ -101,7 +101,7 @@ const FILLS={
   h=rep(h,'#BautismoDeNombre','#BautismoDe'+hesc(nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'')));
   return hideCss(h,css)},
 comsandra(h,d){/* 10/12: Comunión II a V (webs de Sandra) */const D=wDate(d);const hora=d.hora||'17:00';const lk=x=>/^https:\/\//i.test(String(x||'').trim())?String(x).trim():'';
-  const C={nombre:d.nombre||'',fecha:D?d.fecha+'T'+hora:'',iglesia:d.lugar||'',dirIglesia:d.direccion||'',mapa:lk(d.mapa),lugar:d.lugar2||'',dirLugar:d.direccion2||'',mapa2:lk(d.mapa2),frase:d.frase||'',whatsapp:String(d.wa||'').replace(/\D/g,''),musica:''};
+  const C={nombre:d.nombre||'',fecha:D?d.fecha+'T'+hora:'',iglesia:d.lugar||'',dirIglesia:d.direccion||'',mapa:lk(d.mapa),lugar:d.lugar2||'',dirLugar:d.direccion2||'',mapa2:lk(d.mapa2),frase:d.frase||'',whatsapp:String(d.wa||'').replace(/\D/g,''),musica:'',programa:progItems(d),alias:d.alias||''};
   h=h.replace(/var C=\{[^\n]*\};/,()=>'var C='+J(C)+';');
   let css='';if(!C.frase)css+='.frase{display:none!important}';if(!D)css+='#faltan,#count{display:none!important}';if(!C.whatsapp)css+='#bConfirmar,#bNo{display:none!important}';
   return css?hideCss(h,css):h},
