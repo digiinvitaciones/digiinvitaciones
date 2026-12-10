@@ -1975,7 +1975,7 @@ async function publicarWeb(muestra){
   const tok=ghTok();if(!tok){webMsg('Primero cargá la clave para publicar: está en "Mis precios y datos de cobro", abajo de todo. Se hace una sola vez.','no');return}
   const b=$(muestra?'exMuestraWeb':'exPubWeb');b.disabled=true;webMsg('Armando la web y subiéndola… (puede tardar un minuto)');
   try{
-    let html=state.web?await buildWebInv(webById(state.web),state.data):await exportWeb(true);
+    let html=conCal(state.web?await buildWebInv(webById(state.web),state.data):await exportWeb(true));
     if(muestra)html=marcaWeb(html);
     /* la muestra web vive 2 horas en su propia carpeta; la final, hasta 3 meses después del evento */
     const vence=muestra?venceDemo():venceDe(state.data.fecha);
@@ -2326,7 +2326,7 @@ function buildMsg(k){const c=state.client,pn=(c.nombre||'').trim().split(/\s+/)[
     return hola+' Te paso el presupuesto para '+quien+' ✨\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\n'+(desc?'Precio normal: '+money(t.old)+'\n🎉 *Precio de lanzamiento: '+money(t.now)+'*':'Total: *'+money(t.now)+'*')
     
     +'\n\n*Así trabajamos:*\n1. Te mando una *demo gratis* con marca de agua (la ves durante 2 horas).\n2. Cuando te gusta, pagás el total.\n3. '+(fmtLlega(c.items)||'Te entrego tu invitación final, sin marca de agua.')+(desc?' El descuento es por tiempo limitado.':'')+'\n¿Te la armo? 😊'+firma}
-  if(k==='muestra')return hola+' ¡Ya está lista la demo gratis de tu invitación para '+quien+'! ✨'+(fmt?'\nIncluye: '+fmt+'.':'')+(c.muestraLink?'\n'+(fN.length>1?'Ahí podés ver todo':'Mirala acá')+': '+c.muestraLink+'\n⏳ La demo está disponible por '+DEMO_HS+' horas.\nSi al abrirla te aparece un error (404), te pido que esperes unos minutos y vuelvas a tocar el link: se está publicando.':'')+'\nTe pido que la mires con calma y revises nombres, fecha, hora y dirección. Si hay algo para corregir, avisame con toda confianza.\nCuando me confirmes, te paso el total y, con el pago, te entrego '+fmtTu(c.items||[])+' sin marca de agua.\nCuando la veas, podés tocar un botón de la demo o responderme con el número:\n'+opcLista('demo',3)+firma;
+  if(k==='muestra')return hola+' ¡Ya está lista la demo gratis de tu invitación para '+quien+'! ✨'+(fmt?'\nIncluye: '+fmt+'.':'')+(c.muestraLink?'\n'+(fN.length>1?'Ahí podés ver todo':'Mirala acá')+': '+c.muestraLink+'\n⏳ La demo está disponible por '+DEMO_HS+' horas.\nSi al abrirla te aparece un error (404), te pido que esperes unos minutos y vuelvas a tocar el link: se está publicando.':'')+'\nTe pido que la mires con calma y revises nombres, fecha, hora y dirección.'+((c.items||[]).some(i=>/^web|^pdf/.test(i))?' También te pido que pruebes los botones (confirmar asistencia, cómo llegar y agendar en el calendario), así ves cómo los van a usar tus invitados.':'')+' Si hay algo para corregir, avisame con toda confianza.\nCuando me confirmes, te paso el total y, con el pago, te entrego '+fmtTu(c.items||[])+' sin marca de agua.\nCuando la veas, podés tocar un botón de la demo o responderme con el número:\n'+opcLista('demo',3)+firma;
   if(k==='recordar')return msgRecordar(c,state.data,curTpl());
   if(k==='recibido')return hola+' Recibí tu pago, ¡muchas gracias! 💛\nTe pido que aguardes un momento: estoy generando el link con tu invitación final para '+quien+(fmt?' ('+fmt+')':'')+', sin marca de agua, para que '+((c.items||[]).some(i=>!/^web/.test(i))?'puedas verla y descargarla':'puedas verla y compartirla')+'. Te aviso por acá apenas esté lista.'+firma;
   if(k==='despedida')return '¡Qué alegría que te encantó'+nom+'! 💛 Gracias por elegirnos.\nQue disfruten muchísimo '+quien+' 🎉\n\nSi te gustó, ¿nos recomendás? Podés pasarle nuestro catálogo a quien quieras:\nhttps://digiinvitaciones.github.io/digiinvitaciones/'+firma;
@@ -2460,7 +2460,7 @@ async function subirDemo(files,fin){const tok=ghTok();if(!tok)return false;const
   const dir=fileBase().replace(/^invitacion-/,'')+(fin?'-final-':'-muestra-')+Math.random().toString(36).slice(2,6);
   const meta=`<meta name="robots" content="noindex,nofollow"><meta name="digi-vence" content="${vence}">`+VENCE_JS;
   const items=[];const web=!fin&&(c.items||[]).some(i=>/^web/.test(i));
-  if(web){status('Armando la web de la demo…');let html=state.web?await buildWebInv(webById(state.web),state.data):await exportWeb(true);html=marcaWeb(html);html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+meta):meta+html;items.push(['web/index.html',b64(html)])}
+  if(web){status('Armando la web de la demo…');let html=conCal(state.web?await buildWebInv(webById(state.web),state.data):await exportWeb(true));html=marcaWeb(html);html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+meta):meta+html;items.push(['web/index.html',b64(html)])}
   for(let i=0;i<files.length;i++){status((fin?'Subiendo la entrega… ':'Subiendo la demo… ')+(i+1)+' de '+(files.length+1));items.push([files[i].name,await blobB64(files[i])])}
   items.push(['index.html',b64(fin?finalPagina(files,vence):demoPagina(files,web,vence))]);
   const tree=[];for(const [p,content] of items){tree.push({path:'i/'+dir+'/'+p,mode:'100644',type:'blob',sha:(await j('blobs',{b:{content,encoding:'base64'}})).sha})}
@@ -2543,7 +2543,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v144';
+const PANEL_V='panel-v145';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
