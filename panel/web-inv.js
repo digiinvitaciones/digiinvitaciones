@@ -101,7 +101,7 @@ const FILLS={
   h=rep(h,'#BautismoDeNombre','#BautismoDe'+hesc(nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'')));
   return hideCss(h,css)},
 comsandra(h,d){/* 10/12: Comunión II a V (webs de Sandra) */const D=wDate(d);const hora=d.hora||'17:00';const lk=x=>/^https:\/\//i.test(String(x||'').trim())?String(x).trim():'';
-  const C={nombre:d.nombre||'',fecha:D?d.fecha+'T'+hora:'',iglesia:d.lugar||'',dirIglesia:d.direccion||'',mapa:lk(d.mapa),lugar:d.lugar2||'',dirLugar:d.direccion2||'',mapa2:lk(d.mapa2),frase:d.frase||'',whatsapp:String(d.wa||'').replace(/\D/g,''),musica:''};
+  const C={nombre:d.nombre||'',fecha:D?d.fecha+'T'+hora:'',iglesia:d.lugar||'',dirIglesia:d.direccion||'',mapa:lk(d.mapa),lugar:d.lugar2||'',dirLugar:d.direccion2||'',mapa2:lk(d.mapa2),frase:d.frase||'',whatsapp:String(d.wa||'').replace(/\D/g,''),musica:'',programa:progItems(d),alias:d.alias||''};
   h=h.replace(/var C=\{[^\n]*\};/,()=>'var C='+J(C)+';');
   let css='';if(!C.frase)css+='.frase{display:none!important}';if(!D)css+='#faltan,#count{display:none!important}';if(!C.whatsapp)css+='#bConfirmar,#bNo{display:none!important}';
   return css?hideCss(h,css):h},
