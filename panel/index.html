@@ -2296,7 +2296,7 @@ function resumen3(R){const box=$('resumen3');if(!box)return;const d=state.data||
   const op=box.querySelector('details')&&box.querySelector('details').open;
   box.innerHTML='<div class="qc">'+(P.length?'<b>'+(P.some(x=>x.n===2)?'Faltó o hay que corregir:':'Mirá esto (no frena):')+'</b><ul>'+P.slice(0,6).map(x=>`<li><span>${x.n===2?'🔴':'🟡'} ${esc(x.txt)}</span>${ctrlCampo(x.txt)?`<button class="btn small ghost" type="button" data-ir="${ctrlCampo(x.txt)}">Corregir</button>`:''}</li>`).join('')+'</ul>':'<span class="ok">Datos del formulario leídos ✓ No falta nada.</span>')+'</div>'+pedir+'<details class="more"'+(op?' open':'')+'><summary>Ver los datos que se cargaron</summary><dl style="margin-top:8px">'+rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl></details>'}
 function ctrlRender(){const box=$('ctrlBox');if(!box)return;if(state.blank&&!(state.client.nombre||state.client.tel)){box.innerHTML='';return}
-  const R=ctrlCheck(/pagado|entregado/.test(state.client.estado||'')?'final':'muestra');const r=R.filter(x=>x.n===2).length,a=R.filter(x=>x.n===1).length;
+  const R=ctrlCheck(/pagado|entregado/.test(state.client.estado||'')||ctrlFase>Date.now()?'final':'muestra');const r=R.filter(x=>x.n===2).length,a=R.filter(x=>x.n===1).length;
   const head=r?`<b class="c2">● ${r} error${r>1?'es':''}</b>${a?` <b class="c1">● ${a} para revisar</b>`:''}`:a?`<b class="c1">● ${a} para revisar</b>`:'<b class="c0">● Todo en orden</b>';
   const op=box.querySelector('details')?box.querySelector('details').open:!!r;
   box.innerHTML=`<details${op?' open':''}><summary><span class="paraVos" style="margin:0 6px 0 0">PARA VOS</span>Control de calidad: ${head}</summary><ul>${R.sort((x,y)=>y.n-x.n).map((x,i)=>`<li class="c${x.n}"><span>${esc(x.txt)}</span>${x.fix?`<button class="btn small ghost" data-fix="${i}" type="button">${esc(x.fixTxt)}</button>`:x.n&&ctrlCampo(x.txt)?`<button class="btn small ghost" data-ir="${ctrlCampo(x.txt)}" type="button">Corregir</button>`:''}</li>`).join('')}</ul></details>`;box._R=R}
@@ -2310,9 +2310,9 @@ let ctrlT=0;function ctrlSoon(){clearTimeout(ctrlT);ctrlT=setTimeout(()=>{(windo
 document.addEventListener('input',ctrlSoon);document.addEventListener('change',ctrlSoon);document.addEventListener('click',e=>{const ir=e.target.closest('[data-ir]');if(ir){irCampo(ir.dataset.ir);return}const b=e.target.closest('[data-fix]');if(b){const x=($('ctrlBox')._R||[])[+b.dataset.fix];if(x&&x.fix){x.fix();fillForm();redraw();updateWebUI&&updateWebUI();toast('Arreglado.')}}ctrlSoon()});
 {const _rd=redraw;redraw=function(){_rd();ctrlSoon()}}
 /* antes de la muestra y de la entrega: rojo no deja avanzar; ámbar pide tocar de nuevo */
-let ctrlOk={};function revisar(fase,fn){return async()=>{if(state.blank)return fn();status('Revisando la invitación…');try{window.__webR=await disenoWeb()}catch(e){window.__webR=[]}status('');const R=ctrlCheck(fase),r=R.filter(x=>x.n===2),a=R.filter(x=>x.n===1);ctrlRender();const box=$('ctrlBox');const show=()=>{const dd=box.querySelector('details');if(dd)dd.open=true;scrollTo({top:Math.max(0,box.getBoundingClientRect().top+scrollY-90),behavior:'smooth'})};
+let ctrlOk={},ctrlFase=0;function revisar(fase,fn){return async()=>{if(fase==='final')ctrlFase=Date.now()+10*60e3;if(state.blank)return fn();status('Revisando la invitación…');try{window.__webR=await disenoWeb()}catch(e){window.__webR=[]}status('');const R=ctrlCheck(fase),r=R.filter(x=>x.n===2),a=R.filter(x=>x.n===1);ctrlRender();const box=$('ctrlBox');const show=()=>{const dd=box.querySelector('details');if(dd)dd.open=true;scrollTo({top:Math.max(0,box.getBoundingClientRect().top+scrollY-90),behavior:'smooth'})};
   if(r.length){show();toast('No se puede '+(fase==='final'?'entregar':'mandar la muestra')+': hay '+r.length+' error'+(r.length>1?'es':'')+'. Mirá el Control de calidad.',5000);return}
-  const k=fase+'|'+a.map(x=>x.txt).join('|');if(a.length&&!(ctrlOk[k]>Date.now())){ctrlOk={[k]:Date.now()+15000};show();toast('Hay '+a.length+' cosa'+(a.length>1?'s':'')+' para revisar. Si está bien, tocá el botón otra vez.',5000);return}
+  const k=fase+'|'+a.map(x=>x.txt).join('|');if(a.length&&!(ctrlOk[k]>Date.now())){ctrlOk={[k]:Date.now()+15000};show();toast((a.length===1?'Revisá: '+a[0].txt:'Hay '+a.length+' cosas para revisar (mirá el Control de calidad).')+' Si está bien, tocá el botón otra vez.',7000);return}
   return fn()}}
 /* mensajes de WhatsApp */
 let msgKind='presupuesto';
@@ -2519,7 +2519,7 @@ async function entregarTodo(){const c=state.client,res=$('exTodoRes'),b=$('exTod
     hito('Entrega enviada por WhatsApp ('+files.length+' archivos)');
     if(c.estado!=='entregado'){c.estado='entregado';c.entregadoEl=c.entregadoEl||new Date().toISOString().slice(0,10);setEstadoUI();await saveJob(true)}
     todoFiles=null;sueltosUI();goNext();return}
-  if(!/pagado|entregado/.test(c.estado||'')){toast('Primero tocá "Llegó el comprobante" en el paso 5, cuando te llega el pago.',5000);$('accPay').open=true;$('accPay').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(!c.regalo&&!/pagado|entregado/.test(c.estado||'')){toast('Todavía no está marcado como pagado. Abrí el paso 5 y tocá "Llegó el comprobante"; después volvé a tocar este botón.',7000);$('accPay').open=true;$('accPay').scrollIntoView({behavior:'smooth',block:'start'});return}
   const it=c.items||[],has=id=>it.includes(id),web=has('web')||has('webh')||has('webp');const hechos=[],faltan=[];b.disabled=true;const link0=c.link;
   try{COLLECT=[];
     if(has('tarjeta')||!it.length){status('Armando la imagen…');await exportShare();hechos.push('imagen')}
@@ -2536,7 +2536,7 @@ async function entregarTodo(){const c=state.client,res=$('exTodoRes'),b=$('exTod
   msg('Listo: '+hechos.join(', ')+'.'+(faltan.length?' <b>Falta:</b> '+faltan.join(', ')+'.':'')+' Ahora tocá <b>Enviar todo por WhatsApp</b>.',faltan.length?'no':'ok');
   b.scrollIntoView({behavior:'smooth',block:'center'})}
 $('descRegen').onclick=()=>{todoFiles=null;$('exTodo').click();$('exTodo').scrollIntoView({behavior:'smooth',block:'center'})};
-$('exTodo').onclick=needDesign(()=>todoFiles?guard(entregarTodo)():revisar('final',guard(entregarTodo))());
+$('exTodo').onclick=needDesign(()=>todoFiles||!(state.client.regalo||/pagado|entregado/.test(state.client.estado||''))?guard(entregarTodo)():revisar('final',guard(entregarTodo))());
 $('exMuestra').onclick=needDesign(revisar('muestra',guard(exportMuestra)));$('exMuestraPdf').onclick=needDesign(revisar('muestra',guard(muestraDe(exportPdf))));$('exMuestraVid').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideo))));$('exMuestraVidL').onclick=needDesign(revisar('muestra',guard(muestraDe(exportVideoLargo))));$('exMuestraWeb').onclick=needDesign(revisar('muestra',guard(()=>publicarWeb(true))));$('exPubWeb').onclick=needDesign(revisar('final',guard(()=>publicarWeb(false))));$('exShare').onclick=needDesign(revisar('final',guard(exportShare)));$('shareQuick').onclick=needDesign(revisar('final',guard(exportShare)));$('saveJob').onclick=needDesign(guard(()=>saveJob(false)));$('saveJob2').onclick=needDesign(guard(()=>saveJob(false)));$('playBtn').onclick=play;
 $('fab').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').addEventListener('click',()=>{d._user=true});d.addEventListener('toggle',()=>{if(!d.open)return;document.querySelectorAll('details.acc').forEach(o=>{if(o!==d)o.open=false});if(d._user){d._user=false;/* al cerrarse el paso de arriba la página se achica: llevar la vista al paso que se abrió */requestAnimationFrame(()=>{const hd=document.querySelector('header');const y=d.getBoundingClientRect().top+scrollY-((hd&&hd.offsetHeight)||0)-10;scrollTo({top:Math.max(0,y),behavior:'smooth'})})}})});
@@ -2544,7 +2544,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v146';
+const PANEL_V='panel-v149';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
