@@ -1287,7 +1287,7 @@ async function exportVideo(){
   const isMp4=mime.startsWith('video/mp4');
   const btn=$('exVid');btn.disabled=true;
   const S=720/W;const c=document.createElement('canvas');c.width=720;c.height=1280;const x=c.getContext('2d');
-  const stream=c.captureStream(30);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:MUESTRA?25e5:6e6});const chunks=[];
+  const stream=c.captureStream(30);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:MUESTRA?25e5:2e6} /* 11/12 Sandra: el video pesaba 19 MB y tardaba mucho en descargar; a 2 Mbps pesa unos 9 MB y se ve igual */);const chunks=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   const done=new Promise(ok=>rec.onstop=ok);
   const tpl=curTpl(),d=state.data;const dur=10;
@@ -1311,7 +1311,7 @@ async function exportVideoLargo(){ /* Video (formato aparte, 3/12): ~45 s con es
   const S=720/W;const c=document.createElement('canvas');c.width=720;c.height=1280;const x=c.getContext('2d');
   const stream=c.captureStream(30);let musSrc=null;
   if(M){try{if(M.ac.state==='suspended')await M.ac.resume();const dst=M.ac.createMediaStreamDestination();musSrc=M.ac.createBufferSource();musSrc.buffer=M.buf;musSrc.connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){musSrc=null}}
-  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:MUESTRA?25e5:6e6});const chunks=[];
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:MUESTRA?25e5:2e6} /* 11/12 Sandra: el video pesaba 19 MB y tardaba mucho en descargar; a 2 Mbps pesa unos 9 MB y se ve igual */);const chunks=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   const done=new Promise(ok=>rec.onstop=ok);
   const E=videoEscenas(curTpl(),state.data);const dur=E.total;
@@ -2613,7 +2613,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v158';
+const PANEL_V='panel-v159';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
