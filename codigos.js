@@ -93,5 +93,8 @@ window.DIGI_CODIGOS={
  "CO-09":"w-comunion-vi-palomas-y-rosas",
  "CO-10":"w-comunion-vii-trigo-y-uvas",
  "CO-11":"w-comunion-viii-paloma-y-cruz",
- "CO-12":"w-comunion-ix-arco-de-luz"
+ "CO-12":"w-comunion-ix-arco-de-luz",
+ "CO-13":"w-comunion-x-hojas-azules",
+ "CO-14":"w-comunion-xi-corona-de-hojas",
+ "CO-15":"w-comunion-xii-vitral-celeste"
 };
