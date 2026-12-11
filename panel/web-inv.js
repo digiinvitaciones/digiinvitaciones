@@ -25,12 +25,15 @@ const WEBS=[
  {id:'w-comunion-iii-medallon-dorado',ev:'Comunión',name:'Comunión III · Medallón dorado',dir:'comunion-iii-medallon-dorado',pair:'com-iii-web',cover:'t-com-iii-web.jpg',fill:'comsandra'},
  {id:'w-comunion-iv-lirios-salvia',ev:'Comunión',name:'Comunión IV · Lirios y salvia',dir:'comunion-iv-lirios-salvia',pair:'com-iv-web',cover:'t-com-iv-web.jpg',fill:'comsandra'},
  {id:'w-comunion-v-arco-celeste',ev:'Comunión',name:'Comunión V · Arco celeste',dir:'comunion-v-arco-celeste',pair:'com-v-web',cover:'t-com-v-web.jpg',fill:'comsandra'},
+ {id:'w-comunion-vi-palomas-y-rosas',ev:'Comunión',name:'Comunión VI · Palomas y rosas',dir:'comunion-vi-palomas-y-rosas',pair:'com-vi-web',cover:'t-web-comunion-vi.jpg',fill:'comnueva'},
+ {id:'w-comunion-vii-trigo-y-uvas',ev:'Comunión',name:'Comunión VII · Trigo y uvas',dir:'comunion-vii-trigo-y-uvas',pair:'com-vii-web',cover:'t-web-comunion-vii.jpg',fill:'comnueva'},
+ {id:'w-comunion-viii-paloma-y-cruz',ev:'Comunión',name:'Comunión VIII · Paloma y cruz',dir:'comunion-viii-paloma-y-cruz',pair:'com-viii-web',cover:'t-web-comunion-viii.jpg',fill:'comnueva'},
  {id:'w-comunion-celeste',ev:'Comunión',name:'Comunión I · celeste',dir:'comunion',pal:'varon',pair:'web-comunion',cover:'comunion.jpg',fill:'comunion'},
  {id:'w-comunion-rosa',ev:'Comunión',name:'Comunión I · rosa',dir:'comunion',pal:'nena',pair:'com-rosa',cover:'comunion-nena.jpg',fill:'comunion'},
  {id:'w-comunion-marfil',ev:'Comunión',name:'Comunión I · marfil y salvia',dir:'comunion',pal:'neutro',pair:'com-marfil',cover:'comunion-neutro.jpg',fill:'comunion'},
 ];
 /* 8/12 Sandra: datos extra que muestra cada web (el formulario del catálogo los pide; F_EXTRA en index.html tiene que coincidir) */
-const WEB_EXTRA={'comunion-v-arco-celeste':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion-iv-lirios-salvia':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion-iii-medallon-dorado':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion-ii-lazo-rosa':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion':{padres:1,padrinos:1,fotos:3,sinDress:1},'bautismo-i':{padres:1,padrinos:1,fotos:3,sinDress:1},'bodas-saten':{fotos:7},'xv-medianoche':{fotos:7},'infantiles-i-bloques':{fotos:3},'infantiles-ii-pixeles':{fotos:3},'infantiles-iii-autos':{fotos:3}};
+const WEB_EXTRA={'comunion-vi-palomas-y-rosas':{padres:1,padrinos:1,sinDress:1},'comunion-vii-trigo-y-uvas':{padres:1,padrinos:1,sinDress:1},'comunion-viii-paloma-y-cruz':{padres:1,padrinos:1,sinDress:1},'comunion-v-arco-celeste':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion-iv-lirios-salvia':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion-iii-medallon-dorado':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion-ii-lazo-rosa':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion':{padres:1,padrinos:1,fotos:3,sinDress:1},'bautismo-i':{padres:1,padrinos:1,fotos:3,sinDress:1},'bodas-saten':{fotos:7},'xv-medianoche':{fotos:7},'infantiles-i-bloques':{fotos:3},'infantiles-ii-pixeles':{fotos:3},'infantiles-iii-autos':{fotos:3}};
 function webFotosMax(){try{const w=state.web&&webById(state.web);return w&&WEB_EXTRA[w.dir]&&WEB_EXTRA[w.dir].fotos||3}catch(e){return 3}}
 /* repite las fotos hasta completar n lugares */
 function galN(G,n){const o=[];for(let i=0;i<n;i++)o.push(G[i%G.length]);return o}
@@ -100,6 +103,9 @@ const FILLS={
   const L=parseDate(d.limite);h=rep(h,'<p class="lead">Respondé antes del 2 de enero de 2027</p>',L?'<p class="lead">Respondé antes del '+L.getDate()+' de '+MESES[L.getMonth()]+' de '+L.getFullYear()+'</p>':'');
   h=rep(h,'#BautismoDeNombre','#BautismoDe'+hesc(nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'')));
   return hideCss(h,css)},
+comnueva(h,d){/* 11/12: Comunión VI a VIII (acuarelas con velón y música) */const D=wDate(d);const P=splitPadres(d.padres);const lk=x=>/^https:\/\//i.test(String(x||'').trim())?String(x).trim():'';const L=parseDate(d.limite);
+  const C={nombre:d.nombre||'',fecha:D?d.fecha:'',hora1:d.hora||'',hora2:d.hora2||'',lugar:d.lugar||'',dir:d.direccion||'',mapa:lk(d.mapa),lugar2:d.lugar2||'',dir2:d.direccion2||'',mapa2:lk(d.mapa2),padres:P.padres||'',padrinos:P.padrinos||'',alias:d.alias||'',wa:String(d.wa||'').replace(/\D/g,''),limite:L?L.getDate()+' de '+MESES[L.getMonth()]:'',frase:d.frase||''};
+  return h.replace(/var EV=\{[^\n]*\};/,()=>'var EV='+J(C)+';')},
 comsandra(h,d){/* 10/12: Comunión II a V (webs de Sandra) */const D=wDate(d);const hora=d.hora||'17:00';const lk=x=>/^https:\/\//i.test(String(x||'').trim())?String(x).trim():'';
   const C={nombre:d.nombre||'',fecha:D?d.fecha+'T'+hora:'',iglesia:d.lugar||'',dirIglesia:d.direccion||'',mapa:lk(d.mapa),lugar:d.lugar2||'',dirLugar:d.direccion2||'',mapa2:lk(d.mapa2),frase:d.frase||'',whatsapp:String(d.wa||'').replace(/\D/g,''),musica:'',programa:progItems(d),alias:d.alias||'',hora2:d.hora2||'',limite:(()=>{const L=parseDate(d.limite);return L?L.getDate()+' de '+MESES[L.getMonth()]+' de '+L.getFullYear():''})(),padres:splitPadres(d.padres).padres,padrinos:splitPadres(d.padres).padrinos};
   h=h.replace(/var C=\{[^\n]*\};/,()=>'var C='+J(C)+';');
