@@ -1712,7 +1712,7 @@ async function exportWeb(ret){
   const evShort=L.evName.replace(/^Mis? /,'');
   const z=tpl.zone||[.3,.7];const zc=tpl.coverY||Math.round(Math.min(72,Math.max(30,(z[0]+z[1])/2*100)));
   const hx=(tpl.page||'#fffaf4').replace('#','');const hr=parseInt(hx.slice(0,2),16),hg=parseInt(hx.slice(2,4),16),hb=parseInt(hx.slice(4,6),16);
-  const prem=!!d.premium;const aURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});let mus='';const MUS_EV={'Bodas':'boda','Comunión':'comunion'};if(!mus&&MUS_EV[tpl.ev]){try{mus=await aURL(await (await fetch('musica-'+MUS_EV[tpl.ev]+'.m4a')).blob())}catch(e){mus=''}} /* comunión: piano (opción 3) elegida por Sandra 5/12 */ /* 4/12 Sandra eligió la Marcha Nupcial (versión 10) para videos y webs de casamiento; el botón ♪ la pausa */
+  const prem=!!d.premium;const aURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});let mus='';const MUS_EV={'Bodas':'boda','Comunión':'comunion','Infantiles':'cumple','Primer año':'cumple'}; /* 12/12 Sandra: webs infantiles y primer añito con Cumpleaños feliz (el mismo piano de sus videos) y botón ♪ para pausar */if(!mus&&MUS_EV[tpl.ev]){try{mus=await aURL(await (await fetch('musica-'+MUS_EV[tpl.ev]+'.m4a')).blob())}catch(e){mus=''}} /* comunión: piano (opción 3) elegida por Sandra 5/12 */ /* 4/12 Sandra eligió la Marcha Nupcial (versión 10) para videos y webs de casamiento; el botón ♪ la pausa */
   const fotosUrl=''; /* 5/12 Sandra: por ahora la Premium NO pide fotos ni canción al cliente */
   const ini=(()=>{const ps=String(d.nombre||'').split(/\s*(?:&|\by\b)\s*/).filter(Boolean);return ps.length>=2?esc(ps[0].trim()[0]||'')+'<i>&amp;</i>'+esc(ps[1].trim()[0]||''):esc(String(d.nombre||'').trim()[0]||'')})();
   const halo=dark?'rgba(0,0,0,.42)':`rgba(${hr},${hg},${hb},.82)`,halo2=dark?'rgba(0,0,0,.22)':`rgba(${hr},${hg},${hb},.45)`;
@@ -2734,7 +2734,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v165';
+const PANEL_V='panel-v166';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
