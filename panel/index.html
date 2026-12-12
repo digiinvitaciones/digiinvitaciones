@@ -2734,7 +2734,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v167';
+const PANEL_V='panel-v168';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
@@ -2754,6 +2754,105 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===wind
   const volvio=loadDraft();draftOn=true;
   buildPicker();fillForm();renderPriceEd();fillClient();updatePhotoUI();draw();listJobs();bkCheck();pendientesHoy();if(volvio){try{updateWebUI()}catch(e){}toast('Recuperé lo que estabas haciendo')}fotosCompartidas();
   document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{redraw();thumbQueue.length=0;buildPicker()});
+})();
+</script>
+<!-- 12/12 Sandra: Asistente con respuestas armadas (sin IA, sin servidor). Se arma recién al tocarlo y no redibuja el panel. -->
+<style>
+#asisBtn{position:fixed;left:14px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:20px;border:1px solid rgba(214,174,90,.6);background:rgba(20,14,30,.88);color:var(--gold);font:600 13px Montserrat,sans-serif;letter-spacing:.03em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#asisBtn span{font-size:15px;line-height:1}
+#asis{position:fixed;inset:0;z-index:8000;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,4,12,.55)}
+#asis[hidden]{display:none!important}
+#asis .asBox{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#140d22;border:1px solid rgba(214,174,90,.55);border-bottom:0;border-radius:22px 22px 0 0;padding:16px 16px 22px;box-shadow:0 -10px 40px rgba(0,0,0,.5);color:var(--ink);font:400 14px/1.45 Montserrat,sans-serif}
+@media(min-width:900px){#asis{align-items:center}#asis .asBox{border-bottom:1px solid rgba(214,174,90,.55);border-radius:22px;max-height:84vh}}
+#asis .asTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#asis h3{margin:0;font:600 22px "Cormorant Garamond",Georgia,serif;color:var(--gold)}
+#asis h4{margin:16px 0 8px;font:600 12px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(243,230,196,.75)}
+#asis .asX{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;flex:none}
+#asis .asNext{padding:12px 14px;border:1px solid rgba(214,174,90,.55);border-radius:16px;background:rgba(214,174,90,.08)}
+#asis .asNext b{display:block;color:var(--gold);margin-bottom:4px}
+#asis .asNext p{margin:0 0 10px}
+#asis .asRow{display:flex;flex-wrap:wrap;gap:8px}
+#asis .asTxt{white-space:pre-wrap;max-height:150px;overflow-y:auto;margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:13px}
+#asis .asChips{display:flex;flex-wrap:wrap;gap:8px}
+#asis .asChips .chip{min-height:38px;padding:8px 12px}
+#asis input{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:400 15px Montserrat,sans-serif}
+#asis details{border-top:1px solid rgba(214,174,90,.18)}
+#asis summary{cursor:pointer;padding:11px 2px;font-weight:600;list-style:none}
+#asis summary::-webkit-details-marker{display:none}
+#asis summary::before{content:'+ ';color:var(--gold)}
+#asis details[open] summary::before{content:'− '}
+#asis details p{margin:0 0 12px;padding:0 2px}
+#asis .asNada{opacity:.75;font-size:13px}
+</style>
+<button id="asisBtn" type="button" aria-label="Abrir asistente"><span>💡</span>Asistente</button>
+<div id="asis" hidden></div>
+<script>
+(function(){
+const PREG=[
+ ['¿Cómo cargo un pedido nuevo?','Paso 1: tocá "Limpiar todo y empezar cliente nuevo". En WhatsApp mantené apretado el mensaje del cliente, tocá Copiar, pegalo en "Pedido por WhatsApp" y tocá "Cargar datos del pedido". El diseño y los formatos se eligen solos.','cargar pedido nuevo cliente pegar empezar'],
+ ['El cliente no mandó el formulario','Paso 1: tocá "Copiar formulario para el cliente" y mandáselo. Cuando te lo devuelva completo, lo pegás en "Pedido por WhatsApp" y se arma la invitación sola.','formulario datos faltan'],
+ ['¿Cómo mando la demo?','Paso 4: tocá "Mandar la demo". Sale un solo link con marca de agua, directo a su WhatsApp. La demo dura 2 horas.','demo muestra mandar enviar marca agua'],
+ ['Venció la demo o la quiere ver de nuevo','Paso 4: volvé a tocar "Mandar la demo". Sale un link nuevo por 2 horas.','demo vencio vencida otra vez link nuevo'],
+ ['Al abrir el link le sale error 404','Pedile que espere un rato y vuelva a tocar el link: se está publicando.','error 404 no abre link'],
+ ['Pidió cambios','Paso 4, "¿Qué cambio pidió?": si te mandó los cambios desde la demo (mensaje con ✏️), tocá "Pegar los cambios". Si no, escribí lo que pidió y tocá "Guardar y corregir". Son 2 cambios sin cargo. Después mandá la demo de nuevo.','cambios cambio corregir error'],
+ ['Le gustó: ¿cómo le cobro?','Paso 5: en "Final lista: datos de pago" tocá "Enviar por WhatsApp". Le llegan el total y el alias. Si lo necesita, mandá aparte "2.º mensaje: solo el alias".','cobrar pago alias total precio'],
+ ['Llegó el comprobante','Primero revisá que el pago esté en tu cuenta. Paso 5: tocá "Adjuntar el comprobante" o "Ya pagó, seguir sin adjuntar". Queda marcado como pagado y se abre WhatsApp con el aviso.','comprobante pago pagado transferencia'],
+ ['¿Cómo entrego la invitación?','Paso 6: tocá "Entregar todo de una vez". Arma todo lo que compró, sin marca de agua, y lo manda por WhatsApp. Cuando le llegó, tocá "Entregado".','entregar entrega final sin marca'],
+ ['¿Cuánto duran las descargas y la web?','El link de descargas dura 3 días. Si venció o se dio de baja: paso 6, "Volver a activar el link de descargas" (mismo link, 3 días más). La web queda en línea hasta 3 meses después del evento y se borra sola.','descargas plazo vence dias web cuanto dura'],
+ ['El cliente no contesta','Mandale el recordatorio (lo tenés acá arriba, en "Mensajes listos"). En "Mis clientes" podés tocar "Dejó de responder": el panel te lo vuelve a preguntar en 2 días.','no contesta responde recordatorio'],
+ ['Es un regalo, no se cobra','Paso 1: marcá "Sin cargo (regalo)". Cargás los datos y vas directo al paso 6, sin demo ni cobro.','regalo sin cargo gratis'],
+ ['¿Dónde quedan mis clientes?','En "Mis clientes". Se guardan solo en este equipo: descargá un respaldo cada tanto y siempre antes de cambiar de celu.','clientes respaldo guardar celu compu'],
+ ['Cambiar precios o el alias','En "Mis precios y datos de cobro". Para que los precios nuevos salgan en la página, tocá "Publicar estos precios en la página".','precios alias cvu cambiar']
+];
+const MSGS=[['presupuesto','Presupuesto'],['muestra','Demo gratis'],['pago','Datos de pago'],['entrega','Entrega'],['recordar','Recordatorio']];
+const ACC=['accClient','accDesign','accData','accSample','accPay','accExport'];
+const box=document.getElementById('asis');let selMsg=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function stTxt(i){const e=document.getElementById(i===2?'dsgState':'st'+i);return e?e.textContent.replace(/^✓\s*/,''):''}
+function siguiente(){
+  const c=(typeof state!=='undefined'&&state.client)||{};const e=c.estado||'pedido';
+  if(state.blank&&!c.nombre&&!c.tel)return {t:'Empezá un pedido',p:'Pegá en el paso 1 el mensaje que te mandó el cliente y tocá "Cargar datos del pedido".',paso:1,msg:null};
+  let i=1;while(i<=6&&STEP_OK[i])i++;
+  if(i>6)return {t:'Pedido terminado 🎉',p:'Ya está entregado. Queda guardado en "Mis clientes".',paso:0,msg:null};
+  const f=/^Falta/.test(stTxt(i))?stTxt(i)+'.':'';
+  if(i===1)return {t:'Paso 1: cargar el pedido',p:(f||'Completá los datos del cliente.')+' Después le mandás el presupuesto.',paso:1,msg:(c.items||[]).length?'presupuesto':null};
+  if(i===2)return {t:'Paso 2: elegir el diseño',p:'Tocá el diseño que eligió el cliente.',paso:2,msg:null};
+  if(i===3)return {t:'Paso 3: completar la invitación',p:(f||'Revisá los datos.')+' Cuando esté todo, tocá "Armar la demo".',paso:3,msg:null};
+  if(i===4)return {t:'Ahora toca mandar la demo',p:'Paso 4: tocá "Mandar la demo". Le llega un link con marca de agua por 2 horas.',paso:4,msg:null};
+  if(i===5)return c.pagoPedidoEl?{t:'Esperás el comprobante',p:'Ya le pasaste el total y los datos de pago. Si tarda, mandale el recordatorio.',paso:5,msg:'recordar'}:
+    {t:'Cuando te diga que le gusta: cobrar',p:'Paso 5: mandale el total y los datos de pago. Cuando llegue el comprobante, tocá "Llegó el comprobante".',paso:5,msg:'pago'};
+  return {t:'Ahora toca entregar',p:'Paso 6: tocá "Entregar todo de una vez". Cuando le llegue, tocá "Entregado".',paso:6,msg:'entrega'};
+}
+function msgHtml(k){const c=state.client||{},it=c.items||[];
+  if((k==='presupuesto'||k==='pago')&&!it.length)return '<p class="asNada">Primero marcá qué compra, en el paso 1. Después el mensaje sale con el total.</p>';
+  if(k==='muestra'&&!c.muestraLink)return '<p class="asNada">La demo se manda desde el paso 4, con "Mandar la demo": el mensaje sale con el link solo.</p>';
+  let t='';try{t=buildMsg(k)}catch(err){t=''}if(!t)return '';const aviso=t.startsWith('⚠️');
+  return `<div class="asTxt">${esc(t)}</div>`+(aviso?'':`<div class="asRow"><button class="btn small" type="button" data-as="wa" data-k="${k}">Mandar por WhatsApp</button><button class="btn small ghost" type="button" data-as="copy" data-k="${k}">Copiar</button></div>`)}
+function render(){
+  const n=siguiente();
+  box.innerHTML=`<div class="asBox" role="dialog" aria-label="Asistente"><div class="asTop"><h3>💡 Asistente</h3><button class="asX" type="button" data-as="x" aria-label="Cerrar">✕</button></div>
+  <div class="asNext"><b>${esc(n.t)}</b><p>${esc(n.p)}</p>${n.paso?`<div class="asRow"><button class="btn small" type="button" data-as="ir" data-p="${n.paso}">Ir al paso ${n.paso}</button></div>`:''}${n.msg?msgHtml(n.msg):''}</div>
+  <h4>Mensajes listos</h4><div class="asChips">${MSGS.map(m=>`<button class="chip${selMsg===m[0]?' sel':''}" type="button" data-as="m" data-k="${m[0]}">${m[1]}</button>`).join('')}</div><div id="asMsg">${selMsg?msgHtml(selMsg):''}</div>
+  <h4>Dudas</h4><input id="asQ" type="search" placeholder="Buscá una palabra: demo, pago, cambios…" autocomplete="off"><div id="asList"></div></div>`;
+  lista('');
+}
+function lista(q){const w=norm(q).split(/\s+/).filter(Boolean);const L=PREG.filter(p=>{const h=norm(p.join(' '));return w.every(x=>h.includes(x))});
+  document.getElementById('asList').innerHTML=L.length?L.map(p=>`<details${w.length&&L.length<=2?' open':''}><summary>${esc(p[0])}</summary><p>${esc(p[1])}</p></details>`).join(''):'<p class="asNada">No encontré esa palabra. Probá con otra: demo, pago, cambios, entregar, descargas.</p>'}
+function copiar(t){const ok=()=>toast('Mensaje copiado. Pegalo en el chat del cliente.');if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,()=>viejo());else viejo();
+  function viejo(){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('No se pudo copiar')}a.remove()}}
+function abrir(){selMsg=null;render();box.hidden=false}
+function cerrar(){box.hidden=true;box.innerHTML=''}
+document.getElementById('asisBtn').addEventListener('click',abrir);
+box.addEventListener('click',ev=>{if(ev.target===box){cerrar();return}const b=ev.target.closest('[data-as]');if(!b)return;const a=b.dataset.as,k=b.dataset.k;
+  if(a==='x')cerrar();
+  else if(a==='ir'){const p=+b.dataset.p;cerrar();abrirPaso(ACC[p-1],{4:'exDemo',6:'exTodo'}[p])}
+  else if(a==='m'){selMsg=selMsg===k?null:k;box.querySelectorAll('.asChips .chip').forEach(x=>x.classList.toggle('sel',x.dataset.k===selMsg));document.getElementById('asMsg').innerHTML=selMsg?msgHtml(selMsg):''}
+  else if(a==='copy'){try{copiar(buildMsg(k))}catch(e){}}
+  else if(a==='wa'){if(k==='recordar'){try{recordarCliente()}catch(e){}return}let t='';try{t=buildMsg(k)}catch(e){return}const tel=pPhone(state.client.tel);if(!tel){toast('Falta el WhatsApp del cliente (paso 1).');return}window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(t),'_blank')}
+});
+box.addEventListener('input',ev=>{if(ev.target.id==='asQ')lista(ev.target.value)});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!box.hidden)cerrar()});
 })();
 </script>
 </body>
