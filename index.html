@@ -493,6 +493,7 @@ footer .fLogo .fi{font:600 1em var(--play);background:linear-gradient(100deg,#f6
 <div id="webv" role="dialog" aria-label="Invitación web de muestra"><div class="wbar"><button id="wBack" type="button">← Volver al catálogo</button><a class="cta" id="wWant" href="#">Elegir este</a></div><iframe id="wFr" title="Invitación web de muestra" allow="autoplay; clipboard-write"></iframe></div>
 <div id="viewer" role="dialog" aria-label="Vista de la tarjeta"><button id="vX" type="button" aria-label="Cerrar">×</button><div id="vCap" class="eyebrow" style="margin:0"></div><div class="wmk" id="vBox"><img id="vImg" alt="" draggable="false"><video id="vVid" playsinline loop muted hidden disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback"></video></div><div class="heroBtns" style="margin:0"><a class="cta" id="vWant" target="_blank" rel="noopener">Elegir este</a><button class="cta ghost" id="vClose" type="button">Cerrar</button></div></div>
 
+<script>/* reintento de portadas: si una no carga, la pide de nuevo hasta 3 veces */function digiRetry(i){var n=+(i.dataset.r||0);if(n>=3)return;i.dataset.r=n+1;var b=i.getAttribute('src').split('?')[0];setTimeout(function(){i.src=b+'?v=2912a&r='+(n+1)},800*(n+1))}</script>
 <script>document.write('<script src="precios.js?v='+Math.floor(Date.now()/60000)+'"><\/script><script src="codigos.js?v='+Math.floor(Date.now()/60000)+'"><\/script>')</script>
 <script>
 /* ===== DATOS DEL CATÁLOGO =====
@@ -654,7 +655,7 @@ var DEMO_PAIR={'xv-holografica':'xv-holo','xv-mariposas-360':'xv-mariposas','inf
 function tplOf(d){var m=/img\/t-([a-z0-9-]+)\.jpg/.exec(d.img);if(m)return m[1];m=d.demo&&/demos\/([a-z0-9-]+)/.exec(d.demo);return m?DEMO_PAIR[m[1]]:''}
 function card(d){var i=list.push(d)-1;
   return '<article class="card">'+
-   '<div class="wmk" data-fmt="jpg" data-i="'+i+'" style="cursor:zoom-in"><img class="shot" loading="lazy" draggable="false" src="'+d.img+'?v=2911b" alt="Portada del diseño '+esc(d.n)+'"></div>'+
+   '<div class="wmk" data-fmt="jpg" data-i="'+i+'" style="cursor:zoom-in"><img class="shot" loading="lazy" draggable="false" src="'+d.img+'?v=2912a" onerror="digiRetry(this)" alt="Portada del diseño '+esc(d.n)+'"></div>'+
    '<h3>'+esc(d.n)+'</h3>'+(codDe(d)?'<div class="dcode">Código <b>'+codDe(d)+'</b></div>':'')+'<p>'+esc(d.demo?d.d:'Elegante y lista para compartir')+'</p>'+
    '<div class="ftags"><small>Tocá para verla en cada formato</small>'+porPrecio(d.ev,[{k:'imagen',f:'jpg',n:'JPG'},{k:'pdf',f:'pdf',n:'PDF'},{k:'video',f:'video',n:'Animada'},{k:'videol',f:'videol',n:'Video'},{k:esPrem(d)?'premium':'web',f:'web',n:esPrem(d)?'Web Premium':'Web Clásica'}].filter(function(x){return !d.soloWeb||x.f==='web'})).map(function(x){return '<button type="button" data-fmt="'+x.f+'" data-i="'+i+'">'+x.n+'</button>'}).join('')+'</div>'+
    '<div class="price"><small>desde </small><b>'+money(pr(d.ev,d.soloWeb?(esPrem(d)?'premium':'web'):'imagen')[1])+'</b></div>'+
