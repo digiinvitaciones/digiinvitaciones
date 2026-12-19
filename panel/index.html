@@ -124,7 +124,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(214,174,90,.35
 .estado.pagado{color:#9fd8a6;border-color:rgba(159,216,166,.5)}.estado.senado{color:#f6dc94;border-color:rgba(246,220,148,.6)}.estado.espera{color:#ffb3c4;border-color:rgba(255,179,196,.5)}
 .bkBanner{margin:0 0 14px;padding:12px 14px;border-radius:16px;border:1px solid rgba(246,220,148,.6);background:rgba(214,174,90,.12);font-size:13.5px;line-height:1.4;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bkBanner b{color:#f6dc94}
 .optB{display:block!important;text-align:center;line-height:1.25}.optB span{display:block}.optB small{display:block;font-weight:400;opacity:.75;font-size:12px;margin-top:3px}.camb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:14px}.camb b{color:#f6dc94}.camb .warn{color:#ffb3c4}.estado.entregado{color:var(--muted)}
-.tpl.web .badge{position:absolute;top:8px;left:8px;font:600 10px Montserrat;letter-spacing:.12em;text-transform:uppercase;background:var(--goldfoil);color:#2a1d0c;padding:4px 8px;border-radius:10px}
+.tpl{position:relative}.tpl .badge{position:absolute;top:8px;left:8px;font:600 10px Montserrat;letter-spacing:.1em;background:var(--goldfoil);color:#2a1d0c;padding:4px 8px;border-radius:10px;z-index:1}.tpl.web .badge{position:absolute;top:8px;left:8px;font:600 10px Montserrat;letter-spacing:.12em;text-transform:uppercase;background:var(--goldfoil);color:#2a1d0c;padding:4px 8px;border-radius:10px}
 .tpl.web img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;border-radius:inherit}
 #webPrev{position:fixed;inset:0;z-index:200;background:rgba(10,8,6,.92);display:none;flex-direction:column}
 #webPrev.on{display:flex}
@@ -221,7 +221,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     </details>
 
     <details class="acc" id="accDesign">
-      <summary><span class="n">2</span><span class="stx">Elegir el diseño<small id="dsgState">Si pegaste el pedido del cliente, ya queda elegido solo</small></span></summary>
+      <summary><span class="n">2</span><span class="stx">Elegir el modelo<small id="dsgState">Si pegaste el pedido del cliente, ya queda elegido solo</small></span></summary>
       <div class="accBody" id="designBody"></div><div class="accBody" style="padding-top:0"><div class="drow"><button class="btn" type="button" data-dec="p2si">Seguir: completar la invitación</button></div></div>
     </details>
 
@@ -999,7 +999,7 @@ function goNext(){setTimeout(()=>{stepUI();const ids=['accClient','accDesign','a
   const a=$(ids[i-1]);a.open=true;const btn={4:'exDemo',5:'msgOpen',6:'exTodo'}[i];if(i===5)showMsg('pago');
   setTimeout(()=>{const el=(btn&&$(btn)&&$(btn).offsetParent)?$(btn):a;el.scrollIntoView({behavior:'smooth',block:btn?'center':'start'})},250)},120)}
 let stepT=0;document.addEventListener('input',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});document.addEventListener('change',()=>{clearTimeout(stepT);stepT=setTimeout(stepUI,250)});
-function dsgState(){const e=$('dsgState');if(!e)return;const w=state.web&&typeof webById==='function'&&webById(state.web);const t=curTpl();if(state.blank||!t){e.className='';e.textContent='Si pegaste el pedido del cliente, ya queda elegido solo'}else{e.className='ok';const ci=w?'w-'+w.dir:t.id;const cc=Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]===ci)||Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]==='w-'+Object.keys(DEMO_PAIR).find(x=>DEMO_PAIR[x]===t.id));e.textContent='✓ Ya elegido: '+(w?'invitación web '+w.name:t.name)+(cc?' · '+cc:'')+'. Tocá solo si querés cambiarlo.'}}
+function dsgState(){const e=$('dsgState');if(!e)return;const w=state.web&&typeof webById==='function'&&webById(state.web);const t=curTpl();if(state.blank||!t){e.className='';e.textContent='Si pegaste el pedido del cliente, ya queda elegido solo'}else{e.className='ok';const ci=w?'w-'+w.dir:t.id;const cc=Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]===ci)||Object.keys(window.DIGI_CODIGOS||{}).find(k=>DIGI_CODIGOS[k]==='w-'+Object.keys(DEMO_PAIR).find(x=>DEMO_PAIR[x]===t.id));e.textContent='✓ Ya elegido: '+('modelo '+(w?w.name:t.name))+(cc?' · '+cc:'')+'. Tocá solo si querés cambiarlo.'}}
 function draw(){dsgState();stepUI();if(anim)return;pctx.setTransform(1,0,0,1,0,0);pctx.clearRect(0,0,W,H);if(state.blank)return drawEmpty(pctx);render(pctx,curTpl(),state.data)}
 /* vista previa vacía: el panel no arranca con un diseño fijo; aparece el que pide el cliente */
 let LOGO=null;function drawEmpty(ctx){
@@ -1036,6 +1036,7 @@ function allTpls(){return TEMPLATES.filter(t=>!t.hidden).concat(customTpls)}
 const TPL_G={"bau-paloma-celeste": "varon", "bau-paloma-rosa": "nena", "bau-cuna-celeste": "varon", "bau-cuna-rosa": "nena", "bau-paloma-verde": "todos", "bau-paloma-lila": "nena", "bau-cuna-verde": "todos", "bau-cuna-lila": "nena", "inf-mariposas": "nena", "inf-ballet": "nena", "inf-pasteleria": "nena", "inf-autos": "varon", "inf-helados": "nena", "inf-espacio": "varon", "inf-futbol": "varon", "inf-granja": "todos", "inf-dinosaurios": "varon", "inf-piratas": "varon", "inf-bloques": "varon", "inf-princesa": "nena", "inf-sirenas": "nena", "inf-superheroe": "varon", "inf-unicornio": "nena", "inf-invierno": "nena", "inf-primer-luna": "bebe", "inf-primer-ciervo": "bebe", "inf-primer-ovejita": "bebe", "inf-osito": "bebe", "inf-primer-ositos": "bebe", "inf-safari": "bebe", "inf-osito-cumple": "todos", "baby-arcoiris": "todos", "baby-globo": "todos", "baby-telon": "todos", "baby-ciguena": "todos"};
 const GRUPOS_P=[['nena','Nena'],['varon','Nene'],['todos','Neutro'],['bebe','Bebés · primer añito']];
 const WEB_ULTIMO=['15 años']; // en estos eventos las webs van debajo de los diseños nuevos
+function codBadge(){const C=window.DIGI_CODIGOS||{};for(const v of arguments){const k=Object.keys(C).find(x=>C[x]===v);if(k)return `<span class="badge">${k}</span>`}return ''}
 function buildPicker(){
   const body=$('designBody');body.innerHTML='';
   const inEv=(x,ev)=>x.ev===ev||(ev==='Infantiles'&&x.ev==='Primer año');
@@ -1043,10 +1044,10 @@ function buildPicker(){
   groups.forEach(([ev,list,webs])=>{
     const det=document.createElement('details');det.className='sub';det.dataset.ev=ev;
     
-    const cnt=[list.length?list.length+' tarjeta'+(list.length>1?'s':''):'',webs.length?webs.length+' web':''].filter(Boolean).join(' · ');
-    const wH=webs.length?'<div class="lbl wlbl">Invitaciones web completas</div><div class="grid wgrid"></div>':'',tH=list.length?(webs.length?'<div class="lbl wlbl">Tarjetas</div>':'')+'<div class="grid tgrid"></div>':'';
+    const cnt=(list.length+webs.length)+' modelo'+(list.length+webs.length>1?'s':'');
+    const wH=webs.length?'<div class="lbl wlbl">Modelos</div><div class="grid wgrid"></div>':'',tH=list.length?(webs.length?'<div class="lbl wlbl">Más modelos</div>':'')+'<div class="grid tgrid"></div>':'';
     det.innerHTML=`<summary>${ev}<span>${cnt}</span></summary>`+(WEB_ULTIMO.includes(ev)?tH+wH:wH+tH);
-    const wg=det.querySelector('.wgrid');if(wg)webs.forEach(w=>{const b=document.createElement('button');b.className='tpl web'+(w.id===state.web&&!state.blank?' sel':'');b.type='button';b.dataset.web=w.id;b.innerHTML=`<img loading="lazy" alt="" src="${webCover(w)}"><span class="badge">Web</span>${esc(w.name)}`;b.onclick=()=>selectWeb(w.id);wg.appendChild(b)});
+    const wg=det.querySelector('.wgrid');if(wg)webs.forEach(w=>{const b=document.createElement('button');b.className='tpl web'+(w.id===state.web&&!state.blank?' sel':'');b.type='button';b.dataset.web=w.id;b.innerHTML=`<img loading="lazy" alt="" src="${webCover(w)}">${codBadge(w.id,'w-'+w.dir)}${esc(w.name)}`;b.onclick=()=>selectWeb(w.id);wg.appendChild(b)});
     det.addEventListener('toggle',()=>{if(det.open)body.querySelectorAll('details.sub').forEach(o=>{if(o!==det)o.open=false})});
     const tg=det.querySelector('.tgrid');
     const gs=GRUPOS_P.filter(([k])=>list.some(t=>(TPL_G[t.id]||'todos')===k));
@@ -1055,7 +1056,7 @@ function buildPicker(){
     if(tg)GRUPOS_P.flatMap(([k])=>list.filter(t=>(TPL_G[t.id]||'todos')===k)).forEach(t=>{const grid=gridOf[TPL_G[t.id]||'todos'];
       const b=document.createElement('button');b.className='tpl'+(t.id===state.tpl&&!state.web&&!state.blank?' sel':'');b.type='button';b.dataset.id=t.id;
       const c=document.createElement('canvas');c.width=270;c.height=480;b.appendChild(c);
-      b.insertAdjacentHTML('beforeend',`${t.name}${t.custom?'<span class="x">mío · tocar 2 veces para borrar</span>':''}`);
+      b.insertAdjacentHTML('beforeend',`${codBadge(t.id)}${t.name}${t.custom?'<span class="x">mío · tocar 2 veces para borrar</span>':''}`);
       b.onclick=()=>{state.web=null;selectTpl(t.id)};
       if(t.custom)b.ondblclick=async()=>{if(confirmDelete(t)){await DB.del('fondos',t.id);customTpls=customTpls.filter(x=>x!==t);if(state.tpl===t.id)selectTpl(TEMPLATES[0].id);buildPicker()}};
       grid.appendChild(b);
@@ -2179,7 +2180,7 @@ $('priceEd').addEventListener('input',()=>{SET.dirty=true;saveSet();pubMsg('Ten�
   if(ch){saveSet();renderPriceEd();renderItems();renderTotal();renderMsg()}}catch(e){}})();
 const SOLO={webp:'Web Premium: solo en las invitaciones web de diseño propio',webh:'Web Gala: solo en los diseños Gala (XV Aurora)'};
 function faltan(){const ids=priced().map(p=>p.id);return SET.products.filter(p=>SOLO[p.id]&&!ids.includes(p.id)).map(p=>SOLO[p.id]+' ('+money(p.nowG||p.now)+').')}
-function renderItems(){const c=state.client;const fl=faltan();$('itemsNote').innerHTML='';$('items').innerHTML=priced().map(p=>`<label class="item"><input type="checkbox" data-id="${p.id}" ${c.items.includes(p.id)?'checked':''}><span>${esc(p.n)}</span><span class="pr">${p.old&&p.old>p.now?`<s>${money(p.old)}</s>`:''}<b>${money(p.now)}</b></span></label>`).join('');renderTotal()}
+function renderItems(){const c=state.client;try{if(typeof updateWebUI==='function')setTimeout(updateWebUI,0)}catch(e){}const fl=faltan();$('itemsNote').innerHTML='';$('items').innerHTML=priced().map(p=>`<label class="item"><input type="checkbox" data-id="${p.id}" ${c.items.includes(p.id)?'checked':''}><span>${esc(p.n)}</span><span class="pr">${p.old&&p.old>p.now?`<s>${money(p.old)}</s>`:''}<b>${money(p.now)}</b></span></label>`).join('');renderTotal()}
 function totals(){const sel=priced().filter(p=>state.client.items.includes(p.id));/* 8/12 Sandra: Sin cargo (regalo) = total $0 */if(state.client.regalo)return {sel,now:0,old:0,regalo:true};return {sel,now:sel.reduce((a,p)=>a+(+p.now||0),0),old:sel.reduce((a,p)=>a+(+(p.old>p.now?p.old:p.now)||0),0)}}
 function renderTotal(){setTimeout(stepUI,0);const t=totals();/* 7/12 Sandra: Qué compra cerrado, con resumen */if($('compraRes'))$('compraRes').textContent=t.sel.length?t.sel.length+' formato'+(t.sel.length>1?'s':'')+' · '+(t.regalo?'sin cargo':money(t.now)):'tocá para elegir los formatos';$('total').innerHTML=`<span>Total</span><span style="text-align:right">${t.old>t.now?`<s>${money(t.old)}</s>`:''}<b>${t.regalo?'Sin cargo · $0':money(t.now)}</b></span>`}
 $('items').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const it=state.client.items;if(e.target.checked){if(!it.includes(id))it.push(id)}else state.client.items=it.filter(x=>x!==id);renderTotal();renderMsg()});
@@ -2747,7 +2748,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v173';
+const PANEL_V='panel-v174';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}

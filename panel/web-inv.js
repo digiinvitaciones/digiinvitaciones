@@ -243,12 +243,13 @@ function webFileName(){return fileBase().replace('invitacion-','invitacion-web-'
 async function exportWebPremium(){const w=webById(state.web);status('Armando la invitación web…');const h=await buildWebInv(w,state.data);status('');await download(new Blob([h],{type:'text/html'}),webFileName());toast('Invitación web lista. Mandala o pedime que la suba con un link.')}
 async function previewWeb(){const w=webById(state.web);if(!w)return;status('Armando la vista previa…');try{const h=marcaWeb(await buildWebInv(w,state.data));const ov=$('webPrev');ov.querySelector('iframe').srcdoc=h;ov.classList.add('on');document.body.style.overflow='hidden'}catch(e){toast(e.message)}status('')}
 function closeWebPrev(){const ov=$('webPrev');ov.classList.remove('on');ov.querySelector('iframe').srcdoc='';document.body.style.overflow=''}
+function hayWebFmt(){const it=(state.client&&state.client.items)||[];return !it.length||it.some(i=>/^web/.test(i))}
 function selectWeb(id){const w=webById(id);if(!w)return;state.web=id;const old=curTpl();const pt=tplById(w.pair);
   if(pt&&(!old||old.ev!==pt.ev||!state.touched)){state.data={...BASE,...pt.d,letra:pt.d.letra||'Great Vibes'};state.touched=false}
   if(pt)state.tpl=pt.id;state.blank=false;
   document.querySelectorAll('.tpl').forEach(b=>b.classList.toggle('sel',b.dataset.web===id));
-  fillForm();updatePhotoUI();redraw();updateWebUI();renderItems();renderMsg();toast('Elegiste la invitación web "'+w.name+'". Completá los datos y tocá "Ver invitación web".')}
-function updateWebUI(){const w=state.web&&webById(state.web);try{if(typeof fotosLlegUI==='function'&&fotosComp.length)setTimeout(fotosLlegUI,0)}catch(e){}['webPrevBtn','webPrevBtn2','webPrevBtn3'].forEach(k=>{const e=$(k);if(e)e.style.display=w?'':'none'});const sub=$('exWebSub');if(sub)sub.textContent=w?'invitación web "'+w.name+'"':'archivo listo para subir';
+  fillForm();updatePhotoUI();redraw();updateWebUI();renderItems();renderMsg();toast(hayWebFmt()?'Elegiste el modelo "'+w.name+'". Completá los datos y tocá "Ver invitación web".':'Elegiste el modelo "'+w.name+'". Completá los datos en el paso 3.')}
+function updateWebUI(){const w0=state.web&&webById(state.web),w=hayWebFmt()?w0:null;try{if(typeof fotosLlegUI==='function'&&fotosComp.length)setTimeout(fotosLlegUI,0)}catch(e){}['webPrevBtn','webPrevBtn2','webPrevBtn3'].forEach(k=>{const e=$(k);if(e)e.style.display=w?'':'none'});const sub=$('exWebSub');if(sub)sub.textContent=w?'invitación web "'+w.name+'"':'archivo listo para subir';
   {const ex=w&&WEB_EXTRA[w.dir]||{};const pf=$('padresField'),gf=$('galField');if(pf)pf.style.display=ex.padres?'':'none';if(gf)gf.style.display=ex.fotos?'':'none';const gl=$('galMax');if(gl)gl.textContent=ex.fotos||3}
   const box=$('webBox');if(box){box.classList.toggle('on',!!w);if(w)box.innerHTML='Estás armando la <b>invitación web '+hesc(w.name)+'</b>. Arriba ves la tarjeta que va con ella (imagen, PDF e imagen animada salen con ese diseño). Tocá <b>Ver invitación web</b> para ver la página completa.'}}
 
