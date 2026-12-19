@@ -38,10 +38,11 @@ const WEBS=[
 ];
 /* 8/12 Sandra: datos extra que muestra cada web (el formulario del catálogo los pide; F_EXTRA en index.html tiene que coincidir) */
 const WEB_EXTRA={'comunion-xii-vitral-celeste':{padres:1,padrinos:1,sinDress:1},'comunion-xi-corona-de-hojas':{padres:1,padrinos:1,sinDress:1},'comunion-x-hojas-azules':{padres:1,padrinos:1,sinDress:1},'comunion-ix-arco-de-luz':{padres:1,padrinos:1,sinDress:1},'comunion-vi-palomas-y-rosas':{padres:1,padrinos:1,sinDress:1},'comunion-vii-trigo-y-uvas':{padres:1,padrinos:1,sinDress:1},'comunion-viii-paloma-y-cruz':{padres:1,padrinos:1,sinDress:1},'comunion-v-arco-celeste':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion-iv-lirios-salvia':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion-iii-medallon-dorado':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion-ii-lazo-rosa':{padres:1,padrinos:1,fotos:3,sinDress:1},'comunion':{padres:1,padrinos:1,fotos:3,sinDress:1},'bautismo-i':{padres:1,padrinos:1,fotos:3,sinDress:1},'bodas-saten':{fotos:7},'xv-medianoche':{fotos:7},'infantiles-i-bloques':{fotos:3},'infantiles-ii-pixeles':{fotos:3},'infantiles-iii-autos':{fotos:3}};
+Object.keys(WEB_EXTRA).forEach(k=>{delete WEB_EXTRA[k].fotos});/* 18/12: sin galería de fotos por ahora */
 function webFotosMax(){try{const w=state.web&&webById(state.web);return w&&WEB_EXTRA[w.dir]&&WEB_EXTRA[w.dir].fotos||3}catch(e){return 3}}
 /* repite las fotos hasta completar n lugares */
 function galN(G,n){const o=[];for(let i=0;i<n;i++)o.push(G[i%G.length]);return o}
-function webGal(){try{return (state.gal||[]).filter(Boolean).slice(0,webFotosMax())}catch(e){return []}}
+function webGal(){return []}/* 18/12: sin galería de fotos por ahora (antes: fotos del cliente) */
 /* pone las fotos del cliente en las 3 tarjetas .ph de la galería (si manda 1 o 2, se repiten) */
 function galFill(h,G){for(let i=0;i<3;i++)h=h.replace(new RegExp('(<div class="ph" data-p="'+i+'"><div class="im">)[\\s\\S]*?(</div></div>)'),(m,a,b)=>a+'<img src="'+G[i%G.length]+'" alt="Foto '+(i+1)+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">'+b);return h}
 const WEB_BASE='../demos/',WEB_IMG='../img/';
