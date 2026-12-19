@@ -182,7 +182,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
     <details class="acc" id="accClient">
       <summary><span class="n">1</span><span class="stx">Cargar el pedido<small id="st1" data-def="Datos del cliente, qué compra y presupuesto">Datos del cliente, qué compra y presupuesto</small></span></summary>
       <div class="accBody">
-        <div class="row" style="margin-bottom:12px"><button class="btn small ghost" id="newClient">Limpiar todo y empezar cliente nuevo</button></div>
+        <div class="row" style="margin-bottom:12px"><button class="btn small ghost" id="newClient">Limpiar todo y empezar cliente nuevo</button> <button class="btn small ghost" id="pruebaBtn">Pedido de prueba</button></div>
         <div class="fields two">
           <div><label>Nombre del cliente</label><input id="c_nombre" placeholder="Quién te compra"></div>
           <div><label>WhatsApp del cliente</label><input id="c_tel" inputmode="tel" placeholder="11 5555 5555"></div>
@@ -972,7 +972,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dec]');if(
   case 'p4otras':{const q=b.closest('.decide');q.querySelectorAll('.otrasOp').forEach(x=>x.hidden=!x.hidden);return}
   case 'p2si':if(state.blank){toast('Primero elegí un diseño.');return}abrirPaso('accData');break;
   case 'p3si':if(faltaPaso(3))return;avisarYArmar();break;
-  case 'p4si':if(!c.muestraEl&&!/senado|pagado|entregado/.test(c.estado||'')){toast('Primero mandale la demo.');return}showMsg('pago');abrirPaso('accPay','msgOpen');toast('Tocá "Enviar por WhatsApp": le llegan el total y los datos de pago.',5000);c.pagoPedidoEl=c.pagoPedidoEl||new Date().toISOString().slice(0,10);hito('Le pasás el total y los datos de pago: '+money(totals().now));saveJob(true);break;
+  case 'p4si':if(!c.muestraEl&&!/senado|pagado|entregado/.test(c.estado||'')){toast('Primero mandale la demo.');return}if(c.regalo){abrirPaso('accExport');toast('Es sin cargo: no hay cobro. Andá al paso 6 y tocá "Entregar la web".',6000);hito('Sin cargo: pasa directo a la entrega');saveJob(true);break}showMsg('pago');abrirPaso('accPay','msgOpen');toast('Tocá "Enviar por WhatsApp": le llegan el total y los datos de pago.',5000);c.pagoPedidoEl=c.pagoPedidoEl||new Date().toISOString().slice(0,10);hito('Le pasás el total y los datos de pago: '+money(totals().now));saveJob(true);break;
   case 'p4no':{const n=+c.cambios||0,bx=$('cambBox');bx.hidden=false;$('cambAviso').innerHTML=n>=2?'<b style="color:#ffb3c4">Ya usó los 2 cambios sin cargo: este tiene costo.</b> Avisale antes de hacerlo.':'Este es el cambio '+(n+1)+' de 2 sin cargo.';setTimeout(()=>{bx.scrollIntoView({behavior:'smooth',block:'center'});$('cambPide').focus()},200);break}
   case 'p4otra':abrirPaso('accSample','exDemo');toast('Tocá "Mandar la demo": sale un link nuevo por 2 horas.',5000);break;
   case 'cerr':c.cerrado=true;saveJob(true);toast('Listo: queda como "No siguió". Ya no te pregunto por este cliente.',5000);break;
@@ -2312,6 +2312,11 @@ function armarPedido(auto){
   if(auto&&innerWidth<900)setTimeout(()=>scrollTo({top:0,behavior:'smooth'}),400)
 }
 $('armar').onclick=()=>armarPedido(false);
+/* 19/12 Sandra: pedido de prueba para ensayar sola (la demo se borra a las 2 horas) */
+$('pruebaBtn').onclick=()=>{if(state.blank){toast('Primero elegí el diseño en el paso 2; después volvé acá y tocá "Pedido de prueba".',6500);abrirPaso('accDesign');return}const d=new Date(Date.now()+30*864e5),f=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(),t=curTpl()||{};
+ $('c_pedido').value=[(!state.blank&&t.ev)?'Evento: '+t.ev:'','Mi nombre: Prueba Sandra','Mi WhatsApp: 2646280242','Nombre: Sofía','Fecha: '+f,'Hora: 21:00','Lugar: Salón de prueba','Dirección: Av. Libertador 123, San Juan','Confirmar asistencia al WhatsApp: 2646280242'].filter(Boolean).join('\n');
+ armarPedido(false);const c=state.client;if(!(c.items||[]).length){c.items=['webp'];renderItems();renderMsg();saveJob(true)}
+ toast('Pedido de prueba cargado. Mandá la demo en el paso 4. La demo se borra sola a las 2 horas.',6500)};
 let armT=null;$('c_pedido').addEventListener('input',()=>{clearTimeout(armT);armT=setTimeout(()=>{const v=$('c_pedido').value;if(v===FORM_TXT||!/\S/.test(v))return;armarPedido(true)},700)});
 $('c_pedido').addEventListener('paste',()=>{clearTimeout(armT);armT=setTimeout(()=>armarPedido(true),150)});
 
@@ -2376,7 +2381,7 @@ function ctrlCheck(fase){const R=[],d=state.data||{},c=state.client||{},t=curTpl
   if(!(c.tel||'').trim())add(1,'Falta el WhatsApp del cliente (paso 1).');else if(!telOk(c.tel))add(2,'El WhatsApp del cliente parece mal escrito: '+c.tel+'. Tiene que tener código de área + número (10 números).');
   const it=c.items||[],pr=priced();if(!it.length)add(2,'No está marcado qué compra (paso 1).');
   const noVa=it.filter(i=>!pr.find(p=>p.id===i));if(noVa.length)add(2,'Hay formatos marcados que no van con este diseño: '+noVa.map(i=>(SET.products.find(p=>p.id===i)||{n:i}).n).join(', ')+'.',()=>{c.items=c.items.filter(i=>pr.find(p=>p.id===i));renderItems();renderMsg()},'Sacarlos');
-  {/* 7/12: solo el renglón "Total: $..." del pedido (nunca duraciones como 45 s ni otras frases con la palabra total) */const mm=[...String($('c_pedido').value||'').matchAll(/^[^\w\n]*total\s*:\s*\*?\s*\$\s*([\d.]+)/gim)],m=mm.length?mm[mm.length-1]:null;if(m&&it.length){const tc=+m[1].replace(/[.,]/g,''),tp=totals().now;if(tc&&tc!==tp)add(1,'El cliente vio un total de '+money(tc)+' y el panel da '+money(tp)+'. Revisá formatos y precios antes de cobrar.')}}
+  {/* 7/12: solo el renglón "Total: $..." del pedido (nunca duraciones como 45 s ni otras frases con la palabra total) */const mm=[...String($('c_pedido').value||'').matchAll(/^[^\w\n]*total\s*:\s*\*?\s*\$\s*([\d.]+)/gim)],m=mm.length?mm[mm.length-1]:null;if(m&&it.length&&!c.regalo){const tc=+m[1].replace(/[.,]/g,''),tp=totals().now;if(tc&&tc!==tp)add(1,'El cliente vio un total de '+money(tc)+' y el panel da '+money(tp)+'. Revisá formatos y precios antes de cobrar.')}}
   if(fin&&!c.regalo&&!/pagado|entregado/.test(c.estado||''))add(1,'El pedido no está marcado como "Pagado" (paso 5). La entrega final va después del pago completo.');
   // invitación: textos
   const nom=(d.nombre||'').trim();
@@ -2449,7 +2454,7 @@ document.addEventListener('input',ctrlSoon);document.addEventListener('change',c
 /* antes de la muestra y de la entrega: rojo no deja avanzar; ámbar pide tocar de nuevo */
 let ctrlOk={},ctrlFase=0;function revisar(fase,fn){return async()=>{if(fase==='final')ctrlFase=Date.now()+10*60e3;if(state.blank)return fn();status('Revisando la invitación…');try{window.__webR=await disenoWeb()}catch(e){window.__webR=[]}status('');const R=ctrlCheck(fase),r=R.filter(x=>x.n===2),a=R.filter(x=>x.n===1);ctrlRender();const box=$('ctrlBox');const show=()=>{const dd=box.querySelector('details');if(dd)dd.open=true;scrollTo({top:Math.max(0,box.getBoundingClientRect().top+scrollY-90),behavior:'smooth'})};
   if(r.length){show();toast('No se puede '+(fase==='final'?'entregar':'mandar la muestra')+': hay '+r.length+' error'+(r.length>1?'es':'')+'. Mirá el Control de calidad.',5000);return}
-  const k=fase+'|'+a.map(x=>x.txt).join('|');if(a.length&&!(ctrlOk[k]>Date.now())){ctrlOk={[k]:Date.now()+15000};show();toast((a.length===1?'Revisá: '+a[0].txt:'Hay '+a.length+' cosas para revisar (mirá el Control de calidad).')+' Si está bien, tocá el botón otra vez.',7000);return}
+  const k=fase+'|'+a.map(x=>x.txt).join('|');if(a.length&&!(ctrlOk[k]>Date.now())){ctrlOk={[k]:Date.now()+60000};show();toast((a.length===1?'Revisá: '+a[0].txt:'Hay '+a.length+' cosas para revisar (mirá el Control de calidad).')+' Si está bien, tocá el botón otra vez.',7000);return}
   return fn()}}
 /* mensajes de WhatsApp */
 let msgKind='presupuesto';
@@ -2733,7 +2738,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v170';
+const PANEL_V='panel-v171';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
@@ -2799,7 +2804,8 @@ const PREG=[
  ['¿Cómo entrego la invitación?','Paso 6: tocá "Entregar todo de una vez". Arma todo lo que compró, sin marca de agua, y lo manda por WhatsApp. Cuando le llegó, tocá "Entregado".','entregar entrega final sin marca'],
  ['¿Cuánto duran las descargas y la web?','El link de descargas dura 3 días. Si venció o se dio de baja: paso 6, "Volver a activar el link de descargas" (mismo link, 3 días más). La web queda en línea hasta 3 meses después del evento y se borra sola.','descargas plazo vence dias web cuanto dura'],
  ['El cliente no contesta','Mandale el recordatorio (lo tenés acá arriba, en "Mensajes listos"). En "Mis clientes" podés tocar "Dejó de responder": el panel te lo vuelve a preguntar en 2 días.','no contesta responde recordatorio'],
- ['Es un regalo, no se cobra','Paso 1: marcá "Sin cargo (regalo)". Cargás los datos y vas directo al paso 6, sin demo ni cobro.','regalo sin cargo gratis'],
+ ['Hacer una prueba yo sola','Paso 2: elegí el diseño. Paso 1: tocá "Pedido de prueba" (carga un cliente y datos de ejemplo). Paso 4: "Mandar la demo". La demo es un link que dura 2 horas y se borra sola. Al terminar, borrá la ficha de prueba en "Mis clientes". Para probar el circuito normal, no marques "sin cargo".','prueba probar probarlo demo ensayo sola practicar pedido de prueba'],
+ ['Es un regalo, no se cobra','Paso 1: marcá "Sin cargo (regalo)" y cargá los datos. Podés mandarle la demo igual (paso 4). Cuando la aprueba no hay cobro: andá directo al paso 6, "Entregar la web".','regalo sin cargo gratis'],
  ['¿Dónde quedan mis clientes?','En "Mis clientes". Se guardan solo en este equipo: descargá un respaldo cada tanto y siempre antes de cambiar de celu.','clientes respaldo guardar celu compu'],
  ['Cambiar precios o el alias','En "Mis precios y datos de cobro". Para que los precios nuevos salgan en la página, tocá "Publicar estos precios en la página".','precios alias cvu cambiar']
 ];
