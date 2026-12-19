@@ -94,8 +94,9 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(214,174,90,.35
 .ficha .tot{font-weight:600;color:#f3d58c}
 .photoPrev{display:flex;align-items:center;gap:10px}
 .photoPrev img{width:54px;height:54px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#201b13;border:1px solid var(--gold);color:var(--ink);padding:12px 16px;border-radius:14px;z-index:50;font-size:14px;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.3s}
-.toast.on{opacity:1}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);background:#201b13;border:2px solid var(--gold);color:var(--ink);padding:13px 38px 13px 16px;border-radius:14px;z-index:1000;font-size:15px;line-height:1.35;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 4px rgba(240,200,140,.18);opacity:0;pointer-events:none;transition:opacity .3s;touch-action:pan-y;user-select:none}
+.toast.on{opacity:1;pointer-events:auto}
+.toast::after{content:'✕';position:absolute;right:13px;top:11px;font-size:15px;opacity:.7}
 #fab{position:fixed;right:14px;bottom:16px;z-index:30;display:none}
 @media(max-width:899px){#fab{display:inline-flex}}
 .steps{display:flex;gap:6px;justify-content:center;font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;text-align:center}
@@ -451,7 +452,13 @@ const GOLD_DEEP=['#86661f','#b8913f','#f0d48a','#b38a3a','#96762b'];
 const EVENTOS=['Bautismo','Bodas','15 años','18 años','Cumpleaños','Infantiles','Primer año','Baby shower','Comunión','Otros'];
 
 
-function toast(msg,ms=3200){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),ms)}
+/* 19/12 Sandra: avisos arriba, duran más, y se cierran tocándolos o deslizándolos hacia un costado */
+function toast(msg,ms=3200){const t=$('toast');t.style.transform='';t.style.opacity='';t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),Math.max(ms*2,6500))}
+(function(){const t=$('toast');let x0=null,dx=0;const fin=()=>{t.classList.remove('on');clearTimeout(toast._t);t.style.transform='';t.style.opacity=''};
+t.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;try{t.setPointerCapture(e.pointerId)}catch(_){}});
+t.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;t.style.transform='translateX(calc(-50% + '+dx+'px))';t.style.opacity=String(Math.max(.2,1-Math.abs(dx)/200))});
+t.addEventListener('pointerup',()=>{if(x0===null)return;const d=Math.abs(dx);x0=null;if(d<8||d>60)fin();else{t.style.transform='';t.style.opacity=''}});
+t.addEventListener('pointercancel',()=>{x0=null;t.style.transform='';t.style.opacity=''})})();
 function status(msg){$('status').textContent=msg||'';/* 7/12: el avance también se ve debajo del botón grande del paso abierto (antes solo arriba y parecía trabado) */
   const r=document.querySelector('details.acc[open] #exDemoRes, details.acc[open] #exTodoRes');if(!r)return;if(msg){r.textContent='⏳ '+msg+' (tarda 1 o 2 minutos; dejá el panel abierto'+(navigator.wakeLock?', la pantalla queda prendida sola':' y no apagues la pantalla')+'. Lo que se arma queda guardado: no se pierde)';r.className='hint';r.dataset.st=1}else if(r.dataset.st){r.textContent='';delete r.dataset.st}}
 function loadImg(src){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src})}
@@ -2738,7 +2745,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v171';
+const PANEL_V='panel-v172';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
