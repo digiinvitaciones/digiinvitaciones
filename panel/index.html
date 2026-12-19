@@ -188,7 +188,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 16px 90p
           <div><label>Nombre del cliente</label><input id="c_nombre" placeholder="Quién te compra"></div>
           <div><label>WhatsApp del cliente</label><input id="c_tel" inputmode="tel" placeholder="11 5555 5555"></div>
         </div>
-        <label class="item regaloBox" style="margin-top:12px"><input type="checkbox" id="c_regalo"><span><b>Sin cargo (regalo)</b><br><small class="hint">No se cobra: cargás los datos y vas directo a entregar, sin demo ni cobro.</small></span></label>
+        <label class="item regaloBox" style="margin-top:12px"><input type="checkbox" id="c_regalo"><span><b>Sin cargo</b><br><small class="hint">No se cobra. Cargás los datos, podés mandar la demo para que la apruebe y después entregás.</small></span></label>
         <details class="more"><summary>Más datos del cliente (opcional)</summary><div class="fields two" style="margin-top:10px">
           <div><label>Email <small>(opcional)</small></label><input id="c_email" type="email" inputmode="email" placeholder="cliente@mail.com"></div>
           <div><label>DNI o CUIT <small>(opcional)</small></label><input id="c_dni" inputmode="numeric" placeholder="Para factura o comprobante"></div>
@@ -2187,7 +2187,7 @@ $('items').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)ret
 /* ============ cliente ============ */
 const CFIELDS=[['c_nombre','nombre'],['c_tel','tel'],['c_email','email'],['c_dni','dni'],['c_ciudad','ciudad'],['c_origen','origen'],['c_notas','notas'],['c_link','link'],['c_links','links']];
 function fillClient(){const c=state.client;/* 7/12: con el pedido ya cargado, el cuadro de pegar queda cerrado */if($('pedWrap'))$('pedWrap').open=!(c.nombre||c.tel||(c.items||[]).length);CFIELDS.forEach(([id,k])=>$(id).value=c[k]||'');$('c_regalo').checked=!!c.regalo;document.body.classList.toggle('esRegalo',!!c.regalo);renderItems();setEstadoUI();renderMsg()}
-$('c_regalo').addEventListener('change',e=>{const c=state.client;c.regalo=e.target.checked;document.body.classList.toggle('esRegalo',c.regalo);hito(c.regalo?'Marcado como sin cargo (regalo)':'Ya no es sin cargo');renderItems();renderMsg();saveJob(true);if(c.regalo)toast('Sin cargo: completá los datos y después tocá el botón de entregar del paso 6.',6000)});
+$('c_regalo').addEventListener('change',e=>{const c=state.client;c.regalo=e.target.checked;document.body.classList.toggle('esRegalo',c.regalo);hito(c.regalo?'Marcado como sin cargo':'Ya no es sin cargo');renderItems();renderMsg();saveJob(true);if(c.regalo)toast('Sin cargo: completá los datos y después tocá el botón de entregar del paso 6.',6000)});
 CFIELDS.forEach(([id,k])=>$(id).addEventListener('input',e=>{state.client[k]=e.target.value;renderMsg();draftSoon()}));
 $('c_pedido').addEventListener('input',draftSoon);
 function cambUI(){const n=+state.client.cambios||0;$('cambTxt').innerHTML='<b>'+n+'</b> de 2 sin cargo'+(n>2?' · <span class="warn">'+(n-2)+' con cargo ($'+((n-2)*2000).toLocaleString('es-AR')+')</span>':n===2?' · <span class="warn">el próximo cuesta $2.000</span>':'')}
@@ -2472,6 +2472,8 @@ function buildMsg(k){const c=state.client,pn=(c.nombre||'').trim().split(/\s+/)[
   const fN=(c.items||[]).map(id=>{const p=SET.products.find(x=>x.id===id);return p?p.n:id});const fmt=fN.length>1?fN.slice(0,-1).join(', ')+' y '+fN[fN.length-1]:(fN[0]||'');
   const hayW=(c.items||[]).some(i=>/^web/.test(i)),hayA=(c.items||[]).some(i=>!/^web/.test(i));
   const datos='\n\n*Datos para transferir (cuenta de Mercado Pago)*\nAlias: '+(SET.cobro||'[cargá tu alias en Mis precios y datos de cobro]')+(SET.cvu?'\nCVU: '+SET.cvu:'')+(SET.titular?'\nTitular: '+SET.titular:'')+(SET.cobro?'\n\n🔎 Antes de transferir, te pido que confirmes bien los datos: al poner el alias te va a aparecer como titular'+(SET.titular?' *'+SET.titular+'*':' mi nombre')+'.\n📋 Para que lo copies fácil, te mando el alias solo en el próximo mensaje.':'');
+  if(k==='presupuesto'&&c.regalo){/* 19/12 Sandra: sin cargo = sin precios, y explica la demo */
+    return hola+' Te cuento cómo va tu invitación para '+quien+' ✨\n\n'+(t.sel.map(p=>'• '+p.n).join('\n')||'• (elegí qué compra en el paso 1)')+'\n\n🎁 *Es sin cargo: no tiene costo para vos.*\n\n*Así trabajamos:*\n1. Te mando una *demo* con marca de agua (la ves durante 2 horas).\n2. Si te gusta, te entrego tu invitación final, sin marca de agua.\n¿Te la armo? 😊'+firma}
   if(k==='presupuesto'){const uno=t.sel.length===1;const lines=t.sel.map(p=>'• '+p.n+(uno?'':': '+money(p.now)));const desc=t.old>t.now;
     return hola+' Te paso el presupuesto para '+quien+' ✨\n\n'+(lines.join('\n')||'• (elegí qué compra en el paso 1)')+'\n\n'+(desc?'Precio normal: '+money(t.old)+'\n🎉 *Precio de lanzamiento: '+money(t.now)+'*':'Total: *'+money(t.now)+'*')
     
@@ -2745,7 +2747,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v172';
+const PANEL_V='panel-v173';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
@@ -2812,7 +2814,9 @@ const PREG=[
  ['¿Cuánto duran las descargas y la web?','El link de descargas dura 3 días. Si venció o se dio de baja: paso 6, "Volver a activar el link de descargas" (mismo link, 3 días más). La web queda en línea hasta 3 meses después del evento y se borra sola.','descargas plazo vence dias web cuanto dura'],
  ['El cliente no contesta','Mandale el recordatorio (lo tenés acá arriba, en "Mensajes listos"). En "Mis clientes" podés tocar "Dejó de responder": el panel te lo vuelve a preguntar en 2 días.','no contesta responde recordatorio'],
  ['Hacer una prueba yo sola','Paso 2: elegí el diseño. Paso 1: tocá "Pedido de prueba" (carga un cliente y datos de ejemplo). Paso 4: "Mandar la demo". La demo es un link que dura 2 horas y se borra sola. Al terminar, borrá la ficha de prueba en "Mis clientes". Para probar el circuito normal, no marques "sin cargo".','prueba probar probarlo demo ensayo sola practicar pedido de prueba'],
- ['Es un regalo, no se cobra','Paso 1: marcá "Sin cargo (regalo)" y cargá los datos. Podés mandarle la demo igual (paso 4). Cuando la aprueba no hay cobro: andá directo al paso 6, "Entregar la web".','regalo sin cargo gratis'],
+ ['Es sin cargo, no se cobra','Paso 1: marcá "Sin cargo" y cargá los datos. El presupuesto sale sin precios y le explica la demo. Mandale la demo (paso 4); cuando la aprueba no hay cobro: andá directo al paso 6, "Entregar la web". No aparece el aviso del total.','regalo sin cargo gratis total aviso'],
+ ['Los mensajitos de ayuda','Aparecen arriba, con borde dorado, y duran unos segundos más. Cuando los leíste, tocalos o deslizalos hacia un costado y se cierran.','mensajito aviso ayuda cartel mensaje desaparece cerrar toast'],
+ ['¿Las invitaciones llevan galería de fotos?','No, por ahora ninguna web lleva galería de fotos. El cliente no manda fotos para eso. Sí quedan el álbum de invitados (link) y la foto de portada de los diseños que la usan.','galeria fotos album portada'],
  ['¿Dónde quedan mis clientes?','En "Mis clientes". Se guardan solo en este equipo: descargá un respaldo cada tanto y siempre antes de cambiar de celu.','clientes respaldo guardar celu compu'],
  ['Cambiar precios o el alias','En "Mis precios y datos de cobro". Para que los precios nuevos salgan en la página, tocá "Publicar estos precios en la página".','precios alias cvu cambiar']
 ];
