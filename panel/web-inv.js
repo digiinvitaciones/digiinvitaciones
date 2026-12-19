@@ -248,7 +248,7 @@ function selectWeb(id){const w=webById(id);if(!w)return;state.web=id;const old=c
   if(pt&&(!old||old.ev!==pt.ev||!state.touched)){state.data={...BASE,...pt.d,letra:pt.d.letra||'Great Vibes'};state.touched=false}
   if(pt)state.tpl=pt.id;state.blank=false;
   document.querySelectorAll('.tpl').forEach(b=>b.classList.toggle('sel',b.dataset.web===id));
-  fillForm();updatePhotoUI();redraw();updateWebUI();renderItems();renderMsg();toast(hayWebFmt()?'Elegiste el modelo "'+w.name+'". Completá los datos y tocá "Ver invitación web".':'Elegiste el modelo "'+w.name+'". Completá los datos en el paso 3.')}
+  fillForm();updatePhotoUI();redraw();updateWebUI();renderItems();renderMsg();toast(hayWebFmt()?'Elegiste el diseño "'+w.name+'". Completá los datos y tocá "Ver invitación web".':'Elegiste el diseño "'+w.name+'". Completá los datos en el paso 3.')}
 function updateWebUI(){const w0=state.web&&webById(state.web),w=hayWebFmt()?w0:null;try{if(typeof fotosLlegUI==='function'&&fotosComp.length)setTimeout(fotosLlegUI,0)}catch(e){}['webPrevBtn','webPrevBtn2','webPrevBtn3'].forEach(k=>{const e=$(k);if(e)e.style.display=w?'':'none'});const sub=$('exWebSub');if(sub)sub.textContent=w?'invitación web "'+w.name+'"':'archivo listo para subir';
   {const ex=w&&WEB_EXTRA[w.dir]||{};const pf=$('padresField'),gf=$('galField');if(pf)pf.style.display=ex.padres?'':'none';if(gf)gf.style.display=ex.fotos?'':'none';const gl=$('galMax');if(gl)gl.textContent=ex.fotos||3}
   const box=$('webBox');if(box){box.classList.toggle('on',!!w);if(w)box.innerHTML='Estás armando la <b>invitación web '+hesc(w.name)+'</b>. Arriba ves la tarjeta que va con ella (imagen, PDF e imagen animada salen con ese diseño). Tocá <b>Ver invitación web</b> para ver la página completa.'}}
