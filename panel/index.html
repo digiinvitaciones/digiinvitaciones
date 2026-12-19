@@ -1061,10 +1061,10 @@ function buildPicker(){
     const gs=GRUPOS_P.filter(([k])=>ents.some(e=>e.g===k));
     const mk=ents=>{const grid=document.createElement('div');grid.className='grid tgrid';ents.forEach(e=>{
       const b=document.createElement('button');b.type='button';
-      if(e.web){const w=e.web;b.className='tpl web'+(w.id===state.web&&!state.blank?' sel':'');b.dataset.web=w.id;b.innerHTML=`<img loading="lazy" alt="" src="${webCover(w)}">${e.cod?`<span class="badge">${e.cod}</span>`:''}${esc(e.n)}`;b.onclick=()=>{window._catSel={cod:e.cod,n:e.n,web:w.id,tpl:null};selectWeb(w.id);if(e.n!==w.name)toast('Elegiste el diseño "'+e.n+'". Completá los datos en el paso 3.');try{dsgState()}catch(x){}}}
+      if(e.web){const w=e.web;b.className='tpl web'+(w.id===state.web&&!state.blank?' sel':'');b.dataset.web=w.id;b.innerHTML=`<img loading="lazy" alt="" src="${webCover(w)}">${e.cod?`<span class="badge">${e.cod}</span>`:''}${esc(e.n)}`;b.onclick=()=>{window._catSel={cod:e.cod,n:e.n,web:w.id,tpl:null};selectWeb(w.id);if(e.n!==w.name)toast('Elegiste el diseño "'+e.n+'". Completá los datos en el paso 3.');try{dsgState()}catch(x){}abrirPaso('accData')}}
       else{const t=e.tpl;b.className='tpl'+(t.id===state.tpl&&!state.web&&!state.blank?' sel':'');b.dataset.id=t.id;const c=document.createElement('canvas');c.width=270;c.height=480;b.appendChild(c);
         b.insertAdjacentHTML('beforeend',`${e.cod?`<span class="badge">${e.cod}</span>`:''}${esc(e.n)}${t.custom?'<span class="x">mío · tocar 2 veces para borrar</span>':''}`);
-        b.onclick=()=>{window._catSel={cod:e.cod,n:e.n,web:null,tpl:t.id};state.web=null;selectTpl(t.id);try{dsgState()}catch(x){}};
+        b.onclick=()=>{window._catSel={cod:e.cod,n:e.n,web:null,tpl:t.id};state.web=null;selectTpl(t.id);try{dsgState()}catch(x){}abrirPaso('accData')};
         if(t.custom)b.ondblclick=async()=>{if(confirmDelete(t)){await DB.del('fondos',t.id);customTpls=customTpls.filter(x=>x!==t);if(state.tpl===t.id)selectTpl(TEMPLATES[0].id);buildPicker()}};
         thumbQueue.push([c,t])}
       grid.appendChild(b)});return grid};
@@ -2755,7 +2755,7 @@ document.querySelectorAll('details.acc').forEach(d=>{d.querySelector('summary').
 /* instalación */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installBtn').style.display='none'};
-const PANEL_V='panel-v175';
+const PANEL_V='panel-v176';
 /* 7/12 Sandra: botón para actualizar desde el panel. Además, cada vez que volvés al panel (y cada 5 min) se fija si hay versión nueva y avisa. No borra clientes ni borradores. */
 function recargarPanel(){try{saveDraft()}catch(e){}const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(()=>setTimeout(go,300));else go()}
 async function hayNueva(){try{const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const V='([^']+)'/);if(m&&m[1]!==PANEL_V){const nv=m[1].replace('panel-v',''),b=$('newVer');b.textContent='Tenés la versión '+PANEL_V.replace('panel-v','')+' y hay una nueva: la '+nv+'. Tocá acá para actualizar';b.hidden=false;b.onclick=recargarPanel;$('verTop').textContent='Versión '+PANEL_V.replace('panel-v','')+' · hay nueva: '+nv}}catch(e){}}
