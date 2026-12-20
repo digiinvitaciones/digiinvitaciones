@@ -174,6 +174,7 @@ footer b{display:block;font:600 22px var(--serif);letter-spacing:.2em;background
 #fx{position:fixed;inset:0;pointer-events:none;z-index:0}#fx2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:250}header,section,footer{position:relative;z-index:1}
 #grpBack{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:41;display:none;align-items:center;gap:6px;padding:13px 18px;border-radius:999px;border:1px solid #d6ae5a;background:rgba(18,13,30,.94);color:#f3d58c;font:600 15px var(--sans);box-shadow:0 6px 22px rgba(0,0,0,.5);cursor:pointer}#grpBack.on{display:inline-flex}
 .gchips{position:sticky;top:0;z-index:30;display:flex;gap:8px;padding:10px 0;margin:0 0 10px;background:rgba(10,8,18,.94);overflow-x:auto}.gchip{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:#f3d58c;font:600 16px var(--sans);cursor:pointer;white-space:nowrap}.gchip small{font:500 11px var(--sans);opacity:.7}.gchip.on{background:#d6ae5a;color:#1a1208;border-color:#d6ae5a}
+.asm{display:inline-block;max-width:100%;margin:0 0 12px;padding:7px 12px;border-radius:12px 12px 12px 3px;background:#005c4b;color:#e9fdf5;font:500 13.5px/1.35 var(--sans);box-shadow:0 1px 1px rgba(0,0,0,.3)}
 .waFloat{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:40}
 /* visor de tarjeta */
 #webv{position:fixed;inset:0;z-index:310;display:none;flex-direction:column;background:#07050c}#webv.on{display:flex}#webv .wbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:rgba(14,10,22,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}#webv .wbar button,#webv .wbar a{min-height:42px;padding:0 16px;border-radius:20px;font:600 13px/1 var(--sans,Montserrat,sans-serif);letter-spacing:.04em;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}#wBack{border:1px solid var(--line);background:rgba(255,255,255,.06);color:#f3d58c}#webv iframe{flex:1;width:100%;border:0;background:#fff}
@@ -388,6 +389,7 @@ footer .fLogo .fi{font:600 1em var(--play);background:linear-gradient(100deg,#f6
     <span class="eyebrow">Paso 1 de 4</span>
     <h2>¿Qué vas a festejar?</h2>
     <p class="sub">Tocá el evento y te mostramos los diseños.</p>
+    <div class="asm">🤖 ¡Hola! Elegí el evento y yo te voy guiando.</div>
     <div class="tabs" role="tablist" id="tabs"></div>
   </section>
 
@@ -395,6 +397,7 @@ footer .fLogo .fi{font:600 1em var(--play);background:linear-gradient(100deg,#f6
     <span class="eyebrow">Paso 2 de 4</span>
     <h2>Elegí el diseño</h2>
     <p class="sub">Tocá JPG, PDF, Animada o Web para ver cada diseño en ese formato. Cuando te guste, tocá "Elegir este".</p>
+    <div class="asm" id="asm2">🤖 Mirá los diseños. Cuando uno te guste, tocá "Elegir este".</div>
     <div id="grid"></div>
   </section>
 
@@ -420,6 +423,7 @@ footer .fLogo .fi{font:600 1em var(--play);background:linear-gradient(100deg,#f6
   <section id="pedido" hidden>
     <span class="eyebrow">Paso 4 de 4</span>
     <h2>Tu pedido</h2>
+    <div class="asm">🤖 Último paso: completá tus datos y seguimos por WhatsApp.</div>
     <div class="sumBox"><div id="sum"></div><div class="oTotal"><span>Total</span><span><s id="sOld"></s><b id="sTot"></b></span></div>
     <div class="oBtns"><a class="cta" id="sSend" href="#">Completar mis datos</a><a class="cta ghost" href="#paso2" id="sBack">Cambiar diseño</a></div>
     <p class="pnote">Completás un formulario corto con tus datos y los del evento, y nos llega todo junto por WhatsApp.</p></div>
@@ -706,7 +710,7 @@ function renderO(){var t=0,o=0;$('oItems').innerHTML=fmts(od.ev,od).map(function
 $('oItems').addEventListener('change',function(e){var k=e.target.dataset.k;if(!k)return;osel=e.target.checked?osel.concat(k):osel.filter(function(x){return x!==k});renderO()});
 function closeO(fromPop){if(!$('order').classList.contains('on'))return;$('order').classList.remove('on');document.body.classList.remove('lock');if(!fromPop){try{if(history.state&&history.state.o)history.back()}catch(_){}}}
 $('oClose').onclick=function(){closeO()};$('order').addEventListener('click',function(e){if(e.target.id==='order')closeO()});window.addEventListener('popstate',function(){closeO(true)});
-$('tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;cur=b.dataset.ev;tabs();grid();$('paso2').hidden=false;setTimeout(function(){$('paso2').scrollIntoView({behavior:'smooth'})},60)});
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;cur=b.dataset.ev;tabs();grid();var a2=$('asm2');if(a2)a2.textContent='🤖 Estos son los diseños de '+cur+'. Cuando uno te guste, tocá "Elegir este".';$('paso2').hidden=false;setTimeout(function(){$('paso2').scrollIntoView({behavior:'smooth'})},60)});
 function openW(u,d,pal){var fr=$('wFr');fr.onload=null;if(pal||/demos\/comunion\//.test(u))fr.onload=function(){try{var st=fr.contentDocument.createElement('style');st.textContent='#proto{display:none!important}';fr.contentDocument.head.appendChild(st)}catch(_){}if(!pal)return;try{var x=fr.contentDocument.querySelector('#proto .dot[data-pal="'+pal+'"]');if(x)x.click()}catch(_){}};fr.src=u;$('webv').classList.add('on');document.body.classList.add('lock');$('wWant').onclick=function(e){e.preventDefault();closeW();pickAndGo(d)};try{history.pushState({w:1},'')}catch(_){}}
 function closeW(fromPop){if(!$('webv').classList.contains('on'))return;$('webv').classList.remove('on');document.body.classList.remove('lock');$('wFr').src='about:blank';if(!fromPop){try{if(history.state&&history.state.w)history.back()}catch(_){}}}
 $('wBack').onclick=function(){closeW()};window.addEventListener('popstate',function(){closeW(true)});
