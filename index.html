@@ -172,6 +172,7 @@ details.q p{margin:0;padding:0 18px 18px;color:var(--muted);line-height:1.6}
 footer{text-align:center;padding:44px 0 calc(120px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
 footer b{display:block;font:600 22px var(--serif);letter-spacing:.2em;background:var(--champ);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:0}#fx2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:250}header,section,footer{position:relative;z-index:1}
+#grpBack{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:41;display:none;align-items:center;gap:6px;padding:13px 18px;border-radius:999px;border:1px solid #d6ae5a;background:rgba(18,13,30,.94);color:#f3d58c;font:600 15px var(--sans);box-shadow:0 6px 22px rgba(0,0,0,.5);cursor:pointer}#grpBack.on{display:inline-flex}
 .waFloat{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:40}
 /* visor de tarjeta */
 #webv{position:fixed;inset:0;z-index:310;display:none;flex-direction:column;background:#07050c}#webv.on{display:flex}#webv .wbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:rgba(14,10,22,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}#webv .wbar button,#webv .wbar a{min-height:42px;padding:0 16px;border-radius:20px;font:600 13px/1 var(--sans,Montserrat,sans-serif);letter-spacing:.04em;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}#wBack{border:1px solid var(--line);background:rgba(255,255,255,.06);color:#f3d58c}#webv iframe{flex:1;width:100%;border:0;background:#fff}
@@ -493,6 +494,7 @@ footer .fLogo .fi{font:600 1em var(--play);background:linear-gradient(100deg,#f6
 <div id="webv" role="dialog" aria-label="Invitación web de muestra"><div class="wbar"><button id="wBack" type="button">← Volver al catálogo</button><a class="cta" id="wWant" href="#">Elegir este</a></div><iframe id="wFr" title="Invitación web de muestra" allow="autoplay; clipboard-write"></iframe></div>
 <div id="viewer" role="dialog" aria-label="Vista de la tarjeta"><button id="vX" type="button" aria-label="Cerrar">×</button><div id="vCap" class="eyebrow" style="margin:0"></div><div class="wmk" id="vBox"><img id="vImg" alt="" draggable="false"><video id="vVid" playsinline loop muted hidden disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback"></video></div><div class="heroBtns" style="margin:0"><a class="cta" id="vWant" target="_blank" rel="noopener">Elegir este</a><button class="cta ghost" id="vClose" type="button">Cerrar</button></div></div>
 
+<button type="button" id="grpBack" aria-label="Volver atrás">← Volver atrás</button>
 <script>/* reintento de portadas: si una no carga, la pide de nuevo hasta 3 veces */function digiRetry(i){var n=+(i.dataset.r||0);if(n>=3)return;i.dataset.r=n+1;var b=i.getAttribute('src').split('?')[0];setTimeout(function(){i.src=b+'?v=2912a&r='+(n+1)},800*(n+1))}</script>
 <script>document.write('<script src="precios.js?v='+Math.floor(Date.now()/60000)+'"><\/script><script src="codigos.js?v='+Math.floor(Date.now()/60000)+'"><\/script>')</script>
 <script>
@@ -668,15 +670,22 @@ function showFmt(d,f){var t=tplOf(d);
  else{v.pause();v.muted=true;v.controls=false;v.hidden=true;v.removeAttribute('src');im.hidden=false;im.src=t?'muestras/d/'+t+(f==='pdf'?'-pdf':'')+'.jpg?v=2911b':d.img;/* ?v= para que el celu no muestre una copia vieja */im.alt=d.n}
  $('vWant').onclick=function(e){e.preventDefault();closeV();pickAndGo(d)};$('vWant').href='#';$('vWant').textContent='Elegir este';openV()}
 function cards(ds){var rk=function(d){return d.last?-1:d.prem?2:d.demo?1:0};ds=ds.map(function(d,i){return [d,i]}).sort(function(a,b){return rk(b[0])-rk(a[0])||a[1]-b[1]}).map(function(x){return x[0]});return '<div class="grid">'+ds.map(card).join('')+'</div>'}
-function grid(){list=[];if(!cur){$('grid').innerHTML='<p class="gsub" style="padding:18px 0 8px">Tocá un evento para ver sus diseños.</p>';return}var ds=DISENOS.filter(function(d){return d.ev===cur});var gs=GRUPOS.filter(function(g){return ds.some(function(d){return d.g===g.k})});
+function grid(){list=[];var gb=document.getElementById('grpBack');if(gb)gb.classList.remove('on');if(!cur){$('grid').innerHTML='<p class="gsub" style="padding:18px 0 8px">Tocá un evento para ver sus diseños.</p>';return}var ds=DISENOS.filter(function(d){return d.ev===cur});var gs=GRUPOS.filter(function(g){return ds.some(function(d){return d.g===g.k})});
  var h;
  if(gs.length>1){h=gs.map(function(g,ix){var x=ds.filter(function(d){return d.g===g.k});return '<details class="group"><summary><span>'+esc(g.n)+'</span><small>'+x.length+' diseño'+(x.length>1?'s':'')+'</small></summary>'+cards(x)+'</details>'}).join('')}
  else h=cards(ds);
  $('grid').innerHTML=h;
- [].forEach.call($('grid').querySelectorAll('details.group'),function(dt){dt.addEventListener('toggle',function(){if(!dt.open)return;var y=dt.getBoundingClientRect().top;[].forEach.call($('grid').querySelectorAll('details.group'),function(o){if(o!==dt)o.open=false});var d=dt.getBoundingClientRect().top-y;if(d)window.scrollBy(0,d)})});
+ [].forEach.call($('grid').querySelectorAll('details.group'),function(dt){dt.addEventListener('toggle',function(){grpSync(dt);if(!dt.open)return;var y=dt.getBoundingClientRect().top;[].forEach.call($('grid').querySelectorAll('details.group'),function(o){if(o!==dt)o.open=false});var d=dt.getBoundingClientRect().top-y;if(d)window.scrollBy(0,d)})});
  [].forEach.call($('grid').querySelectorAll('[data-fmt]'),function(b){b.onclick=function(){showFmt(list[+b.dataset.i],b.dataset.fmt)}});
  [].forEach.call(document.querySelectorAll('[data-pick]'),function(b){b.onclick=function(){pickAndGo(list[+b.dataset.pick])}});
  [].forEach.call($('grid').querySelectorAll('[data-share]'),function(b){b.onclick=function(){shareD(list[+b.dataset.share])}})}
+/* botón fijo "Volver atrás" + botón atrás del celu dentro de Nena/Nene/Neutro */
+var grpPush=false;
+function grpOpen(){return $('grid').querySelector('details.group[open]')}
+function grpSync(dt){var o=grpOpen();$('grpBack').classList.toggle('on',!!o);if(o&&!(history.state&&history.state.g)){try{history.pushState({g:1},'')}catch(_){}}else if(!o&&history.state&&history.state.g&&!grpPush){grpPush=true;try{history.back()}catch(_){}setTimeout(function(){grpPush=false},400)}}
+function grpClose(){var o=grpOpen();if(!o)return;var top=o.getBoundingClientRect().top+window.pageYOffset;o.open=false;$('grpBack').classList.remove('on');var t=$('paso2');if(t)t.scrollIntoView({behavior:'smooth'})}
+$('grpBack').onclick=function(){grpClose()};
+window.addEventListener('popstate',function(){if(grpPush)return;var o=grpOpen();if(o&&!(history.state&&history.state.g)){grpPush=true;o.open=false;$('grpBack').classList.remove('on');var t=$('paso2');if(t)t.scrollIntoView({behavior:'smooth'});setTimeout(function(){grpPush=false},400)}});
 /* compartir: la página o un diseño puntual (link directo con su código) */
 var SHARE_ICO='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
 function baseUrl(){return location.origin+location.pathname}
