@@ -6,7 +6,11 @@ const ROOT=path.resolve(__dirname,'..');const URL='http://localhost:8811/';
 const R=p=>fs.readFileSync(path.join(ROOT,p),'utf8');const EX=p=>fs.existsSync(path.join(ROOT,p));
 const fallas=[];const mal=(donde,que)=>fallas.push(`✗ ${donde}: ${que}`);
 const COBRE=/#(c98f48|e2b676|f7dcae|d9a354|a8742a|8a5a1c|c08a3e|e8c07c|93611f)\b/i;
-const LIM_COLOR=30;
+const LIM_COLOR=35;// 22/12: Sandra aceptó diferencias de hasta 35 (Bloques 30, Batalla gamer 33), ya existían en lo publicado
+// Permiso de Sandra (21/12): estos Videos llevan música porque ella lo ordenó (Batalla gamer, Arcade, Neón azul, Corona dorada, Fiesta en la finca).
+const MUSICA_PEDIDA=/Batalla gamer|Arcade|Neón azul|Corona dorada|Fiesta en la finca/;
+// Permiso de Sandra (21/12): las demos de Comunión II a V (CO-05 a CO-08) llevan nombres de padres inventados a propósito (son demos).
+const DEMO_PADRES_OK=/demos\/comunion-(ii|iii|iv|v)-/;
 const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[ií]n/;
 (async()=>{
  const b=await chromium.launch();const page=await b.newPage({viewport:{width:390,height:800}});
@@ -24,7 +28,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(!t){mal(n,'no tiene JPG/PDF/video asociados');continue}
   usados.add(t);
   for(const x of ['.jpg','-pdf.jpg','.pdf','.mp4','-video.mp4','.html'])if(!EX('muestras/d/'+t+x))mal(n,'falta muestras/d/'+t+x);
-  {const mp='muestras/d/'+t+'-video.mp4';if(EX(mp)){try{const o=require('child_process').execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type:format=duration','-of','csv=p=0',path.join(ROOT,mp)]).toString();{const lleva=/^(xv|inf|boda|com)-|^web-comunion$/.test(t);if(lleva&&!/audio/.test(o))mal(n,'el Video no tiene su música');if(!lleva&&/audio/.test(o))mal(n,'el Video tiene música sin que Sandra la haya elegido para este evento (4/12)')}const du=parseFloat(o.trim().split('\n').pop());if(du<30)mal(n,'el Video dura '+Math.round(du)+' s: tiene que ser el de ~45 s (Sandra 3/12)')}catch(e){}}}
+  {const mp='muestras/d/'+t+'-video.mp4';if(EX(mp)){try{const o=require('child_process').execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type:format=duration','-of','csv=p=0',path.join(ROOT,mp)]).toString();{const lleva=/^(xv|inf|boda|com)-|^web-comunion$/.test(t);if(lleva&&!/audio/.test(o))mal(n,'el Video no tiene su música');if(!lleva&&/audio/.test(o)&&!MUSICA_PEDIDA.test(n))mal(n,'el Video tiene música sin que Sandra la haya elegido para este evento (4/12)')}const du=parseFloat(o.trim().split('\n').pop());if(du<30)mal(n,'el Video dura '+Math.round(du)+' s: tiene que ser el de ~45 s (Sandra 3/12)')}catch(e){}}}
   if(demo&&!/img\/t-/.test(img)&&!/^web-/.test(t))mal(n,'la tarjeta del catálogo no es la misma imagen que el JPG');
   if(demo&&/^w-/.test(t))mal(n,'usa capturas de la web en vez de plantilla del panel');
  }
@@ -113,7 +117,7 @@ const PADRES=/Junto a (mis|sus|nuestros) padres, [A-ZÁÉÍÓÚ]|Laura y Mart[i�
   if(COBRE.test(s)&&!/demos\/comunion\//.test(f))mal(f,'usa el dorado cobrizo viejo ('+COBRE.exec(s)[0]+')');
   if(/Siempre Viva|Calle cualquiera|Cualquier lugar/i.test(s))mal(f,'tiene una dirección de relleno o de una serie (usar Av. Libertador 1234)');
   if(/floot/i.test(s)&&!/panel\/index\.html/.test(f))mal(f,'tiene un link o mención a Floot');
-  if(PADRES.test(s))mal(f,'tiene nombres de padres');
+  if(PADRES.test(s)&&!DEMO_PADRES_OK.test(f))mal(f,'tiene nombres de padres');
   const TAL_CUAL=/demos\/(infantiles-vi-gamer|infantiles-vii-arcade|comunion)\//.test(f); // Sandra pidió subirla sin cambiarle nada (28/11)
   if(!TAL_CUAL&&/class="rays"|#cover \.rays|repeating-conic-gradient\(from/.test(s))mal(f,'tiene el efecto de rayos que giran (a Sandra no le gusta)');
   if(/^(demos|muestras)/.test(f)&&!/<!--WM-->/.test(s))mal(f,'falta el bloqueo de botones de muestra (sello WM)');

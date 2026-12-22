@@ -7,6 +7,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
 module.exports=async function textoLimpio(repo='.',only=[]){
  const R=path.resolve(repo);const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:900}});
  await p.route('http://local/**',r=>{const u=new URL(r.request().url());let f=R+decodeURIComponent(u.pathname);if(f.endsWith('/'))f+='index.html';if(fs.existsSync(f))r.fulfill({path:f});else r.fulfill({status:404,body:''})});
+ await require('./fuentes-locales.js')(p,process.env.FUENTES);
  await p.goto('http://local/panel/',{waitUntil:'networkidle'});await p.waitForTimeout(1200);
  await p.evaluate(async()=>{await document.fonts.ready;await Promise.all(['Great Vibes','Pinyon Script','Fredoka','Cormorant Garamond','Montserrat','Allura','Playfair Display'].map(f=>document.fonts.load('40px "'+f+'"').catch(()=>0)))});
  if(process.env.DBG)await p.evaluate(()=>window.__DBG=1);
@@ -15,7 +16,7 @@ module.exports=async function textoLimpio(repo='.',only=[]){
  for(const id of ids){
   const r=await p.evaluate(async id=>{state.foto=null;state.touched=false;selectTpl(id);await new Promise(ok=>setTimeout(ok,60));
    const tpl=curTpl(),d=state.data,wm=window.__WM;window.__WM=null;
-   const A=document.createElement('canvas');A.width=W;A.height=H;const a=A.getContext('2d');a.save();drawBackground(a,tpl,d,null);a.restore();
+   const A=document.createElement('canvas');A.width=W;A.height=H;const a=A.getContext('2d');a.save();drawBackground(a,tpl,d,null);a.restore();if(tpl.over&&typeof W18!=='undefined'&&W18[tpl.id]&&W18[tpl.id].grad)web18Grad(a,W18[tpl.id]);/* el degradé oscuro es fondo, no letra */
    const B=document.createElement('canvas');B.width=W;B.height=H;render(B.getContext('2d'),tpl,d,null);window.__WM=wm;
    const s=4,w=Math.floor(W/s),h=Math.floor(H/s);const sm=c=>{const k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);return x.getImageData(0,0,w,h).data};
    const da=sm(A),db=sm(B);const L=new Float32Array(w*h),T=new Uint8Array(w*h);

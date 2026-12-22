@@ -19,7 +19,7 @@ async function pedidos(URL){
    set('cnombre','María Gómez');set('ctel','0264 15 555-1234');set('ciudad','Córdoba');set('origen','Instagram');set('nombre','Sofía Luna');set('edad','15');set('fecha',iso);set('hora','21:30');document.querySelector('#pform [data-f="hora"]').dispatchEvent(new Event('input',{bubbles:true}));if(sinp)set('sinprog',true);const prog=document.querySelector('#pform [data-f="programa"]').value;
    set('lugar','Salón Los Olivos');set('direccion','Av. Libertador 1200');set('mismo',true);set('usaAlias',true);set('alias','sofia.fiesta.15');set('acepto',true);set('notas','Colores pastel');set('album','https://photos.app.goo.gl/AbC123');const ex=!document.getElementById('fExtraW').hidden&&!document.getElementById('fPadresW').hidden,exF=!document.getElementById('fExtraW').hidden&&!document.getElementById('fFotosW').hidden;if(ex){set('usaPadres',true);set('padres','Ana y Luis');set('usaPadrinos',true);set('padrinos','Sol y Martín')}if(exF)set('usaFotos',true);
    const ch=digiForm.check();const t=fs.reduce((a,k)=>a+digiPr(d.ev,k)[1],0);
-   out.push({ex,exF,prem:fs.includes('premium'),sinp,prog,n:d.n,ev:d.ev,err:ch.err,msg:digiForm.msg(),t,iso,edad:!document.getElementById('fEdadW').hidden});
+   out.push({ex,exF,prem:fs.includes('premium'),sinp,prog,nop:/dieciocho-/.test(d.demo||''),n:d.n,ev:d.ev,err:ch.err,msg:digiForm.msg(),t,iso,edad:!document.getElementById('fEdadW').hidden});
    document.getElementById('fClear').click();}
   document.getElementById('fClose').click();return out});
  // casos con errores: el formulario tiene que frenarlos
@@ -29,26 +29,29 @@ async function pedidos(URL){
  malos.forEach(m=>fallas.push('✗ Formulario: '+m));
  const fex=await page.evaluate(async()=>{const t=await (await fetch('index.html',{cache:'no-store'})).text();const m=/var F_EXTRA=(\{[^;]*\});/.exec(t);return m?JSON.stringify(Function('return '+m[1])()):null});
  forms.filter(f=>f.err.length).forEach(f=>fallas.push('✗ Formulario '+f.n+': no deja enviar datos correctos: '+f.err.join(' / ')));
- await page.goto(URL+'panel/');await page.waitForTimeout(3000);
- const res=await page.evaluate(casos=>{const out=[];for(const c of casos){if(c.bad){out.push(c.bad);continue}
+ /* de a tandas y recargando el panel: todo junto se quedaba sin memoria (21/12) */
+ const res=[];for(let ini=0;ini<casos.length;ini+=100){
+ await page.goto(URL+'panel/');await page.waitForTimeout(2000);
+ res.push(...await page.evaluate(casos=>{const out=[];for(const c of casos){if(c.bad){out.push(c.bad);continue}
    document.getElementById('newClient').click();document.getElementById('c_pedido').value=c.msg;armarPedido(false);
    const items=[...state.client.items].sort();const tot=totals().now;const t=curTpl();
-   const dir=c.code.replace(/^w-/,'');const wv=c.code.startsWith('w-')&&WEBS.find(w=>w.dir===dir&&w.pair===DEMO_PAIR[dir]);const okD=c.code.startsWith('w-')?(wv?state.web===wv.id:state.tpl===DEMO_PAIR[dir]):state.tpl===c.code;
+   const dir=c.code.replace(/^w-/,'');const wv=c.code.startsWith('w-')&&WEBS.find(w=>w.dir===dir&&(!DEMO_PAIR[dir]||w.pair===DEMO_PAIR[dir]));const okD=c.code.startsWith('w-')?(wv?state.web===wv.id:state.tpl===DEMO_PAIR[dir]):state.tpl===c.code;
    const msg=buildMsg('presupuesto');if(c.dp!==JSON.stringify(DEMO_PAIR)&&!window.__dpw){window.__dpw=1;out.push('DEMO_PAIR del panel distinto al del catálogo')}
    const err=[];if(!c.code)err.push('el catálogo no manda código');if(!okD)err.push('el panel eligió '+(state.web||state.tpl)+' en vez de '+c.code);
    if(t&&t.ev!==c.ev&&!(c.ev==='Infantiles'&&t.ev==='Primer año'))err.push('evento '+t.ev+' en vez de '+c.ev);
    if(JSON.stringify(items)!==JSON.stringify(c.items))err.push('formatos '+items.join('+')+' en vez de '+c.items.join('+'));
    if(tot!==c.t)err.push('total panel '+tot+' y catálogo '+c.t);
    if(!msg.includes(money(c.t)))err.push('el mensaje de presupuesto no dice '+money(c.t));
-   if(err.length)out.push(c.n+' ('+c.ev+') ['+c.msg.split('\n')[1]+']: '+err.join('; '))}return out},casos);
+   if(err.length)out.push(c.n+' ('+c.ev+') ['+c.msg.split('\n')[1]+']: '+err.join('; '))}return out},casos.slice(ini,ini+100)));}
  res.forEach(r=>fallas.push('✗ Pedido '+r));
- const wex=await page.evaluate(()=>JSON.stringify(typeof WEB_EXTRA!=='undefined'?WEB_EXTRA:null));if(fex!==wex)fallas.push('✗ Datos extra (padres, padrinos, fotos): el formulario del catálogo y el panel no coinciden ('+fex+' / '+wex+')');
+ const wex=await page.evaluate(()=>JSON.stringify(typeof WEB_EXTRA!=='undefined'?WEB_EXTRA:null));/* 18/12: sin galería de fotos: el panel borra 'fotos', se compara sin ese dato */
+ const sinF=s=>JSON.stringify(JSON.parse(s),(k,v)=>k==='fotos'?undefined:v);if(sinF(fex)!==sinF(wex))fallas.push('✗ Datos extra (padres, padrinos, fotos): el formulario del catálogo y el panel no coinciden ('+fex+' / '+wex+')');
  const res2=await page.evaluate(forms=>{const out=[];for(const f of forms){document.getElementById('newClient').click();document.getElementById('c_pedido').value=f.msg;armarPedido(false);
    const c=state.client,d=state.data,e=[];const exp=(a,b,n)=>{if(a!==b)e.push(n+': '+a+' en vez de '+b)};
    exp(c.nombre,'María Gómez','cliente');exp(c.tel,'5492645551234','WhatsApp del cliente');exp(c.ciudad,'Córdoba','ciudad');exp(c.origen,'Instagram','cómo nos conoció');
    exp(d.nombre,'Sofía Luna','nombre');exp(d.fecha,f.iso,'fecha');exp(d.hora,'21:30','hora');exp(d.lugar,'Salón Los Olivos','lugar');exp(d.direccion,'Av. Libertador 1200','dirección');
    exp(d.wa,'5492645551234','WhatsApp para confirmar');exp(d.alias,'sofia.fiesta.15','alias');exp(totals().now,f.t,'total');if(!(c.notas||'').includes('Colores pastel'))e.push('no guardó los comentarios');
-   if(!f.sinp&&!/^21:30 /.test(f.prog))e.push('el formulario no sugirió el programa desde las 21:30');exp(d.programa,f.sinp?'':f.prog,'programa');if(f.ex)exp(d.padres,'Padres: Ana y Luis\nPadrinos: Sol y Martín','padres y padrinos');else if(d.padres)e.push('quedaron nombres de padres');if(f.exF&&!d.fotosPide)e.push('no leyó que manda fotos');if(!f.exF&&d.fotosPide)e.push('quedó pedido de fotos');if(buildMsg('presupuesto').includes('Google Fotos'))e.push('el presupuesto pide álbum de fotos, que ya no existe en la Web Premium');
+   if(!f.sinp&&!/^21:30 /.test(f.prog))e.push('el formulario no sugirió el programa desde las 21:30');exp(d.programa,(f.sinp||f.nop)?'':f.prog,'programa');if(f.ex)exp(d.padres,'Padres: Ana y Luis\nPadrinos: Sol y Martín','padres y padrinos');else if(d.padres)e.push('quedaron nombres de padres');if(f.exF&&!d.fotosPide)e.push('no leyó que manda fotos');if(!f.exF&&d.fotosPide)e.push('quedó pedido de fotos');if(buildMsg('presupuesto').includes('Google Fotos'))e.push('el presupuesto pide álbum de fotos, que ya no existe en la Web Premium');
    if(e.length)out.push(f.n+' ('+f.ev+'): '+e.join('; '))}return out},forms);
  res2.forEach(r=>fallas.push('✗ Formulario → panel '+r));errs.forEach(e=>fallas.push('✗ Error en página: '+e));
  await b.close();return {fallas,total:casos.length+forms.length}}

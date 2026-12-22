@@ -4,8 +4,8 @@
    con la letra y el estilo de la web. Posiciones medidas sobre la portada real de la web (1080x1920). */
 const WEB_TXT={
  'web-gamer':{font:'Anton',fin:3,
-  main:{name:{x:184.5,y:372.3,w:711.1,fs:155.8},age:{x:493.2,y:667.1,w:93.5,h:94.2,fs:94.2},datos:{y:880.6,h:1038.5}},
-  portada:{name:{x:184.5,y:891.5,w:711.1,fs:155.8},age:{x:493.2,y:1186.3,w:93.5,h:94.2,fs:94.2}},
+  main:{name:{x:184.5,y:392,w:711.1,fs:120},age:{x:493.2,y:697,w:93.5,h:94.2,fs:94.2},datos:{y:880.6,h:1038.5}},
+  portada:{name:{x:184.5,y:911,w:711.1,fs:120},age:{x:493.2,y:1216,w:93.5,h:94.2,fs:94.2}},
   ink:'#ffffff',sub:'#cfc2ff',acc:'#ffe14a',dk:'#0e0730',end:'¡Te espero en la partida!'}};
 const WT_IC={cal:['M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z','M3 10h18M8 3v4M16 3v4'],clk:['M12 3a9 9 0 1 0 .01 0z','M12 7v5l3.5 2'],pin:['M12 22s7-6.6 7-12a7 7 0 1 0-14 0c0 5.4 7 12 7 12z']};
 function wtIcono(x,k,cx,cy,s,col){x.save();x.translate(cx-s/2,cy-s/2);x.scale(s/24,s/24);x.strokeStyle=col;x.lineWidth=1.5;x.lineCap='round';x.lineJoin='round';WT_IC[k].forEach(p=>x.stroke(new Path2D(p)));if(k==='pin'){x.fillStyle=col;x.beginPath();x.arc(12,10,2.6,0,7);x.fill()}x.restore()}
@@ -17,22 +17,24 @@ function wtDatos(d,C){const f=parseDate(d.fecha);const cap=s=>s?s[0].toUpperCase
 const W18={
  'web-18-finca':{k18:1,kind:'finca',font:'Cormorant Garamond',ink:'#fff6dc',sub:'#f1e3b8',acc:'#f6dc94',end:'¡Te esperamos!',
   nameInk:'#27351d',nameGlow:'rgba(247,226,186,.9)',dateInk:'#4a3a14',kicker:'Te invito a celebrar mis',num:'18-finca-num',
-  name:{y:440,w:900,fs:70,ls:.14},datos:{y:1260,h:600},grad:['rgba(30,45,22,0)','rgba(22,34,16,.9)',980]},
+  name:{y:405,w:900,fs:70,ls:.14},datos:{y:1260,h:600},grad:['rgba(30,45,22,0)','rgba(22,34,16,.93)',1000]},
  'web-18-azul':{k18:1,kind:'noche',font:'Montserrat',ink:'#e8f0ff',sub:'#9fb8e6',acc:'#8fb6ff',
-  name:{y:1745,w:880,fs:104,font:'Anton',ls:.04,fill:['#ffffff','#9aa6bb','#eef2f8'],glow:'rgba(120,180,255,.95)'},datos:{y:1300,h:340}},
+  name:{y:1745,w:880,fs:104,font:'Anton',ls:.04,fill:['#ffffff','#9aa6bb','#eef2f8'],glow:'rgba(120,180,255,.95)'},datos:{y:1300,h:340},grad:['rgba(5,7,13,0)','rgba(5,7,13,.8)',1180]},
  'web-18-dorado':{k18:1,kind:'noche',font:'Montserrat',ink:'#fff3d0',sub:'#e6cd8a',acc:'#d6ae5a',
   name:{y:1745,w:880,fs:104,font:'Anton',ls:.04,fill:['#fbe7a6','#d6ae5a','#b8913f'],glow:'rgba(246,220,148,.7)'},datos:{y:1300,h:340}}};
+/* Degradé oscuro bajo los datos (21/12): la letra queda sobre fondo liso y no sobre el dibujo/foto. Es parte del fondo. */
+function web18Grad(x,C){if(!C.grad)return;const g=x.createLinearGradient(0,C.grad[2],0,H);g.addColorStop(0,C.grad[0]);g.addColorStop(.25,C.grad[1]);g.addColorStop(1,C.grad[1]);x.fillStyle=g;x.fillRect(0,C.grad[2],W,H-C.grad[2])}
 function web18(x,tpl,d,t,cual,C){
+ if(cual==='main')web18Grad(x,C);
  const ap=i=>{if(t==null)return 1;const st=.5+i*.4;return Math.max(0,Math.min(1,(t-st)/.9))};
  const nom=String(d.nombre||'').toUpperCase().trim();const D=wtDatos(d,{fin:3});
  x.save();x.textAlign='center';x.textBaseline='middle';
  if(C.kind==='finca'){
-  const g=x.createLinearGradient(0,C.grad[2],0,H);g.addColorStop(0,C.grad[0]);g.addColorStop(1,C.grad[1]);if(cual==='main'){x.fillStyle=g;x.fillRect(0,C.grad[2],W,H-C.grad[2])}
   {const a=ap(0);x.save();x.globalAlpha=a;x.font=`italic 500 50px "${C.font}"`;x.fillStyle='#4a3a1a';x.fillText(C.kicker,W/2,112);
-   const im=IMGS[C.num];if(im){const h=215,w=im.width*h/im.height;x.drawImage(im,W/2-w/2,150,w,h)}x.restore()}
+   const im=IMGS[C.num];if(im){const h=215,w=im.width*h/im.height;x.drawImage(im,W/2-w/2,142,w,h)}x.restore()}
   {const a=ap(1);if(nom){x.save();x.globalAlpha=a;const n=C.name;let fs=n.fs;x.font=`600 ${fs}px "${C.font}"`;x.letterSpacing=(n.ls*fs)+'px';let w=x.measureText(nom).width;if(w>n.w){fs=Math.max(34,fs*n.w/w);x.font=`600 ${fs}px "${C.font}"`;x.letterSpacing=(n.ls*fs)+'px'}
    x.shadowColor=C.nameGlow;x.shadowBlur=22;x.fillStyle=C.nameInk;x.fillText(nom,W/2+(n.ls*fs)/2,n.y);x.restore()}}
-  {const a=ap(2);if(D.fecha){x.save();x.globalAlpha=a;x.font='600 26px Montserrat';x.letterSpacing='7px';x.fillStyle=C.dateInk;x.shadowColor=C.nameGlow;x.shadowBlur=14;const f=parseDate(d.fecha);const ab=f?DIAS[f.getDay()].slice(0,3).toUpperCase()+' '+f.getDate()+' DE '+MESES[f.getMonth()].toUpperCase():'';x.fillText(ab+(d.hora?' · '+d.hora+' HS':''),W/2+3,n0(C.name.y)+62);x.restore()}}
+  {const a=ap(2);if(D.fecha){x.save();x.globalAlpha=a;x.font='600 26px Montserrat';x.letterSpacing='7px';x.fillStyle=C.dateInk;x.shadowColor=C.nameGlow;x.shadowBlur=14;const f=parseDate(d.fecha);const ab=f?DIAS[f.getDay()].slice(0,3).toUpperCase()+' '+f.getDate()+' DE '+MESES[f.getMonth()].toUpperCase():'';x.fillText(ab+(d.hora?' · '+d.hora+' HS':''),W/2+3,n0(C.name.y)+56);x.restore()}}
  }else{
   const n=C.name;{const a=ap(0);if(nom){x.save();x.globalAlpha=a;let fs=n.fs;x.font=`400 ${fs}px ${n.font}`;x.letterSpacing=(n.ls*fs)+'px';let w=x.measureText(nom).width;if(w>n.w){fs=Math.max(40,fs*n.w/w);x.font=`400 ${fs}px ${n.font}`;x.letterSpacing=(n.ls*fs)+'px'}
    const gg=x.createLinearGradient(0,n.y-fs/2,0,n.y+fs/2);gg.addColorStop(0,n.fill[0]);gg.addColorStop(.6,n.fill[1]);gg.addColorStop(1,n.fill[2]);x.shadowColor=n.glow;x.shadowBlur=26;x.fillStyle=gg;x.fillText(nom,W/2+(n.ls*fs)/2,n.y);x.restore()}}
