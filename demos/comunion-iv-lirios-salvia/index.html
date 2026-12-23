@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f6f7ee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Pinyon+Script&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f7ee;--ctitle:#566f4f;--cname:#9a7a28;--ctext:#4f5a49;--accent:#8ea585;--btn:#a7794a;--bd:linear-gradient(135deg,#7d8791 0%,#eef1f4 35%,#a3acb6 55%,#ffffff 75%,#7d8791 100%);--ty:18%;--th:44%;--ix:14%}
 *{box-sizing:border-box}
@@ -122,6 +122,40 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
 .rv.in{opacity:1;transform:none}
 .bloque h3{font-size:1.5rem}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+/* 22/12 Sandra: más espacio al scrollear, letra más grande y firme, efectos al entrar */
+.x{margin:0 auto 170px!important;max-width:340px!important}
+.after{padding:12vw 8% 60px!important}
+.frase{margin:0 auto 54px!important;line-height:1.5!important;font-size:1.75rem!important}
+.faltan{margin:0 0 22px!important}
+.count{gap:14px!important;margin:0 auto 110px!important}
+.count div{padding:16px 0 12px!important}
+.bloque{margin:0 auto 130px!important;max-width:340px!important}
+.bloque h3{margin:0 0 28px!important;font-size:1.85rem!important}
+.velon{margin:30px 0 130px!important}
+.velon .vt{font-size:1.6rem!important}
+.velatx{margin-top:22px!important}
+.regalo p{margin:0 0 22px!important;line-height:1.6!important;font-size:1.3rem!important}
+.x-eb{margin-bottom:20px!important}
+.x h2{line-height:1.25!important;font-size:2.3rem!important}
+.x-orn{margin:24px 0 40px!important}
+.cardw{padding:46px 28px!important;margin-top:36px!important}
+.x-verse{line-height:1.65!important;font-size:1.7rem!important}
+.x-eb,.x-cite,.velatx,.faltan{font-family:Montserrat,sans-serif!important;font-weight:600!important;letter-spacing:.24em!important}
+.x-eb,.x-cite{font-size:.8rem!important}
+.faltan{font-size:.95rem!important;text-transform:uppercase}
+.velatx{font-size:.85rem!important}
+.count span{font-size:1rem!important}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.rv{opacity:0;transform:translateY(54px) scale(.96);filter:blur(7px);transition:opacity 1.2s cubic-bezier(.2,.7,.2,1),transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1.2s ease}
+.rv.in{opacity:1;transform:none;filter:none}
+.rv .x-orn i{width:0;transition:width 1s ease .5s}
+.rv.in .x-orn i{width:46px}
+.rv .cardw{opacity:0;transform:translateY(40px)}
+.rv.in .cardw{opacity:1;transform:none;transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(.35s + var(--i,0)*.22s)}
+.rv .count>div{opacity:0;transform:scale(.7)}
+.rv.in .count>div,.count.rv.in>div{opacity:1;transform:none;transition:opacity .8s ease,transform .8s cubic-bezier(.3,1.4,.5,1);transition-delay:calc(.2s + var(--i,0)*.15s)}
+@media (prefers-reduced-motion:reduce){.rv,.rv .cardw,.rv .count>div{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}.rv .x-orn i{width:46px}}
+
 
 /* ===== 10/12 Sandra: botones cálidos, bordes dorados/plateados y confirmación ===== */
 .btn.sec{border:1.5px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--bd) border-box;color:var(--btn);box-shadow:0 2px 10px rgba(0,0,0,.06)}
@@ -173,9 +207,9 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
   </header>
 
   <main class="after" id="mas">
-    <p class="frase" id="frase"></p>
-    <p class="faltan" id="faltan">Faltan</p>
-    <div class="count" id="count" aria-live="off">
+    <p class="frase rv" id="frase"></p>
+    <p class="faltan rv" id="faltan">Faltan</p>
+    <div class="count rv" id="count" aria-live="off">
       <div><b id="d">0</b><span>días</span></div>
       <div><b id="h">0</b><span>horas</span></div>
       <div><b id="m">0</b><span>min</span></div>
@@ -185,7 +219,7 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
     <section class="x rv" id="sCita"><div class="x-eb">Palabra de Dios</div><h2>El pan de vida</h2>
       <div class="x-orn"><i></i><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M5.5 0h3v5.5H14v3H8.5V18h-3V8.5H0v-3h5.5z" fill="#d9a24a"/></svg><i></i></div>
       <p class="x-verse">“Yo soy el pan de vida. El que viene a mí jamás tendrá hambre.”</p><div class="x-cite">Juan 6, 35</div></section>
-    <section class="velon"><p class="vt">Una vela para mi camino</p>
+    <section class="velon rv"><p class="vt">Una vela para mi camino</p>
     <div class="vela" id="vela" role="button" tabindex="0" aria-label="Encender la vela"><div class="halo"></div>
 <svg viewBox="0 0 160 340" aria-hidden="true">
         <defs>
@@ -226,12 +260,12 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
       <div class="cardw arch"><div class="t" id="cFecha2"></div><h3 id="cLugar"></h3><p id="cDir2"></p>
         <div class="row2"><a class="btn" id="bMapa2" target="_blank" rel="noopener">Google Maps</a><a class="btn" id="bWaze2" target="_blank" rel="noopener">Waze</a></div></div></div>
       <a class="btn full" id="bAgendar" target="_blank" rel="noopener">Agendar en mi calendario</a></section>
-    <section class="bloque" id="progSec"><h3>Programa</h3><ul class="prog" id="prog"></ul></section>
+    <section class="bloque rv" id="progSec"><h3>Programa</h3><ul class="prog" id="prog"></ul></section>
     <section class="x rv" id="sGal"><div class="x-eb">Momentos</div><h2>Mis recuerdos</h2>
       <div class="x-orn"><i></i><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M5.5 0h3v5.5H14v3H8.5V18h-3V8.5H0v-3h5.5z" fill="#d9a24a"/></svg><i></i></div>
       <div class="gal" id="gal"><div class="ph" data-p="0"><div class="im">Tu foto aquí</div></div><div class="ph" data-p="1"><div class="im">Tu foto aquí</div></div><div class="ph" data-p="2"><div class="im">Tu foto aquí</div></div></div>
       <div class="galhint">Tocá una foto para traerla al frente</div></section>
-    <section class="bloque regalo" id="regSec"><h3>Regalos</h3><p>Tu presencia es mi mejor regalo. Si querés hacerme un obsequio:</p><button class="alias" id="alias" type="button"><span id="aliasTx"></span> · copiar</button></section>
+    <section class="bloque regalo rv" id="regSec"><h3>Regalos</h3><p>Tu presencia es mi mejor regalo. Si querés hacerme un obsequio:</p><button class="alias" id="alias" type="button"><span id="aliasTx"></span> · copiar</button></section>
     <section class="x rv" id="sRsvp"><div class="x-eb">Te espero</div><h2>Confirmá tu asistencia</h2>
       <div class="x-orn"><i></i><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M5.5 0h3v5.5H14v3H8.5V18h-3V8.5H0v-3h5.5z" fill="#d9a24a"/></svg><i></i></div>
       <p class="x-lim" id="limite" hidden></p>
@@ -264,7 +298,7 @@ body{margin:0;font-family:"Cormorant Garamond",Georgia,serif;color:var(--ctext);
         <a class="btn" id="send" target="_blank" rel="noopener" role="button">Enviar confirmación por WhatsApp</a>
       </div>
       <div class="recibo" id="recibo"><div style="font-family:'Pinyon Script',cursive;font-size:2.8rem;color:var(--cname)">¡Gracias!</div><p style="margin:0;font-size:1.25rem">Se abrió tu WhatsApp con la confirmación lista para enviar.</p></div></section>
-    <section class="desp"><p class="adios">¡Te espero!</p><p class="adtx">Gracias por acompañarme en este día tan especial.</p></section>
+    <section class="desp rv"><p class="adios">¡Te espero!</p><p class="adtx">Gracias por acompañarme en este día tan especial.</p></section>
     <footer class="pie"><p>Creada con <a href="https://digiinvitaciones.github.io/digiinvitaciones/" target="_blank" rel="noopener">DIGI INVITACIONES</a></p></footer>
   </main>
 </div>
@@ -396,6 +430,7 @@ function sparks(){if(busy)return;busy=1;setTimeout(function(){busy=0},6000);var 
 function prender(){if(!v.classList.contains("lit")){v.classList.add("lit")}sparks()}
 v.addEventListener("click",prender);v.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();prender()}});
 new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!v.classList.contains("lit"))setTimeout(prender,500)})},{threshold:.7}).observe(v);})();</script>
+<script>document.querySelectorAll(".rv").forEach(function(r){r.querySelectorAll(".cardw,.count>div").forEach(function(c,i){c.style.setProperty("--i",i)})});</script>
 <script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
 document.querySelectorAll(".rv").forEach(function(x){io.observe(x)});
 var gal=[].slice.call(document.querySelectorAll("#gal .ph")),order=[0,1,2];function setGal(){gal.forEach(function(p,i){p.dataset.p=order[i]})}
@@ -450,5 +485,30 @@ if(document.readyState==='complete')later();else addEventListener('load',later);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(go,60)});
 var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(go,350)});
 addEventListener('orientationchange',function(){setTimeout(go,400)});
-window.digiFit=go})();</script></body>
+window.digiFit=go})();</script><!--FX-->
+<canvas id="fxp" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
+<script>(function(){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var c=document.getElementById('fxp'),x=c.getContext('2d'),W,H,P=[],S=[],T=[],vis=1;
+var COL=["#ffffff","#e4ecdc","#c9d6bf","#f3efe2"];
+function rs(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+rs();addEventListener('resize',rs);
+document.addEventListener('visibilitychange',function(){vis=!document.hidden});
+var n=W<600?16:28;
+for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:5+Math.random()*6,v:.3+Math.random()*.5,a:Math.random()*6,s:.008+Math.random()*.012,c:COL[i%COL.length],o:.5+Math.random()*.35});
+for(var j=0;j<(W<600?8:14);j++)S.push({x:Math.random()*W,y:Math.random()*H,r:1.5+Math.random()*2.5,a:Math.random()*6,s:.02+Math.random()*.03});
+function add(px,py,k){for(var i=0;i<k;i++)T.push({x:px,y:py,vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.4-.3,l:1,r:1+Math.random()*1.8})}
+addEventListener('pointermove',function(e){add(e.clientX,e.clientY,1)},{passive:true});
+addEventListener('touchmove',function(e){var t=e.touches[0];add(t.clientX,t.clientY,2)},{passive:true});
+addEventListener('pointerdown',function(e){add(e.clientX,e.clientY,8)},{passive:true});
+function star(px,py,r,col,al){x.globalAlpha=al;x.fillStyle=col;x.beginPath();x.moveTo(px,py-r*2);x.lineTo(px+r*.5,py);x.lineTo(px,py+r*2);x.lineTo(px-r*.5,py);x.closePath();x.fill();x.beginPath();x.moveTo(px-r*2,py);x.lineTo(px,py+r*.5);x.lineTo(px+r*2,py);x.lineTo(px,py-r*.5);x.closePath();x.fill()}
+var lastY=scrollY,boost=0;addEventListener('scroll',function(){boost=Math.min(3,Math.abs(scrollY-lastY)/12);lastY=scrollY},{passive:true});
+(function L(){requestAnimationFrame(L);if(!vis)return;x.clearRect(0,0,W,H);boost*=.94;
+ P.forEach(function(p){p.y+=p.v;p.a+=p.s;p.x+=Math.sin(p.a)*.6;if(p.y>H+14){p.y=-14;p.x=Math.random()*W}
+  x.save();x.translate(p.x,p.y);x.rotate(Math.sin(p.a)*1.3);x.globalAlpha=p.o;x.fillStyle=p.c;x.beginPath();x.ellipse(0,0,p.r,p.r*.62,0,0,7);x.fill();x.strokeStyle='rgba(120,150,110,.3)';x.lineWidth=.7;x.stroke();x.restore()});
+ S.forEach(function(s){s.a+=s.s;var t=.5+.5*Math.sin(s.a*3);star(s.x,s.y,s.r*(.4+t*.5),'#f0d890',.06+.22*t)});
+ T=T.filter(function(s){return s.l>0});T.forEach(function(s){s.x+=s.vx;s.y+=s.vy;s.l-=.022;star(s.x,s.y,s.r*s.l+.4,s.l>.6?'#fff6d8':'#d6ae5a',Math.max(0,s.l))});
+ x.globalAlpha=1})();
+})();</script>
+</body>
 </html>
